@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -7,473 +8,1242 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="rocy_devise.js"></script>
 <style>
-*{box-sizing:border-box}html,body{height:100%}body{font-family:Arial,sans-serif;background:#f6f7fb;margin:0;display:flex;flex-direction:column;min-height:100vh}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{font-family:Arial,sans-serif;background:#f6f7fb;margin:0;display:flex;flex-direction:column;min-height:100vh}
 .wrap{max-width:520px;width:calc(100% - 24px);margin:12px auto;flex:1 0 auto}
-@media(min-width:768px){.wrap{max-width:680px}}@media(min-width:1024px){.wrap{max-width:820px}}
-.top{background:#111827;color:#fff;padding:20px;border-radius:16px;text-align:center}.top h1{margin:10px 0 0;font-size:22px}
+@media(min-width:768px){.wrap{max-width:680px}}
+@media(min-width:1024px){.wrap{max-width:820px}}
+.top{background:#111827;color:#fff;padding:20px;border-radius:16px;text-align:center}
+.top h1{margin:10px 0 0;font-size:22px}
 .card{background:#fff;padding:18px;border-radius:16px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-label{display:block;margin:12px 0 5px;font-weight:bold;font-size:14px}input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:5px;font-size:15px}
+label{display:block;margin:12px 0 5px;font-weight:bold;font-size:14px}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:5px;font-size:15px}
 button.btn{width:100%;padding:14px;border:0;border-radius:12px;background:#111827;color:#fff;font-weight:bold;margin-top:14px;cursor:pointer;font-size:15px}
 button.btn-light{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;background:#fff;color:#111;font-weight:bold;margin-top:10px;cursor:pointer;font-size:14px}
 button.btn-small{padding:10px 12px;border:0;border-radius:10px;background:#FFC107;color:#111;font-weight:800;cursor:pointer;font-size:13px;white-space:nowrap}
+button:disabled{opacity:.55;cursor:not-allowed}
 #badgeRole,#badgeKYC{display:inline-block;background:#f59e0b;color:#fff;padding:5px 12px;border-radius:20px;font-size:13px;margin:5px}
 #badgeStatut{display:none;background:#FFC107;color:#111;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:900;margin:5px}
 #finPro{font-size:12px;color:#FFC107;display:block;margin-top:4px}
 .infos-ligne{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
 .infos-ligne:last-child{border-bottom:none}
-.infos-ligne span{color:#666}.infos-ligne b{color:#111;text-align:right;word-break:break-word}
+.infos-ligne span{color:#666}
+.infos-ligne b{color:#111;text-align:right;word-break:break-word}
 .verif-box{border:1px solid #eee;border-radius:12px;padding:12px;margin-top:12px;background:#FFFBF5}
-.verif-ok{color:#2E7D32;font-weight:800}.verif-non{color:#E40000;font-weight:800}
-.retrait-item{border:1px solid #eee;padding:10px;border-radius:10px;margin:8px 0;font-size:13px}
-.cmd-item{border:1px solid #eee;padding:10px;border-radius:10px;margin:8px 0;font-size:13px;line-height:1.6}
-.prod-item{display:flex;gap:10px;align-items:center;border:1px solid #eee;padding:10px;border-radius:10px;margin:8px 0;font-size:13px}.prod-item img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#eee}
+.verif-ok{color:#2E7D32;font-weight:800}
+.verif-non{color:#E40000;font-weight:800}
+.retrait-item,.cmd-item{border:1px solid #eee;padding:10px;border-radius:10px;margin:8px 0;font-size:13px;line-height:1.6}
+.prod-item{display:flex;gap:10px;align-items:center;border:1px solid #eee;padding:10px;border-radius:10px;margin:8px 0;font-size:13px}
+.prod-item img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#eee}
 #photoProfilImg{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#fff}
 .btn-photo{display:block;background:#f59e0b;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:bold;margin:10px auto 0;cursor:pointer;width:fit-content}
 .btn-pro{width:100%;padding:14px;border:0;border-radius:12px;background:#FFC107;color:#111;font-weight:900;margin-top:14px;cursor:pointer;font-size:15px}
-.tel-row{display:flex;gap:8px}.tel-row select{width:38%}.tel-row input{flex:1}
-.code-row{display:flex;gap:8px;margin-top:8px}.code-row input{flex:1}
+.tel-row{display:flex;gap:8px}
+.tel-row select{width:38%}
+.tel-row input{flex:1;min-width:0}
+.code-row{display:flex;gap:8px;margin-top:8px}
+.code-row input{flex:1;min-width:0}
 .kyc-ok{background:#E8F5E9;color:#2E7D32;padding:10px;border-radius:10px;font-size:13px;font-weight:700}
+.info-attente{background:#FFF8E1;color:#795500;padding:12px;border-radius:10px;font-size:13px;line-height:1.5;margin-top:10px}
 </style>
 </head>
 <body>
+
 <div class="wrap">
+
 <div class="top">
-  <img id="photoProfilImg" src="https://via.placeholder.com/110?text=👤" alt="photo"><br>
+  <img id="photoProfilImg" src="https://via.placeholder.com/110?text=👤" alt="Photo de profil">
+  <br>
   <label for="photoProfilInput" class="btn-photo">📷 Changer ma photo</label>
-  <input type="file" id="photoProfilInput" accept="image/*" hidden>
+  <input type="file" id="photoProfilInput" accept="image/jpeg,image/png,image/webp" hidden>
   <h1>👤 Mon Profil</h1>
-  <p id="emailProfil">...</p><span id="badgeRole">...</span><span id="badgeKYC">KYC : non_verifie</span><br><span id="badgeStatut">⭐ PRO</span><span id="finPro"></span>
+  <p id="emailProfil">...</p>
+  <span id="badgeRole">...</span>
+  <span id="badgeKYC">KYC : non_verifie</span>
+  <br>
+  <span id="badgeStatut">⭐ PRO</span>
+  <span id="finPro"></span>
 </div>
 
 <div id="blocEmailProfil" style="display:none;background:#FFF3E8;border:1px solid #FFC107;padding:14px;border-radius:12px;margin:14px 0">
-<b>⚠️ Complète ton vrai email ici</b><br><small id="texteBlocEmail" style="font-size:12px;color:#666">Tu peux compléter ton vrai email dans Profil. Sans vrai email, tu ne pourras pas retirer ton argent.</small>
+  <b>⚠️ Complète ton vrai email ici</b><br>
+  <small id="texteBlocEmail" style="font-size:12px;color:#666">Complète ton adresse email dans tes informations personnelles.</small>
 </div>
 
 <div class="card" id="blocPasserPro" style="display:none;text-align:center">
-<h2 style="margin:0 0 6px">⭐ Passer PRO</h2>
-<p style="font-size:13px;color:#666;margin:0">PRO : 2 000 F / mois, produits illimités, badge doré, en haut de l'Accueil, 1 Booster gratuit / mois.</p>
-<button class="btn-pro" onclick="ouvrirPaiementPro()">⭐ Passer PRO - 2 000 F / mois</button>
+  <h2 style="margin:0 0 6px">⭐ Passer PRO</h2>
+  <p style="font-size:13px;color:#666;margin:0">PRO : 2 000 F / mois, produits illimités, badge doré, en haut de l'Accueil, 1 Booster gratuit / mois.</p>
+  <button class="btn-pro" onclick="ouvrirPaiementPro()">⭐ Passer PRO - 2 000 F / mois</button>
+  <p class="info-attente">Le paiement PRO sera activé après l'intégration d'un prestataire de paiement. Aucun paiement ne peut être confirmé pour le moment.</p>
 </div>
 
-<div class="card"><h2>Mes infos</h2>
-<div id="infosVue">
-<div class="infos-ligne"><span>Nom complet</span><b id="vueNom">-</b></div>
-<div class="infos-ligne"><span>Email</span><b id="vueEmail">-</b></div>
-<div class="infos-ligne"><span>Statut Email</span><b id="vueEmailVerifie">❌ Non vérifié</b></div>
-<div class="infos-ligne"><span>Téléphone</span><b id="vueTel">-</b></div>
-<div class="infos-ligne"><span>Statut Téléphone</span><b id="vueTelVerifie">❌ Non vérifié</b></div>
-<div class="infos-ligne"><span>Ville / Pays</span><b id="vueVille">-</b></div>
-<button class="btn-light" id="btnModifierInfos">✏️ Modifier mes infos</button>
-</div>
-<div id="infosForm" style="display:none">
-<label>Nom complet</label><input id="nomProfil" placeholder="Ton nom complet">
-<label>Email</label><input type="email" id="emailProfilInput" placeholder="Ex: toi@gmail.com">
-<label>Téléphone</label>
-<div class="tel-row">
-<select id="codePays">
-<option value="+229" data-longueur="10">+229 Bénin</option>
-<option value="+221" data-longueur="9">+221 Sénégal</option>
-<option value="+225" data-longueur="10">+225 Côte d'Ivoire</option>
-<option value="+223" data-longueur="8">+223 Mali</option>
-<option value="+226" data-longueur="8">+226 Burkina Faso</option>
-<option value="+228" data-longueur="8">+228 Togo</option>
-<option value="+227" data-longueur="8">+227 Niger</option>
-<option value="+234" data-longueur="10">+234 Nigeria</option>
-<option value="+233" data-longueur="9">+233 Ghana</option>
-<option value="+237" data-longueur="9">+237 Cameroun</option>
-<option value="+241" data-longueur="8">+241 Gabon</option>
-<option value="+242" data-longueur="9">+242 Congo</option>
-<option value="+243" data-longueur="9">+243 RDC</option>
-<option value="+212" data-longueur="9">+212 Maroc</option>
-<option value="+213" data-longueur="9">+213 Algérie</option>
-<option value="+216" data-longueur="8">+216 Tunisie</option>
-<option value="+20" data-longueur="10">+20 Égypte</option>
-<option value="+254" data-longueur="9">+254 Kenya</option>
-<option value="+255" data-longueur="9">+255 Tanzanie</option>
-<option value="+256" data-longueur="9">+256 Ouganda</option>
-<option value="+27" data-longueur="9">+27 Afrique du Sud</option>
-<option value="+33" data-longueur="9">+33 France</option>
-<option value="+32" data-longueur="9">+32 Belgique</option>
-<option value="+41" data-longueur="9">+41 Suisse</option>
-<option value="+1" data-longueur="10">+1 USA / Canada</option>
-<option value="+44" data-longueur="10">+44 Royaume-Uni</option>
-<option value="+49" data-longueur="10">+49 Allemagne</option>
-<option value="+34" data-longueur="9">+34 Espagne</option>
-<option value="+39" data-longueur="10">+39 Italie</option>
-<option value="+351" data-longueur="9">+351 Portugal</option>
-<option value="+55" data-longueur="11">+55 Brésil</option>
-<option value="+91" data-longueur="10">+91 Inde</option>
-<option value="+86" data-longueur="11">+86 Chine</option>
-<option value="+81" data-longueur="10">+81 Japon</option>
-<option value="+971" data-longueur="9">+971 Émirats</option>
-<option value="+966" data-longueur="9">+966 Arabie Saoudite</option>
-</select>
-<input id="telProfil" placeholder="Ex: 0191478460 sans le +229" inputmode="numeric">
-</div>
-<small id="infoLongueurTel" style="color:#666;font-size:12px">Bénin : 10 chiffres. Ex: 0191478460</small>
-<label>Ville / Pays</label><input id="villeProfil" placeholder="Cotonou, Bénin">
-<button class="btn" id="btnSauverProfil">Sauvegarder mes infos</button>
-<button class="btn-light" id="btnAnnulerInfos">Annuler</button>
-</div>
+<div class="card">
+  <h2>Mes infos</h2>
+  <div id="infosVue">
+    <div class="infos-ligne"><span>Nom complet</span><b id="vueNom">-</b></div>
+    <div class="infos-ligne"><span>Email</span><b id="vueEmail">-</b></div>
+    <div class="infos-ligne"><span>Statut Email</span><b id="vueEmailVerifie">❌ Non vérifié</b></div>
+    <div class="infos-ligne"><span>Téléphone</span><b id="vueTel">-</b></div>
+    <div class="infos-ligne"><span>Statut Téléphone</span><b id="vueTelVerifie">❌ Non vérifié</b></div>
+    <div class="infos-ligne"><span>Ville / Pays</span><b id="vueVille">-</b></div>
+    <button class="btn-light" id="btnModifierInfos">✏️ Modifier mes infos</button>
+  </div>
+
+  <div id="infosForm" style="display:none">
+    <label>Nom complet</label>
+    <input id="nomProfil" placeholder="Ton nom complet">
+
+    <label>Email</label>
+    <input type="email" id="emailProfilInput" placeholder="Ex: toi@gmail.com">
+
+    <label>Téléphone</label>
+    <div class="tel-row">
+      <select id="codePays">
+        <option value="+229" data-longueur="10">+229 Bénin</option>
+        <option value="+221" data-longueur="9">+221 Sénégal</option>
+        <option value="+225" data-longueur="10">+225 Côte d'Ivoire</option>
+        <option value="+223" data-longueur="8">+223 Mali</option>
+        <option value="+226" data-longueur="8">+226 Burkina Faso</option>
+        <option value="+228" data-longueur="8">+228 Togo</option>
+        <option value="+227" data-longueur="8">+227 Niger</option>
+        <option value="+234" data-longueur="10">+234 Nigeria</option>
+        <option value="+233" data-longueur="9">+233 Ghana</option>
+        <option value="+237" data-longueur="9">+237 Cameroun</option>
+        <option value="+241" data-longueur="8">+241 Gabon</option>
+        <option value="+242" data-longueur="9">+242 Congo</option>
+        <option value="+243" data-longueur="9">+243 RDC</option>
+        <option value="+212" data-longueur="9">+212 Maroc</option>
+        <option value="+213" data-longueur="9">+213 Algérie</option>
+        <option value="+216" data-longueur="8">+216 Tunisie</option>
+        <option value="+20" data-longueur="10">+20 Égypte</option>
+        <option value="+254" data-longueur="9">+254 Kenya</option>
+        <option value="+255" data-longueur="9">+255 Tanzanie</option>
+        <option value="+256" data-longueur="9">+256 Ouganda</option>
+        <option value="+27" data-longueur="9">+27 Afrique du Sud</option>
+        <option value="+33" data-longueur="9">+33 France</option>
+        <option value="+32" data-longueur="9">+32 Belgique</option>
+        <option value="+41" data-longueur="9">+41 Suisse</option>
+        <option value="+1" data-longueur="10">+1 USA / Canada</option>
+        <option value="+44" data-longueur="10">+44 Royaume-Uni</option>
+        <option value="+49" data-longueur="10">+49 Allemagne</option>
+        <option value="+34" data-longueur="9">+34 Espagne</option>
+        <option value="+39" data-longueur="10">+39 Italie</option>
+        <option value="+351" data-longueur="9">+351 Portugal</option>
+        <option value="+55" data-longueur="11">+55 Brésil</option>
+        <option value="+91" data-longueur="10">+91 Inde</option>
+        <option value="+86" data-longueur="11">+86 Chine</option>
+        <option value="+81" data-longueur="10">+81 Japon</option>
+        <option value="+971" data-longueur="9">+971 Émirats</option>
+        <option value="+966" data-longueur="9">+966 Arabie Saoudite</option>
+      </select>
+      <input id="telProfil" placeholder="Ex: 0191478460 sans le +229" inputmode="numeric">
+    </div>
+    <small id="infoLongueurTel" style="color:#666;font-size:12px">Bénin : 10 chiffres. Ex: 0191478460</small>
+
+    <label>Ville / Pays</label>
+    <input id="villeProfil" placeholder="Cotonou, Bénin">
+
+    <button class="btn" id="btnSauverProfil">Sauvegarder mes infos</button>
+    <button class="btn-light" id="btnAnnulerInfos">Annuler</button>
+  </div>
 </div>
 
-<div class="card" id="cardVerification" style="display:none"><h2>✅ Vérification Email & Téléphone</h2>
-<p id="texteVerification" style="font-size:13px;color:#666;margin:0 0 10px">Même si tu as déjà mis tes infos à l'inscription, tu dois vérifier ici avec un code à 6 chiffres. C'est obligatoire pour retirer ton argent.</p>
-<div class="verif-box">
-<b>📧 Email : <span id="emailAVerifier">-</span></b><br>
-<span id="statutEmail">❌ Non vérifié</span><br>
-<button class="btn-small" onclick="envoyerCodeEmail()" style="margin-top:8px">📩 Envoyer le code par email</button>
-<div class="code-row"><input id="codeEmailInput" placeholder="Colle ici le code à 6 chiffres" inputmode="numeric" maxlength="6"><button class="btn-small" onclick="verifierCodeEmail()">Vérifier</button></div>
-</div>
-<div class="verif-box">
-<b>📱 Téléphone : <span id="telAVerifier">-</span></b><br>
-<span id="statutTel">❌ Non vérifié</span><br>
-<button class="btn-small" onclick="envoyerCodeTel()" style="margin-top:8px">📩 Envoyer le code par SMS</button>
-<div class="code-row"><input id="codeTelInput" placeholder="Colle ici le code à 6 chiffres" inputmode="numeric" maxlength="6"><button class="btn-small" onclick="verifierCodeTel()">Vérifier</button></div>
-</div>
-</div>
+<div class="card" id="cardVerification" style="display:none">
+  <h2>✅ Vérification Email & Téléphone</h2>
+  <p id="texteVerification" style="font-size:13px;color:#666;margin:0 0 10px">
+    Les vérifications email et téléphone seront disponibles après intégration des prestataires.
+  </p>
 
-<div class="card" id="cardVendeur" style="display:none"><h2>🛍️ Mes produits & Mes gains - Vendeur</h2>
-<p>Mes gains : <b id="gainsVendeur">0 F</b></p>
-<p>Mes produits : <b id="nbProduitsVendeur">0</b> <span id="limiteProduits" style="font-size:12px;color:#666"></span></p>
-<div id="listeProduitsVendeur"></div>
-<button class="btn" onclick="location.href='vendeur.html'">→ Aller à mon Tableau Vendeur</button></div>
+  <div class="verif-box">
+    <b>📧 Email : <span id="emailAVerifier">-</span></b><br>
+    <span id="statutEmail" class="verif-non">⏳ Vérification indisponible</span><br>
+    <button class="btn-small" onclick="envoyerCodeEmail()" style="margin-top:8px">📩 Envoyer le code par email</button>
+    <div class="code-row">
+      <input id="codeEmailInput" placeholder="Code à 6 chiffres" inputmode="numeric" maxlength="6" disabled>
+      <button class="btn-small" onclick="verifierCodeEmail()" disabled>Vérifier</button>
+    </div>
+  </div>
 
-<div class="card" id="cardAcheteur" style="display:none"><h2>🛒 Historique de mes achats - Acheteur</h2><div id="listeAchats">Chargement...</div><button class="btn" onclick="location.href='acheteur.html'">→ Aller à mon Tableau Acheteur</button></div>
-
-<div class="card" id="cardKYC"><h2>🛡️ KYC - Vérification identité</h2><p id="texteKYC">Pour retirer ton argent, tu dois vérifier ton identité.</p>
-<div id="kycVue" style="display:none"></div>
-<div id="kycForm">
-<label>Type de pièce</label><select id="typePiece"><option value="cni">Carte d'identité (CNI)</option><option value="passeport">Passeport</option><option value="permis">Permis de conduire</option></select>
-<label>Numéro de la pièce</label><input id="numPiece" placeholder="Ex: 12345678">
-<label>Photo de la pièce</label><input type="file" id="photoPiece" accept="image/*"><img id="previewPiece" style="display:none;width:100%;border-radius:12px;margin-top:10px">
-<button class="btn" id="btnEnvoyerKYC">Envoyer ma vérification</button><p id="msgKYC"></p>
-</div>
-<button class="btn-light" id="btnModifierKYC" style="display:none">✏️ Modifier mon KYC</button>
+  <div class="verif-box">
+    <b>📱 Téléphone : <span id="telAVerifier">-</span></b><br>
+    <span id="statutTel" class="verif-non">⏳ Vérification indisponible</span><br>
+    <button class="btn-small" onclick="envoyerCodeTel()" style="margin-top:8px">📩 Envoyer le code par SMS</button>
+    <div class="code-row">
+      <input id="codeTelInput" placeholder="Code à 6 chiffres" inputmode="numeric" maxlength="6" disabled>
+      <button class="btn-small" onclick="verifierCodeTel()" disabled>Vérifier</button>
+    </div>
+  </div>
+  <p class="info-attente">Aucun code de test n'est généré ou enregistré dans ton navigateur. Les statuts affichés proviennent uniquement du profil enregistré dans Supabase.</p>
 </div>
 
-<div class="card" id="cardSolde"><h2>💰 Mon Solde & Retrait</h2><h1 id="soldeProfil" style="text-align:center">0 F</h1><p style="text-align:center">Solde disponible</p>
-<label>Montant à retirer (F)</label><input type="number" id="montantRetrait" placeholder="Ex: 1000000">
-<label>Moyen de retrait</label><select id="moyenRetrait"><option value="mtn">MTN MoMo</option><option value="moov">Moov Money</option><option value="celtiis">Celtiis Cash</option><option value="virement">Virement bancaire</option></select>
-<label>Numéro / Compte pour recevoir</label><input id="compteRetrait" placeholder="Ex: +229 97...">
-<button class="btn btn-retrait" id="btnRetrait">Demander le retrait</button><p id="msgRetrait"></p></div>
+<div class="card" id="cardVendeur" style="display:none">
+  <h2>🛍️ Mes produits & Mes gains - Vendeur</h2>
+  <p>Mes gains : <b id="gainsVendeur">0 F</b></p>
+  <p>Mes produits : <b id="nbProduitsVendeur">0</b> <span id="limiteProduits" style="font-size:12px;color:#666"></span></p>
+  <div id="listeProduitsVendeur"></div>
+  <button class="btn" onclick="location.href='vendeur.html'">→ Aller à mon Tableau Vendeur</button>
+</div>
 
-<div class="card" id="cardListeRetraits"><h2>Mes demandes de retrait</h2><div id="listeRetraits">Chargement...</div></div>
+<div class="card" id="cardAcheteur" style="display:none">
+  <h2>🛒 Historique de mes achats - Acheteur</h2>
+  <div id="listeAchats">Chargement...</div>
+  <button class="btn" onclick="location.href='acheteur.html'">→ Aller à mon Tableau Acheteur</button>
+</div>
+
+<div class="card" id="cardKYC">
+  <h2>🛡️ KYC - Vérification identité</h2>
+  <p id="texteKYC">Pour retirer ton argent, tu dois vérifier ton identité.</p>
+  <div id="kycVue" style="display:none"></div>
+
+  <div id="kycForm">
+    <label>Type de pièce</label>
+    <select id="typePiece">
+      <option value="cni">Carte d'identité (CNI)</option>
+      <option value="passeport">Passeport</option>
+      <option value="permis">Permis de conduire</option>
+    </select>
+    <label>Numéro de la pièce</label>
+    <input id="numPiece" placeholder="Ex: 12345678">
+    <label>Photo de la pièce</label>
+    <input type="file" id="photoPiece" accept="image/jpeg,image/png,image/webp">
+    <img id="previewPiece" alt="Aperçu de la pièce" style="display:none;width:100%;border-radius:12px;margin-top:10px">
+    <button class="btn" id="btnEnvoyerKYC">Envoyer ma vérification</button>
+    <p id="msgKYC"></p>
+    <p class="info-attente">Le dépôt sécurisé et la vérification des pièces d'identité ne sont pas encore connectés. Les informations et photos sélectionnées ne seront pas transmises ni enregistrées.</p>
+  </div>
+  <button class="btn-light" id="btnModifierKYC" style="display:none">✏️ Modifier mon KYC</button>
+</div>
+
+<div class="card" id="cardSolde">
+  <h2>💰 Mon Solde & Retrait</h2>
+  <h1 id="soldeProfil" style="text-align:center">0 F</h1>
+  <p style="text-align:center">Solde affiché depuis ton profil</p>
+
+  <label>Montant à retirer (F)</label>
+  <input type="number" id="montantRetrait" placeholder="Ex: 1000000">
+
+  <label>Moyen de retrait</label>
+  <select id="moyenRetrait">
+    <option value="mtn">MTN MoMo</option>
+    <option value="moov">Moov Money</option>
+    <option value="celtiis">Celtiis Cash</option>
+    <option value="virement">Virement bancaire</option>
+  </select>
+
+  <label>Numéro / Compte pour recevoir</label>
+  <input id="compteRetrait" placeholder="Ex: +229 97...">
+
+  <button class="btn btn-retrait" id="btnRetrait">Demander le retrait</button>
+  <p id="msgRetrait"></p>
+  <p class="info-attente">Les retraits sont temporairement indisponibles. Le solde, les contrôles d'identité et les paiements doivent être validés par un traitement sécurisé avant toute demande.</p>
+</div>
+
+<div class="card" id="cardListeRetraits">
+  <h2>Mes demandes de retrait</h2>
+  <div id="listeRetraits">Chargement...</div>
+</div>
+
 </div>
 
 <div id="popupPaiement" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:3000">
-<div style="background:#fff;max-width:400px;margin:15% auto;padding:16px;border-radius:14px">
-<b>Passer PRO - 2 000 F / mois</b><br><br>
-<label style="font-size:13px">Moyen de paiement</label>
-<select id="moyenPaiement" style="width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px">
-<option>MTN MoMo</option><option>Moov Money</option><option>Orange Money</option><option>Wave</option><option>Carte bancaire</option>
-</select>
-<label style="font-size:13px">Numéro / Compte</label>
-<input id="numeroPaiement" placeholder="Ex: 22997000000" style="width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px">
-<button onclick="confirmerPaiementPro()" style="width:100%;padding:12px;background:#FFC107;color:#111;border:none;border-radius:10px;font-weight:900">💳 PAYER 2 000 F</button>
-<button onclick="fermerPaiementPro()" style="width:100%;padding:10px;background:#fff;border:1px solid #ddd;border-radius:8px;margin-top:6px">Annuler</button>
-</div></div>
+  <div style="background:#fff;max-width:400px;margin:15% auto;padding:16px;border-radius:14px">
+    <b>Passer PRO - 2 000 F / mois</b><br><br>
+    <p class="info-attente">Aucun prestataire de paiement n'est encore connecté. Le paiement PRO n'est donc pas disponible.</p>
+    <button onclick="fermerPaiementPro()" style="width:100%;padding:10px;background:#fff;border:1px solid #ddd;border-radius:8px;margin-top:6px">Fermer</button>
+  </div>
+</div>
 
 <script>
-function aVraiEmailProfil(){var e=localStorage.getItem('email_user')||document.getElementById('emailProfilInput').value.trim()||'';return e&&!e.endsWith('@rocyinter.bj')&&e.includes('@');}
-function afficherBlocEmail(){var b=document.getElementById('blocEmailProfil');if(b)b.style.display=aVraiEmailProfil()?'none':'block';}
-const supabaseClient=window.supabase.createClient('https://ahoxxzmdjxqvvpphxeow.supabase.co','sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3');
-let monProfil=null; let _sessionUserId=null;
-function afficherSolde(fcfa){var el=document.getElementById('soldeProfil');var v=Number(fcfa)||0;if(window.fmtMontant)el.textContent=window.fmtMontant(v);else el.textContent=v.toLocaleString('fr-FR')+' F';}
+'use strict';
+
+/* =========================
+   CONFIGURATION SUPABASE
+========================= */
+
+const supabaseClient = window.supabase.createClient(
+  'https://ahoxxzmdjxqvvpphxeow.supabase.co',
+  'sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3'
+);
+
+let monProfil = null;
+let _sessionUserId = null;
+
+/* =========================
+   OUTILS
+========================= */
+
+function el(id){
+  return document.getElementById(id);
+}
+
+function texte(id, valeur){
+  const element = el(id);
+  if(element) element.textContent = valeur == null ? '' : String(valeur);
+}
+
+function afficherSolde(fcfa){
+  const valeur = Number(fcfa) || 0;
+  const element = el('soldeProfil');
+  if(!element) return;
+
+  element.textContent = window.fmtMontant
+    ? window.fmtMontant(valeur)
+    : valeur.toLocaleString('fr-FR') + ' F';
+}
+
+function afficherBlocEmail(){
+  const bloc = el('blocEmailProfil');
+  if(!bloc) return;
+
+  const email = monProfil
+    ? (monProfil.email || '')
+    : '';
+
+  const emailValide =
+    email.includes('@') &&
+    !email.toLowerCase().endsWith('@rocyinter.bj');
+
+  bloc.style.display = emailValide ? 'none' : 'block';
+}
+
 function longueurPourCode(code){
-  var sel=document.getElementById('codePays');
-  if(!sel) return 10;
-  var opt=sel.options[sel.selectedIndex];
-  if(opt && opt.dataset.longueur) return Number(opt.dataset.longueur);
-  return 10;
+  const select = el('codePays');
+  if(!select) return 10;
+
+  const option = select.options[select.selectedIndex];
+  return option && option.dataset.longueur
+    ? Number(option.dataset.longueur)
+    : 10;
 }
+
 function majInfoLongueur(){
-  var code=document.getElementById('codePays').value;
-  var longueur=longueurPourCode(code);
-  var pays=document.getElementById('codePays').options[document.getElementById('codePays').selectedIndex].text;
-  document.getElementById('infoLongueurTel').innerText = pays + " : " + longueur + " chiffres attendus.";
+  const select = el('codePays');
+  const info = el('infoLongueurTel');
+
+  if(!select || !info) return;
+
+  const longueur = longueurPourCode(select.value);
+  const pays = select.options[select.selectedIndex].text;
+
+  info.textContent = pays + ' : ' + longueur + ' chiffres attendus.';
 }
-document.addEventListener('DOMContentLoaded', function(){
-  var sel=document.getElementById('codePays');
-  if(sel) sel.addEventListener('change', majInfoLongueur);
-});
+
 function validerTelephoneComplet(code, numeroSansCode){
-  var chiffres = (numeroSansCode||'').replace(/\D/g,'');
-  var longueur = longueurPourCode(code);
+  const chiffres = (numeroSansCode || '').replace(/\D/g,'');
+  const longueur = longueurPourCode(code);
+
   if(chiffres.length !== longueur){
-    alert("Numéro incomplet pour " + code + ". Il faut " + longueur + " chiffres. Tu as mis " + chiffres.length + " chiffres. Ex Bénin : 0191478460");
+    alert('Numéro incomplet pour ' + code + '. Il faut ' + longueur + ' chiffres. Tu as mis ' + chiffres.length + ' chiffres.');
     return null;
   }
+
   return code + chiffres;
 }
+
 function separerTelephoneComplet(telephoneComplet){
-  if(!telephoneComplet) return {code:'+229', numero:''};
-  var codes=['+229','+221','+225','+223','+226','+228','+227','+234','+233','+237','+241','+242','+243','+212','+213','+216','+20','+254','+255','+256','+27','+33','+32','+41','+1','+44','+49','+34','+39','+351','+55','+91','+86','+81','+971','+966'];
-  for(var i=0;i<codes.length;i++){
-    if(telephoneComplet.startsWith(codes[i])){
-      return {code:codes[i], numero:telephoneComplet.slice(codes[i].length)};
+  if(!telephoneComplet) return {code:'+229',numero:''};
+
+  const codes=[
+    '+229','+221','+225','+223','+226','+228','+227',
+    '+234','+233','+237','+241','+242','+243','+212',
+    '+213','+216','+20','+254','+255','+256','+27',
+    '+33','+32','+41','+1','+44','+49','+34','+39',
+    '+351','+55','+91','+86','+81','+971','+966'
+  ];
+
+  codes.sort((a,b)=>b.length-a.length);
+
+  for(const code of codes){
+    if(telephoneComplet.startsWith(code)){
+      return {
+        code:code,
+        numero:telephoneComplet.slice(code.length)
+      };
     }
   }
-  return {code:'+229', numero:telephoneComplet.replace(/\D/g,'')};
+
+  return {
+    code:'+229',
+    numero:telephoneComplet.replace(/\D/g,'')
+  };
 }
-function genererCode6(){
-  return String(Math.floor(100000 + Math.random()*900000));
-}
+
+/* =========================
+   VERIFICATION EMAIL / SMS
+   Aucun code fictif
+========================= */
+
 function majAffichageVerification(){
-  var card = document.getElementById('cardVerification');
+  const card = el('cardVerification');
   if(!card) return;
-  var emailOk = localStorage.getItem('rocy_email_verifie')==='oui' || (monProfil && monProfil.email_verifie===true);
-  var telOk = localStorage.getItem('rocy_tel_verifie')==='oui' || (monProfil && monProfil.tel_verifie===true);
-  var infosSauvegardees = localStorage.getItem('rocy_infos_sauvegardees')==='oui';
-  if(emailOk && telOk){
-    card.style.display='none';
-  } else if(infosSauvegardees){
-    card.style.display='block';
-  } else {
-    card.style.display='none';
+
+  const emailOk = !!(monProfil && monProfil.email_verifie === true);
+  const telOk = !!(monProfil && monProfil.tel_verifie === true);
+
+  card.style.display = (emailOk && telOk) ? 'none' : 'block';
+
+  const ve = el('vueEmailVerifie');
+  const vt = el('vueTelVerifie');
+
+  if(ve){
+    ve.textContent = emailOk ? '✅ Vérifié' : '❌ Non vérifié';
+    ve.style.color = emailOk ? '#2E7D32' : '#E40000';
   }
-  var ve = document.getElementById('vueEmailVerifie');
-  var vt = document.getElementById('vueTelVerifie');
-  if(ve) { ve.innerText = emailOk ? "✅ Vérifié" : "❌ Non vérifié"; ve.style.color = emailOk ? "#2E7D32" : "#E40000"; }
-  if(vt) { vt.innerText = telOk ? "✅ Vérifié" : "❌ Non vérifié"; vt.style.color = telOk ? "#2E7D32" : "#E40000"; }
+
+  if(vt){
+    vt.textContent = telOk ? '✅ Vérifié' : '❌ Non vérifié';
+    vt.style.color = telOk ? '#2E7D32' : '#E40000';
+  }
 }
+
 function majStatutsVerif(p){
-  var email = p.email || localStorage.getItem('email_user') || '';
-  var tel = p.telephone || '';
-  document.getElementById('emailAVerifier').innerText = email || '-';
-  document.getElementById('telAVerifier').innerText = tel || '-';
-  var emailOk = p.email_verifie===true || localStorage.getItem('rocy_email_verifie')==='oui';
-  var telOk = p.tel_verifie===true || localStorage.getItem('rocy_tel_verifie')==='oui';
-  document.getElementById('statutEmail').innerHTML = emailOk ? '<span class="verif-ok">✅ Email vérifié</span>' : '<span class="verif-non">❌ Non vérifié - Envoie le code et colle-le ici</span>';
-  document.getElementById('statutTel').innerHTML = telOk ? '<span class="verif-ok">✅ Téléphone vérifié</span>' : '<span class="verif-non">❌ Non vérifié - Envoie le code et colle-le ici</span>';
+  texte('emailAVerifier',p.email || '');
+  texte('telAVerifier',p.telephone || '');
+
+  const emailOk = p.email_verifie === true;
+  const telOk = p.tel_verifie === true;
+
+  const statutEmail = el('statutEmail');
+  const statutTel = el('statutTel');
+
+  if(statutEmail){
+    statutEmail.textContent = emailOk
+      ? '✅ Email vérifié'
+      : '⏳ Vérification email indisponible : prestataire non connecté';
+
+    statutEmail.className = emailOk ? 'verif-ok' : 'verif-non';
+  }
+
+  if(statutTel){
+    statutTel.textContent = telOk
+      ? '✅ Téléphone vérifié'
+      : '⏳ Vérification SMS indisponible : prestataire non connecté';
+
+    statutTel.className = telOk ? 'verif-ok' : 'verif-non';
+  }
+
+  const boutons = document.querySelectorAll('#cardVerification button');
+  boutons.forEach(b=>b.disabled=true);
+
+  const champs = document.querySelectorAll('#cardVerification input');
+  champs.forEach(c=>c.disabled=true);
+
   majAffichageVerification();
 }
-async function envoyerCodeEmail(){
-  var email = document.getElementById('emailProfilInput').value.trim() || localStorage.getItem('email_user') || document.getElementById('emailProfil').innerText || '';
-  if(!email || !email.includes('@')){ alert("Mets d'abord un vrai email dans Mes infos."); return; }
-  var code = genererCode6();
-  localStorage.setItem('rocy_code_email', code);
-  localStorage.setItem('rocy_code_email_pour', email);
-  alert("Code envoyé à " + email + ".\n\nPour TESTER, ton code est : " + code + "\n\nTu dois le copier et le coller ci-dessous.");
-  if(_sessionUserId){
-    await supabaseClient.from('profils').update({code_verif_email:code, email_verifie:false}).eq('id',_sessionUserId);
-  }
+
+function envoyerCodeEmail(){
+  alert("La vérification email sera disponible après intégration d'un service d'envoi sécurisé. Aucun code fictif ne sera généré.");
 }
-async function verifierCodeEmail(){
-  var saisi = document.getElementById('codeEmailInput').value.trim();
-  var attendu = localStorage.getItem('rocy_code_email');
-  if(!saisi || saisi.length!==6){ alert("Colle le code à 6 chiffres que tu as reçu par email."); return; }
-  if(saisi !== attendu){ alert("Code incorrect. Vérifie et réessaie."); return; }
-  if(_sessionUserId){
-    await supabaseClient.from('profils').update({email_verifie:true, code_verif_email:null}).eq('id',_sessionUserId);
-    if(monProfil) monProfil.email_verifie = true;
-  }
-  localStorage.setItem('rocy_email_verifie','oui');
-  localStorage.removeItem('rocy_code_email');
-  document.getElementById('statutEmail').innerHTML='<span class="verif-ok">✅ Email vérifié</span>';
-  alert("✅ Email vérifié !");
-  majAffichageVerification();
+
+function verifierCodeEmail(){
+  alert("La vérification email n'est pas encore activée. Aucun code ne peut être validé pour le moment.");
 }
-async function envoyerCodeTel(){
-  var codePays = document.getElementById('codePays').value;
-  var numeroSansCode = document.getElementById('telProfil').value.trim();
-  var complet = validerTelephoneComplet(codePays, numeroSansCode);
-  if(!complet) return;
-  var code = genererCode6();
-  localStorage.setItem('rocy_code_tel', code);
-  localStorage.setItem('rocy_code_tel_pour', complet);
-  alert("Code envoyé par SMS à " + complet + ".\n\nPour TESTER, ton code est : " + code + "\n\nTu dois le copier et le coller ci-dessous.");
-  if(_sessionUserId){
-    await supabaseClient.from('profils').update({code_verif_tel:code, tel_verifie:false}).eq('id',_sessionUserId);
-  }
+
+function envoyerCodeTel(){
+  alert("La vérification SMS sera disponible après intégration d'un prestataire SMS. Aucun code fictif ne sera généré.");
 }
-async function verifierCodeTel(){
-  var saisi = document.getElementById('codeTelInput').value.trim();
-  var attendu = localStorage.getItem('rocy_code_tel');
-  if(!saisi || saisi.length!==6){ alert("Colle le code à 6 chiffres que tu as reçu par SMS."); return; }
-  if(saisi !== attendu){ alert("Code incorrect. Vérifie et réessaie."); return; }
-  if(_sessionUserId){
-    await supabaseClient.from('profils').update({tel_verifie:true, code_verif_tel:null}).eq('id',_sessionUserId);
-    if(monProfil) monProfil.tel_verifie = true;
-  }
-  localStorage.setItem('rocy_tel_verifie','oui');
-  localStorage.removeItem('rocy_code_tel');
-  document.getElementById('statutTel').innerHTML='<span class="verif-ok">✅ Téléphone vérifié</span>';
-  alert("✅ Téléphone vérifié !");
-  majAffichageVerification();
+
+function verifierCodeTel(){
+  alert("La vérification téléphone n'est pas encore activée. Aucun code ne peut être validé pour le moment.");
 }
-function ouvrirPaiementPro(){ document.getElementById('popupPaiement').style.display='block'; }
-function fermerPaiementPro(){ document.getElementById('popupPaiement').style.display='none'; }
+
+/* =========================
+   ABONNEMENT PRO
+========================= */
+
+function ouvrirPaiementPro(){
+  alert("L'abonnement PRO à 2 000 F/mois sera disponible après intégration du prestataire de paiement. Aucun paiement ne sera simulé.");
+}
+
+function fermerPaiementPro(){
+  el('popupPaiement').style.display='none';
+}
+
 async function confirmerPaiementPro(){
-  var moyen=document.getElementById('moyenPaiement').value;
-  var numero=document.getElementById('numeroPaiement').value.trim();
-  if(!numero){ alert("Mets ton numéro pour payer."); return; }
-  var ok=confirm("Paiement 2 000 F via "+moyen+" ("+numero+") ?\n\nClique OK si tu as payé.");
-  if(!ok){ alert("Paiement annulé."); fermerPaiementPro(); return; }
-  var fin=new Date(); fin.setMonth(fin.getMonth()+1);
-  var res=await supabaseClient.from('profils').update({is_pro:true, statut:'pro', abonnement:'pro', statut_pro:'paye', fin_pro:fin.toISOString(), pro_fin:fin.toISOString()}).eq('id',_sessionUserId);
-  if(res.error){ alert("Erreur PRO : "+res.error.message); return; }
-  try{ await supabaseClient.from('paiements').insert([{vendeur_id:_sessionUserId, email_vendeur:localStorage.getItem('email_user')||'', type:'pro', montant:2000, moyen:moyen, numero:numero, statut:'paye'}]); }catch(e){}
-  localStorage.setItem('statut_user','pro');
+  alert("Paiement PRO indisponible : aucun prestataire n'est encore connecté.");
   fermerPaiementPro();
-  alert("✅ Tu es maintenant PRO pour 1 mois !");
-  chargerProfil();
 }
+
+/* =========================
+   AFFICHAGE DES INFORMATIONS
+========================= */
+
 function majInfosVue(nom,email,tel,ville){
-  document.getElementById('vueNom').innerText=nom||'-';
-  document.getElementById('vueEmail').innerText=email||'-';
-  document.getElementById('vueTel').innerText=tel||'-';
-  document.getElementById('vueVille').innerText=ville||'-';
-  var toutRempli = !!(nom && email && tel && ville);
-  var btn=document.getElementById('btnModifierInfos');
-  if(btn) btn.innerText = toutRempli ? "✏️ Modifier mes infos" : "➕ Compléter mes infos";
+  texte('vueNom',nom || '-');
+  texte('vueEmail',email || '-');
+  texte('vueTel',tel || '-');
+  texte('vueVille',ville || '-');
+
+  const toutRempli = !!(nom && email && tel && ville);
+  const bouton = el('btnModifierInfos');
+
+  if(bouton){
+    bouton.textContent = toutRempli
+      ? '✏️ Modifier mes infos'
+      : '➕ Compléter mes infos';
+  }
 }
+
+/* =========================
+   AFFICHAGE KYC
+   Données affichées en texte
+========================= */
+
 function majKycVue(p){
-  var vue=document.getElementById('kycVue');
-  var form=document.getElementById('kycForm');
-  var btnMod=document.getElementById('btnModifierKYC');
-  var statut=p.kyc_statut||'non_verifie';
-  if(statut==='non_verifie' || !p.kyc_numero){
-    vue.style.display='none'; form.style.display='block'; btnMod.style.display='none';
+  const vue = el('kycVue');
+  const form = el('kycForm');
+  const btnMod = el('btnModifierKYC');
+
+  const statut = p.kyc_statut || 'non_verifie';
+
+  if(statut === 'non_verifie' || !p.kyc_numero){
+    vue.style.display='none';
+    form.style.display='block';
+    btnMod.style.display='none';
     return;
   }
-  var label = statut==='verifie' ? "✅ KYC Vérifié" : statut==='en_attente' ? "⏳ KYC en attente de vérification" : "KYC : "+statut;
-  vue.style.display='block';
-  vue.innerHTML='<div class="kyc-ok">'+label+'</div><div class="infos-ligne"><span>Type de pièce</span><b>'+(p.kyc_type||'-')+'</b></div><div class="infos-ligne"><span>Numéro</span><b>'+(p.kyc_numero||'-')+'</b></div>';
-  form.style.display='none'; btnMod.style.display='block';
-  document.getElementById('numPiece').value=p.kyc_numero||'';
-}
-document.getElementById('photoProfilInput').addEventListener('change',async function(e){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=function(ev){document.getElementById('photoProfilImg').src=ev.target.result;};r.readAsDataURL(file);const{data:{session}}=await supabaseClient.auth.getSession();if(!session)return;const b64=await new Promise(function(res){const r2=new FileReader();r2.onload=function(ev){res(ev.target.result);};r2.readAsDataURL(file);});const{error}=await supabaseClient.from('profils').update({photo_profil:b64}).eq('id',session.user.id);if(error)alert('Erreur photo : '+error.message);else alert('Photo de profil sauvegardée ✅');});
-document.getElementById('photoPiece').addEventListener('change',function(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=function(ev){const img=document.getElementById('previewPiece');img.src=ev.target.result;img.style.display='block';};r.readAsDataURL(f);});
-function statutPro(p){ return p.statut==='pro' || p.abonnement==='pro' || p.is_pro===true || p.type_compte==='pro' || p.statut_vendeur==='pro'; }
-function majAffichageParRole(role, isPro){
-  var blocPro=document.getElementById('blocPasserPro');
-  var cardSolde=document.getElementById('cardSolde');
-  var cardListe=document.getElementById('cardListeRetraits');
-  var cardVendeur=document.getElementById('cardVendeur');
-  var cardAcheteur=document.getElementById('cardAcheteur');
-  var texteKYC=document.getElementById('texteKYC');
-  var texteVerif=document.getElementById('texteVerification');
-  var texteBlocEmail=document.getElementById('texteBlocEmail');
-  var estVendeur = (role==='vendeur' || role==='admin');
-  var estAcheteur = (role==='acheteur' || role==='admin');
-  if(estVendeur){
-    if(cardVendeur) cardVendeur.style.display='block';
-    if(cardSolde) cardSolde.style.display='block';
-    if(cardListe) cardListe.style.display='block';
-    if(blocPro) blocPro.style.display = isPro ? 'none' : 'block';
-    if(texteKYC) texteKYC.innerText='Pour retirer ton argent, tu dois vérifier ton identité.';
-    if(texteVerif) texteVerif.innerText="Même si tu as déjà mis tes infos à l'inscription, tu dois vérifier ici avec un code à 6 chiffres. C'est obligatoire pour retirer ton argent.";
-    if(texteBlocEmail) texteBlocEmail.innerText='Tu peux compléter ton vrai email dans Profil. Sans vrai email, tu ne pourras pas retirer ton argent.';
-  } else {
-    if(cardVendeur) cardVendeur.style.display='none';
-    if(cardSolde) cardSolde.style.display='none';
-    if(cardListe) cardListe.style.display='none';
-    if(blocPro) blocPro.style.display='none';
-    if(texteKYC) texteKYC.innerText='Pour sécuriser ton compte et en cas de litige, vérifie ton identité.';
-    if(texteVerif) texteVerif.innerText="Même si tu as déjà mis tes infos à l'inscription, tu dois vérifier ici avec un code à 6 chiffres. C'est pour sécuriser ton compte.";
-    if(texteBlocEmail) texteBlocEmail.innerText='Complète ton vrai email pour recevoir les infos de tes commandes.';
+
+  vue.replaceChildren();
+
+  const bloc = document.createElement('div');
+  bloc.className = 'kyc-ok';
+
+  if(statut === 'verifie'){
+    bloc.textContent = '✅ KYC vérifié';
+  }else if(statut === 'en_attente'){
+    bloc.textContent = '⏳ KYC en attente de vérification';
+  }else{
+    bloc.textContent = 'KYC : ' + statut;
   }
-  if(estAcheteur && cardAcheteur) cardAcheteur.style.display='block';
-  if(!estAcheteur && cardAcheteur) cardAcheteur.style.display='none';
-  if(role==='vendeur' && cardAcheteur) cardAcheteur.style.display='none';
+
+  const ligneType = document.createElement('div');
+  ligneType.className='infos-ligne';
+
+  const typeLabel = document.createElement('span');
+  typeLabel.textContent='Type de pièce';
+
+  const typeValeur = document.createElement('b');
+  typeValeur.textContent=p.kyc_type || '-';
+
+  ligneType.append(typeLabel,typeValeur);
+
+  const ligneNumero = document.createElement('div');
+  ligneNumero.className='infos-ligne';
+
+  const numeroLabel = document.createElement('span');
+  numeroLabel.textContent='Numéro';
+
+  const numeroValeur = document.createElement('b');
+  numeroValeur.textContent=p.kyc_numero || '-';
+
+  ligneNumero.append(numeroLabel,numeroValeur);
+
+  vue.append(bloc,ligneType,ligneNumero);
+
+  form.style.display='none';
+  btnMod.style.display='block';
+
+  el('numPiece').value=p.kyc_numero || '';
+  el('typePiece').value=p.kyc_type || 'cni';
 }
+
+/* =========================
+   PHOTO DE PROFIL
+========================= */
+
+el('photoProfilInput').addEventListener('change',async function(e){
+  const file=e.target.files[0];
+  if(!file) return;
+
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+    alert('Format accepté : JPG, PNG ou WEBP.');
+    e.target.value='';
+    return;
+  }
+
+  if(file.size > 2*1024*1024){
+    alert('La photo ne doit pas dépasser 2 Mo.');
+    e.target.value='';
+    return;
+  }
+
+  const lecteur=new FileReader();
+
+  lecteur.onload=function(ev){
+    el('photoProfilImg').src=ev.target.result;
+  };
+
+  lecteur.readAsDataURL(file);
+
+  try{
+    const {data:{session}}=await supabaseClient.auth.getSession();
+
+    if(!session){
+      alert('Connecte-toi pour sauvegarder ta photo.');
+      return;
+    }
+
+    const base64=await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=ev=>resolve(ev.target.result);
+      reader.onerror=reject;
+      reader.readAsDataURL(file);
+    });
+
+    const {error}=await supabaseClient
+      .from('profils')
+      .update({photo_profil:base64})
+      .eq('id',session.user.id);
+
+    if(error){
+      alert('Erreur photo : '+error.message);
+      return;
+    }
+
+    alert('Photo de profil sauvegardée ✅');
+
+  }catch(error){
+    console.error(error);
+    alert('Impossible de sauvegarder la photo.');
+  }
+});
+
+/* =========================
+   APERCU PHOTO KYC
+   Aucun envoi
+========================= */
+
+el('photoPiece').addEventListener('change',function(e){
+  const file=e.target.files[0];
+  if(!file) return;
+
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+    alert('Format accepté : JPG, PNG ou WEBP.');
+    e.target.value='';
+    return;
+  }
+
+  if(file.size > 5*1024*1024){
+    alert('La photo de la pièce ne doit pas dépasser 5 Mo.');
+    e.target.value='';
+    return;
+  }
+
+  const reader=new FileReader();
+
+  reader.onload=function(ev){
+    const img=el('previewPiece');
+    img.src=ev.target.result;
+    img.style.display='block';
+  };
+
+  reader.readAsDataURL(file);
+});
+
+/* =========================
+   STATUT PRO
+========================= */
+
+function statutPro(p){
+  return p.statut==='pro' ||
+    p.abonnement==='pro' ||
+    p.is_pro===true ||
+    p.type_compte==='pro' ||
+    p.statut_vendeur==='pro';
+}
+
+/* =========================
+   AFFICHAGE SELON LE ROLE
+========================= */
+
+function majAffichageParRole(role,isPro){
+  const blocPro=el('blocPasserPro');
+  const cardSolde=el('cardSolde');
+  const cardListe=el('cardListeRetraits');
+  const cardVendeur=el('cardVendeur');
+  const cardAcheteur=el('cardAcheteur');
+
+  const estVendeur=(role==='vendeur'||role==='admin');
+  const estAcheteur=(role==='acheteur'||role==='admin');
+
+  if(estVendeur){
+    cardVendeur.style.display='block';
+    cardSolde.style.display='block';
+    cardListe.style.display='block';
+    blocPro.style.display=isPro?'none':'block';
+
+    texte('texteKYC','Pour retirer ton argent, tu dois vérifier ton identité.');
+    texte('texteVerification',"Les vérifications email et téléphone seront disponibles après connexion des prestataires.");
+    texte('texteBlocEmail','Complète ton vrai email dans Profil.');
+  }else{
+    cardVendeur.style.display='none';
+    cardSolde.style.display='none';
+    cardListe.style.display='none';
+    blocPro.style.display='none';
+
+    texte('texteKYC','Pour sécuriser ton compte et en cas de litige, la vérification de ton identité sera disponible ultérieurement.');
+    texte('texteVerification',"La vérification email et téléphone sera disponible après connexion des prestataires.");
+    texte('texteBlocEmail','Complète ton vrai email pour recevoir les informations de tes commandes.');
+  }
+
+  cardAcheteur.style.display=estAcheteur?'block':'none';
+
+  if(role==='vendeur'){
+    cardAcheteur.style.display='none';
+  }
+}
+
+/* =========================
+   CHARGEMENT DU PROFIL
+========================= */
+
 async function chargerProfil(){
   afficherSolde(0);
-  afficherBlocEmail();
-  const{data:{session}}=await supabaseClient.auth.getSession();if(!session){alert("Connecte-toi d'abord");localStorage.setItem('retour_apres_connexion','profil.html');window.location.href='connexion.html';return;}
-  _sessionUserId=session.user.id;
-  const{data,error}=await supabaseClient.from('profils').select('*').eq('id',session.user.id).single();if(error){alert('Erreur profil: '+error.message);return;}
-  monProfil=data;if(data.photo_profil)document.getElementById('photoProfilImg').src=data.photo_profil;
-  document.getElementById('emailProfil').innerText=data.email||session.user.email||'';
-  localStorage.setItem('email_user',data.email||session.user.email||'');
-  document.getElementById('emailProfilInput').value=aVraiEmailProfil()?(data.email||''):'';document.getElementById('badgeRole').innerText=data.role||'acheteur';document.getElementById('badgeKYC').innerText='KYC : '+(data.kyc_statut||'non_verifie');
-  var sep = separerTelephoneComplet(data.telephone||'');
-  document.getElementById('codePays').value=sep.code;
-  document.getElementById('telProfil').value=sep.numero;
-  document.getElementById('nomProfil').value=data.nom||data.nom_complet||'';document.getElementById('villeProfil').value=data.ville||'';
-  majInfoLongueur();
-  majInfosVue(data.nom||data.nom_complet, data.email, data.telephone, data.ville);
-  majStatutsVerif(data);
-  majKycVue(data);
-  var isPro=statutPro(data);
-  var badge=document.getElementById('badgeStatut');
-  var finEl=document.getElementById('finPro');
-  var finProDate = data.fin_pro||data.pro_fin||data.date_fin_pro||null;
-  if(isPro && finProDate && new Date(finProDate).getTime() < Date.now()){ isPro=false; }
-  var role=data.role||'acheteur';
-  var estVendeur = (role==='vendeur' || role==='admin');
-  if(isPro && estVendeur){
-    badge.style.display='inline-block';
-    badge.innerText='⭐ PRO';
-    var joursRestants = finProDate ? Math.ceil((new Date(finProDate)-new Date())/(1000*60*60*24)) : 0;
-    finEl.innerText = finProDate ? ('Fin : '+new Date(finProDate).toLocaleDateString('fr-FR')+' - Reste '+joursRestants+' jour(s)') : 'PRO actif';
-  } else {
-    badge.style.display='none';
-    finEl.innerText='';
+
+  try{
+    const {data:{session}}=await supabaseClient.auth.getSession();
+
+    if(!session){
+      alert("Connecte-toi d'abord.");
+      localStorage.setItem('retour_apres_connexion','profil.html');
+      window.location.href='connexion.html';
+      return;
+    }
+
+    _sessionUserId=session.user.id;
+
+    const {data,error}=await supabaseClient
+      .from('profils')
+      .select('*')
+      .eq('id',session.user.id)
+      .single();
+
+    if(error){
+      console.error('Erreur profil:',error);
+      alert('Erreur profil : '+error.message);
+      return;
+    }
+
+    if(!data){
+      alert('Profil introuvable.');
+      return;
+    }
+
+    monProfil=data;
+
+    if(data.photo_profil){
+      el('photoProfilImg').src=data.photo_profil;
+    }
+
+    const email=data.email || session.user.email || '';
+
+    texte('emailProfil',email);
+
+    localStorage.setItem('email_user',email);
+
+    el('emailProfilInput').value=
+      email && !email.toLowerCase().endsWith('@rocyinter.bj')
+        ? email
+        : '';
+
+    texte('badgeRole',data.role || 'acheteur');
+    texte('badgeKYC','KYC : '+(data.kyc_statut || 'non_verifie'));
+
+    const sep=separerTelephoneComplet(data.telephone || '');
+
+    el('codePays').value=sep.code;
+    el('telProfil').value=sep.numero;
+
+    el('nomProfil').value=data.nom || data.nom_complet || '';
+    el('villeProfil').value=data.ville || '';
+
+    majInfoLongueur();
+
+    majInfosVue(
+      data.nom || data.nom_complet,
+      email,
+      data.telephone,
+      data.ville
+    );
+
+    majStatutsVerif(data);
+    majKycVue(data);
+
+    let isPro=statutPro(data);
+
+    const badge=el('badgeStatut');
+    const finEl=el('finPro');
+
+    const finProDate=data.fin_pro || data.pro_fin || data.date_fin_pro || null;
+
+    if(isPro && finProDate && new Date(finProDate).getTime() < Date.now()){
+      isPro=false;
+    }
+
+    const role=data.role || 'acheteur';
+    const estVendeur=(role==='vendeur'||role==='admin');
+
+    if(isPro && estVendeur){
+      badge.style.display='inline-block';
+      badge.textContent='⭐ PRO';
+
+      const joursRestants=finProDate
+        ? Math.ceil((new Date(finProDate)-new Date())/(1000*60*60*24))
+        : 0;
+
+      finEl.textContent=finProDate
+        ? 'Fin : '+new Date(finProDate).toLocaleDateString('fr-FR')+' - Reste '+joursRestants+' jour(s)'
+        : 'PRO actif';
+    }else{
+      badge.style.display='none';
+      finEl.textContent='';
+    }
+
+    majAffichageParRole(role,isPro);
+
+    afficherSolde(data.solde || 0);
+    afficherBlocEmail();
+
+    if(estVendeur){
+      await Promise.all([
+        chargerVendeur(session.user.id,email,isPro),
+        chargerRetraits(session.user.id)
+      ]);
+    }
+
+    if(role==='acheteur'||role==='admin'){
+      await chargerAchats(session.user.id,email);
+    }
+
+    if(typeof window.traduireTouteLaPage==='function'){
+      window.traduireTouteLaPage();
+    }
+
+  }catch(error){
+    console.error('Erreur chargement profil:',error);
+    alert('Une erreur est survenue pendant le chargement du profil.');
   }
-  majAffichageParRole(role, isPro);
-  afficherSolde(data.solde||0);
-  afficherBlocEmail();
-  if(estVendeur){ chargerVendeur(session.user.id, data.email, isPro); chargerRetraits(session.user.id); }
-  if(role==='acheteur' || role==='admin'){ chargerAchats(session.user.id, data.email); }
-  if(typeof window.traduireTouteLaPage==="function") window.traduireTouteLaPage();
 }
-async function chargerVendeur(userId, email, isPro){
-  var gains=0, produits=[];
-  try{ var r=await supabaseClient.from('produits').select('*').eq('vendeur_id',userId).order('created_at',{ascending:false}); if(r.data) produits=r.data; }catch(e){}
-  if(!produits.length){ try{ var r2=await supabaseClient.from('produits').select('*').eq('email_vendeur',email); if(r2.data) produits=r2.data; }catch(e){} }
-  try{ var rc=await supabaseClient.from('commandes').select('*').eq('vendeur_id',userId); if(rc.data) rc.data.forEach(function(c){ if(c.statut==='paye' || c.statut==='recu' || c.statut==='termine'){ if(window.RocyCalculCommande){ var calc=window.RocyCalculCommande(Number(c.total||c.prix||0)); gains+=calc.net; } else gains+=Number(c.total||0); } }); }catch(e){}
-  document.getElementById('gainsVendeur').innerText=window.fmtMontant?window.fmtMontant(gains):gains+' F';
-  document.getElementById('nbProduitsVendeur').innerText=produits.length;
-  document.getElementById('limiteProduits').innerText=isPro?' - Illimité PRO':' - Limite GRATUIT : 5 max';
-  document.getElementById('listeProduitsVendeur').innerHTML=produits.length?produits.map(function(p){ return '<div class="prod-item"><img src="'+(p.photo||'')+'" onerror="this.src=\'https://via.placeholder.com/52\'"><div style="flex:1"><b>'+(p.nom||'Produit')+'</b><br><span>'+(window.fmtMontant?window.fmtMontant(p.prix||0):p.prix)+' - '+(p.ville||'')+'</span></div><a href="article.html?id='+p.id+'">Voir</a></div>'; }).join(''):'<p>Aucun produit pour le moment.</p>';
+
+/* =========================
+   CHARGEMENT PRODUITS VENDEUR
+========================= */
+
+async function chargerVendeur(userId,email,isPro){
+  let gains=0;
+  let produits=[];
+
+  try{
+    const r=await supabaseClient
+      .from('produits')
+      .select('*')
+      .eq('vendeur_id',userId)
+      .order('created_at',{ascending:false});
+
+    if(r.error) throw r.error;
+    if(r.data) produits=r.data;
+
+  }catch(error){
+    console.error('Erreur produits par vendeur_id:',error);
+  }
+
+  if(!produits.length && email){
+    try{
+      const r2=await supabaseClient
+        .from('produits')
+        .select('*')
+        .eq('email_vendeur',email);
+
+      if(r2.error) throw r2.error;
+      if(r2.data) produits=r2.data;
+
+    }catch(error){
+      console.error('Erreur produits par email:',error);
+    }
+  }
+
+  try{
+    const rc=await supabaseClient
+      .from('commandes')
+      .select('*')
+      .eq('vendeur_id',userId);
+
+    if(rc.error) throw rc.error;
+
+    if(rc.data){
+      rc.data.forEach(function(c){
+        if(['paye','recu','termine'].includes(c.statut)){
+          if(window.RocyCalculCommande){
+            const calc=window.RocyCalculCommande(Number(c.total||c.prix||0));
+            gains+=Number(calc.net)||0;
+          }else{
+            gains+=Number(c.total||0);
+          }
+        }
+      });
+    }
+
+  }catch(error){
+    console.error('Erreur calcul gains:',error);
+  }
+
+  texte('gainsVendeur',
+    window.fmtMontant
+      ? window.fmtMontant(gains)
+      : gains.toLocaleString('fr-FR')+' F'
+  );
+
+  texte('nbProduitsVendeur',produits.length);
+
+  texte('limiteProduits',
+    isPro
+      ? ' - Illimité PRO'
+      : ' - Limite GRATUIT : 5 max'
+  );
+
+  const liste=el('listeProduitsVendeur');
+  liste.replaceChildren();
+
+  if(!produits.length){
+    const p=document.createElement('p');
+    p.textContent='Aucun produit pour le moment.';
+    liste.appendChild(p);
+    return;
+  }
+
+  produits.forEach(function(produit){
+    const item=document.createElement('div');
+    item.className='prod-item';
+
+    const img=document.createElement('img');
+    img.src=produit.photo || 'https://via.placeholder.com/52';
+    img.alt='Photo du produit';
+    img.onerror=function(){
+      img.src='https://via.placeholder.com/52';
+    };
+
+    const contenu=document.createElement('div');
+    contenu.style.flex='1';
+
+    const nom=document.createElement('b');
+    nom.textContent=produit.nom || 'Produit';
+
+    const detail=document.createElement('span');
+    const prix=window.fmtMontant
+      ? window.fmtMontant(produit.prix || 0)
+      : (Number(produit.prix)||0).toLocaleString('fr-FR')+' F';
+
+    detail.textContent=prix+' - '+(produit.ville || '');
+
+    contenu.append(nom,document.createElement('br'),detail);
+
+    const lien=document.createElement('a');
+    lien.textContent='Voir';
+
+    if(produit.id !== undefined && produit.id !== null){
+      lien.href='article.html?id='+encodeURIComponent(String(produit.id));
+    }else{
+      lien.href='#';
+      lien.addEventListener('click',e=>e.preventDefault());
+    }
+
+    item.append(img,contenu,lien);
+    liste.appendChild(item);
+  });
 }
-async function chargerAchats(userId, email){
-  var box=document.getElementById('listeAchats');
-  var cmds=[];
-  try{ var r=await supabaseClient.from('commandes').select('*').eq('email_acheteur',email).order('created_at',{ascending:false}); if(r.data) cmds=r.data; }catch(e){}
-  if(!cmds.length){ try{ var r2=await supabaseClient.from('commandes').select('*').eq('acheteur_id',userId); if(r2.data) cmds=r2.data; }catch(e){} }
-  if(!cmds.length){ box.innerHTML='<p>Aucun achat pour le moment.</p>'; return; }
-  box.innerHTML=cmds.map(function(c){
-    var st=c.statut||'en_cours'; var label=st==='recu'?'✅ Reçu':st==='litige'?'⚠️ Litige':st==='paye'?'💰 Payé - En cours':'⏳ En cours';
-    var montant=window.fmtMontant?window.fmtMontant(c.total||c.prix||0):(c.total||0)+' F';
-    return '<div class="cmd-item"><b>'+(c.nom||c.produit_nom||'Produit')+'</b><br>'+montant+' - '+label+'<br><a href="acheteur.html">Voir dans mon Tableau Acheteur →</a></div>';
-  }).join('');
+
+/* =========================
+   HISTORIQUE ACHATS
+========================= */
+
+async function chargerAchats(userId,email){
+  const box=el('listeAchats');
+  box.textContent='Chargement...';
+
+  let commandes=[];
+
+  try{
+    if(email){
+      const r=await supabaseClient
+        .from('commandes')
+        .select('*')
+        .eq('email_acheteur',email)
+        .order('created_at',{ascending:false});
+
+      if(r.error) throw r.error;
+      if(r.data) commandes=r.data;
+    }
+  }catch(error){
+    console.error('Erreur achats par email:',error);
+  }
+
+  if(!commandes.length){
+    try{
+      const r2=await supabaseClient
+        .from('commandes')
+        .select('*')
+        .eq('acheteur_id',userId);
+
+      if(r2.error) throw r2.error;
+      if(r2.data) commandes=r2.data;
+    }catch(error){
+      console.error('Erreur achats par acheteur_id:',error);
+    }
+  }
+
+  box.replaceChildren();
+
+  if(!commandes.length){
+    const p=document.createElement('p');
+    p.textContent='Aucun achat pour le moment.';
+    box.appendChild(p);
+    return;
+  }
+
+  commandes.forEach(function(c){
+    const item=document.createElement('div');
+    item.className='cmd-item';
+
+    const nom=document.createElement('b');
+    nom.textContent=c.nom || c.produit_nom || 'Produit';
+
+    const statut=c.statut || 'en_cours';
+
+    const labels={
+      recu:'✅ Reçu',
+      litige:'⚠️ Litige',
+      paye:'💰 Payé - En cours'
+    };
+
+    const label=labels[statut] || '⏳ En cours';
+
+    const montant=window.fmtMontant
+      ? window.fmtMontant(c.total || c.prix || 0)
+      : (Number(c.total || c.prix)||0).toLocaleString('fr-FR')+' F';
+
+    const detail=document.createElement('div');
+    detail.textContent=montant+' - '+label;
+
+    const lien=document.createElement('a');
+    lien.href='acheteur.html';
+    lien.textContent='Voir dans mon Tableau Acheteur →';
+
+    item.append(nom,document.createElement('br'),detail,document.createElement('br'),lien);
+    box.appendChild(item);
+  });
 }
-async function chargerRetraits(userId){const{data}=await supabaseClient.from('retraits').select('*').eq('user_id',userId).order('created_at',{ascending:false});if(!data||!data.length){document.getElementById('listeRetraits').innerHTML='Aucune demande pour l\'instant.';return;}document.getElementById('listeRetraits').innerHTML=data.map(function(r){var m=window.fmtMontant?window.fmtMontant(r.montant):r.montant+' F';return '<div class="retrait-item"><b>'+m+'</b> - '+r.moyen+' - '+r.compte+' - <b>'+r.statut+'</b></div>';}).join('');}
-document.getElementById('btnModifierInfos').addEventListener('click', function(){ document.getElementById('infosVue').style.display='none'; document.getElementById('infosForm').style.display='block'; });
-document.getElementById('btnAnnulerInfos').addEventListener('click', function(){ document.getElementById('infosForm').style.display='none'; document.getElementById('infosVue').style.display='block'; });
-document.getElementById('btnModifierKYC').addEventListener('click', function(){ document.getElementById('kycVue').style.display='none'; document.getElementById('kycForm').style.display='block'; document.getElementById('btnModifierKYC').style.display='none'; });
-document.getElementById('btnSauverProfil').addEventListener('click',async function(){
-  var email=document.getElementById('emailProfilInput').value.trim().toLowerCase();
-  if(email&&(!email.includes('@')||email.endsWith('@rocyinter.bj'))){alert("Mets un vrai email, ex: tonnom@gmail.com");return;}
-  var codePays=document.getElementById('codePays').value;
-  var numeroSansCode=document.getElementById('telProfil').value.trim();
-  var telephoneComplet = validerTelephoneComplet(codePays, numeroSansCode);
-  if(!telephoneComplet) return;
-  const{data:{session}}=await supabaseClient.auth.getSession();if(!session){alert("Connecte-toi d'abord");window.location.href='connexion.html';return;}
-  var upd={nom:document.getElementById('nomProfil').value.trim(),telephone:telephoneComplet,ville:document.getElementById('villeProfil').value.trim()};
-  if(email){upd.email=email;upd.email_technique=false;}
-  const{error}=await supabaseClient.from('profils').update(upd).eq('id',session.user.id);if(error)alert(error.message);else{
-    if(email){localStorage.setItem('email_user',email);document.getElementById('emailProfil').innerText=email;}
-    localStorage.setItem('rocy_infos_sauvegardees','oui');
-    alert("Infos enregistrées ✅ Maintenant vérifie ton email et ton téléphone avec le code à 6 chiffres.");
-    afficherBlocEmail();chargerProfil();majAffichageVerification();}});
-document.getElementById('btnEnvoyerKYC').addEventListener('click',async function(){const type=document.getElementById('typePiece').value;const num=document.getElementById('numPiece').value.trim();if(!num){alert('Mets le numéro de ta pièce');return;}const{data:{session}}=await supabaseClient.auth.getSession();if(!session){alert("Connecte-toi d'abord");return;}const{error}=await supabaseClient.from('profils').update({kyc_type:type,kyc_numero:num,kyc_statut:'en_attente'}).eq('id',session.user.id);if(error)alert(error.message);else{document.getElementById('msgKYC').innerText="KYC envoyé, en attente de vérification par Admin ✅";document.getElementById('badgeKYC').innerText='KYC : en_attente';chargerProfil();}});
-document.getElementById('btnRetrait').addEventListener('click',async function(){
-  var emailOk = monProfil && monProfil.email_verifie===true;
-  var telOk = monProfil && monProfil.tel_verifie===true;
-  if(!emailOk || !telOk){ alert("Tu dois d'abord vérifier ton email ET ton téléphone avec le code à 6 chiffres dans Profil."); return; }
-  const montant=Number(document.getElementById('montantRetrait').value);const moyen=document.getElementById('moyenRetrait').value;const compte=document.getElementById('compteRetrait').value.trim();
-  if(!montant||montant<1000000){alert("Minimum retrait : 1000000 F");return;}if(!compte){alert("Mets ton numéro / compte pour recevoir");return;}
-  const{data:{session}}=await supabaseClient.auth.getSession();if(!session){alert("Connecte-toi d'abord");return;}
-  if(monProfil&&monProfil.kyc_statut!=='verifie'){alert("Tu dois être vérifié KYC pour retirer. Envoie d'abord ton KYC.");return;}
-  const{error}=await supabaseClient.from('retraits').insert([{user_id:session.user.id,montant:montant,moyen:moyen,compte:compte,statut:'en_attente'}]);if(error)alert(error.message);else{document.getElementById('msgRetrait').innerText="Demande envoyée, Admin va valider ✅";chargerRetraits(session.user.id);}
+
+/* =========================
+   HISTORIQUE RETRAITS
+========================= */
+
+async function chargerRetraits(userId){
+  const box=el('listeRetraits');
+  box.textContent='Chargement...';
+
+  try{
+    const {data,error}=await supabaseClient
+      .from('retraits')
+      .select('*')
+      .eq('user_id',userId)
+      .order('created_at',{ascending:false});
+
+    if(error) throw error;
+
+    box.replaceChildren();
+
+    if(!data || !data.length){
+      box.textContent="Aucune demande pour l'instant.";
+      return;
+    }
+
+    data.forEach(function(retrait){
+      const item=document.createElement('div');
+      item.className='retrait-item';
+
+      const montant=window.fmtMontant
+        ? window.fmtMontant(retrait.montant)
+        : (Number(retrait.montant)||0).toLocaleString('fr-FR')+' F';
+
+      const montantEl=document.createElement('b');
+      montantEl.textContent=montant;
+
+      const statut=document.createElement('b');
+      statut.textContent=retrait.statut || 'Inconnu';
+
+      const detail=document.createElement('span');
+      detail.textContent=' - '+(retrait.moyen || '')+' - '+(retrait.compte || '')+' - ';
+
+      item.append(montantEl,detail,statut);
+      box.appendChild(item);
+    });
+
+  }catch(error){
+    console.error('Erreur chargement retraits:',error);
+    box.textContent='Impossible de charger les demandes de retrait.';
+  }
+}
+
+/* =========================
+   EVENEMENTS INTERFACE
+========================= */
+
+el('codePays').addEventListener('change',majInfoLongueur);
+
+el('btnModifierInfos').addEventListener('click',function(){
+  el('infosVue').style.display='none';
+  el('infosForm').style.display='block';
 });
-window.ouvrirPaiementPro=ouvrirPaiementPro; window.fermerPaiementPro=fermerPaiementPro; window.confirmerPaiementPro=confirmerPaiementPro;
-window.envoyerCodeEmail=envoyerCodeEmail; window.verifierCodeEmail=verifierCodeEmail; window.envoyerCodeTel=envoyerCodeTel; window.verifierCodeTel=verifierCodeTel;
+
+el('btnAnnulerInfos').addEventListener('click',function(){
+  el('infosForm').style.display='none';
+  el('infosVue').style.display='block';
+});
+
+el('btnModifierKYC').addEventListener('click',function(){
+  el('kycVue').style.display='none';
+  el('kycForm').style.display='block';
+  el('btnModifierKYC').style.display='none';
+});
+
+/* =========================
+   SAUVEGARDE DES INFORMATIONS
+========================= */
+
+el('btnSauverProfil').addEventListener('click',async function(){
+  const bouton=el('btnSauverProfil');
+
+  const email=el('emailProfilInput').value.trim().toLowerCase();
+
+  if(email && (!email.includes('@') || email.endsWith('@rocyinter.bj'))){
+    alert('Mets un vrai email, ex: tonnom@gmail.com');
+    return;
+  }
+
+  const codePays=el('codePays').value;
+  const numeroSansCode=el('telProfil').value.trim();
+
+  const telephoneComplet=validerTelephoneComplet(codePays,numeroSansCode);
+
+  if(!telephoneComplet) return;
+
+  const nom=el('nomProfil').value.trim();
+  const ville=el('villeProfil').value.trim();
+
+  if(!nom){
+    alert('Mets ton nom complet.');
+    return;
+  }
+
+  if(!ville){
+    alert('Mets ta ville et ton pays.');
+    return;
+  }
+
+  bouton.disabled=true;
+  bouton.textContent='Enregistrement...';
+
+  try{
+    const {data:{session}}=await supabaseClient.auth.getSession();
+
+    if(!session){
+      alert("Connecte-toi d'abord.");
+      window.location.href='connexion.html';
+      return;
+    }
+
+    const update={
+      nom:nom,
+      telephone:telephoneComplet,
+      ville:ville
+    };
+
+    if(email){
+      update.email=email;
+      update.email_technique=false;
+    }
+
+    const {error}=await supabaseClient
+      .from('profils')
+      .update(update)
+      .eq('id',session.user.id);
+
+    if(error){
+      alert('Erreur : '+error.message);
+      return;
+    }
+
+    if(email){
+      localStorage.setItem('email_user',email);
+    }
+
+    alert("Informations enregistrées ✅ La vérification email et SMS sera disponible après connexion des prestataires.");
+
+    el('infosForm').style.display='none';
+    el('infosVue').style.display='block';
+
+    await chargerProfil();
+
+  }catch(error){
+    console.error(error);
+    alert("Une erreur est survenue pendant l'enregistrement.");
+  }finally{
+    bouton.disabled=false;
+    bouton.textContent='Sauvegarder mes infos';
+  }
+});
+
+/* =========================
+   KYC : EN ATTENTE DU SERVICE
+   Aucune écriture dans Supabase
+========================= */
+
+el('btnEnvoyerKYC').addEventListener('click',function(){
+  const numero=el('numPiece').value.trim();
+
+  if(!numero){
+    alert('Mets le numéro de ta pièce.');
+    return;
+  }
+
+  texte('msgKYC',"La transmission sécurisée des pièces d'identité n'est pas encore disponible. Ton document n'a pas été envoyé.");
+
+  alert("Le service KYC n'est pas encore connecté. Aucune donnée de pièce d'identité n'a été enregistrée.");
+});
+
+/* =========================
+   RETRAITS : EN ATTENTE
+   Aucune insertion dans Supabase
+========================= */
+
+el('btnRetrait').addEventListener('click',function(){
+  texte('msgRetrait',"Les retraits ne sont pas encore disponibles. Aucune demande n'a été enregistrée.");
+
+  alert("Retraits temporairement indisponibles. Le système de vérification du solde et de paiement doit d'abord être sécurisé.");
+});
+
+/* =========================
+   EXPORT DES FONCTIONS UTILISEES
+   PAR LES BOUTONS HTML
+========================= */
+
+window.ouvrirPaiementPro=ouvrirPaiementPro;
+window.fermerPaiementPro=fermerPaiementPro;
+window.confirmerPaiementPro=confirmerPaiementPro;
+
+window.envoyerCodeEmail=envoyerCodeEmail;
+window.verifierCodeEmail=verifierCodeEmail;
+window.envoyerCodeTel=envoyerCodeTel;
+window.verifierCodeTel=verifierCodeTel;
+
+/* =========================
+   DEMARRAGE
+========================= */
+
 chargerProfil();
+
 </script>
 </body>
 </html>
+```
