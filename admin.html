@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -25,6 +26,7 @@ tr:hover{background:#fff7e6}
 .btnVert{background:#27ae60;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer}
 .btnNoir{background:#111;color:#fff;border:none;padding:10px 15px;border-radius:8px;cursor:pointer;width:100%;margin-top:10px}
 .btnOrange{background:#ff6b00;color:#fff;border:none;padding:10px 15px;border-radius:8px;cursor:pointer;width:100%;margin-top:10px;font-weight:bold}
+.btnRouge{background:#e74c3c;color:#fff;border:none;padding:7px 10px;border-radius:6px;cursor:pointer}
 input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
 .badge{padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold;color:#fff}
 .badge-vendeur{background:#ff6b00}
@@ -32,17 +34,72 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
 .badge-admin{background:#111}
 #modalProfil{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:99;padding:15px;overflow:auto}
 #modalProfil .contenu{background:#fff;max-width:480px;margin:20px auto;padding:18px;border-radius:12px}
-.ligneProfil{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
-.ligneProfil b{color:#111}
-.ligneProfil span{text-align:right}
+.ligneProfil{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
+.ligneProfil b{color:#111;flex-shrink:0}
+.ligneProfil span{text-align:right;overflow-wrap:anywhere}
 .btnBilan{background:#eee;border:none;padding:8px 12px;border-radius:20px;cursor:pointer;font-weight:bold}
 .btnBilan.actif{background:#111;color:#fff}
 .ligneBilan{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13px}
 .alerte{border:1px solid #eee;padding:10px;border-radius:10px;margin-top:8px;font-size:13px;line-height:1.6}
+.permission-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.permission-item{display:flex;align-items:center;gap:7px;font-size:12px;background:#f7f7f7;padding:8px;border-radius:7px}
+.permission-item input{width:auto;margin:0}
+.collab-item{border:1px solid #eee;padding:12px;border-radius:10px;margin:8px 0}
+.collab-item small{color:#666;overflow-wrap:anywhere}
+.etat{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
+.etat-actif{background:#e8f5e9;color:#188038}
+.etat-inactif{background:#fce4ec;color:#b42318}
+.note{font-size:12px;color:#666;line-height:1.5}
+.hidden{display:none!important}
+@media(max-width:420px){.permission-grid{grid-template-columns:1fr}.ligneProfil{font-size:12px}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="adminApp" style="display:none">
+
+<div class="box">
+  <b>Administration ROCYINTER</b>
+  <p class="note" id="adminConnecte">Vérification de la session...</p>
+</div>
+
+<!-- GESTION DES COLLABORATEURS -->
+<div class="box">
+  <h3>👥 Gestion des collaborateurs</h3>
+  <p class="note">Ajoute des comptes déjà inscrits sur ROCYINTER. Les collaborateurs n'obtiennent que les permissions de leur rôle. Les administrateurs secondaires reçoivent uniquement les autorisations que tu sélectionnes.</p>
+
+  <h4>1. Rechercher un compte</h4>
+  <input id="rechercheCollaborateur" placeholder="Nom ou adresse email (3 caractères minimum)">
+  <button class="btnNoir" onclick="rechercherComptesCollaborateurs()">Rechercher un compte</button>
+  <div id="resultatsCollaborateurs"></div>
+
+  <div id="formCollaborateur" class="hidden">
+    <hr style="border:0;border-top:1px solid #eee;margin:15px 0">
+    <h4>2. Définir les accès</h4>
+    <p id="compteSelectionne" class="note"></p>
+    <label for="roleCollaborateur">Rôle du collaborateur</label>
+    <select id="roleCollaborateur" onchange="afficherPermissionsPersonnalisees()">
+      <option value="admin_secondaire">Administrateur secondaire</option>
+      <option value="gestionnaire_produits">Gestionnaire des produits</option>
+      <option value="gestionnaire_commandes">Gestionnaire des commandes</option>
+      <option value="gestionnaire_financier">Gestionnaire financier</option>
+      <option value="service_client">Service client</option>
+    </select>
+
+    <div id="blocPermissions" class="hidden">
+      <p class="note"><b>Permissions personnalisées</b> — coche uniquement les actions autorisées.</p>
+      <div id="listePermissions" class="permission-grid"></div>
+    </div>
+    <button class="btnOrange" onclick="enregistrerCollaborateur()">Enregistrer le collaborateur</button>
+    <button class="btnNoir" style="background:#777" onclick="annulerSelectionCollaborateur()">Annuler</button>
+  </div>
+
+  <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <h4 style="margin:0">Collaborateurs enregistrés</h4>
+    <button class="btnVert" onclick="chargerCollaborateurs()">Actualiser</button>
+  </div>
+  <div id="listeCollaborateurs"><p class="note">Chargement...</p></div>
+</div>
 
 <div class="grid">
   <div class="carte"><b id="nbTotal">0</b><span data-original="Total inscrits">Total inscrits</span></div>
@@ -60,143 +117,1114 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
 <div class="box">
   <h3 data-original="🚨 Alertes à traiter">🚨 Alertes à traiter</h3>
   <p style="font-size:12px;color:#666" data-original="Numéro détecté dans le chat, problème signalé par l'acheteur, litige, commande bloquée depuis plus de 48h.">Numéro détecté dans le chat, problème signalé par l'acheteur, litige, commande bloquée depuis plus de 48h.</p>
-  <div id="listeAlertes"><p style="font-size:13px;color:#666" data-original="Chargement des alertes...">Chargement des alertes...</p></div>
-  <button onclick="chargerAlertes()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer" data-original="🔄 Actualiser les alertes">🔄 Actualiser les alertes</button>
+  <div id="listeAlertes"><p style="font-size:13px;color:#666">Chargement des alertes...</p></div>
+  <button onclick="chargerAlertes()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer">🔄 Actualiser les alertes</button>
 </div>
 
 <div class="box">
   <h3 data-original="📊 Mon Bilan - Mes revenus">📊 Mon Bilan - Mes revenus</h3>
   <div style="display:flex;gap:8px;margin-bottom:10px">
-    <button class="btnBilan actif" id="btnSemaine" onclick="afficherBilan('semaine')" data-original="📅 Semaine">📅 Semaine</button>
-    <button class="btnBilan" id="btnMois" onclick="afficherBilan('mois')" data-original="📅 Mois">📅 Mois</button>
-    <button class="btnBilan" id="btnAnnee" onclick="afficherBilan('annee')" data-original="📅 Année">📅 Année</button>
+    <button class="btnBilan actif" id="btnSemaine" onclick="afficherBilan('semaine')">📅 Semaine</button>
+    <button class="btnBilan" id="btnMois" onclick="afficherBilan('mois')">📅 Mois</button>
+    <button class="btnBilan" id="btnAnnee" onclick="afficherBilan('annee')">📅 Année</button>
   </div>
   <div style="display:flex;gap:10px;text-align:center">
-    <div style="flex:1;background:#fff7e6;padding:10px;border-radius:10px"><b id="bilanCommission" style="font-size:18px">0</b><br><span style="font-size:11px;color:#666" id="bilanCommissionTxt" data-original="Commission cette semaine">Commission cette semaine</span></div>
-    <div style="flex:1;background:#e8f5e9;padding:10px;border-radius:10px"><b id="bilanVentes" style="font-size:18px">0</b><br><span style="font-size:11px;color:#666" id="bilanVentesTxt" data-original="Ventes cette semaine">Ventes cette semaine</span></div>
-    <div style="flex:1;background:#e3f2fd;padding:10px;border-radius:10px"><b id="bilanNb" style="font-size:18px">0</b><br><span style="font-size:11px;color:#666" data-original="Commandes">Commandes</span></div>
+    <div style="flex:1;background:#fff7e6;padding:10px;border-radius:10px"><b id="bilanCommission" style="font-size:18px">0</b><br><span style="font-size:11px;color:#666" id="bilanCommissionTxt">Commission cette semaine</span></div>
+    <div style="flex:1;background:#e8f5e9;padding:10px;border-radius:10px"><b id="bilanVentes" style="font-size:18px">0</b><br><span style="font-size:11px;color:#666" id="bilanVentesTxt">Ventes cette semaine</span></div>
+    <div style="flex:1;background:#e3f2fd;padding:10px;border-radius:10px"><b id="bilanNb" style="font-size:18px">0</b><br><span style="font-size:11px;color:#666">Commandes</span></div>
   </div>
   <div id="listeBilan" style="margin-top:10px"></div>
   <canvas id="graphBilan" width="340" height="180" style="width:100%;background:#fff;border:1px solid #eee;border-radius:10px;margin-top:10px"></canvas>
 </div>
 
 <div class="box">
-  <h3 data-original="💸 Demandes de Retrait - FedaPay Mondial">💸 Demandes de Retrait - FedaPay Mondial</h3>
-  <div id="listeRetraits" data-original="Chargement...">Chargement...</div>
-  <button onclick="chargerRetraits()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer" data-original="🔄 Actualiser">🔄 Actualiser</button>
+  <h3>💸 Demandes de Retrait - FedaPay Mondial</h3>
+  <div id="listeRetraits">Chargement...</div>
+  <button onclick="chargerRetraits()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer">🔄 Actualiser</button>
 </div>
 
 <div class="box">
-  <h3 data-original="⭐ PRO qui n'ont pas payé">⭐ PRO qui n'ont pas payé</h3>
-  <p style="font-size:12px;color:#666" data-original="Ces vendeurs sont en PRO mais n'ont pas payé. Tu peux leur remettre PRO, ou les repasser GRATUIT.">Ces vendeurs sont en PRO mais n'ont pas payé. Tu peux leur remettre PRO, ou les repasser GRATUIT.</p>
-  <div id="listeProImpaye"><p style="font-size:13px;color:#666" data-original="Chargement...">Chargement...</p></div>
+  <h3>⭐ PRO qui n'ont pas payé</h3>
+  <p style="font-size:12px;color:#666">Ces vendeurs sont en PRO mais n'ont pas payé. Tu peux leur remettre PRO, ou les repasser GRATUIT.</p>
+  <div id="listeProImpaye"><p style="font-size:13px;color:#666">Chargement...</p></div>
 </div>
 
 <div class="box">
-  <b data-original="🔍 Filtrer les commandes">🔍 Filtrer les commandes</b>
-  <input id="rechercheAdmin" data-ph-original="Chercher email, nom, commande..." placeholder="Chercher email, nom, commande..." oninput="filtrerAdmin()">
+  <b>🔍 Filtrer les commandes</b>
+  <input id="rechercheAdmin" placeholder="Chercher email, nom, commande..." oninput="filtrerAdmin()">
   <select id="filtreStatut" onchange="filtrerAdmin()">
-    <option value="tous" data-original="Toutes les commandes">Toutes les commandes</option>
-    <option value="argent_bloque" data-original="Argent bloqué">Argent bloqué</option>
-    <option value="Colis envoyé" data-original="Colis envoyé">Colis envoyé</option>
-    <option value="Colis reçu" data-original="Colis reçu">Colis reçu</option>
-    <option value="litige" data-original="Litige">Litige</option>
+    <option value="tous">Toutes les commandes</option>
+    <option value="argent_bloque">Argent bloqué</option>
+    <option value="Colis envoyé">Colis envoyé</option>
+    <option value="Colis reçu">Colis reçu</option>
+    <option value="litige">Litige</option>
   </select>
 </div>
 
 <div class="box">
-  <h3 data-original="💰 Commissions par opération - Détail">💰 Commissions par opération - Détail</h3>
+  <h3>💰 Commissions par opération - Détail</h3>
   <div style="overflow:auto">
-  <table><thead><tr><th data-original="Date">Date</th><th data-original="Article">Article</th><th data-original="Acheteur">Acheteur</th><th data-original="Vendeur">Vendeur</th><th data-original="Total payé">Total payé</th><th data-original="Commission">Commission</th><th data-original="Vendeur touche">Vendeur touche</th><th data-original="Statut">Statut</th><th data-original="Action">Action</th></tr></thead>
-  <tbody id="tableCommandes"><tr><td colspan="9" data-original="Chargement...">Chargement...</td></tr></tbody></table>
+  <table><thead><tr><th>Date</th><th>Article</th><th>Acheteur</th><th>Vendeur</th><th>Total payé</th><th>Commission</th><th>Vendeur touche</th><th>Statut</th><th>Action</th></tr></thead>
+  <tbody id="tableCommandes"><tr><td colspan="9">Chargement...</td></tr></tbody></table>
   </div>
 </div>
 
 <div class="box">
-  <h3 data-original="👥 Personnes inscrites - Clique sur une personne pour voir tout son profil">👥 Personnes inscrites - Clique sur une personne pour voir tout son profil</h3>
-  <input id="rechercheUser" data-ph-original="Chercher un nom, email, téléphone, ville..." placeholder="Chercher un nom, email, téléphone, ville..." oninput="filtrerUsers()">
+  <h3>👥 Personnes inscrites - Clique sur une personne pour voir tout son profil</h3>
+  <input id="rechercheUser" placeholder="Chercher un nom, email, téléphone, ville..." oninput="filtrerUsers()">
   <select id="filtreRole" onchange="filtrerUsers()">
-    <option value="tous" data-original="Tous les rôles">Tous les rôles</option>
-    <option value="vendeur" data-original="Vendeurs seulement">Vendeurs seulement</option>
-    <option value="acheteur" data-original="Acheteurs seulement">Acheteurs seulement</option>
-    <option value="admin" data-original="Admin seulement">Admin seulement</option>
+    <option value="tous">Tous les rôles</option>
+    <option value="vendeur">Vendeurs seulement</option>
+    <option value="acheteur">Acheteurs seulement</option>
+    <option value="admin">Admin seulement</option>
   </select>
   <div style="overflow:auto">
-  <table><thead><tr><th data-original="Nom">Nom</th><th data-original="Email">Email</th><th data-original="Téléphone">Téléphone</th><th data-original="Rôle">Rôle</th><th data-original="Ville">Ville</th><th data-original="Date">Date</th><th data-original="Voir">Voir</th></tr></thead>
-  <tbody id="tableUsers"><tr><td colspan="7" data-original="Chargement...">Chargement...</td></tr></tbody></table>
+  <table><thead><tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Rôle</th><th>Ville</th><th>Date</th><th>Voir</th></tr></thead>
+  <tbody id="tableUsers"><tr><td colspan="7">Chargement...</td></tr></tbody></table>
   </div>
 </div>
 
 <div id="modalProfil">
   <div class="contenu">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <h3 style="margin:0" data-original="👤 Profil complet">👤 Profil complet</h3>
-      <button onclick="fermerProfil()" style="border:none;background:#eee;padding:8px 12px;border-radius:8px;cursor:pointer" data-original="✕ Fermer">✕ Fermer</button>
+      <h3 style="margin:0">👤 Profil complet</h3>
+      <button onclick="fermerProfil()" style="border:none;background:#eee;padding:8px 12px;border-radius:8px;cursor:pointer">✕ Fermer</button>
     </div>
-    <div id="detailProfil" style="margin-top:10px" data-original="Chargement...">Chargement...</div>
+    <div id="detailProfil" style="margin-top:10px">Chargement...</div>
     <div id="activiteProfil" style="margin-top:12px"></div>
     <div id="actionsProfil"></div>
-    <button class="btnNoir" onclick="fermerProfil()" data-original="Fermer">Fermer</button>
+    <button class="btnNoir" onclick="fermerProfil()">Fermer</button>
   </div>
 </div>
 </div>
 
 <script>
-// ===== ADMIN.HTML - CONTENU SEUL - TOUT LE RESTE VIENT DE rocy_devise.js V7 =====
-function getRole(){return localStorage.getItem("rocy_role")||localStorage.getItem("role_user")||"visiteur"}
-function protegerPage(){var role=getRole();if(role==="visiteur"){alert("Connecte-toi d'abord.");window.location.href="connexion.html";return false}if(role!=="admin"){alert("⛔ Accès refus. Tu es : "+role);if(role==="vendeur")window.location.href="vendeur.html";else if(role==="acheteur")window.location.href="acheteur.html";else window.location.href="index.html";return false}return true}
-function afficherTotaux(){var totalPaye=0,totalComm=0,totalBloque=0,totalFraisVendeur=0,totalFraisRocy=0;toutesCommandes.forEach(function(c){var calc=RocyCalculCommande(c.montant_total||c.total||c.prix||0);totalPaye+=calc.total;totalComm+=calc.commission;var fraisTotal=calc.total*0.02;var partVendeur=fraisTotal*0.25;var partRocy=fraisTotal*0.75;totalFraisVendeur+=partVendeur;totalFraisRocy+=partRocy;if(c.statut!=='Colis reçu'&&c.statut!=='colis_recu'){totalBloque+=calc.vendeurTouche}});var e1=document.getElementById('totalPaye');if(e1)e1.textContent=fmtMontant(totalPaye);var e2=document.getElementById('revenuTotal');if(e2)e2.textContent=fmtMontant(totalComm);var e3=document.getElementById('totalBloque');if(e3)e3.textContent=fmtMontant(totalBloque);var e4=document.getElementById('fraisRocy');if(e4)e4.textContent=fmtMontant(totalFraisRocy);var e5=document.getElementById('fraisVendeur');if(e5)e5.textContent=fmtMontant(totalFraisVendeur)}
+"use strict";
+
+/* =========================================================
+   CONFIGURATION
+========================================================= */
 const EMAIL_ADMIN="rocyinter@gmail.com";
-const supabaseAdmin=window.supabase.createClient('https://ahoxxzmdjxqvvpphxeow.supabase.co','sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3');
-let toutesCommandes=[];let tousUsers=[];let profilOuvert=null;let periodeBilan='semaine';
+const ID_ADMIN_PRINCIPAL="70220846-67a5-4f26-ac18-59adf380d9a0";
+
+const supabaseAdmin=window.supabase.createClient(
+  "https://ahoxxzmdjxqvvpphxeow.supabase.co",
+  "sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3"
+);
+
+let toutesCommandes=[];
+let tousUsers=[];
+let profilOuvert=null;
+let periodeBilan="semaine";
+let compteCollaborateurSelectionne=null;
+let rechercheEnCours=false;
+
+const PERMISSIONS=[
+  ["produits.lire","Voir les produits"],
+  ["produits.creer","Créer des produits"],
+  ["produits.modifier","Modifier les produits"],
+  ["produits.supprimer","Supprimer les produits"],
+  ["produits.valider","Valider les produits"],
+  ["commandes.lire","Voir les commandes"],
+  ["commandes.modifier","Modifier les commandes"],
+  ["livraisons.lire","Voir les livraisons"],
+  ["livraisons.modifier","Modifier les livraisons"],
+  ["paiements.lire","Voir les paiements"],
+  ["commissions.lire","Voir les commissions"],
+  ["retraits.lire","Voir les retraits"],
+  ["retraits.modifier","Modifier les retraits"],
+  ["messages.lire","Voir les messages"],
+  ["messages.repondre","Répondre aux messages"],
+  ["reclamations.lire","Voir les réclamations"],
+  ["reclamations.traiter","Traiter les réclamations"],
+  ["litiges.lire","Voir les litiges"],
+  ["litiges.traiter","Traiter les litiges"]
+];
+
+/* =========================================================
+   OUTILS DE SÉCURITÉ ET D'AFFICHAGE
+========================================================= */
+function esc(v){
+  return String(v===null||v===undefined?"":v).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function erreur(message){
+  alert(message||"Une erreur est survenue.");
+}
+
+function formatErreur(prefix,error){
+  return prefix+(error&&error.message?error.message:"Erreur inconnue");
+}
+
+function afficherApp(){
+  document.getElementById("adminApp").style.display="block";
+}
+
+function redirigerSelonProfil(role){
+  if(role==="vendeur")window.location.href="vendeur.html";
+  else if(role==="acheteur")window.location.href="acheteur.html";
+  else window.location.href="index.html";
+}
+
+/* =========================================================
+   AUTHENTIFICATION RÉELLE SUPABASE
+   L'autorisation ne dépend PAS du localStorage.
+========================================================= */
+async function protegerPage(){
+  try{
+    const sessionResult=await supabaseAdmin.auth.getUser();
+    if(sessionResult.error||!sessionResult.data||!sessionResult.data.user){
+      alert("Connecte-toi d'abord.");
+      window.location.href="connexion.html";
+      return false;
+    }
+
+    const user=sessionResult.data.user;
+    const accesResult=await supabaseAdmin.rpc("rocy_mes_acces");
+
+    if(accesResult.error){
+      console.error(accesResult.error);
+      alert("Impossible de vérifier tes autorisations. Accès refusé.");
+      window.location.href="index.html";
+      return false;
+    }
+
+    const acces=accesResult.data||{};
+    if(typeof acces==="string"){
+      try{Object.assign(acces,JSON.parse(acces))}catch(e){}
+    }
+
+    if(
+      user.id!==ID_ADMIN_PRINCIPAL ||
+      acces.est_admin_principal!==true ||
+      acces.connecte!==true
+    ){
+      alert("⛔ Accès réservé à l'administrateur principal ROCYINTER.");
+      redirigerSelonProfil(acces.role||"visiteur");
+      return false;
+    }
+
+    document.getElementById("adminConnecte").textContent=
+      "Connecté en tant qu'administrateur principal : "+(user.email||EMAIL_ADMIN);
+
+    if(window.RocyRestaurerDevise)window.RocyRestaurerDevise();
+    afficherApp();
+    return true;
+
+  }catch(e){
+    console.error(e);
+    alert("Erreur de vérification de sécurité. Accès refusé.");
+    window.location.href="connexion.html";
+    return false;
+  }
+}
+
+/* =========================================================
+   APPELS RPC ADMIN
+========================================================= */
+async function appelerRPC(nom,args){
+  const result=await supabaseAdmin.rpc(nom,args||{});
+  if(result.error)throw result.error;
+  return result.data;
+}
+
+/* =========================================================
+   STATISTIQUES
+========================================================= */
+function afficherTotaux(){
+  let totalPaye=0,totalComm=0,totalBloque=0;
+  let totalFraisVendeur=0,totalFraisRocy=0;
+
+  toutesCommandes.forEach(function(c){
+    const calc=RocyCalculCommande(c.montant_total||c.total||c.prix||0);
+    totalPaye+=calc.total;
+    totalComm+=calc.commission;
+
+    const fraisTotal=calc.total*0.02;
+    totalFraisVendeur+=fraisTotal*0.25;
+    totalFraisRocy+=fraisTotal*0.75;
+
+    if(c.statut!=="Colis reçu"&&c.statut!=="colis_recu"){
+      totalBloque+=calc.vendeurTouche;
+    }
+  });
+
+  document.getElementById("totalPaye").textContent=fmtMontant(totalPaye);
+  document.getElementById("revenuTotal").textContent=fmtMontant(totalComm);
+  document.getElementById("totalBloque").textContent=fmtMontant(totalBloque);
+  document.getElementById("fraisRocy").textContent=fmtMontant(totalFraisRocy);
+  document.getElementById("fraisVendeur").textContent=fmtMontant(totalFraisVendeur);
+}
+
+/* =========================================================
+   CHARGEMENT PRINCIPAL
+========================================================= */
 async function chargerAdmin(){
-  var email=(localStorage.getItem('email_user')||"").trim().toLowerCase();
-  if(email!==EMAIL_ADMIN.trim().toLowerCase()){
-    alert("Accès réservé au propriétaire Rocyinter.");
-    if(getRole()==="vendeur")window.location.href="vendeur.html";
-    else if(getRole()==="acheteur")window.location.href="acheteur.html";
-    else window.location.href="index.html";
+  try{
+    const [resUsers,resLogs,resCmd]=await Promise.all([
+      appelerRPC("rocy_admin_liste_profils"),
+      supabaseAdmin.from("logs").select("*"),
+      supabaseAdmin.from("commandes").select("*").order("created_at",{ascending:false})
+    ]);
+
+    tousUsers=Array.isArray(resUsers)?resUsers:[];
+    document.getElementById("nbTotal").textContent=tousUsers.length;
+    document.getElementById("nbVendeurs").textContent=tousUsers.filter(u=>u.role==="vendeur").length;
+    document.getElementById("nbAcheteurs").textContent=tousUsers.filter(u=>u.role==="acheteur").length;
+
+    if(resLogs.error){
+      console.warn("Lecture logs :",resLogs.error.message);
+      document.getElementById("nbVisites").textContent="—";
+    }else{
+      document.getElementById("nbVisites").textContent=(resLogs.data||[]).length;
+    }
+
+    afficherUsers(tousUsers);
+    afficherProImpaye();
+
+    if(resCmd.error){
+      console.error(resCmd.error);
+      document.getElementById("tableCommandes").innerHTML=
+        '<tr><td colspan="9">Erreur de chargement des commandes : '+esc(resCmd.error.message)+'</td></tr>';
+      toutesCommandes=[];
+    }else{
+      toutesCommandes=resCmd.data||[];
+      afficherCommandes(toutesCommandes);
+    }
+
+    afficherTotaux();
+    afficherBilan("semaine");
+
+    await Promise.allSettled([
+      chargerRetraits(),
+      chargerAlertes(),
+      chargerCollaborateurs()
+    ]);
+
+  }catch(e){
+    console.error(e);
+    erreur(formatErreur("Erreur de chargement : ",e));
+  }
+}
+
+/* =========================================================
+   COLLABORATEURS
+========================================================= */
+function afficherListePermissions(){
+  document.getElementById("listePermissions").innerHTML=PERMISSIONS.map(function(p){
+    return '<label class="permission-item"><input type="checkbox" class="permission-check" value="'+esc(p[0])+'"><span>'+esc(p[1])+'</span></label>';
+  }).join("");
+}
+
+function afficherPermissionsPersonnalisees(){
+  const role=document.getElementById("roleCollaborateur").value;
+  document.getElementById("blocPermissions").classList.toggle("hidden",role!=="admin_secondaire");
+}
+
+async function rechercherComptesCollaborateurs(){
+  if(rechercheEnCours)return;
+
+  const recherche=document.getElementById("rechercheCollaborateur").value.trim();
+  const box=document.getElementById("resultatsCollaborateurs");
+
+  if(recherche.length<3){
+    box.innerHTML='<p class="note">Saisis au moins 3 caractères.</p>';
     return;
   }
-  if(window.RocyRestaurerDevise) RocyRestaurerDevise();
-  var resUsers=await supabaseAdmin.from('profils').select('*').order('created_at',{ascending:false});
-  if(resUsers.error){document.getElementById('tableUsers').innerHTML='<tr><td colspan="7">Erreur profils : '+resUsers.error.message+'</td></tr>'}
-  tousUsers=resUsers.data||[];
-  document.getElementById('nbTotal').textContent=tousUsers.length;
-  document.getElementById('nbVendeurs').textContent=tousUsers.filter(u=>u.role==='vendeur').length;
-  document.getElementById('nbAcheteurs').textContent=tousUsers.filter(u=>u.role==='acheteur').length;
-  afficherUsers(tousUsers);
-  afficherProImpaye();
-  var resLogs=await supabaseAdmin.from('logs').select('*');
-  document.getElementById('nbVisites').textContent=(resLogs.data||[]).length;
-  var resCmd=await supabaseAdmin.from('commandes').select('*').order('created_at',{ascending:false});
-  toutesCommandes=resCmd.data||[];
-  afficherCommandes(toutesCommandes);
-  afficherTotaux();
-  afficherBilan('semaine');chargerRetraits();chargerAlertes();
+
+  rechercheEnCours=true;
+  box.innerHTML='<p class="note">Recherche en cours...</p>';
+
+  try{
+    const result=await appelerRPC("rocy_rechercher_comptes_collaborateurs",{p_recherche:recherche});
+    const liste=Array.isArray(result)?result:[];
+
+    if(!liste.length){
+      box.innerHTML='<p class="note">Aucun compte disponible trouvé. Vérifie que cette personne possède déjà un compte ROCYINTER.</p>';
+      return;
+    }
+
+    box.innerHTML=liste.map(function(u){
+      const id=esc(u.user_id);
+      return '<div class="collab-item">'+
+        '<b>'+esc(u.nom_complet||"Utilisateur")+'</b><br>'+
+        '<small>'+esc(u.email||"Email non renseigné")+'</small><br>'+
+        '<small>Rôle actuel : '+esc(u.role_actuel||"inconnu")+'</small>'+
+        '<button class="btnVert" style="display:block;margin-top:8px" onclick="selectionnerCollaborateur(\''+id+'\',\''+esc(u.nom_complet||"Utilisateur")+'\',\''+esc(u.email||"")+'\')">Choisir ce compte</button>'+
+      '</div>';
+    }).join("");
+
+  }catch(e){
+    console.error(e);
+    box.innerHTML='<p style="color:#c0392b">Erreur : '+esc(e.message)+'</p>';
+  }finally{
+    rechercheEnCours=false;
+  }
 }
-function badgeRole(role){if(role==='vendeur')return '<span class="badge badge-vendeur">VENDEUR</span>';if(role==='admin')return '<span class="badge badge-admin">ADMIN</span>';return '<span class="badge badge-acheteur">ACHETEUR</span>'}
-function afficherUsers(liste){if(!liste.length){document.getElementById('tableUsers').innerHTML='<tr><td colspan="7">Aucun inscrit</td></tr>';return}document.getElementById('tableUsers').innerHTML=liste.map(u=>{var dateTxt=u.created_at?new Date(u.created_at).toLocaleDateString('fr-FR'):'';return '<tr onclick="voirProfil(\''+u.id+'\')"><td><b>'+(u.nom||u.nom_complet||'Sans nom')+'</b></td><td>'+(u.email||'')+'</td><td>'+(u.telephone||'—')+'</td><td>'+badgeRole(u.role)+'</td><td>'+(u.ville||'—')+'</td><td>'+dateTxt+'</td><td><button class="btnVert" onclick="event.stopPropagation(); voirProfil(\''+u.id+'\')">Voir 👁️</button></td></tr>'}).join('')}
-function filtrerUsers(){var txt=document.getElementById('rechercheUser').value.toLowerCase();var role=document.getElementById('filtreRole').value;var filtres=tousUsers.filter(u=>{var tout=JSON.stringify(u).toLowerCase();var okTxt=tout.includes(txt);var okRole=(role==='tous'||u.role===role);return okTxt&&okRole});afficherUsers(filtres)}
-function afficherCommandes(liste){if(!liste.length){document.getElementById('tableCommandes').innerHTML='<tr><td colspan="9">Aucune commande</td></tr>';return}document.getElementById('tableCommandes').innerHTML=liste.map(c=>{var calc=RocyCalculCommande(c.montant_total||c.total||c.prix||0);var btnDebloquer='';var st=(c.statut||'').toLowerCase();if(st!=='colis reçu'&&st!=='colis_recu'){btnDebloquer='<button class="btnVert" onclick="debloquerCommande(\''+c.id+'\')">Débloquer</button>'}else{btnDebloquer='<span style="color:#27ae60">✅ Débloqué</span>'}return '<tr><td>'+(c.created_at?new Date(c.created_at).toLocaleDateString('fr-FR'):'')+'</td><td>'+(c.nom||c.titre_article||c.produit_titre||'')+'</td><td>'+(c.email_acheteur||c.acheteur_nom||'')+'</td><td>'+(c.email_vendeur||c.vendeur_nom||c.nom_vendeur||'')+'</td><td>'+fmtMontant(calc.total)+'</td><td><b>'+fmtMontant(calc.commission)+'</b></td><td>'+fmtMontant(calc.vendeurTouche)+'</td><td>'+(c.statut||'')+'</td><td>'+btnDebloquer+'</td></tr>'}).join('')}
-function filtrerAdmin(){var txt=document.getElementById('rechercheAdmin').value.toLowerCase();var st=document.getElementById('filtreStatut').value;afficherCommandes(toutesCommandes.filter(c=>JSON.stringify(c).toLowerCase().includes(txt)&&(st==='tous'||c.statut===st)))}
-async function debloquerCommande(id){if(!confirm("Débloquer manuellement cette commande ? L'argent Escrow sera libéré pour le vendeur."))return;var res=await supabaseAdmin.from('commandes').update({statut:"colis_recu",date_recu:new Date().toISOString()}).eq('id',id);if(res.error){alert("Erreur : "+res.error.message);return}await supabaseAdmin.from('logs').insert([{user_id:"admin",action:"deblocage_manuel_commande_"+id,date:new Date().toISOString()}]).catch(()=>{});alert("✅ Commande débloquée.");chargerAdmin()}
-async function chargerAlertes(){var box=document.getElementById('listeAlertes');if(!box)return;var html='';var litiges=toutesCommandes.filter(c=>(c.statut||'').toLowerCase()==='litige');litiges.forEach(c=>{html+='<div class="alerte" style="background:#fce4ec">⚠️ <b>Litige</b> - '+(c.nom||'Produit')+' - '+(c.email_acheteur||'')+'<br>Raison : '+(c.raison_litige||c.probleme||'Non précisée')+'<br><button class="btnVert" onclick="debloquerCommande(\''+c.id+'\')">Débloquer pour le vendeur</button> <button onclick="rembourserCommande(\''+c.id+'\')" style="background:#e74c3c;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">Rembourser l\'acheteur</button></div>'});var maintenant=Date.now();var bloquees=toutesCommandes.filter(c=>{if(!c.created_at)return false;var st=(c.statut||'').toLowerCase();if(st==='colis reçu'||st==='colis_recu')return false;return (maintenant-new Date(c.created_at).getTime())>48*3600*1000});bloquees.forEach(c=>{html+='<div class="alerte" style="background:#fff3e0">⏰ <b>Bloquée depuis +48h</b> - '+(c.nom||'Produit')+' - '+(c.email_acheteur||'')+' - Statut : '+(c.statut||'')+'<br><button class="btnVert" onclick="debloquerCommande(\''+c.id+'\')">Débloquer manuellement</button></div>'});try{var resMsg=await supabaseAdmin.from('messages').select('*').order('created_at',{ascending:false}).limit(50);var msgs=(resMsg.data||[]).filter(m=>/\d{8}/.test(m.contenu||m.texte||''));msgs.forEach(m=>{html+='<div class="alerte" style="background:#fff7e6">📱 <b>Numéro détecté dans le chat</b> - De : '+(m.expediteur_id||m.email_expediteur||'Inconnu')+'<br>Message masqué automatiquement. 1er signal = avertissement, 2ème = bannissement.<br><button class="btnVert" onclick="avertirUser(\''+(m.expediteur_id||'')+'\')">1er avertissement</button> <button onclick="bannirUser(\''+(m.expediteur_id||'')+'\')" style="background:#111;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">2ème = Bannir</button></div>'})}catch(e){}try{var resProb=await supabaseAdmin.from('commandes').select('*').eq('probleme_signale',true);var probs=resProb.data||[];probs.forEach(c=>{html+='<div class="alerte">🆘 <b>Problème signalé par l\'acheteur</b> - '+(c.nom||'Produit')+' - '+(c.email_acheteur||'')+'<br>'+(c.message_probleme||'')+'</div>'})}catch(e){}if(!html)html='<p style="font-size:13px;color:#27ae60">✅ Aucune alerte pour le moment.</p>';box.innerHTML=html;if(typeof window.traduireTouteLaPage==="function")window.traduireTouteLaPage()}
-async function rembourserCommande(id){if(!confirm("Rembourser l'acheteur et annuler cette commande ?"))return;var res=await supabaseAdmin.from('commandes').update({statut:"rembourse"}).eq('id',id);if(res.error){alert("Erreur : "+res.error.message);return}alert("✅ Remboursement enregistré.");chargerAdmin()}
-async function avertirUser(userId){if(!userId){alert("ID utilisateur introuvable");return}await supabaseAdmin.from('logs').insert([{user_id:userId,action:"avertissement_numero_chat_1er_signal",date:new Date().toISOString()}]).catch(()=>{});alert("⚠️ 1er avertissement envoyé / enregistré pour cet utilisateur.")}
-async function bannirUser(userId){if(!userId){alert("ID utilisateur introuvable");return}if(!confirm("Bannir cet utilisateur ? 2ème signal."))return;await supabaseAdmin.from('profils').update({statut:"banni",bloque:true}).eq('id',userId);await supabaseAdmin.from('logs').insert([{user_id:userId,action:"bannissement_numero_chat_2eme_signal",date:new Date().toISOString()}]).catch(()=>{});alert("⛔ Utilisateur banni.");chargerAdmin()}
-function afficherProImpaye(){var box=document.getElementById('listeProImpaye');if(!box)return;var liste=tousUsers.filter(u=>u.role==='vendeur'&&(u.statut_pro==='impaye'||u.pro_impaye===true||u.abonnement==='pro_impaye'));if(!liste.length){box.innerHTML='<p style="font-size:13px;color:#27ae60">✅ Aucun PRO impayé.</p>';return}box.innerHTML=liste.map(u=>'<div class="alerte"><b>'+(u.nom||'Vendeur')+'</b> - '+(u.email||'')+' - PRO impayé<br><button class="btnVert" onclick="remettrePro(\''+u.id+'\')">Remettre PRO</button> <button onclick="repasserGratuit(\''+u.id+'\')" style="background:#fff;border:1px solid #ddd;padding:6px 10px;border-radius:6px;cursor:pointer">Repasser GRATUIT</button></div>').join('')}
-async function remettrePro(userId){await supabaseAdmin.from('profils').update({statut_pro:"actif",abonnement:"pro"}).eq('id',userId);alert("✅ PRO remis.");chargerAdmin()}
-async function repasserGratuit(userId){if(!confirm("Repasser ce vendeur en GRATUIT ? Il devra choisir 5 produits à garder."))return;await supabaseAdmin.from('profils').update({statut_pro:"gratuit",abonnement:"gratuit"}).eq('id',userId);alert("✅ Repassé GRATUIT.");chargerAdmin()}
-async function voirProfil(userId){document.getElementById('modalProfil').style.display='block';document.getElementById('detailProfil').innerHTML='Chargement...';document.getElementById('activiteProfil').innerHTML='';document.getElementById('actionsProfil').innerHTML='';var res=await supabaseAdmin.from('profils').select('*').eq('id',userId).single();var u=res.data;if(res.error||!u){document.getElementById('detailProfil').innerHTML='Profil introuvable : '+(res.error?res.error.message:'');return}profilOuvert=u;var dateIns=u.created_at?new Date(u.created_at).toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'})+' à '+new Date(u.created_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'—';var aEmail=u.email&&!String(u.email).endsWith('@rocyinter.bj')?'✅ Oui':'⚠️ Non - email technique / sans vrai email';document.getElementById('detailProfil').innerHTML='<div style="text-align:center;background:#f8f8f8;padding:12px;border-radius:10px;margin-bottom:10px"><div style="font-size:32px">👤</div><b style="font-size:18px">'+(u.nom||u.nom_complet||'Sans nom')+'</b><br>'+badgeRole(u.role)+'</div><div class="ligneProfil"><b>ID</b><span style="font-size:11px;word-break:break-all">'+u.id+'</span></div><div class="ligneProfil"><b>Nom complet</b><span>'+(u.nom||u.nom_complet||'—')+'</span></div><div class="ligneProfil"><b>Email</b><span>'+(u.email||'—')+'</span></div><div class="ligneProfil"><b>Téléphone</b><span>'+(u.telephone||'—')+'</span></div><div class="ligneProfil"><b>Ville</b><span>'+(u.ville||'—')+'</span></div><div class="ligneProfil"><b>Rôle</b><span>'+(u.role||'—')+'</span></div><div class="ligneProfil"><b>A un vrai email ?</b><span>'+aEmail+'</span></div><div class="ligneProfil"><b>Inscrit le</b><span>'+dateIns+'</span></div>'+(u.email_technique?'<div class="ligneProfil"><b>Compte téléphone seul</b><span>Oui</span></div>':'');var htmlAct='<h4 style="margin:8px 0">📦 Son activité</h4>';if(u.role==='vendeur'){var resP=await supabaseAdmin.from('produits').select('*').eq('vendeur_id',userId).order('created_at',{ascending:false});var prods=resP.data||[];if(prods.length){htmlAct+=prods.map(p=>'<div style="background:#f8f8f8;padding:8px;border-radius:8px;margin-bottom:6px;font-size:13px">🛍️ <b>'+(p.nom||p.titre||'')+'</b> - '+fmtMontant(p.prix||0)+' - Statut : '+(p.statut||'')+'</div>').join('')}else{htmlAct+='<p style="font-size:13px;color:#666">Ce vendeur n’a encore publié aucun produit.</p>'}var resCV=await supabaseAdmin.from('commandes').select('*').eq('vendeur_id',userId).order('created_at',{ascending:false});var cmdsV=resCV.data||[];if(cmdsV.length){htmlAct+='<h4 style="margin:10px 0 6px">🧾 Commandes reçues comme vendeur</h4>';htmlAct+=cmdsV.map(c=>'<div style="background:#fff7e6;padding:8px;border-radius:8px;margin-bottom:6px;font-size:13px">🧾 <b>'+(c.nom||c.titre_article||c.produit_titre||'')+'</b> - '+(c.statut||'')+'</div>').join('')}}else{var resC=await supabaseAdmin.from('commandes').select('*').eq('acheteur_id',userId).order('created_at',{ascending:false});var cmds=resC.data||[];if(cmds.length){htmlAct+=cmds.map(c=>'<div style="background:#f8f8f8;padding:8px;border-radius:8px;margin-bottom:6px;font-size:13px">🧾 <b>'+(c.nom||c.titre_article||c.produit_titre||'')+'</b> - '+fmtMontant(c.montant_total||c.total||c.prix||0)+' - '+(c.statut||'')+'</div>').join('')}else{htmlAct+='<p style="font-size:13px;color:#666">Cet acheteur n’a encore fait aucune commande.</p>'}}document.getElementById('activiteProfil').innerHTML=htmlAct;if(u.email&&!String(u.email).endsWith('@rocyinter.bj')){document.getElementById('actionsProfil').innerHTML='<button class="btnOrange" onclick="envoyerLienMotDePasse()">🔑 Envoyer un lien pour changer son mot de passe</button><p id="msgReset" style="font-size:12px;text-align:center;color:#666"></p>'}else{document.getElementById('actionsProfil').innerHTML='<p style="font-size:12px;text-align:center;color:#e74c3c;background:#fce4ec;padding:8px;border-radius:8px">⚠️ Cette personne n\'a pas de vrai email (compte téléphone seul). Tu ne peux pas lui envoyer de lien.</p>'}}
-function fermerProfil(){document.getElementById('modalProfil').style.display='none'}
-async function envoyerLienMotDePasse(){if(!profilOuvert||!profilOuvert.email){alert("Pas d'email pour cette personne");return}if(!confirm("Envoyer un lien de changement de mot de passe à "+profilOuvert.email+" ?"))return;document.getElementById('msgReset').textContent="Envoi en cours...";var res=await supabaseAdmin.auth.resetPasswordForEmail(profilOuvert.email,{redirectTo:window.location.origin+'/reset.html'});if(res.error){document.getElementById('msgReset').textContent="Erreur : "+res.error.message}else{document.getElementById('msgReset').textContent="✅ Lien envoyé à "+profilOuvert.email+". Dis à la personne de vérifier sa boîte mail et ses spams."}}
-function afficherBilan(periode){periodeBilan=periode;document.getElementById('btnSemaine').classList.toggle('actif',periode==='semaine');document.getElementById('btnMois').classList.toggle('actif',periode==='mois');document.getElementById('btnAnnee').classList.toggle('actif',periode==='annee');var maintenant=new Date();var debut=new Date();if(periode==='semaine')debut.setDate(maintenant.getDate()-7);if(periode==='mois')debut.setMonth(maintenant.getMonth()-1);if(periode==='annee')debut.setFullYear(maintenant.getFullYear()-1);var filtres=toutesCommandes.filter(c=>{var d=c.created_at?new Date(c.created_at):new Date(0);return d>=debut});var totalVentes=0,totalComm=0;filtres.forEach(c=>{var calc=RocyCalculCommande(c.montant_total||c.total||c.prix||0);totalVentes+=calc.total;totalComm+=calc.commission});var label=periode==='semaine'?'semaine':periode==='mois'?'mois':'année';document.getElementById('bilanCommission').textContent=fmtMontant(totalComm);document.getElementById('bilanVentes').textContent=fmtMontant(totalVentes);document.getElementById('bilanNb').textContent=filtres.length;document.getElementById('bilanCommissionTxt').textContent="Commission cette "+label;document.getElementById('bilanVentesTxt').textContent="Ventes cette "+label;if(!filtres.length){document.getElementById('listeBilan').innerHTML='<p style="font-size:13px;color:#666">Aucune commande sur cette période.</p>'}else{document.getElementById('listeBilan').innerHTML=filtres.slice(0,10).map(c=>'<div class="ligneBilan"><span>'+(c.nom||c.titre_article||'Produit')+' - '+(c.created_at?new Date(c.created_at).toLocaleDateString('fr-FR'):'')+'</span><b>'+fmtMontant(c.montant_total||c.total||c.prix||0)+'</b></div>').join('')}dessinerGraph(filtres)}
-function dessinerGraph(liste){var canvas=document.getElementById('graphBilan');if(!canvas)return;var ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);if(!liste.length){ctx.fillStyle='#999';ctx.font='13px Arial';ctx.fillText('Aucune donnée pour ce graphique',20,90);return}var max=Math.max.apply(null,liste.map(c=>Number(c.montant_total||c.total||c.prix||0)))||1;var barW=canvas.width/Math.max(liste.length,1);liste.slice(0,20).forEach(function(c,i){var h=(Number(c.montant_total||c.total||c.prix||0)/max)*120;ctx.fillStyle='#ff6b00';ctx.fillRect(i*barW+4,160-h,barW-8,h)});ctx.fillStyle='#666';ctx.font='12px Arial';ctx.fillText('Ventes - '+liste.length+' commandes',10,15)}
-async function chargerRetraits(){var box=document.getElementById('listeRetraits');if(!box)return;var res=await supabaseAdmin.from('retraits').select('*').order('created_at',{ascending:false});if(res.error){box.innerHTML='Erreur : '+res.error.message;return}var liste=res.data||[];if(!liste.length){box.innerHTML='Aucune demande de retrait.';return}var totalPayeRetraits=liste.filter(r=>r.statut==='paye').reduce((s,r)=>s+Number(r.montant||0),0);document.getElementById('totalRetire').textContent=fmtMontant(totalPayeRetraits);box.innerHTML=liste.map(r=>{var coul=r.statut==='paye'?'green':r.statut==='refuse'?'red':'orange';var btns='';if(r.statut==='en_attente'){btns='<br><button class="btnVert" onclick="changerStatutRetrait(\''+r.id+'\',\'paye\')">✅ Marquer Payé</button> <button onclick="changerStatutRetrait(\''+r.id+'\',\'refuse\')" style="background:#e74c3c;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">❌ Refuser</button>'}return '<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin-top:8px"><b>'+fmtMontant(r.montant||0)+'</b> - '+(r.methode||'')+'<br>Vendeur : '+(r.vendeur_id||'')+' - '+(r.pays||'')+' - '+(r.numero||'')+'<br>Statut : <b style="color:'+coul+'">'+(r.statut||'')+'</b>'+btns+'</div>'}).join('')}
-async function changerStatutRetrait(id,statut){if(!confirm('Marquer ce retrait comme '+statut+' ?'))return;var res=await supabaseAdmin.from('retraits').update({statut:statut}).eq('id',id);if(res.error){alert('Erreur : '+res.error.message);return}alert('Retrait mis à jour : '+statut);chargerRetraits()}
-window.voirProfil=voirProfil;window.fermerProfil=fermerProfil;window.afficherBilan=afficherBilan;window.chargerRetraits=chargerRetraits;window.changerStatutRetrait=changerStatutRetrait;window.filtrerAdmin=filtrerAdmin;window.filtrerUsers=filtrerUsers;window.envoyerLienMotDePasse=envoyerLienMotDePasse;window.debloquerCommande=debloquerCommande;window.chargerAlertes=chargerAlertes;window.rembourserCommande=rembourserCommande;window.avertirUser=avertirUser;window.bannirUser=bannirUser;window.remettrePro=remettrePro;window.repasserGratuit=repasserGratuit;
-protegerPage();chargerAdmin();
+
+function selectionnerCollaborateur(id,nom,email){
+  compteCollaborateurSelectionne={id:id,nom:nom,email:email};
+
+  document.getElementById("compteSelectionne").innerHTML=
+    "<b>Compte sélectionné :</b><br>"+esc(nom)+"<br>"+esc(email);
+
+  document.getElementById("formCollaborateur").classList.remove("hidden");
+  document.getElementById("roleCollaborateur").value="admin_secondaire";
+  document.querySelectorAll(".permission-check").forEach(c=>c.checked=false);
+  afficherPermissionsPersonnalisees();
+
+  document.getElementById("formCollaborateur").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function annulerSelectionCollaborateur(){
+  compteCollaborateurSelectionne=null;
+  document.getElementById("formCollaborateur").classList.add("hidden");
+}
+
+async function enregistrerCollaborateur(){
+  if(!compteCollaborateurSelectionne){
+    erreur("Sélectionne d'abord un compte.");
+    return;
+  }
+
+  const role=document.getElementById("roleCollaborateur").value;
+  const permissions={};
+
+  if(role==="admin_secondaire"){
+    document.querySelectorAll(".permission-check:checked").forEach(function(c){
+      permissions[c.value]=true;
+    });
+
+    if(!Object.keys(permissions).length){
+      erreur("Sélectionne au moins une permission pour cet administrateur secondaire.");
+      return;
+    }
+  }
+
+  if(!confirm("Confirmer l'attribution du rôle "+role+" à "+compteCollaborateurSelectionne.nom+" ?"))return;
+
+  try{
+    await appelerRPC("rocy_gerer_collaborateur",{
+      p_user_id:compteCollaborateurSelectionne.id,
+      p_role:role,
+      p_permissions:permissions,
+      p_actif:true
+    });
+
+    alert("✅ Collaborateur enregistré avec succès.");
+    annulerSelectionCollaborateur();
+    document.getElementById("rechercheCollaborateur").value="";
+    document.getElementById("resultatsCollaborateurs").innerHTML="";
+    await chargerCollaborateurs();
+
+  }catch(e){
+    console.error(e);
+    erreur(formatErreur("Impossible d'enregistrer le collaborateur : ",e));
+  }
+}
+
+async function chargerCollaborateurs(){
+  const box=document.getElementById("listeCollaborateurs");
+  if(!box)return;
+
+  box.innerHTML='<p class="note">Chargement...</p>';
+
+  try{
+    const liste=await appelerRPC("rocy_liste_collaborateurs");
+    const collaborateurs=Array.isArray(liste)?liste:[];
+
+    if(!collaborateurs.length){
+      box.innerHTML='<p class="note">Aucun collaborateur enregistré pour le moment.</p>';
+      return;
+    }
+
+    box.innerHTML=collaborateurs.map(function(c){
+      const actif=c.actif===true;
+      const permissions=c.permissions&&typeof c.permissions==="object"?c.permissions:{};
+      const nomsPermissions=Object.keys(permissions).filter(k=>permissions[k]===true);
+
+      return '<div class="collab-item">'+
+        '<b>'+esc(c.nom_complet||"Collaborateur")+'</b><br>'+
+        '<small>'+esc(c.email||"Email non renseigné")+'</small><br>'+
+        '<p style="margin:8px 0">Rôle : <b>'+esc(c.role)+'</b> — '+
+        '<span class="etat '+(actif?"etat-actif":"etat-inactif")+'">'+(actif?"ACTIF":"DÉSACTIVÉ")+'</span></p>'+
+        '<p class="note">Permissions : '+(nomsPermissions.length?nomsPermissions.map(esc).join(", "):"Aucune")+'</p>'+
+        '<button class="'+(actif?"btnRouge":"btnVert")+'" onclick="modifierEtatCollaborateur(\''+esc(c.user_id)+'\','+(actif?"false":"true")+',\''+esc(c.role)+'\')">'+(actif?"Désactiver":"Réactiver")+'</button>'+
+      '</div>';
+    }).join("");
+
+  }catch(e){
+    console.error(e);
+    box.innerHTML='<p style="color:#c0392b">Erreur de chargement : '+esc(e.message)+'</p>';
+  }
+}
+
+async function modifierEtatCollaborateur(userId,nouvelEtat,role){
+  const actif=nouvelEtat==="true";
+  const action=actif?"réactiver":"désactiver";
+
+  if(!confirm("Confirmer : "+action+" ce collaborateur ?"))return;
+
+  try{
+    // Les permissions existantes sont conservées par la fonction SQL
+    // uniquement si elles sont renvoyées ici. Pour ne pas les écraser,
+    // on récupère d'abord la liste actuelle.
+    const liste=await appelerRPC("rocy_liste_collaborateurs");
+    const c=(Array.isArray(liste)?liste:[]).find(x=>x.user_id===userId);
+
+    if(!c)throw new Error("Collaborateur introuvable.");
+
+    await appelerRPC("rocy_gerer_collaborateur",{
+      p_user_id:userId,
+      p_role:c.role,
+      p_permissions:c.permissions||{},
+      p_actif:actif
+    });
+
+    alert("✅ Statut du collaborateur mis à jour.");
+    await chargerCollaborateurs();
+
+  }catch(e){
+    console.error(e);
+    erreur(formatErreur("Modification impossible : ",e));
+  }
+}
+
+/* =========================================================
+   UTILISATEURS
+========================================================= */
+function badgeRole(role){
+  if(role==="vendeur")return '<span class="badge badge-vendeur">VENDEUR</span>';
+  if(role==="admin")return '<span class="badge badge-admin">ADMIN</span>';
+  return '<span class="badge badge-acheteur">'+esc(role||"UTILISATEUR").toUpperCase()+'</span>';
+}
+
+function afficherUsers(liste){
+  const box=document.getElementById("tableUsers");
+
+  if(!liste.length){
+    box.innerHTML='<tr><td colspan="7">Aucun inscrit</td></tr>';
+    return;
+  }
+
+  box.innerHTML=liste.map(function(u){
+    const dateTxt=u.created_at?new Date(u.created_at).toLocaleDateString("fr-FR"):"";
+    const id=esc(u.id);
+
+    return '<tr onclick="voirProfil(\''+id+'\')">'+
+      '<td><b>'+esc(u.nom||u.nom_complet||"Sans nom")+'</b></td>'+
+      '<td>'+esc(u.email||"")+'</td>'+
+      '<td>'+esc(u.telephone||"—")+'</td>'+
+      '<td>'+badgeRole(u.role)+'</td>'+
+      '<td>'+esc(u.ville||"—")+'</td>'+
+      '<td>'+esc(dateTxt)+'</td>'+
+      '<td><button class="btnVert" onclick="event.stopPropagation();voirProfil(\''+id+'\')">Voir 👁️</button></td>'+
+    '</tr>';
+  }).join("");
+}
+
+function filtrerUsers(){
+  const txt=document.getElementById("rechercheUser").value.toLowerCase();
+  const role=document.getElementById("filtreRole").value;
+
+  const filtres=tousUsers.filter(function(u){
+    const tout=JSON.stringify(u).toLowerCase();
+    return tout.includes(txt)&&(role==="tous"||u.role===role);
+  });
+
+  afficherUsers(filtres);
+}
+
+/* =========================================================
+   COMMANDES
+========================================================= */
+function afficherCommandes(liste){
+  const box=document.getElementById("tableCommandes");
+
+  if(!liste.length){
+    box.innerHTML='<tr><td colspan="9">Aucune commande</td></tr>';
+    return;
+  }
+
+  box.innerHTML=liste.map(function(c){
+    const calc=RocyCalculCommande(c.montant_total||c.total||c.prix||0);
+    const st=String(c.statut||"").toLowerCase();
+    const dejaDebloquee=st==="colis reçu"||st==="colis_recu";
+
+    const action=dejaDebloquee
+      ?'<span style="color:#27ae60">✅ Débloqué</span>'
+      :'<button class="btnVert" onclick="debloquerCommande(\''+esc(c.id)+'\')">Débloquer</button>';
+
+    return '<tr>'+
+      '<td>'+esc(c.created_at?new Date(c.created_at).toLocaleDateString("fr-FR"):"")+'</td>'+
+      '<td>'+esc(c.nom||c.titre_article||c.produit_titre||"")+'</td>'+
+      '<td>'+esc(c.email_acheteur||c.acheteur_nom||"")+'</td>'+
+      '<td>'+esc(c.email_vendeur||c.vendeur_nom||c.nom_vendeur||"")+'</td>'+
+      '<td>'+esc(fmtMontant(calc.total))+'</td>'+
+      '<td><b>'+esc(fmtMontant(calc.commission))+'</b></td>'+
+      '<td>'+esc(fmtMontant(calc.vendeurTouche))+'</td>'+
+      '<td>'+esc(c.statut||"")+'</td>'+
+      '<td>'+action+'</td>'+
+    '</tr>';
+  }).join("");
+}
+
+function filtrerAdmin(){
+  const txt=document.getElementById("rechercheAdmin").value.toLowerCase();
+  const st=document.getElementById("filtreStatut").value;
+
+  afficherCommandes(toutesCommandes.filter(function(c){
+    return JSON.stringify(c).toLowerCase().includes(txt)&&(st==="tous"||c.statut===st);
+  }));
+}
+
+async function debloquerCommande(id){
+  if(!confirm("Débloquer manuellement cette commande ? L'argent Escrow sera libéré pour le vendeur."))return;
+
+  try{
+    await appelerRPC("rocy_admin_changer_commande",{
+      p_id:id,
+      p_action:"debloquer"
+    });
+
+    alert("✅ Commande débloquée.");
+    await chargerAdmin();
+
+  }catch(e){
+    console.error(e);
+    erreur(formatErreur("Erreur lors du déblocage : ",e));
+  }
+}
+
+async function rembourserCommande(id){
+  if(!confirm("Rembourser l'acheteur et annuler cette commande ?"))return;
+
+  try{
+    await appelerRPC("rocy_admin_changer_commande",{
+      p_id:id,
+      p_action:"rembourser"
+    });
+
+    alert("✅ Statut de remboursement enregistré.");
+    await chargerAdmin();
+
+  }catch(e){
+    console.error(e);
+    erreur(formatErreur("Erreur lors du remboursement : ",e));
+  }
+}
+
+/* =========================================================
+   ALERTES
+========================================================= */
+async function chargerAlertes(){
+  const box=document.getElementById("listeAlertes");
+  if(!box)return;
+
+  let html="";
+
+  const litiges=toutesCommandes.filter(c=>String(c.statut||"").toLowerCase()==="litige");
+
+  litiges.forEach(function(c){
+    html+='<div class="alerte" style="background:#fce4ec">'+
+      '⚠️ <b>Litige</b> - '+esc(c.nom||"Produit")+' - '+esc(c.email_acheteur||"")+
+      '<br>Raison : '+esc(c.raison_litige||c.probleme||"Non précisée")+
+      '<br><button class="btnVert" onclick="debloquerCommande(\''+esc(c.id)+'\')">Débloquer pour le vendeur</button> '+
+      '<button class="btnRouge" onclick="rembourserCommande(\''+esc(c.id)+'\')">Rembourser l\'acheteur</button>'+
+    '</div>';
+  });
+
+  const maintenant=Date.now();
+
+  const bloquees=toutesCommandes.filter(function(c){
+    if(!c.created_at)return false;
+    const st=String(c.statut||"").toLowerCase();
+    if(st==="colis reçu"||st==="colis_recu"||st==="rembourse")return false;
+    return maintenant-new Date(c.created_at).getTime()>48*3600*1000;
+  });
+
+  bloquees.forEach(function(c){
+    html+='<div class="alerte" style="background:#fff3e0">'+
+      '⏰ <b>Bloquée depuis +48h</b> - '+esc(c.nom||"Produit")+' - '+esc(c.email_acheteur||"")+
+      ' - Statut : '+esc(c.statut||"")+
+      '<br><button class="btnVert" onclick="debloquerCommande(\''+esc(c.id)+'\')">Débloquer manuellement</button>'+
+    '</div>';
+  });
+
+  try{
+    const resMsg=await supabaseAdmin.from("messages").select("*").order("created_at",{ascending:false}).limit(50);
+
+    if(!resMsg.error){
+      const msgs=(resMsg.data||[]).filter(m=>/\d{8}/.test(m.contenu||m.texte||""));
+
+      msgs.forEach(function(m){
+        const userId=m.expediteur_id||"";
+
+        html+='<div class="alerte" style="background:#fff7e6">'+
+          '📱 <b>Numéro détecté dans le chat</b> - De : '+esc(userId||m.email_expediteur||"Inconnu")+
+          '<br>Message masqué automatiquement. 1er signal = avertissement, 2ème = bannissement.'+
+          (userId?
+            '<br><button class="btnVert" onclick="avertirUser(\''+esc(userId)+'\')">1er avertissement</button> '+
+            '<button class="btnRouge" onclick="bannirUser(\''+esc(userId)+'\')">2ème = Bannir</button>'
+            :'<br><small>ID expéditeur indisponible</small>')+
+        '</div>';
+      });
+    }
+  }catch(e){
+    console.warn("Lecture messages non autorisée ou indisponible :",e);
+  }
+
+  try{
+    const resProb=await supabaseAdmin.from("commandes").select("*").eq("probleme_signale",true);
+
+    if(!resProb.error){
+      (resProb.data||[]).forEach(function(c){
+        html+='<div class="alerte">'+
+          '🆘 <b>Problème signalé par l\'acheteur</b> - '+esc(c.nom||"Produit")+
+          ' - '+esc(c.email_acheteur||"")+
+          '<br>'+esc(c.message_probleme||"")+
+        '</div>';
+      });
+    }
+  }catch(e){
+    console.warn(e);
+  }
+
+  if(!html){
+    html='<p style="font-size:13px;color:#27ae60">✅ Aucune alerte pour le moment.</p>';
+  }
+
+  box.innerHTML=html;
+
+  if(typeof window.traduireTouteLaPage==="function"){
+    window.traduireTouteLaPage();
+  }
+}
+
+/* =========================================================
+   AVERTISSEMENT ET BANNISSEMENT
+========================================================= */
+async function avertirUser(userId){
+  if(!userId){
+    erreur("ID utilisateur introuvable.");
+    return;
+  }
+
+  const motif="avertissement_numero_chat_1er_signal";
+
+  if(!confirm("Enregistrer un avertissement pour cet utilisateur ?"))return;
+
+  try{
+    await appelerRPC("rocy_admin_avertir_utilisateur",{
+      p_user_id:userId,
+      p_motif:motif
+    });
+
+    alert("⚠️ Avertissement enregistré.");
+  }catch(e){
+    console.error(e);
+    erreur(formatErreur("Impossible d'enregistrer l'avertissement : ",e));
+  }
+}
+
+async function bannirUser(userId){
+  if(!userId){
+    erreur("ID utilisateur introuvable.");
+    return;
+  }
+
+  if(!confirm("Marquer cet utilisateur comme bloqué ? Cette action sera enregistrée dans les journaux."))return;
+
+  try{
+    await appelerRPC("rocy_admin_bannir_utilisateur",{
+      p_user_id:userId,
+      p_motif:"bannissement_numero_chat_2eme_signal"
+    });
+
+    alert("⛔ Compte marqué comme bloqué et action enregistrée.");
+    await chargerAdmin();
+
+  }catch(e){
+    console.error(e);
+    erreur(formatErreur("Impossible de bloquer cet utilisateur : ",e));
+  }
+}
+
+/* =========================================================
+   ABONNEMENTS PRO
+========================================================= */
+function afficherProImpaye(){
+  const box=document.getElementById("listeProImpaye");
+  if(!box)return;
+
+  const liste=tousUsers.filter(function(u){
+    return u.role==="vendeur"&&(
+      u.statut_pro==="impaye"||
+      u.pro_impaye===true||
+      u.abonnement==="pro_impaye"
+    );
+  });
+
+  if(!liste.length){
+    box.innerHTML='<p style="font-size:13px;color:#27ae60">✅ Aucun PRO impayé.</p>';
+    return;
+  }
+
+  box.innerHTML=liste.map(function(u){
+    return '<div class="alerte">'+
+      '<b>'+esc(u.nom||u.nom_complet||"Vendeur")+'</b> - '+esc(u.email||"")+' - PRO impayé<br>'+
+      '<button class="btnVert" onclick="remettrePro(\''+esc(u.id)+'\')">Remettre PRO</button> '+
+      '<button onclick="repasserGratuit(\''+esc(u.id)+'\')" style="background:#fff;border:1px solid #ddd;padding:6px 10px;border-radius:6px;cursor:pointer">Repasser GRATUIT</button>'+
+    '</div>';
+  }).join("");
+}
+
+async function remettrePro(userId){
+  if(!confirm("Remettre cet utilisateur en abonnement PRO ?"))return;
+
+  try{
+    await appelerRPC("rocy_admin_changer_abonnement",{
+      p_user_id:userId,
+      p_action:"activer_pro"
+    });
+
+    alert("✅ PRO remis.");
+    await chargerAdmin();
+
+  }catch(e){
+    console.error(e);
+    erreur(formatErreur("Erreur abonnement PRO : ",e));
+  }
+}
+
+async function repasserGratuit(userId){
+  if(!confirm("Repasser ce vendeur en GRATUIT ? Il devra choisir 5 produits à garder."))return;
+
+  try{
+    await appelerRPC("rocy_admin_changer_abonnement",{
+      p_user_id:userId,
+      p_action:"gratuit"
+    });
+
+    alert("✅ Repassé GRATUIT.");
+    await chargerAdmin();
+
+  }catch(e){
+    console.error(e);
+    erreur(formatErreur("Erreur changement abonnement : ",e));
+  }
+}
+
+/* =========================================================
+   PROFIL ET ACTIVITÉ
+========================================================= */
+async function voirProfil(userId){
+  document.getElementById("modalProfil").style.display="block";
+  document.getElementById("detailProfil").innerHTML="Chargement...";
+  document.getElementById("activiteProfil").innerHTML="";
+  document.getElementById("actionsProfil").innerHTML="";
+
+  // Les profils sont récupérés par RPC sécurisé.
+  // On utilise le profil déjà chargé plutôt qu'une lecture directe de profils.
+  const u=tousUsers.find(x=>String(x.id)===String(userId));
+
+  if(!u){
+    document.getElementById("detailProfil").textContent="Profil introuvable dans la liste chargée.";
+    return;
+  }
+
+  profilOuvert=u;
+
+  const dateIns=u.created_at
+    ?new Date(u.created_at).toLocaleDateString("fr-FR",{day:"2-digit",month:"long",year:"numeric"})+
+      " à "+new Date(u.created_at).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})
+    :"—";
+
+  const aEmail=u.email&&!String(u.email).endsWith("@rocyinter.bj")
+    ?"✅ Oui"
+    :"⚠️ Non - email technique / sans vrai email";
+
+  document.getElementById("detailProfil").innerHTML=
+    '<div style="text-align:center;background:#f8f8f8;padding:12px;border-radius:10px;margin-bottom:10px">'+
+      '<div style="font-size:32px">👤</div>'+
+      '<b style="font-size:18px">'+esc(u.nom||u.nom_complet||"Sans nom")+'</b><br>'+
+      badgeRole(u.role)+
+    '</div>'+
+    '<div class="ligneProfil"><b>ID</b><span style="font-size:11px">'+esc(u.id)+'</span></div>'+
+    '<div class="ligneProfil"><b>Nom complet</b><span>'+esc(u.nom||u.nom_complet||"—")+'</span></div>'+
+    '<div class="ligneProfil"><b>Email</b><span>'+esc(u.email||"—")+'</span></div>'+
+    '<div class="ligneProfil"><b>Téléphone</b><span>'+esc(u.telephone||"—")+'</span></div>'+
+    '<div class="ligneProfil"><b>Ville</b><span>'+esc(u.ville||"—")+'</span></div>'+
+    '<div class="ligneProfil"><b>Rôle</b><span>'+esc(u.role||"—")+'</span></div>'+
+    '<div class="ligneProfil"><b>A un vrai email ?</b><span>'+aEmail+'</span></div>'+
+    '<div class="ligneProfil"><b>Inscrit le</b><span>'+esc(dateIns)+'</span></div>'+
+    (u.email_technique?'<div class="ligneProfil"><b>Compte téléphone seul</b><span>Oui</span></div>':"");
+
+  let htmlAct='<h4 style="margin:8px 0">📦 Son activité</h4>';
+
+  if(u.role==="vendeur"){
+    const resP=await supabaseAdmin.from("produits").select("*").eq("vendeur_id",userId).order("created_at",{ascending:false});
+    const prods=resP.data||[];
+
+    if(prods.length){
+      htmlAct+=prods.map(function(p){
+        return '<div style="background:#f8f8f8;padding:8px;border-radius:8px;margin-bottom:6px;font-size:13px">'+
+          '🛍️ <b>'+esc(p.nom||p.titre||"")+'</b> - '+esc(fmtMontant(p.prix||0))+' - Statut : '+esc(p.statut||"")+
+        '</div>';
+      }).join("");
+    }else{
+      htmlAct+='<p style="font-size:13px;color:#666">Ce vendeur n’a encore publié aucun produit.</p>';
+    }
+
+    const resCV=await supabaseAdmin.from("commandes").select("*").eq("vendeur_id",userId).order("created_at",{ascending:false});
+    const cmdsV=resCV.data||[];
+
+    if(cmdsV.length){
+      htmlAct+='<h4 style="margin:10px 0 6px">🧾 Commandes reçues comme vendeur</h4>';
+      htmlAct+=cmdsV.map(function(c){
+        return '<div style="background:#fff7e6;padding:8px;border-radius:8px;margin-bottom:6px;font-size:13px">'+
+          '🧾 <b>'+esc(c.nom||c.titre_article||c.produit_titre||"")+'</b> - '+esc(c.statut||"")+
+        '</div>';
+      }).join("");
+    }
+
+  }else{
+    const resC=await supabaseAdmin.from("commandes").select("*").eq("acheteur_id",userId).order("created_at",{ascending:false});
+    const cmds=resC.data||[];
+
+    if(cmds.length){
+      htmlAct+=cmds.map(function(c){
+        return '<div style="background:#f8f8f8;padding:8px;border-radius:8px;margin-bottom:6px;font-size:13px">'+
+          '🧾 <b>'+esc(c.nom||c.titre_article||c.produit_titre||"")+'</b> - '+
+          esc(fmtMontant(c.montant_total||c.total||c.prix||0))+' - '+esc(c.statut||"")+
+        '</div>';
+      }).join("");
+    }else{
+      htmlAct+='<p style="font-size:13px;color:#666">Cet acheteur n’a encore fait aucune commande.</p>';
+    }
+  }
+
+  document.getElementById("activiteProfil").innerHTML=htmlAct;
+
+  if(u.email&&!String(u.email).endsWith("@rocyinter.bj")){
+    document.getElementById("actionsProfil").innerHTML=
+      '<button class="btnOrange" onclick="envoyerLienMotDePasse()">🔑 Envoyer un lien pour changer son mot de passe</button>'+
+      '<p id="msgReset" style="font-size:12px;text-align:center;color:#666"></p>';
+  }else{
+    document.getElementById("actionsProfil").innerHTML=
+      '<p style="font-size:12px;text-align:center;color:#e74c3c;background:#fce4ec;padding:8px;border-radius:8px">⚠️ Cette personne n\'a pas de vrai email (compte téléphone seul). Tu ne peux pas lui envoyer de lien.</p>';
+  }
+}
+
+function fermerProfil(){
+  document.getElementById("modalProfil").style.display="none";
+}
+
+async function envoyerLienMotDePasse(){
+  if(!profilOuvert||!profilOuvert.email){
+    erreur("Pas d'email pour cette personne.");
+    return;
+  }
+
+  if(!confirm("Envoyer un lien de changement de mot de passe à "+profilOuvert.email+" ?"))return;
+
+  const msg=document.getElementById("msgReset");
+  if(msg)msg.textContent="Envoi en cours...";
+
+  const res=await supabaseAdmin.auth.resetPasswordForEmail(profilOuvert.email,{
+    redirectTo:window.location.origin+"/reset.html"
+  });
+
+  if(res.error){
+    if(msg)msg.textContent="Erreur : "+res.error.message;
+  }else{
+    if(msg)msg.textContent="✅ Lien envoyé à "+profilOuvert.email+". Dis à la personne de vérifier sa boîte mail et ses spams.";
+  }
+}
+
+/* =========================================================
+   BILAN ET GRAPHIQUE
+========================================================= */
+function afficherBilan(periode){
+  periodeBilan=periode;
+
+  document.getElementById("btnSemaine").classList.toggle("actif",periode==="semaine");
+  document.getElementById("btnMois").classList.toggle("actif",periode==="mois");
+  document.getElementById("btnAnnee").classList.toggle("actif",periode==="annee");
+
+  const maintenant=new Date();
+  const debut=new Date();
+
+  if(periode==="semaine")debut.setDate(maintenant.getDate()-7);
+  if(periode==="mois")debut.setMonth(maintenant.getMonth()-1);
+  if(periode==="annee")debut.setFullYear(maintenant.getFullYear()-1);
+
+  const filtres=toutesCommandes.filter(function(c){
+    const d=c.created_at?new Date(c.created_at):new Date(0);
+    return d>=debut;
+  });
+
+  let totalVentes=0,totalComm=0;
+
+  filtres.forEach(function(c){
+    const calc=RocyCalculCommande(c.montant_total||c.total||c.prix||0);
+    totalVentes+=calc.total;
+    totalComm+=calc.commission;
+  });
+
+  const label=periode==="semaine"?"semaine":periode==="mois"?"mois":"année";
+
+  document.getElementById("bilanCommission").textContent=fmtMontant(totalComm);
+  document.getElementById("bilanVentes").textContent=fmtMontant(totalVentes);
+  document.getElementById("bilanNb").textContent=filtres.length;
+  document.getElementById("bilanCommissionTxt").textContent="Commission cette "+label;
+  document.getElementById("bilanVentesTxt").textContent="Ventes cette "+label;
+
+  if(!filtres.length){
+    document.getElementById("listeBilan").innerHTML='<p style="font-size:13px;color:#666">Aucune commande sur cette période.</p>';
+  }else{
+    document.getElementById("listeBilan").innerHTML=filtres.slice(0,10).map(function(c){
+      return '<div class="ligneBilan"><span>'+esc(c.nom||c.titre_article||"Produit")+' - '+
+        esc(c.created_at?new Date(c.created_at).toLocaleDateString("fr-FR"):"")+
+        '</span><b>'+esc(fmtMontant(c.montant_total||c.total||c.prix||0))+'</b></div>';
+    }).join("");
+  }
+
+  dessinerGraph(filtres);
+}
+
+function dessinerGraph(liste){
+  const canvas=document.getElementById("graphBilan");
+  if(!canvas)return;
+
+  const ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  if(!liste.length){
+    ctx.fillStyle="#999";
+    ctx.font="13px Arial";
+    ctx.fillText("Aucune donnée pour ce graphique",20,90);
+    return;
+  }
+
+  const valeurs=liste.slice(0,20).map(c=>Number(c.montant_total||c.total||c.prix||0));
+  const max=Math.max.apply(null,valeurs)||1;
+  const barW=canvas.width/Math.max(valeurs.length,1);
+
+  valeurs.forEach(function(v,i){
+    const h=(v/max)*120;
+    ctx.fillStyle="#ff6b00";
+    ctx.fillRect(i*barW+4,160-h,Math.max(1,barW-8),h);
+  });
+
+  ctx.fillStyle="#666";
+  ctx.font="12px Arial";
+  ctx.fillText("Ventes - "+liste.length+" commandes",10,15);
+}
+
+/* =========================================================
+   RETRAITS
+========================================================= */
+async function chargerRetraits(){
+  const box=document.getElementById("listeRetraits");
+  if(!box)return;
+
+  const res=await supabaseAdmin.from("retraits").select("*").order("created_at",{ascending:false});
+
+  if(res.error){
+    box.innerHTML="Erreur : "+esc(res.error.message);
+    return;
+  }
+
+  const liste=res.data||[];
+
+  if(!liste.length){
+    box.innerHTML="Aucune demande de retrait.";
+    document.getElementById("totalRetire").textContent=fmtMontant(0);
+    return;
+  }
+
+  const totalPayeRetraits=liste.filter(r=>r.statut==="paye").reduce((s,r)=>s+Number(r.montant||0),0);
+  document.getElementById("totalRetire").textContent=fmtMontant(totalPayeRetraits);
+
+  box.innerHTML=liste.map(function(r){
+    const coul=r.statut==="paye"?"green":r.statut==="refuse"?"red":"orange";
+    let btns="";
+
+    if(r.statut==="en_attente"){
+      btns='<br><button class="btnVert" onclick="changerStatutRetrait(\''+esc(r.id)+'\',\'paye\')">✅ Marquer Payé</button> '+
+        '<button class="btnRouge" onclick="changerStatutRetrait(\''+esc(r.id)+'\',\'refuse\')">❌ Refuser</button>';
+    }
+
+    return '<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin-top:8px">'+
+      '<b>'+esc(fmtMontant(r.montant||0))+'</b> - '+esc(r.methode||"")+
+      '<br>Vendeur : '+esc(r.vendeur_id||"")+' - '+esc(r.pays||"")+' - '+esc(r.numero||"")+
+      '<br>Statut : <b style="color:'+coul+'">'+esc(r.statut||"")+'</b>'+btns+
+    '</div>';
+  }).join("");
+}
+
+async function changerStatutRetrait(id,statut){
+  if(!["paye","refuse","en_attente"].includes(statut)){
+    erreur("Statut de retrait non autorisé.");
+    return;
+  }
+
+  if(!confirm("Marquer ce retrait comme "+statut+" ?"))return;
+
+  try{
+    await appelerRPC("rocy_admin_changer_retrait",{
+      p_id:id,
+      p_statut:statut
+    });
+
+    alert("Retrait mis à jour : "+statut);
+    await chargerRetraits();
+
+  }catch(e){
+    console.error(e);
+    erreur(formatErreur("Erreur retrait : ",e));
+  }
+}
+
+/* =========================================================
+   EXPOSITION DES FONCTIONS UTILISÉES PAR LES BOUTONS HTML
+========================================================= */
+window.rechercherComptesCollaborateurs=rechercherComptesCollaborateurs;
+window.selectionnerCollaborateur=selectionnerCollaborateur;
+window.afficherPermissionsPersonnalisees=afficherPermissionsPersonnalisees;
+window.enregistrerCollaborateur=enregistrerCollaborateur;
+window.annulerSelectionCollaborateur=annulerSelectionCollaborateur;
+window.chargerCollaborateurs=chargerCollaborateurs;
+window.modifierEtatCollaborateur=modifierEtatCollaborateur;
+
+window.voirProfil=voirProfil;
+window.fermerProfil=fermerProfil;
+window.afficherBilan=afficherBilan;
+window.chargerRetraits=chargerRetraits;
+window.changerStatutRetrait=changerStatutRetrait;
+window.filtrerAdmin=filtrerAdmin;
+window.filtrerUsers=filtrerUsers;
+window.envoyerLienMotDePasse=envoyerLienMotDePasse;
+window.debloquerCommande=debloquerCommande;
+window.chargerAlertes=chargerAlertes;
+window.rembourserCommande=rembourserCommande;
+window.avertirUser=avertirUser;
+window.bannirUser=bannirUser;
+window.remettrePro=remettrePro;
+window.repasserGratuit=repasserGratuit;
+
+/* =========================================================
+   DÉMARRAGE
+========================================================= */
+(async function demarrer(){
+  afficherListePermissions();
+  const autorise=await protegerPage();
+  if(!autorise)return;
+  await chargerAdmin();
+})();
 </script>
 </body>
 </html>
