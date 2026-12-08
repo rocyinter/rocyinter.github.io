@@ -29,13 +29,13 @@ h2{color:#0a1a2f;margin:12px 0 5px;font-size:22px}
 .btnCmd{width:100%;padding:13px;border-radius:10px;border:none;background:#FF6B00;color:#fff;font-weight:900;margin-top:10px;cursor:pointer;font-size:15px}
 #choixPaiement{background:#FFF8E1;border:1px solid #FF6B00;border-radius:10px;padding:12px;margin-top:10px;display:none}
 .payBtn{width:100%;padding:11px;margin-top:6px;border:none;border-radius:8px;font-weight:800;cursor:pointer}
+.payBtn:disabled{opacity:.5;cursor:not-allowed}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:999}
 .overlay.open{display:flex}
 .pop{background:#fff;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
 @media(min-width:768px){.pop{border-radius:16px;margin:20px}}
 #messagesChat{min-height:80px;background:#f9f9f9;padding:10px;border-radius:8px;font-size:14px;line-height:1.6;max-height:260px;overflow:auto}
-#messagesChat img{width:100%;max-width:260px;border-radius:10px;margin-top:6px}
-#messagesChat video{width:100%;max-width:260px;border-radius:10px;margin-top:6px}
+#messagesChat img,#messagesChat video{width:100%;max-width:260px;border-radius:10px;margin-top:6px}
 #messagesChat audio{width:100%;max-width:260px;margin-top:6px;display:block}
 #msgChat{width:100%;padding:11px;margin-top:8px;border:1px solid #ddd;border-radius:8px}
 .mediaBar{display:flex;gap:8px;margin-top:8px}
@@ -49,171 +49,173 @@ h2{color:#0a1a2f;margin:12px 0 5px;font-size:22px}
 <body>
 
 <div class="container">
-<div style="position:relative">
-<img id="photoProduit" class="main-img" src="" alt="Photo produit">
-<span id="badgeBoost" style="display:none;position:absolute;top:10px;left:10px" class="badgeBoost" data-original="⭐ À LA UNE - BOOSTÉ">⭐ À LA UNE - BOOSTÉ</span>
-</div>
+  <div style="position:relative">
+    <img id="photoProduit" class="main-img" src="" alt="Photo produit">
+    <span id="badgeBoost" style="display:none;position:absolute;top:10px;left:10px" class="badgeBoost">⭐ À LA UNE - BOOSTÉ</span>
+  </div>
 
-<h2 id="nomProduit" data-original="">Chargement...</h2>
-<p class="price"><span id="prixProduit" class="prix" data-prix="0"></span></p>
-<p class="stock"><span id="stockProduit"></span> • <span id="vuesProduit"></span> • <span id="villeProduit" data-original=""></span></p>
+  <h2 id="nomProduit">Chargement...</h2>
+  <p class="price"><span id="prixProduit" class="prix" data-prix="0"></span></p>
+  <p class="stock">
+    <span id="stockProduit"></span> •
+    <span id="vuesProduit"></span> •
+    <span id="villeProduit"></span>
+  </p>
 
-<div id="badgeProZone" style="display:none">
-<span class="badgePro" data-original="✅ Vendeur Vérifié / PRO">✅ Vendeur Vérifié / PRO</span>
-</div>
+  <div id="badgeProZone" style="display:none">
+    <span class="badgePro">✅ Vendeur Vérifié / PRO</span>
+  </div>
 
-<div class="vendeur">
-<div class="avatar" id="avatarVendeur">V</div>
-<div>
-<b id="nomVendeur">Vendeur</b><br>
-<span id="infoVendeur"></span><br>
-<span id="avisVendeur"></span>
-</div>
-<button id="btnChat" class="btn-chat" onclick="ouvrirChat()" data-original="💬 Discuter de la logistique">💬 Discuter de la logistique</button>
-</div>
+  <div class="vendeur">
+    <div class="avatar" id="avatarVendeur">V</div>
+    <div>
+      <b id="nomVendeur">Vendeur</b><br>
+      <span id="infoVendeur"></span><br>
+      <span id="avisVendeur"></span>
+    </div>
+    <button id="btnChat" class="btn-chat" onclick="ouvrirChat()">💬 Discuter de la logistique</button>
+  </div>
 
-<p class="desc" id="descProduit" data-original="" style="margin-top:12px"></p>
-<p><span class="descLink" onclick="ouvrirDesc()" data-original="Description">Description</span></p>
+  <p class="desc" id="descProduit" style="margin-top:12px"></p>
+  <p><span class="descLink" onclick="ouvrirDesc()">Description</span></p>
 
-<div id="zoneAcheteur">
-<button onclick="commander()" class="btnCmd" data-original="🛒 COMMANDER sur le site">🛒 COMMANDER sur le site</button>
+  <div id="zoneAcheteur">
+    <button onclick="commander()" class="btnCmd">🛒 COMMANDER sur le site</button>
 
-<div id="choixPaiement">
-<b><span data-original="Payer">Payer</span> <span id="totalAPayer"></span></b>
-<br>
-<p style="font-size:13px">Choisis ton moyen de paiement. Le paiement réel n'est pas encore activé.</p>
+    <div id="choixPaiement">
+      <b>Payer <span id="totalAPayer"></span></b>
+      <br>
+      <p style="font-size:13px">Choisis un moyen de paiement. Le paiement réel n'est pas encore activé.</p>
 
-<b style="font-size:13px" data-original="Afrique - Mobile Money">Afrique - Mobile Money</b>
-<button class="payBtn" onclick="payerAvec('MTN MoMo')" style="background:#FFCC00">MTN MoMo</button>
-<button class="payBtn" onclick="payerAvec('Moov Money')" style="background:#0066FF;color:#fff">Moov Money</button>
-<button class="payBtn" onclick="payerAvec('Orange Money')" style="background:#FF7900;color:#fff">Orange Money</button>
-<button class="payBtn" onclick="payerAvec('Wave')" style="background:#1DC4F2;color:#fff">Wave</button>
-<button class="payBtn" onclick="payerAvec('Airtel Money')" style="background:#E40000;color:#fff">Airtel Money</button>
-<button class="payBtn" onclick="payerAvec('M-Pesa')" style="background:#4CAF50;color:#fff">M-Pesa</button>
+      <b style="font-size:13px">Afrique - Mobile Money</b>
+      <button class="payBtn" onclick="payerAvec('MTN MoMo')" style="background:#FFCC00">MTN MoMo</button>
+      <button class="payBtn" onclick="payerAvec('Moov Money')" style="background:#0066FF;color:#fff">Moov Money</button>
+      <button class="payBtn" onclick="payerAvec('Orange Money')" style="background:#FF7900;color:#fff">Orange Money</button>
+      <button class="payBtn" onclick="payerAvec('Wave')" style="background:#1DC4F2;color:#fff">Wave</button>
+      <button class="payBtn" onclick="payerAvec('Airtel Money')" style="background:#E40000;color:#fff">Airtel Money</button>
+      <button class="payBtn" onclick="payerAvec('M-Pesa')" style="background:#4CAF50;color:#fff">M-Pesa</button>
 
-<b style="font-size:13px;display:block;margin-top:12px" data-original="Monde - Carte bancaire">Monde - Carte bancaire</b>
-<button class="payBtn" onclick="payerAvec('Visa / Mastercard')" style="background:#111;color:#fff">💳 Visa / Mastercard</button>
+      <b style="font-size:13px;display:block;margin-top:12px">Monde - Carte bancaire</b>
+      <button class="payBtn" onclick="payerAvec('Visa / Mastercard')" style="background:#111;color:#fff">💳 Visa / Mastercard</button>
 
-<b style="font-size:13px;display:block;margin-top:12px" data-original="Monde - Portefeuille">Monde - Portefeuille</b>
-<button class="payBtn" onclick="payerAvec('PayPal')" style="background:#003087;color:#fff">PayPal</button>
-<button class="payBtn" onclick="payerAvec('Apple Pay / Google Pay')" style="background:#000;color:#fff">Apple Pay / Google Pay</button>
-<button class="payBtn" onclick="fermerPaiement()" style="background:#fff;border:1px solid #ddd" data-original="Annuler">Annuler</button>
-</div>
-</div>
+      <b style="font-size:13px;display:block;margin-top:12px">Monde - Portefeuille</b>
+      <button class="payBtn" onclick="payerAvec('PayPal')" style="background:#003087;color:#fff">PayPal</button>
+      <button class="payBtn" onclick="payerAvec('Apple Pay / Google Pay')" style="background:#000;color:#fff">Apple Pay / Google Pay</button>
+      <button class="payBtn" onclick="fermerPaiement()" style="background:#fff;border:1px solid #ddd">Annuler</button>
+    </div>
+  </div>
 
-<div id="zoneVendeur" style="display:none;background:#EFF6FF;padding:12px;border-radius:10px;margin-top:10px;text-align:center;font-size:13px">
-<span>C'est ton produit. Tu ne peux pas te commander toi-même.</span>
-<br>
-<a href="vendeur.html" style="font-weight:800">→ Aller à mon Tableau Vendeur</a>
-</div>
+  <div id="zoneVendeur" style="display:none;background:#EFF6FF;padding:12px;border-radius:10px;margin-top:10px;text-align:center;font-size:13px">
+    <span>C'est ton produit. Tu ne peux pas te commander toi-même.</span>
+    <br>
+    <a href="vendeur.html" style="font-weight:800">→ Aller à mon Tableau Vendeur</a>
+  </div>
 </div>
 
 <div id="descPopup" class="overlay" onclick="if(event.target===this) fermerDesc()">
-<div class="pop">
-<div style="display:flex;justify-content:space-between;align-items:center">
-<b style="color:#0066FF">Description</b>
-<button onclick="fermerDesc()" style="border:none;background:#eee;padding:8px 12px;border-radius:20px;cursor:pointer">✕</button>
-</div>
-<div class="boxJaune">
-<b>🛡️ Avant de payer, tu vois tout :</b><br>
-<span>Livraison : Mondiale - DHL / Bus / STM - À discuter avec le vendeur</span><br>
-<span>Délai : Selon le pays / ville</span><br>
-<span>Protection : Le paiement sera activé après intégration du prestataire.</span><br>
-<span id="detailPrix"></span><br>
-<small id="commLigne"></small><br><br>
-<b>Comment ça marche ?</b><br>
-<span>
-1. Tu commandes → La commande est enregistrée<br>
-2. Le paiement sera effectué via un prestataire intégré<br>
-3. Le vendeur envoie → Tu suis ton colis<br>
-4. Tu reçois → Tu confirmes la réception
-</span>
-</div>
-</div>
+  <div class="pop">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="color:#0066FF">Description</b>
+      <button onclick="fermerDesc()" style="border:none;background:#eee;padding:8px 12px;border-radius:20px;cursor:pointer">✕</button>
+    </div>
+    <div class="boxJaune">
+      <b>🛡️ Avant de payer, tu vois tout :</b><br>
+      <span>Livraison : Mondiale - DHL / Bus / STM - À discuter avec le vendeur</span><br>
+      <span>Délai : Selon le pays / ville</span><br>
+      <span>Protection : Le paiement sera activé après intégration du prestataire.</span><br>
+      <span id="detailPrix"></span><br>
+      <small id="commLigne"></small><br><br>
+      <b>Comment ça marche ?</b><br>
+      <span>
+        1. Tu commandes → La commande est enregistrée<br>
+        2. Le paiement sera effectué via un prestataire intégré<br>
+        3. Le vendeur envoie → Tu suis ton colis<br>
+        4. Tu reçois → Tu confirmes la réception
+      </span>
+    </div>
+  </div>
 </div>
 
 <div id="chatPopup" class="overlay" onclick="if(event.target===this) fermerChat()">
-<div class="pop">
-<div style="display:flex;justify-content:space-between;align-items:center">
-<b>💬 Discuter de la logistique</b>
-<button onclick="fermerChat()" style="border:none;background:#eee;padding:8px 12px;border-radius:20px;cursor:pointer">✕</button>
-</div>
-<p style="font-size:12px;color:#666">
-Uniquement logistique : Tu es où ? Livraison possible ? Délai ? Poids ? Pas de négociation de prix. Numéro / WhatsApp / Facebook / email interdits.
-</p>
-<div id="messagesChat"></div>
-<div id="apercuChat"></div>
-<input id="msgChat" data-ph-original="Ex: Tu es où ? Livraison possible ?" placeholder="Ex: Tu es où ? Livraison possible ?">
+  <div class="pop">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b>💬 Discuter de la logistique</b>
+      <button onclick="fermerChat()" style="border:none;background:#eee;padding:8px 12px;border-radius:20px;cursor:pointer">✕</button>
+    </div>
+    <p style="font-size:12px;color:#666">
+      Uniquement logistique : Tu es où ? Livraison possible ? Délai ? Poids ? Pas de négociation de prix. Numéro / WhatsApp / Facebook / email interdits.
+    </p>
+    <div id="messagesChat"></div>
+    <div id="apercuChat"></div>
+    <input id="msgChat" placeholder="Ex: Tu es où ? Livraison possible ?">
 
-<div class="mediaBar">
-<label class="mediaBtn">
-<span>📷 Photo</span>
-<input type="file" id="photoChat" accept="image/*" hidden>
-</label>
-<label class="mediaBtn">
-<span>🎥 Vidéo</span>
-<input type="file" id="videoChat" accept="video/*" hidden>
-</label>
-<button type="button" class="mediaBtn" onclick="toggleAudioChat()">🎙️ Audio</button>
-</div>
+    <div class="mediaBar">
+      <label class="mediaBtn">
+        <span>📷 Photo</span>
+        <input type="file" id="photoChat" accept="image/*" hidden>
+      </label>
+      <label class="mediaBtn">
+        <span>🎥 Vidéo</span>
+        <input type="file" id="videoChat" accept="video/*" hidden>
+      </label>
+      <button type="button" class="mediaBtn" onclick="toggleAudioChat()">🎙️ Audio</button>
+    </div>
 
-<div id="zoneAudioChat" style="display:none;background:#FFF8E1;padding:10px;border-radius:10px;margin-top:8px;text-align:center">
-<b id="timerAudioChat">00:00 / 01:30</b><br>
-<button onclick="demarrerAudioChat()" style="padding:10px 14px;background:#E40000;color:#fff;border:none;border-radius:8px;font-weight:800;margin-top:6px">● Enregistrer</button>
-<button onclick="arreterAudioChat()" style="padding:10px 14px;background:#111;color:#fff;border:none;border-radius:8px;font-weight:800;margin-top:6px">■ Arrêter</button>
-<p style="font-size:11px;color:#666">Max 1min30. Après 1min30, ça coupe tout seul.</p>
-<div id="apercuAudioChat"></div>
-</div>
+    <div id="zoneAudioChat" style="display:none;background:#FFF8E1;padding:10px;border-radius:10px;margin-top:8px;text-align:center">
+      <b id="timerAudioChat">00:00 / 01:30</b><br>
+      <button onclick="demarrerAudioChat()" style="padding:10px 14px;background:#E40000;color:#fff;border:none;border-radius:8px;font-weight:800;margin-top:6px">● Enregistrer</button>
+      <button onclick="arreterAudioChat()" style="padding:10px 14px;background:#111;color:#fff;border:none;border-radius:8px;font-weight:800;margin-top:6px">■ Arrêter</button>
+      <p style="font-size:11px;color:#666">Max 1min30. Après 1min30, ça coupe tout seul.</p>
+      <div id="apercuAudioChat"></div>
+    </div>
 
-<button onclick="envoyerMsg()" style="width:100%;padding:11px;margin-top:8px;background:#000;color:#fff;border:none;border-radius:8px">Envoyer</button>
-<p id="traceWhatsApp" style="font-size:11px;color:#888"></p>
-</div>
+    <button onclick="envoyerMsg()" style="width:100%;padding:11px;margin-top:8px;background:#000;color:#fff;border:none;border-radius:8px">Envoyer</button>
+    <p id="traceWhatsApp" style="font-size:11px;color:#888"></p>
+  </div>
 </div>
 
 <div id="notifPopup" class="overlay" onclick="if(event.target===this) fermerNotif()">
-<div class="pop">
-<div style="display:flex;justify-content:space-between">
-<b>🔔 Notifications</b>
-<button onclick="fermerNotif()" style="border:none;background:#eee;padding:8px 12px;border-radius:20px">✕</button>
-</div>
-<div id="notifList" style="margin-top:10px;font-size:14px;line-height:1.6">Aucune notification</div>
-</div>
+  <div class="pop">
+    <div style="display:flex;justify-content:space-between">
+      <b>🔔 Notifications</b>
+      <button onclick="fermerNotif()" style="border:none;background:#eee;padding:8px 12px;border-radius:20px">✕</button>
+    </div>
+    <div id="notifList" style="margin-top:10px;font-size:14px;line-height:1.6">Aucune notification</div>
+  </div>
 </div>
 
 <script>
-// ===== ARTICLE.HTML - ROCYINTER =====
-
 function ouvrirDesc(){
-    document.getElementById("descPopup").classList.add("open");
-    mettreAJourPrix();
+  document.getElementById("descPopup").classList.add("open");
+  mettreAJourPrix();
 }
 function fermerDesc(){
-    document.getElementById("descPopup").classList.remove("open");
+  document.getElementById("descPopup").classList.remove("open");
 }
 function ouvrirChat(){
-    if(cestMonProduit){
-        alert("C'est ton produit.");
-        return;
-    }
-    if(!localStorage.getItem("email_user")){
-        localStorage.setItem("retour_apres_connexion","article.html?id="+produitId);
-        alert("Connecte-toi pour discuter.");
-        location.href="connexion.html";
-        return;
-    }
-    document.getElementById("chatPopup").classList.add("open");
-    chargerMessages();
+  if(cestMonProduit){
+    alert("C'est ton produit.");
+    return;
+  }
+  if(!localStorage.getItem("email_user")){
+    localStorage.setItem("retour_apres_connexion","article.html?id="+encodeURIComponent(produitId||""));
+    alert("Connecte-toi pour discuter.");
+    location.href="connexion.html";
+    return;
+  }
+  document.getElementById("chatPopup").classList.add("open");
+  chargerMessages();
 }
 function fermerChat(){
-    document.getElementById("chatPopup").classList.remove("open");
+  document.getElementById("chatPopup").classList.remove("open");
 }
 function ouvrirNotif(e){
-    if(e)e.stopPropagation();
-    document.getElementById("notifPopup").classList.add("open");
-    afficherNotifs();
+  if(e)e.stopPropagation();
+  document.getElementById("notifPopup").classList.add("open");
+  afficherNotifs();
 }
 function fermerNotif(){
-    document.getElementById("notifPopup").classList.remove("open");
+  document.getElementById("notifPopup").classList.remove("open");
 }
 
 var params=new URLSearchParams(location.search);
@@ -225,26 +227,23 @@ var vendeurNom="",vendeurPhoto="",produitPhoto="",cestMonProduit=false;
 var supabaseClient=null,mediaChat=null,mediaChatType=null;
 
 function deviseActuelle(){
-    return window.RocyDevise ? window.RocyDevise() :
+  return window.RocyDevise ? window.RocyDevise() :
     (document.getElementById("devise") ? document.getElementById("devise").value : "XOF");
 }
-
 function monNom(){
-    return localStorage.getItem("nom_user")||
+  return localStorage.getItem("nom_user")||
     localStorage.getItem("nom_complet")||
     localStorage.getItem("email_user")||"Moi";
 }
-
 function masquerNumero(txt){
-    if(!txt)return "";
-    return String(txt)
+  if(!txt)return "";
+  return String(txt)
     .replace(/\d{8,}/g,"********")
     .replace(/\b\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}\b/g,"********");
 }
-
 function contientInterdit(txt){
-    var t=String(txt||"").toLowerCase();
-    return /\d{8,}/.test(t)||
+  var t=String(txt||"").toLowerCase();
+  return /\d{8,}/.test(t)||
     t.includes("whatsapp")||
     t.includes("facebook")||
     t.includes("@")||
@@ -253,364 +252,239 @@ function contientInterdit(txt){
     t.includes("+234")||
     t.includes("telegram");
 }
-
 function logAPDP(a,extra){
-    try{
-        var l=JSON.parse(localStorage.getItem("rocy_logs")||"[]");
-        l.push(Object.assign({
-            action:a,
-            produit_id:produitId,
-            date:new Date().toISOString(),
-            email:localStorage.getItem("email_user")||"visiteur"
-        },extra||{}));
-        localStorage.setItem("rocy_logs",JSON.stringify(l));
-
-        // Le journal local est conservé.
-        // L'écriture serveur dépend des autorisations de la table logs.
-    }catch(e){}
+  try{
+    var l=JSON.parse(localStorage.getItem("rocy_logs")||"[]");
+    l.push(Object.assign({
+      action:a,
+      produit_id:produitId,
+      date:new Date().toISOString(),
+      email:localStorage.getItem("email_user")||"visiteur"
+    },extra||{}));
+    localStorage.setItem("rocy_logs",JSON.stringify(l));
+  }catch(e){}
 }
 
-// ===== TRACE SECURISEE =====
+// ===== TRACE =====
 async function traceSecuriseV8(typeMsg,audioUrl,texteOriginal){
-    if(!supabaseClient)return;
+  if(!supabaseClient)return;
 
-    var me=localStorage.getItem("email_user")||"";
-
-    var payload={
-        user_id:me,
-        email:me,
-        action:typeMsg==="audio"?
-        "message_audio_envoye_article":
-        "message_texte_envoye_article",
-        produit_id:produitId,
-        audio_url:audioUrl||null,
-        texte_masque:masquerNumero(texteOriginal||""),
-        date:new Date().toISOString()
-    };
-
+  var me=localStorage.getItem("email_user")||"";
+  if(contientInterdit(texteOriginal||"")){
     try{
-        await supabaseClient.from("logs").insert([payload]);
+      await supabaseClient.from("alertes_admin").insert([{
+        type:"numero_detecte_chat",
+        email:me,
+        auteur_email:me,
+        destinataire_email:vendeurEmail,
+        produit_id:produitId,
+        message_masque:masquerNumero(texteOriginal||""),
+        audio_url:audioUrl||null,
+        nombre_signal:1,
+        statut:"a_verifier",
+        date:new Date().toISOString()
+      }]);
     }catch(e){}
-
-    if(contientInterdit(texteOriginal||"")){
-        try{
-            await supabaseClient.from("alertes_admin").insert([{
-                type:"numero_detecte_chat",
-                email:me,
-                auteur_email:me,
-                destinataire_email:vendeurEmail,
-                produit_id:produitId,
-                message_masque:masquerNumero(texteOriginal||""),
-                audio_url:audioUrl||null,
-                nombre_signal:1,
-                statut:"a_verifier",
-                date:new Date().toISOString()
-            }]);
-        }catch(e){}
-    }
+  }
 }
 
 async function uploadAudioV8(blob){
-    if(!supabaseClient)return null;
+  if(!supabaseClient)return null;
 
-    var nom="audios/article_"+produitId+"_"+Date.now()+"_"+Math.floor(Math.random()*10000)+".webm";
-
-    try{
-        var up=await supabaseClient.storage.from("audios").upload(
-            nom,blob,
-            {contentType:"audio/webm",upsert:false}
-        );
-
-        if(up.error)return null;
-
-        var pub=supabaseClient.storage.from("audios").getPublicUrl(nom);
-        return pub.data?pub.data.publicUrl:null;
-    }catch(e){
-        return null;
-    }
+  var nom="audios/article_"+produitId+"_"+Date.now()+"_"+Math.floor(Math.random()*10000)+".webm";
+  try{
+    var up=await supabaseClient.storage.from("audios").upload(
+      nom,blob,{contentType:"audio/webm",upsert:false}
+    );
+    if(up.error)return null;
+    var pub=supabaseClient.storage.from("audios").getPublicUrl(nom);
+    return pub.data?pub.data.publicUrl:null;
+  }catch(e){
+    return null;
+  }
 }
 
-// ===== CONNEXION SUPABASE =====
+// ===== SUPABASE =====
 function chargerSupabase(){
-    if(window.supabase){
-        try{
-            supabaseClient=window.supabase.createClient(
-                "https://ahoxxzmdjxqvvpphxeow.supabase.co",
-                "sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3"
-            );
-        }catch(e){
-            supabaseClient=null;
-        }
-
-        chargerProduit();
-        envoyerFileAttente();
-        return;
-    }
-
-    var s=document.createElement("script");
-    s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-    s.onload=function(){
-        try{
-            supabaseClient=window.supabase.createClient(
-                "https://ahoxxzmdjxqvvpphxeow.supabase.co",
-                "sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3"
-            );
-        }catch(e){
-            supabaseClient=null;
-        }
-
-        chargerProduit();
-        envoyerFileAttente();
-    };
-    document.head.appendChild(s);
+  if(!window.supabase){
+    document.getElementById("nomProduit").innerText="Service indisponible. Recharge la page.";
+    return;
+  }
+  try{
+    supabaseClient=window.supabase.createClient(
+      "https://ahoxxzmdjxqvvpphxeow.supabase.co",
+      "sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3"
+    );
+  }catch(e){
+    supabaseClient=null;
+  }
+  chargerProduit();
 }
 chargerSupabase();
 
 // ===== FILE D'ATTENTE =====
 function mettreEnAttente(t,d){
-    try{
-        var f=JSON.parse(localStorage.getItem("file_attente_rocy")||"[]");
-        f.push({
-            type:t,
-            donnees:d,
-            date:new Date().toISOString()
-        });
-        localStorage.setItem("file_attente_rocy",JSON.stringify(f));
-    }catch(e){}
+  // Les anciennes commandes locales ne sont jamais rejouées.
+  // Seuls les messages sont conservés temporairement.
+  if(t!=="messages")return;
+  try{
+    var f=JSON.parse(localStorage.getItem("file_attente_rocy")||"[]");
+    f.push({type:t,donnees:d,date:new Date().toISOString()});
+    localStorage.setItem("file_attente_rocy",JSON.stringify(f));
+  }catch(e){}
 }
-
 async function envoyerFileAttente(){
-    if(!supabaseClient)return;
-
-    try{
-        var f=JSON.parse(localStorage.getItem("file_attente_rocy")||"[]");
-        if(!f.length)return;
-
-        var r=[];
-
-        for(var i=0;i<f.length;i++){
-
-            // IMPORTANT :
-            // Les anciennes commandes locales ne doivent plus
-            // être insérées directement dans la table commandes.
-            if(f[i].type==="commandes"){
-                continue;
-            }
-
-            var res=await supabaseClient
-                .from(f[i].type)
-                .insert([f[i].donnees]);
-
-            if(res.error)r.push(f[i]);
-        }
-
-        localStorage.setItem("file_attente_rocy",JSON.stringify(r));
-    }catch(e){}
+  if(!supabaseClient)return;
+  try{
+    var f=JSON.parse(localStorage.getItem("file_attente_rocy")||"[]");
+    if(!f.length)return;
+    var restants=[];
+    for(var i=0;i<f.length;i++){
+      if(f[i].type!=="messages")continue;
+      var res=await supabaseClient.from("messages").insert([f[i].donnees]);
+      if(res.error)restants.push(f[i]);
+    }
+    localStorage.setItem("file_attente_rocy",JSON.stringify(restants));
+  }catch(e){}
 }
 
-// ===== CHARGEMENT PRODUIT =====
+// ===== PRODUIT =====
 async function chargerProduit(){
-    var cached=null;
+  if(!produitId){
+    document.getElementById("nomProduit").innerText="Aucun produit sélectionné";
+    return;
+  }
 
+  var cached=null;
+  try{
+    cached=JSON.parse(localStorage.getItem("rocy_cache_produit_"+produitId)||"null");
+  }catch(e){}
+
+  if(cached)afficherProduit(cached);
+  if(!supabaseClient)return;
+
+  try{
+    var res=await supabaseClient.from("produits")
+      .select("*").eq("id",produitId).single();
+
+    if(res.error||!res.data){
+      if(!cached)document.getElementById("nomProduit").innerText="Produit introuvable";
+      return;
+    }
     try{
-        cached=JSON.parse(
-            localStorage.getItem("rocy_cache_produit_"+produitId)||"null"
-        );
+      localStorage.setItem("rocy_cache_produit_"+produitId,JSON.stringify(res.data));
     }catch(e){}
-
-    if(cached)afficherProduit(cached);
-
-    if(!produitId){
-        var n=document.getElementById("nomProduit");
-        if(n)n.innerText="Aucun produit sélectionné";
-        return;
-    }
-
-    if(!supabaseClient)return;
-
-    try{
-        var res=await supabaseClient
-            .from("produits")
-            .select("*")
-            .eq("id",produitId)
-            .single();
-
-        if(res.error||!res.data){
-            if(!cached){
-                document.getElementById("nomProduit").innerText="Produit introuvable";
-            }
-            return;
-        }
-
-        try{
-            localStorage.setItem(
-                "rocy_cache_produit_"+produitId,
-                JSON.stringify(res.data)
-            );
-        }catch(e){}
-
-        afficherProduit(res.data);
-
-    }catch(e){
-        if(!cached){
-            document.getElementById("nomProduit").innerText=
-            "Produit introuvable - Vérifie ta connexion";
-        }
-    }
+    afficherProduit(res.data);
+    envoyerFileAttente();
+  }catch(e){
+    if(!cached)document.getElementById("nomProduit").innerText="Produit introuvable - Vérifie ta connexion";
+  }
 }
 
 async function afficherProduit(p){
-    nomProduitActuel=p.nom;
-    prixProduit=Number(p.prix);
-    vendeurId=p.vendeur_id||"";
-    vendeurEmail=p.email_vendeur||p.email||"";
-    vendeurNom=p.nom_entreprise||p.nom_vendeur||"Vendeur";
-    vendeurPhoto=p.photo_vendeur||p.avatar_vendeur||p.photo_profil||"";
-    produitPhoto=p.photo||p.image||"";
-    telVendeur="";
+  nomProduitActuel=p.nom||"";
+  prixProduit=Number(p.prix)||0;
+  vendeurId=p.vendeur_id||"";
+  vendeurEmail=p.email_vendeur||p.email||"";
+  vendeurNom=p.nom_entreprise||p.nom_vendeur||"Vendeur";
+  vendeurPhoto=p.photo_vendeur||p.avatar_vendeur||p.photo_profil||"";
+  produitPhoto=p.photo||p.image||"";
+  telVendeur="";
 
-    var img=document.getElementById("photoProduit");
-    if(img)img.src=produitPhoto;
+  document.getElementById("photoProduit").src=produitPhoto;
+  document.getElementById("nomProduit").innerText=p.nom||"Produit";
+  document.getElementById("prixProduit").setAttribute("data-prix",p.prix||0);
+  document.getElementById("prixProduit").innerText=window.fmtMontant(p.prix||0);
+  document.getElementById("villeProduit").innerText=p.ville||"";
+  document.getElementById("descProduit").innerText=p.description||"";
+  document.getElementById("nomVendeur").innerText=vendeurNom;
+  document.getElementById("infoVendeur").innerText=(p.pays||"")+" • "+(p.ville||"");
 
-    var nomEl=document.getElementById("nomProduit");
-    nomEl.innerText=p.nom;
-    nomEl.setAttribute("data-original",p.nom||"");
+  var av=document.getElementById("avatarVendeur");
+  if(vendeurPhoto){
+    av.innerHTML="";
+    var avatarImg=document.createElement("img");
+    avatarImg.src=vendeurPhoto;
+    avatarImg.alt="Vendeur";
+    av.appendChild(avatarImg);
+  }else{
+    av.innerText=(vendeurNom||"V").charAt(0).toUpperCase();
+  }
 
-    var elPrix=document.getElementById("prixProduit");
-    if(elPrix){
-        elPrix.setAttribute("data-prix",p.prix);
-        elPrix.innerText=window.fmtMontant(p.prix);
-    }
+  if(p.boost||p.booster||p.est_booste){
+    document.getElementById("badgeBoost").style.display="inline-block";
+  }
 
-    var v=document.getElementById("villeProduit");
-    if(v){
-        v.innerText=p.ville||"";
-        v.setAttribute("data-original",p.ville||"");
-    }
+  var isPro=(
+    p.statut_vendeur==="pro"||
+    p.abonnement==="pro"||
+    p.is_pro===true||
+    p.vendeur_pro===true
+  );
+  document.getElementById("badgeProZone").style.display=isPro?"block":"none";
 
-    var dEl=document.getElementById("descProduit");
-    if(dEl){
-        dEl.innerText=p.description||"";
-        dEl.setAttribute("data-original",p.description||"");
-    }
+  var monEmail=localStorage.getItem("email_user")||"";
+  var monId=localStorage.getItem("user_id")||"";
+  cestMonProduit=(
+    (p.vendeur_id&&p.vendeur_id===monId)||
+    (p.email_vendeur&&p.email_vendeur===monEmail)||
+    (p.email&&p.email===monEmail)
+  );
 
-    document.getElementById("nomVendeur").innerText=vendeurNom;
-    document.getElementById("infoVendeur").innerText=
-    (p.pays||"")+" • "+(p.ville||"");
+  if(cestMonProduit){
+    document.getElementById("zoneAcheteur").style.display="none";
+    document.getElementById("zoneVendeur").style.display="block";
+    document.getElementById("btnChat").style.display="none";
+  }
 
-    var av=document.getElementById("avatarVendeur");
-    if(vendeurPhoto){
-        av.innerHTML='<img src="'+vendeurPhoto+'" alt="Vendeur">';
-    }else{
-        av.innerText=(vendeurNom||"V").charAt(0).toUpperCase();
-    }
-
-    var b=document.getElementById("badgeBoost");
-    if(b&&(p.boost||p.booster||p.est_booste)){
-        b.style.display="inline-block";
-    }
-
-    var isPro=(
-        p.statut_vendeur==="pro"||
-        p.abonnement==="pro"||
-        p.is_pro===true||
-        p.vendeur_pro===true
-    );
-
-    var bz=document.getElementById("badgeProZone");
-    if(bz)bz.style.display=isPro?"block":"none";
-
-    var monEmail=localStorage.getItem("email_user")||"";
-    var monId=localStorage.getItem("user_id")||"";
-
-    cestMonProduit=(
-        (p.vendeur_id&&p.vendeur_id===monId)||
-        (p.email_vendeur&&p.email_vendeur===monEmail)||
-        (p.email&&p.email===monEmail)
-    );
-
-    if(cestMonProduit){
-        var za=document.getElementById("zoneAcheteur");
-        if(za)za.style.display="none";
-
-        var zv=document.getElementById("zoneVendeur");
-        if(zv)zv.style.display="block";
-
-        var bc=document.getElementById("btnChat");
-        if(bc)bc.style.display="none";
-    }
-
-    mettreAJourPrix();
-
-    if(typeof window.traduireTouteLaPage==="function"){
-        window.traduireTouteLaPage();
-    }
+  mettreAJourPrix();
+  if(typeof window.traduireTouteLaPage==="function")window.traduireTouteLaPage();
 }
 
 // ===== PRIX =====
 function calculerCommission(x){
-    if(window.RocyCalculCommande){
-        var r=window.RocyCalculCommande(x);
-        return r.commission;
-    }
-
-    if(x<=500000)return x*0.085;
-    if(x<=2000000)return x*0.075;
-    return x*0.065;
+  if(window.RocyCalculCommande){
+    var r=window.RocyCalculCommande(x);
+    return Number(r.commission)||0;
+  }
+  if(x<=500000)return x*0.085;
+  if(x<=2000000)return x*0.075;
+  return x*0.065;
 }
-
 function mettreAJourPrix(){
-    var sous=prixProduit*qty;
-    commission=calculerCommission(sous);
-    total=sous;
+  var sous=prixProduit*qty;
+  commission=calculerCommission(sous);
+  total=sous;
 
-    var el=document.getElementById("detailPrix");
-    if(el){
-        el.innerHTML=
-        "Livraison : <b>Non incluse - À discuter avec le vendeur dans le Chat</b>";
-    }
+  var el=document.getElementById("detailPrix");
+  if(el)el.innerHTML="Livraison : <b>Non incluse - À discuter avec le vendeur dans le Chat</b>";
 
-    var cl=document.getElementById("commLigne");
-    if(cl){
-        cl.innerText=
-        "Commission RocyInter : 8,5% jusqu'à "+
-        window.fmtMontant(500000)+
-        " - 7,5% jusqu'à "+
-        window.fmtMontant(2000000)+
-        " - 6,5% au-delà";
-    }
+  var cl=document.getElementById("commLigne");
+  if(cl){
+    cl.innerText="Commission RocyInter : 8,5% jusqu'à "+
+      window.fmtMontant(500000)+" - 7,5% jusqu'à "+
+      window.fmtMontant(2000000)+" - 6,5% au-delà";
+  }
+  var te=document.getElementById("totalAPayer");
+  if(te)te.innerText=window.fmtMontant(total);
 
-    var te=document.getElementById("totalAPayer");
-    if(te)te.innerText=window.fmtMontant(total);
-
-    if(typeof window.RocyConvertirPrixPage==="function"){
-        window.RocyConvertirPrixPage();
-    }
+  if(typeof window.RocyConvertirPrixPage==="function")window.RocyConvertirPrixPage();
 }
-
 function selectTaille(btn){
-    var all=document.querySelectorAll(".tailles button");
-    if(all){
-        all.forEach(function(b){
-            b.classList.remove("active");
-        });
-    }
-
-    if(btn){
-        btn.classList.add("active");
-        taille=btn.textContent;
-    }
+  var all=document.querySelectorAll(".tailles button");
+  all.forEach(function(b){b.classList.remove("active")});
+  if(btn){
+    btn.classList.add("active");
+    taille=btn.textContent;
+  }
 }
-
 function changeQty(n){
-    qty+=n;
-    if(qty<1)qty=1;
-    if(qty>10)qty=10;
-
-    var el=document.getElementById("qty");
-    if(el)el.textContent=qty;
-
-    mettreAJourPrix();
+  qty+=n;
+  if(qty<1)qty=1;
+  if(qty>10)qty=10;
+  var el=document.getElementById("qty");
+  if(el)el.textContent=qty;
+  mettreAJourPrix();
 }
 
 // ===== AUDIO =====
@@ -622,582 +496,490 @@ var audioChatBlob=null;
 var audioChatUrlPreview=null;
 
 function fmtTimerChat(s){
-    var m=Math.floor(s/60);
-    var sec=s%60;
-
-    return (m<10?"0"+m:m)+":"+
-    (sec<10?"0"+sec:sec)+" / 01:30";
+  var m=Math.floor(s/60),sec=s%60;
+  return (m<10?"0"+m:m)+":"+(sec<10?"0"+sec:sec)+" / 01:30";
 }
-
 function toggleAudioChat(){
-    var z=document.getElementById("zoneAudioChat");
-    z.style.display=
-    (z.style.display==="none"||!z.style.display)?"block":"none";
+  var z=document.getElementById("zoneAudioChat");
+  z.style.display=(z.style.display==="none"||!z.style.display)?"block":"none";
 }
-
 async function demarrerAudioChat(){
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-        alert("Ton téléphone / navigateur ne permet pas l'audio.");
-        return;
-    }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    alert("Ton téléphone / navigateur ne permet pas l'audio.");
+    return;
+  }
+  if(!window.MediaRecorder){
+    alert("L'enregistrement audio n'est pas pris en charge par ce navigateur.");
+    return;
+  }
+  try{
+    var stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    chunksAudioChat=[];
+    secondesAudioChat=0;
+    audioChatBlob=null;
 
-    try{
-        var stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRecorderAudioChat=new MediaRecorder(stream);
+    mediaRecorderAudioChat.ondataavailable=function(e){
+      if(e.data.size>0)chunksAudioChat.push(e.data);
+    };
+    mediaRecorderAudioChat.onstop=function(){
+      stream.getTracks().forEach(function(t){t.stop()});
+      var blob=new Blob(chunksAudioChat,{type:mediaRecorderAudioChat.mimeType||"audio/webm"});
+      audioChatBlob=blob;
+      audioChatUrlPreview=URL.createObjectURL(blob);
+      mediaChat=audioChatUrlPreview;
+      mediaChatType="audio";
 
-        chunksAudioChat=[];
-        secondesAudioChat=0;
-        audioChatBlob=null;
+      document.getElementById("apercuAudioChat").innerHTML="";
+      var audio=document.createElement("audio");
+      audio.src=audioChatUrlPreview;
+      audio.controls=true;
+      audio.style.width="100%";
+      document.getElementById("apercuAudioChat").appendChild(audio);
 
-        mediaRecorderAudioChat=new MediaRecorder(stream);
+      var btn=document.createElement("button");
+      btn.textContent="✕ Retirer l'audio";
+      btn.style.cssText="padding:8px 12px;margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px";
+      btn.onclick=annulerAudioChat;
+      document.getElementById("apercuAudioChat").appendChild(btn);
+    };
 
-        mediaRecorderAudioChat.ondataavailable=function(e){
-            if(e.data.size>0)chunksAudioChat.push(e.data);
-        };
-
-        mediaRecorderAudioChat.onstop=function(){
-            stream.getTracks().forEach(function(t){
-                t.stop();
-            });
-
-            var blob=new Blob(chunksAudioChat,{type:"audio/webm"});
-            audioChatBlob=blob;
-            audioChatUrlPreview=URL.createObjectURL(blob);
-
-            mediaChat=audioChatUrlPreview;
-            mediaChatType="audio";
-
-            document.getElementById("apercuAudioChat").innerHTML=
-            '<audio src="'+audioChatUrlPreview+'" controls style="width:100%"></audio>'+
-            '<br><button onclick="annulerAudioChat()" style="padding:8px 12px;margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px">✕ Retirer l\'audio</button>';
-        };
-
-        mediaRecorderAudioChat.start();
-
-        document.getElementById("timerAudioChat").innerText=fmtTimerChat(0);
-
-        clearInterval(timerAudioChat);
-
-        timerAudioChat=setInterval(function(){
-            secondesAudioChat++;
-
-            document.getElementById("timerAudioChat").innerText=
-            fmtTimerChat(secondesAudioChat);
-
-            if(secondesAudioChat>=90){
-                arreterAudioChat();
-                alert("⏱️ 1min30 atteint, audio arrêté.");
-            }
-        },1000);
-
-    }catch(e){
-        alert("Autorise le micro pour enregistrer l'audio.");
-    }
-}
-
-function arreterAudioChat(){
+    mediaRecorderAudioChat.start();
+    document.getElementById("timerAudioChat").innerText=fmtTimerChat(0);
     clearInterval(timerAudioChat);
 
-    if(mediaRecorderAudioChat&&mediaRecorderAudioChat.state!=="inactive"){
-        mediaRecorderAudioChat.stop();
-    }
+    timerAudioChat=setInterval(function(){
+      secondesAudioChat++;
+      document.getElementById("timerAudioChat").innerText=fmtTimerChat(secondesAudioChat);
+      if(secondesAudioChat>=90){
+        arreterAudioChat();
+        alert("⏱️ 1min30 atteint, audio arrêté.");
+      }
+    },1000);
+  }catch(e){
+    alert("Autorise le micro pour enregistrer l'audio.");
+  }
 }
-
+function arreterAudioChat(){
+  clearInterval(timerAudioChat);
+  if(mediaRecorderAudioChat&&mediaRecorderAudioChat.state!=="inactive"){
+    mediaRecorderAudioChat.stop();
+  }
+}
 function annulerAudioChat(){
-    audioChatBlob=null;
+  audioChatBlob=null;
+  if(audioChatUrlPreview){
+    URL.revokeObjectURL(audioChatUrlPreview);
     audioChatUrlPreview=null;
-
-    if(mediaChatType==="audio"){
-        mediaChat=null;
-        mediaChatType=null;
-    }
-
-    document.getElementById("apercuAudioChat").innerHTML="";
+  }
+  if(mediaChatType==="audio"){
+    mediaChat=null;
+    mediaChatType=null;
+  }
+  document.getElementById("apercuAudioChat").innerHTML="";
 }
 
 // ===== MESSAGES =====
 async function chargerMessages(){
-    if(!produitId)return;
+  if(!produitId)return;
+  var me=localStorage.getItem("email_user")||"";
+  var liste=[];
 
-    var me=localStorage.getItem("email_user")||"";
-    var liste=[];
+  try{
+    liste=JSON.parse(localStorage.getItem("rocy_msgs")||"[]").filter(function(m){
+      return String(m.produit_id)===String(produitId);
+    });
+  }catch(e){liste=[]}
 
+  if(supabaseClient){
     try{
-        liste=JSON.parse(localStorage.getItem("rocy_msgs")||"[]")
-        .filter(function(m){
-            return String(m.produit_id)===String(produitId);
+      var r=await supabaseClient.from("messages").select("*")
+        .eq("produit_id",produitId).order("created_at",{ascending:true});
+      if(r.data){
+        r.data.forEach(function(m){
+          var deja=liste.some(function(x){
+            return x.contenu===m.contenu&&String(x.date)===String(m.created_at);
+          });
+          if(!deja){
+            liste.push({
+              auteur_email:m.auteur_email||"",
+              auteur_nom:m.auteur_nom||"Vendeur",
+              contenu:m.contenu||"",
+              media:m.audio_url||m.media_url||m.photo||null,
+              media_type:m.media_type||(m.audio_url?"audio":null),
+              date:m.created_at
+            });
+          }
         });
-    }catch(e){
-        liste=[];
+      }
+    }catch(e){}
+  }
+
+  liste.sort(function(a,b){return new Date(a.date)-new Date(b.date)});
+  var box=document.getElementById("messagesChat");
+  if(!box)return;
+  box.innerHTML="";
+
+  if(!liste.length){
+    box.innerHTML="<small>Aucun message. Écris le premier.</small>";
+    return;
+  }
+
+  liste.forEach(function(m){
+    var ligne=document.createElement("div");
+    var titre=document.createElement("b");
+    titre.textContent=(m.auteur_email===me?"Toi":(m.auteur_nom||"Vendeur"))+" : ";
+    ligne.appendChild(titre);
+
+    var contenu=document.createTextNode(masquerNumero(m.contenu||""));
+    ligne.appendChild(contenu);
+
+    if(m.media){
+      var mediaEl;
+      if(m.media_type==="audio"){
+        mediaEl=document.createElement("audio");
+        mediaEl.controls=true;
+      }else if(m.media_type==="video"){
+        mediaEl=document.createElement("video");
+        mediaEl.controls=true;
+      }else{
+        mediaEl=document.createElement("img");
+        mediaEl.alt="Média partagé";
+      }
+      mediaEl.src=m.media;
+      ligne.appendChild(document.createElement("br"));
+      ligne.appendChild(mediaEl);
     }
-
-    if(supabaseClient){
-        try{
-            var r=await supabaseClient
-                .from("messages")
-                .select("*")
-                .eq("produit_id",produitId)
-                .order("created_at",{ascending:true});
-
-            if(r.data){
-                r.data.forEach(function(m){
-                    var deja=liste.some(function(x){
-                        return (
-                            x.contenu===m.contenu&&
-                            String(x.date)===String(m.created_at)
-                        )||(x.media===(m.audio_url||m.media_url));
-                    });
-
-                    if(!deja){
-                        liste.push({
-                            auteur_email:m.auteur_email||"",
-                            auteur_nom:m.auteur_nom||"Vendeur",
-                            contenu:m.contenu||"",
-                            media:m.audio_url||m.media_url||m.photo||null,
-                            media_type:m.media_type||(m.audio_url?"audio":null),
-                            date:m.created_at
-                        });
-                    }
-                });
-            }
-        }catch(e){}
-    }
-
-    liste.sort(function(a,b){
-        return new Date(a.date)-new Date(b.date);
-    });
-
-    var box=document.getElementById("messagesChat");
-    if(!box)return;
-
-    box.innerHTML="";
-
-    if(!liste.length){
-        box.innerHTML="<small>Aucun message. Écris le premier.</small>";
-    }
-
-    liste.forEach(function(m){
-        var moi=(m.auteur_email===me);
-        var media="";
-
-        if(m.media){
-            if(m.media_type==="audio"){
-                media='<audio src="'+m.media+'" controls></audio>';
-            }else if(m.media_type==="video"){
-                media='<video src="'+m.media+'" controls></video>';
-            }else{
-                media='<img src="'+m.media+'">';
-            }
-        }
-
-        box.innerHTML+=
-        "<div><b>"+(moi?"Toi":(m.auteur_nom||"Vendeur"))+
-        " :</b> "+masquerNumero(m.contenu||"")+media+"</div>";
-    });
-
-    box.scrollTop=box.scrollHeight;
+    box.appendChild(ligne);
+  });
+  box.scrollTop=box.scrollHeight;
 }
 
 function lireMediaChat(input,type){
-    var f=input.files&&input.files[0];
-    if(!f)return;
-
-    if(f.size>15*1024*1024){
-        alert("Fichier trop grand, max 15 Mo");
-        return;
-    }
-
-    var rd=new FileReader();
-
-    rd.onload=function(e){
-        mediaChat=e.target.result;
-        mediaChatType=type;
-
-        document.getElementById("apercuChat").innerHTML=
-        (type==="video"?
-        '<video src="'+mediaChat+'" controls></video>':
-        '<img src="'+mediaChat+'">')+
-        '<br><button onclick="annulerMediaChat()" style="padding:8px 12px;margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px">✕ Retirer</button>';
-    };
-
-    rd.readAsDataURL(f);
-}
-
-function annulerMediaChat(){
-    mediaChat=null;
-    mediaChatType=null;
-
+  var f=input.files&&input.files[0];
+  if(!f)return;
+  if(f.size>15*1024*1024){
+    alert("Fichier trop grand, max 15 Mo");
+    input.value="";
+    return;
+  }
+  var rd=new FileReader();
+  rd.onload=function(e){
+    mediaChat=e.target.result;
+    mediaChatType=type;
     document.getElementById("apercuChat").innerHTML="";
-    document.getElementById("photoChat").value="";
-    document.getElementById("videoChat").value="";
+    var el=type==="video"?document.createElement("video"):document.createElement("img");
+    el.src=mediaChat;
+    if(type==="video")el.controls=true;
+    document.getElementById("apercuChat").appendChild(el);
 
-    annulerAudioChat();
+    var btn=document.createElement("button");
+    btn.textContent="✕ Retirer";
+    btn.style.cssText="padding:8px 12px;margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px";
+    btn.onclick=annulerMediaChat;
+    document.getElementById("apercuChat").appendChild(btn);
+  };
+  rd.readAsDataURL(f);
+}
+function annulerMediaChat(){
+  mediaChat=null;
+  mediaChatType=null;
+  document.getElementById("apercuChat").innerHTML="";
+  document.getElementById("photoChat").value="";
+  document.getElementById("videoChat").value="";
+  annulerAudioChat();
 }
 
 async function envoyerMsg(){
-    if(cestMonProduit)return;
+  if(cestMonProduit)return;
+  var inp=document.getElementById("msgChat");
+  if(!inp)return;
 
-    var inp=document.getElementById("msgChat");
-    if(!inp)return;
+  var m=inp.value.trim();
 
-    var m=inp.value.trim();
+  // IMPORTANT : conserver le type avant toute réinitialisation.
+  var typeMediaEnvoye=mediaChatType;
+  var mediaSelectionne=mediaChat;
+  var audioBlobSelectionne=audioChatBlob;
+  var dureeAudio=secondesAudioChat||0;
 
-    if(!m&&!mediaChat)return;
+  if(!m&&!mediaSelectionne){
+    alert("Écris un message ou ajoute un média.");
+    return;
+  }
 
-    if(!localStorage.getItem("email_user")){
-        alert("Connecte-toi pour discuter.");
-        location.href="connexion.html";
-        return;
+  if(!localStorage.getItem("email_user")){
+    alert("Connecte-toi pour discuter.");
+    location.href="connexion.html";
+    return;
+  }
+
+  if(contientInterdit(m)){
+    alert("⛔ Interdit : numéro / WhatsApp / Facebook / email. Reste sur ROCYINTER pour ta sécurité.");
+    return;
+  }
+
+  var me=localStorage.getItem("email_user")||"";
+  var audioUrlFinal=null;
+
+  if(typeMediaEnvoye==="audio"&&audioBlobSelectionne){
+    audioUrlFinal=await uploadAudioV8(audioBlobSelectionne);
+    if(!audioUrlFinal){
+      alert("Échec envoi audio, réessaie.");
+      return;
     }
+  }
 
-    if(contientInterdit(m)){
-        alert("⛔ Interdit : numéro / WhatsApp / Facebook / email. Reste sur ROCYINTER pour ta sécurité. 1er signal = avertissement, 2ème = bannissement.");
+  var mediaFinal=typeMediaEnvoye==="audio"?audioUrlFinal:mediaSelectionne;
 
-        if(supabaseClient){
-            await supabaseClient.from("logs").insert([{
-                user_id:localStorage.getItem("email_user")||"",
-                email:localStorage.getItem("email_user")||"",
-                action:"signal_numero_chat_article_"+produitId,
-                produit_id:produitId,
-                texte_masque:masquerNumero(m),
-                date:new Date().toISOString()
-            }]).catch(()=>{});
+  var nouveau={
+    produit_id:produitId,
+    produit_nom:nomProduitActuel,
+    produit_photo:produitPhoto,
+    auteur_email:me,
+    auteur_nom:monNom(),
+    destinataire_email:vendeurEmail,
+    destinataire_nom:vendeurNom,
+    contenu:m,
+    media:mediaFinal,
+    media_type:typeMediaEnvoye,
+    date:new Date().toISOString(),
+    lu:false
+  };
 
-            await supabaseClient.from("alertes_admin").insert([{
-                type:"numero_detecte_chat",
-                email:localStorage.getItem("email_user")||"",
-                auteur_email:localStorage.getItem("email_user")||"",
-                destinataire_email:vendeurEmail,
-                produit_id:produitId,
-                message_masque:masquerNumero(m),
-                statut:"a_verifier",
-                date:new Date().toISOString()
-            }]).catch(()=>{});
-        }
+  var dd={
+    produit_id:produitId,
+    produit_nom:nomProduitActuel,
+    contenu:m,
+    media_url:mediaFinal,
+    audio_url:typeMediaEnvoye==="audio"?audioUrlFinal:null,
+    media_type:typeMediaEnvoye,
+    type:"logistique",
+    auteur_email:me,
+    auteur_nom:monNom(),
+    vendeur_id:vendeurId,
+    destinataire_id:vendeurId,
+    destinataire_email:vendeurEmail,
+    destinataire_nom:vendeurNom,
+    lu:false,
+    duree:typeMediaEnvoye==="audio"?dureeAudio:0
+  };
 
-        return;
-    }
+  // On conserve d'abord le type et les données du message.
+  try{
+    var all=JSON.parse(localStorage.getItem("rocy_msgs")||"[]");
+    all.push(nouveau);
+    localStorage.setItem("rocy_msgs",JSON.stringify(all));
+  }catch(e){}
 
-    var me=localStorage.getItem("email_user")||"";
-    var audioUrlFinal=null;
+  inp.value="";
+  annulerMediaChat();
 
-    if(mediaChatType==="audio"&&audioChatBlob){
-        audioUrlFinal=await uploadAudioV8(audioChatBlob);
+  var zoneAudio=document.getElementById("zoneAudioChat");
+  if(zoneAudio)zoneAudio.style.display="none";
 
-        if(!audioUrlFinal){
-            alert("Échec envoi audio, réessaie.");
-            return;
-        }
-    }
+  chargerMessages();
 
-    var mediaFinal=mediaChatType==="audio"?audioUrlFinal:mediaChat;
-
-    var nouveau={
-        produit_id:produitId,
-        produit_nom:nomProduitActuel,
-        produit_photo:produitPhoto,
-        auteur_email:me,
-        auteur_nom:monNom(),
-        destinataire_email:vendeurEmail,
-        destinataire_nom:vendeurNom,
-        contenu:m,
-        media:mediaFinal,
-        media_type:mediaChatType,
-        date:new Date().toISOString(),
-        lu:false
-    };
-
-    try{
-        var all=JSON.parse(localStorage.getItem("rocy_msgs")||"[]");
-        all.push(nouveau);
-        localStorage.setItem("rocy_msgs",JSON.stringify(all));
-    }catch(e){}
-
-    inp.value="";
-    annulerMediaChat();
-
-    var z=document.getElementById("zoneAudioChat");
-    if(z)z.style.display="none";
-
-    chargerMessages();
-
-    var dd={
-        produit_id:produitId,
-        produit_nom:nomProduitActuel,
-        contenu:m,
-        media_url:mediaFinal,
-        audio_url:mediaChatType==="audio"?audioUrlFinal:null,
-        media_type:mediaChatType,
-        type:"logistique",
-        auteur_email:me,
-        auteur_nom:monNom(),
-        vendeur_id:vendeurId,
-        destinataire_id:vendeurId,
-        destinataire_email:vendeurEmail,
-        destinataire_nom:vendeurNom,
-        lu:false,
-        duree:secondesAudioChat||0
-    };
-
-    if(supabaseClient){
-        var res=await supabaseClient.from("messages").insert([dd]);
-
-        if(res.error){
-            mettreEnAttente("messages",dd);
-        }else{
-            envoyerFileAttente();
-        }
+  if(supabaseClient){
+    var res=await supabaseClient.from("messages").insert([dd]);
+    if(res.error){
+      mettreEnAttente("messages",dd);
+      alert("Message conservé sur cet appareil, mais l'envoi au serveur a échoué. Il sera réessayé.");
     }else{
-        mettreEnAttente("messages",dd);
+      envoyerFileAttente();
     }
+  }else{
+    mettreEnAttente("messages",dd);
+    alert("Connexion au serveur indisponible. Message conservé sur cet appareil.");
+  }
 
-    await traceSecuriseV8(mediaChatType,audioUrlFinal,m);
+  await traceSecuriseV8(typeMediaEnvoye,audioUrlFinal,m);
+  logAPDP("message_logistique_envoye",{
+    audio_url:audioUrlFinal,
+    texte_masque:masquerNumero(m)
+  });
 
-    logAPDP("message_logistique_envoye",{
-        audio_url:audioUrlFinal,
-        texte_masque:masquerNumero(m)
-    });
-
-    notifierVendeur(m,mediaChatType);
-
-    alert("Message envoyé au vendeur. Il va te répondre, tu auras une notification 🔔 et tu le retrouves dans Messages.");
+  notifierVendeur(m,typeMediaEnvoye);
+  alert("Message envoyé ou conservé en attente. Consulte Messages pour suivre la discussion.");
 }
 
 function notifierVendeur(txt,type){
-    try{
-        var n=JSON.parse(localStorage.getItem("rocy_notifs")||"[]");
-
-        n.push({
-            produit_id:produitId,
-            produit:nomProduitActuel,
-            produit_photo:produitPhoto,
-            pour:vendeurEmail||vendeurId,
-            de:localStorage.getItem("email_user")||"",
-            nom_autre:monNom(),
-            texte:txt||(type==="audio"?"🎙️ Audio":type==="video"?"🎥 Vidéo":"📷 Photo"),
-            date:new Date().toISOString(),
-            lu:false
-        });
-
-        localStorage.setItem("rocy_notifs",JSON.stringify(n));
-    }catch(e){}
+  try{
+    var n=JSON.parse(localStorage.getItem("rocy_notifs")||"[]");
+    n.push({
+      produit_id:produitId,
+      produit:nomProduitActuel,
+      produit_photo:produitPhoto,
+      pour:vendeurEmail||vendeurId,
+      de:localStorage.getItem("email_user")||"",
+      nom_autre:monNom(),
+      texte:txt||(type==="audio"?"🎙️ Audio":type==="video"?"🎥 Vidéo":"📷 Photo"),
+      date:new Date().toISOString(),
+      lu:false
+    });
+    localStorage.setItem("rocy_notifs",JSON.stringify(n));
+  }catch(e){}
 }
 
 function afficherNotifs(){
-    try{
-        var me=localStorage.getItem("email_user")||"";
-        var myId=localStorage.getItem("user_id")||"";
-        var n=JSON.parse(localStorage.getItem("rocy_notifs")||"[]");
-
-        var miens=n.filter(function(x){
-            return x.pour===me||x.pour===myId||x.produit_id===produitId;
-        });
-
-        var box=document.getElementById("notifList");
-
-        if(!miens.length){
-            if(box)box.innerHTML="Aucune notification";
-            return;
-        }
-
-        if(box){
-            box.innerHTML=miens.map(function(x){
-                return '<div style="background:#f9f9f9;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer" onclick="ouvrirChatDepuisNotif()">💬 <b>'+
-                (x.produit||"Produit")+"</b><br>"+
-                masquerNumero(x.texte)+"<br><small>"+
-                (x.de||"")+"</small><br><u>Continuer la discussion</u> • "+
-                '<u onclick="event.stopPropagation();location.href=\'messages.html\'">Voir dans Messages</u></div>';
-            }).join("");
-        }
-    }catch(e){}
+  try{
+    var me=localStorage.getItem("email_user")||"";
+    var myId=localStorage.getItem("user_id")||"";
+    var n=JSON.parse(localStorage.getItem("rocy_notifs")||"[]");
+    var miens=n.filter(function(x){
+      return x.pour===me||x.pour===myId||x.produit_id===produitId;
+    });
+    var box=document.getElementById("notifList");
+    if(!miens.length){
+      if(box)box.innerHTML="Aucune notification";
+      return;
+    }
+    if(box){
+      box.innerHTML="";
+      miens.forEach(function(x){
+        var div=document.createElement("div");
+        div.style.cssText="background:#f9f9f9;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer";
+        div.textContent="💬 "+(x.produit||"Produit")+" — "+masquerNumero(x.texte)+" — "+(x.de||"");
+        div.onclick=ouvrirChatDepuisNotif;
+        box.appendChild(div);
+      });
+    }
+  }catch(e){}
 }
-
 function ouvrirChatDepuisNotif(){
-    fermerNotif();
-    document.getElementById("chatPopup").classList.add("open");
-    chargerMessages();
-
-    try{
-        var n=JSON.parse(localStorage.getItem("rocy_notifs")||"[]");
-        n.forEach(function(x){x.lu=true});
-        localStorage.setItem("rocy_notifs",JSON.stringify(n));
-    }catch(e){}
+  fermerNotif();
+  document.getElementById("chatPopup").classList.add("open");
+  chargerMessages();
+  try{
+    var n=JSON.parse(localStorage.getItem("rocy_notifs")||"[]");
+    n.forEach(function(x){if(x.produit_id===produitId)x.lu=true});
+    localStorage.setItem("rocy_notifs",JSON.stringify(n));
+  }catch(e){}
 }
 
 async function verifierNouvellesReponses(){
-    if(!supabaseClient||!produitId)return;
-
-    var r=await supabaseClient
-        .from("messages")
-        .select("*")
-        .eq("produit_id",produitId)
-        .order("created_at",{ascending:false})
-        .limit(1);
-
-    if(r.data&&r.data.length){
-        var m=r.data[0];
-        var me=localStorage.getItem("email_user")||"";
-
-        if(m.auteur_email&&m.auteur_email!==me){
-            try{
-                var n=JSON.parse(localStorage.getItem("rocy_notifs")||"[]");
-
-                var existe=n.some(function(x){
-                    return x.texte===m.contenu;
-                });
-
-                if(!existe){
-                    n.push({
-                        produit_id:produitId,
-                        produit:nomProduitActuel,
-                        pour:me,
-                        de:m.auteur_email,
-                        texte:m.contenu,
-                        date:new Date().toISOString(),
-                        lu:false
-                    });
-
-                    localStorage.setItem("rocy_notifs",JSON.stringify(n));
-                }
-            }catch(e){}
+  if(!supabaseClient||!produitId)return;
+  var r=await supabaseClient.from("messages").select("*")
+    .eq("produit_id",produitId).order("created_at",{ascending:false}).limit(1);
+  if(r.data&&r.data.length){
+    var m=r.data[0];
+    var me=localStorage.getItem("email_user")||"";
+    if(m.auteur_email&&m.auteur_email!==me){
+      try{
+        var n=JSON.parse(localStorage.getItem("rocy_notifs")||"[]");
+        var existe=n.some(function(x){
+          return x.texte===m.contenu&&x.de===m.auteur_email;
+        });
+        if(!existe){
+          n.push({
+            produit_id:produitId,
+            produit:nomProduitActuel,
+            pour:me,
+            de:m.auteur_email,
+            texte:m.contenu||"Nouveau message",
+            date:new Date().toISOString(),
+            lu:false
+          });
+          localStorage.setItem("rocy_notifs",JSON.stringify(n));
         }
+      }catch(e){}
     }
-
-    afficherNotifs();
+  }
+  afficherNotifs();
 }
 
 // ===== COMMANDE =====
 async function commander(){
-    if(cestMonProduit){
-        alert("C'est ton produit.");
-        return;
-    }
-
-    if(!localStorage.getItem("email_user")){
-        localStorage.setItem(
-            "retour_apres_connexion",
-            "article.html?id="+produitId
-        );
-
-        alert("Pour commander, connecte-toi ou crée ton compte.");
-        window.location.href="connexion.html";
-        return;
-    }
-
-    if(!produitId||!prixProduit){
-        alert("Aucun produit sélectionné");
-        return;
-    }
-
-    var te=document.getElementById("totalAPayer");
-    if(te)te.innerText=window.fmtMontant(total);
-
-    var box=document.getElementById("choixPaiement");
-    if(box)box.style.display="block";
+  if(cestMonProduit){
+    alert("C'est ton produit.");
+    return;
+  }
+  if(!localStorage.getItem("email_user")){
+    localStorage.setItem("retour_apres_connexion","article.html?id="+encodeURIComponent(produitId||""));
+    alert("Pour commander, connecte-toi ou crée ton compte.");
+    location.href="connexion.html";
+    return;
+  }
+  if(!produitId||!Number.isFinite(prixProduit)||prixProduit<=0){
+    alert("Aucun produit valide sélectionné.");
+    return;
+  }
+  document.getElementById("totalAPayer").innerText=window.fmtMontant(total);
+  document.getElementById("choixPaiement").style.display="block";
 }
-
 function fermerPaiement(){
-    var b=document.getElementById("choixPaiement");
-    if(b)b.style.display="none";
+  document.getElementById("choixPaiement").style.display="none";
 }
 
 // ===== CREATION SECURISEE DE LA COMMANDE =====
 async function payerAvec(moyen){
+  if(cestMonProduit){
+    alert("C'est ton produit.");
+    return;
+  }
+  if(!supabaseClient){
+    alert("Connexion au serveur impossible. Réessaie.");
+    return;
+  }
+  if(window.rocyCommandeEnCours)return;
 
-    if(cestMonProduit){
-        alert("C'est ton produit.");
-        return;
+  var produitIdNum=Number(produitId);
+  var quantite=Number(qty);
+
+  if(!Number.isSafeInteger(produitIdNum)||produitIdNum<=0){
+    alert("Identifiant du produit invalide.");
+    return;
+  }
+  if(!Number.isInteger(quantite)||quantite<1||quantite>50){
+    alert("Quantité invalide.");
+    return;
+  }
+
+  window.rocyCommandeEnCours=true;
+  var boutons=document.querySelectorAll("#choixPaiement button");
+  boutons.forEach(function(b){b.disabled=true});
+
+  try{
+    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+    if(sessionError)throw sessionError;
+
+    if(!sessionData.session){
+      localStorage.setItem("retour_apres_connexion",window.location.href);
+      alert("Connecte-toi à ton compte pour commander.");
+      location.href="connexion.html";
+      return;
     }
 
-    if(!supabaseClient){
-        alert("Connexion au serveur impossible. Réessaie.");
-        return;
-    }
+    const {data:commandeId,error}=await supabaseClient.rpc(
+      "rocy_acheteur_creer_commande",
+      {
+        p_produit_id:produitIdNum,
+        p_taille:taille||null,
+        p_qty:quantite
+      }
+    );
 
-    if(window.rocyCommandeEnCours)return;
+    if(error)throw error;
+    if(!commandeId)throw new Error("La commande n'a pas été enregistrée.");
 
-    var produitIdNum=Number(produitId);
-    var quantite=Number(qty);
+    localStorage.removeItem("commande_en_cours");
 
-    if(!Number.isSafeInteger(produitIdNum)||produitIdNum<=0){
-        alert("Identifiant du produit invalide.");
-        return;
-    }
+    alert(
+      "Commande enregistrée avec succès !\n\n"+
+      "Référence : "+String(commandeId).slice(0,8)+
+      "\n\nMoyen choisi : "+moyen+
+      "\n\nAttention : aucun paiement réel n'a été effectué. "+
+      "Aucun argent n'est actuellement bloqué ou transféré."
+    );
 
-    if(!Number.isInteger(quantite)||quantite<1||quantite>50){
-        alert("Quantité invalide.");
-        return;
-    }
-
-    window.rocyCommandeEnCours=true;
-
-    var boutons=document.querySelectorAll("#choixPaiement button");
-    boutons.forEach(function(b){b.disabled=true});
-
-    try{
-
-        // Vérification de la véritable session Supabase.
-        const {data:sessionData,error:sessionError}=
-        await supabaseClient.auth.getSession();
-
-        if(sessionError)throw sessionError;
-
-        if(!sessionData.session){
-            localStorage.setItem(
-                "retour_apres_connexion",
-                window.location.href
-            );
-
-            alert("Connecte-toi à ton compte pour commander.");
-            window.location.href="connexion.html";
-            return;
-        }
-
-        // Création côté serveur.
-        // Le serveur récupère le prix et le vendeur depuis produits.
-        const {data:commandeId,error}=
-        await supabaseClient.rpc(
-            "rocy_acheteur_creer_commande",
-            {
-                p_produit_id:produitIdNum,
-                p_taille:taille||null,
-                p_qty:quantite
-            }
-        );
-
-        if(error)throw error;
-
-        if(!commandeId){
-            throw new Error("La commande n'a pas été enregistrée.");
-        }
-
-        // Suppression de l'ancienne commande locale.
-        localStorage.removeItem("commande_en_cours");
-
-        alert(
-            "Commande enregistrée avec succès !\n\n"+
-            "Référence : "+String(commandeId).slice(0,8)+
-            "\n\nMoyen choisi : "+moyen+
-            "\n\nAttention : aucun paiement réel n'a été effectué. "+
-            "Aucun argent n'est actuellement bloqué ou transféré."
-        );
-
-        window.location.href="acheteur.html";
-
-    }catch(e){
-
-        console.error("Erreur création commande :",e);
-
-        alert(
-            "Impossible d'enregistrer la commande.\n\n"+
-            (e.message||"Une erreur est survenue.")
-        );
-
-    }finally{
-
-        window.rocyCommandeEnCours=false;
-
-        boutons.forEach(function(b){b.disabled=false});
-    }
+    location.href="acheteur.html";
+  }catch(e){
+    console.error("Erreur création commande :",e);
+    alert("Impossible d'enregistrer la commande.\n\n"+(e.message||"Une erreur est survenue."));
+  }finally{
+    window.rocyCommandeEnCours=false;
+    boutons.forEach(function(b){b.disabled=false});
+  }
 }
 
 // ===== EXPOSITION DES FONCTIONS =====
@@ -1220,16 +1002,14 @@ window.fermerNotif=fermerNotif;
 
 // ===== EVENEMENTS =====
 document.getElementById("photoChat").addEventListener("change",function(){
-    lireMediaChat(this,"photo");
+  lireMediaChat(this,"photo");
 });
-
 document.getElementById("videoChat").addEventListener("change",function(){
-    lireMediaChat(this,"video");
+  lireMediaChat(this,"video");
 });
-
 document.addEventListener("DOMContentLoaded",function(){
-    afficherNotifs();
-    setInterval(verifierNouvellesReponses,8000);
+  afficherNotifs();
+  setInterval(verifierNouvellesReponses,8000);
 });
 </script>
 </body>
