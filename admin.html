@@ -292,24 +292,36 @@ let compteCollaborateurSelectionne=null;
 let rechercheEnCours=false;
 let invitationEnCours=false;
 
+/* =========================================================
+   LISTE OFFICIELLE DES 20 PERMISSIONS AUTORISÉES
+========================================================= */
 const PERMISSIONS=[
   ["produits.lire","Voir les produits"],
-  ["produits.creer","Créer des produits"],
-  ["produits.modifier","Modifier les produits"],
-  ["produits.supprimer","Supprimer les produits"],
   ["produits.valider","Valider les produits"],
+  ["produits.refuser","Refuser les produits"],
+  ["produits.signaler","Signaler les produits"],
+
   ["commandes.lire","Voir les commandes"],
-  ["commandes.modifier","Modifier les commandes"],
+  ["commandes.modifier","Gérer les commandes"],
+
   ["livraisons.lire","Voir les livraisons"],
-  ["livraisons.modifier","Modifier les livraisons"],
+  ["livraisons.modifier","Gérer les livraisons"],
+
   ["paiements.lire","Voir les paiements"],
   ["commissions.lire","Voir les commissions"],
+  ["fonds.lire","Consulter les fonds et soldes"],
+
   ["retraits.lire","Voir les retraits"],
-  ["retraits.modifier","Modifier les retraits"],
+  ["retraits.modifier","Gérer les retraits"],
+
+  ["remboursements.traiter","Traiter les remboursements autorisés"],
+
   ["messages.lire","Voir les messages"],
   ["messages.repondre","Répondre aux messages"],
+
   ["reclamations.lire","Voir les réclamations"],
   ["reclamations.traiter","Traiter les réclamations"],
+
   ["litiges.lire","Voir les litiges"],
   ["litiges.traiter","Traiter les litiges"]
 ];
@@ -497,7 +509,6 @@ async function rechercherComptesCollaborateurs(){
       '</div>';
     }).join("");
 
-    // Les données ne sont pas injectées dans du code JavaScript inline.
     box.querySelectorAll('[data-action="selectionner-compte"]').forEach(function(btn){
       btn.addEventListener("click",function(){
         const u=liste[Number(btn.dataset.index)];
@@ -584,7 +595,6 @@ async function enregistrerCollaborateur(){
 /* =========================================================
    INVITATION D'UN NOUVEAU COLLABORATEUR
    Edge Function : rocy-inviter-collaborateur
-   La clé SERVICE_ROLE reste côté serveur.
 ========================================================= */
 async function inviterNouveauCollaborateur(){
   if(invitationEnCours)return;
@@ -631,8 +641,6 @@ async function inviterNouveauCollaborateur(){
   message.textContent="Création du compte et envoi de l'invitation...";
 
   try{
-    // Supabase ajoute automatiquement la clé publique et le jeton de session.
-    // La Edge Function vérifie elle-même l'identité de l'administrateur principal.
     const {data,error}=await supabaseAdmin.functions.invoke(
       "rocy-inviter-collaborateur",
       {
@@ -648,7 +656,6 @@ async function inviterNouveauCollaborateur(){
     if(error){
       let detail=error.message||"Erreur lors de l'appel à la fonction.";
 
-      // Certaines erreurs Edge Function contiennent le message détaillé du serveur.
       if(error.context&&typeof error.context.json==="function"){
         try{
           const body=await error.context.json();
