@@ -75,12 +75,6 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
 #detailFermer{width:100%;padding:12px;background:#000;color:#fff;border:none;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;margin-top:10px}
 #popupPaiement{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:3000;padding:20px}
 .popup-interieur{background:#fff;max-width:400px;margin:15% auto;padding:16px;border-radius:14px}
-
-/* ACCÈS À LA MESSAGERIE CENTRALE */
-.messagerie-acces{margin-top:24px;padding:16px;background:#f4f8ff;border:1px solid #dce8fa;border-radius:12px}
-.messagerie-acces p{font-size:11px;color:#555;line-height:1.6}
-.btn-messagerie{display:block;width:100%;padding:14px;background:#0a1a2f;color:#fff;text-align:center;text-decoration:none;border-radius:10px;font-size:12px;font-weight:bold;margin-top:12px}
-.btn-messagerie:active{opacity:.85}
 </style>
 </head>
 
@@ -165,19 +159,6 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
     </button>
   </div>
 
-  <!-- ACCÈS À LA MESSAGERIE CENTRALE -->
-  <section class="messagerie-acces">
-    <h3 style="margin-top:0">💬 Ma messagerie</h3>
-    <p>
-      Retrouve ici toutes tes conversations avec les acheteurs.
-      Les échanges de messages, photos, vidéos et audios se font désormais
-      dans un espace centralisé et sécurisé.
-    </p>
-    <a class="btn-messagerie" href="message.html">
-      💬 OUVRIR MA MESSAGERIE
-    </a>
-  </section>
-
   <h3>Mon argent et mes retraits</h3>
   <div class="info-securite">
     <b>Informations financières</b><br>
@@ -232,10 +213,6 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
 <script>
 "use strict";
 
-/* ==========================================
-   CONFIGURATION SUPABASE
-========================================== */
-
 var supabaseClient = null;
 var vendeurIdActuel = "";
 var vendeurEmailActuel = "";
@@ -250,7 +227,6 @@ var _finPro = null;
 var _proImpaye = false;
 var _paiementEnCours = null;
 
-/* Configuration fournie et confirmée */
 var SUPABASE_URL = "https://ahoxxzmdjxqvvpphxeow.supabase.co";
 var SUPABASE_KEY = "sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
 
@@ -261,13 +237,7 @@ function fmt(v) {
 
 function echapper(v) {
   return String(v == null ? "" : v).replace(/[&<>"']/g, function(c) {
-    return {
-      "&":"&amp;",
-      "<":"&lt;",
-      ">":"&gt;",
-      '"':"&quot;",
-      "'":"&#39;"
-    }[c];
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
 }
 
@@ -283,22 +253,14 @@ function initialiserSupabase() {
     alert("La bibliothèque Supabase n'a pas pu être chargée.");
     return;
   }
-
   try {
-    supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     chargerVendeur();
   } catch(e) {
     console.error(e);
     alert("Impossible d'initialiser la connexion.");
   }
 }
-
-/* ==========================================
-   AUTHENTIFICATION
-========================================== */
 
 async function verifierVendeur() {
   if (!supabaseClient) {
@@ -317,25 +279,16 @@ async function verifierVendeur() {
 
   vendeurIdActuel = sessionRes.data.user.id;
   vendeurEmailActuel = sessionRes.data.user.email || "";
-
   return true;
 }
-
-/* ==========================================
-   PROFIL VENDEUR
-========================================== */
 
 function afficherPhotoProfil(profil) {
   var av = document.getElementById("avatarVendeur");
   if (!av) return;
 
   var photo = profil && (
-    profil.photo_profil ||
-    profil.avatar ||
-    profil.photo ||
-    profil.avatar_url ||
-    profil.image ||
-    profil.photo_url
+    profil.photo_profil || profil.avatar || profil.photo ||
+    profil.avatar_url || profil.image || profil.photo_url
   );
 
   if (photo && typeof photo === "string") {
@@ -374,9 +327,7 @@ function majStatutUI() {
   } else if (_isPro) {
     badge.textContent = "⭐ PRO";
     badge.className = "badge-pro";
-    fin.textContent = _finPro
-      ? "Fin PRO : " + dateFr(_finPro)
-      : "Statut PRO indiqué sur ton profil";
+    fin.textContent = _finPro ? "Fin PRO : " + dateFr(_finPro) : "Statut PRO indiqué sur ton profil";
     if (btnPro) btnPro.style.display = "none";
     if (alerte) alerte.style.display = "none";
   } else {
@@ -389,11 +340,7 @@ function majStatutUI() {
 }
 
 async function chargerProfilVendeur() {
-  var res = await supabaseClient
-    .from("profils")
-    .select("*")
-    .eq("id", vendeurIdActuel)
-    .maybeSingle();
+  var res = await supabaseClient.from("profils").select("*").eq("id", vendeurIdActuel).maybeSingle();
 
   if (res.error) {
     console.error("Erreur profil vendeur :", res.error.message);
@@ -414,25 +361,14 @@ async function chargerProfilVendeur() {
     return;
   }
 
-  vendeurNomActuel =
-    profilVendeur.nom ||
-    profilVendeur.nom_complet ||
-    profilVendeur.prenom ||
-    "Vendeur";
-
-  document.getElementById("nomVendeur").textContent =
-    "Bonjour, " + vendeurNomActuel + " 👋";
-
-  document.getElementById("villeVendeur").textContent =
-    "Vendeur - " + (profilVendeur.ville || "Bénin");
-
+  vendeurNomActuel = profilVendeur.nom || profilVendeur.nom_complet || profilVendeur.prenom || "Vendeur";
+  document.getElementById("nomVendeur").textContent = "Bonjour, " + vendeurNomActuel + " 👋";
+  document.getElementById("villeVendeur").textContent = "Vendeur - " + (profilVendeur.ville || "Bénin");
   afficherPhotoProfil(profilVendeur);
 
   var kyc = document.getElementById("badgeKYC");
   if (kyc) {
-    kyc.textContent = profilVendeur.kyc_verifie
-      ? "Compte vérifié KYC"
-      : "KYC en attente - Vérification nécessaire";
+    kyc.textContent = profilVendeur.kyc_verifie ? "Compte vérifié KYC" : "KYC en attente - Vérification nécessaire";
   }
 
   _isPro = (
@@ -443,10 +379,7 @@ async function chargerProfilVendeur() {
     profilVendeur.statut_vendeur === "pro"
   );
 
-  _finPro = profilVendeur.fin_pro ||
-            profilVendeur.pro_fin ||
-            profilVendeur.date_fin_pro ||
-            null;
+  _finPro = profilVendeur.fin_pro || profilVendeur.pro_fin || profilVendeur.date_fin_pro || null;
 
   _proImpaye = (
     profilVendeur.statut_pro === "impaye" ||
@@ -460,17 +393,8 @@ async function chargerProfilVendeur() {
   }
 }
 
-/* ==========================================
-   PAIEMENTS PRO / BOOST : DÉSACTIVÉS
-========================================== */
-
 function ouvrirPaiement(type, produitId, montant, titre) {
-  _paiementEnCours = {
-    type:type,
-    produitId:produitId,
-    montant:montant
-  };
-
+  _paiementEnCours = {type:type,produitId:produitId,montant:montant};
   document.getElementById("titrePaiement").textContent = titre || "Paiement";
   document.getElementById("popupPaiement").style.display = "block";
 }
@@ -485,19 +409,12 @@ function passerPro() {
 }
 
 function boosterProduit(id) {
-  var p = _produitsVendeur.find(function(x) {
-    return String(x.id) === String(id);
-  });
-
+  var p = _produitsVendeur.find(function(x) { return String(x.id) === String(id); });
   if (!p) {
     alert("Produit introuvable.");
     return;
   }
-
-  alert(
-    "Le BOOST n'est pas activable pour le moment. " +
-    "Il sera activé uniquement après vérification sécurisée du paiement."
-  );
+  alert("Le BOOST n'est pas activable pour le moment. Il sera activé uniquement après vérification sécurisée du paiement.");
 }
 
 async function confirmerPaiement() {
@@ -515,35 +432,23 @@ async function activerPro() {
   return false;
 }
 
-/* ==========================================
-   CHARGEMENT DES PRODUITS
-========================================== */
-
 async function chargerProduits() {
   var zone = document.getElementById("listeProduits");
   zone.innerHTML = "<p style='font-size:10px;color:#666'>Chargement...</p>";
 
-  var res = await supabaseClient
-    .from("produits")
-    .select("*")
-    .eq("vendeur_id", vendeurIdActuel)
-    .order("created_at", {ascending:false});
+  var res = await supabaseClient.from("produits").select("*").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
 
   if (res.error) {
     console.error("Erreur produits :", res.error.message);
-    zone.innerHTML =
-      "<p style='font-size:10px;color:#b71c1c'>Impossible de charger les produits : " +
-      echapper(res.error.message) + "</p>";
+    zone.innerHTML = "<p style='font-size:10px;color:#b71c1c'>Impossible de charger les produits : " + echapper(res.error.message) + "</p>";
     return;
   }
 
   _produitsVendeur = res.data || [];
-
   document.getElementById("statProduits").textContent = _produitsVendeur.length;
 
   if (!_produitsVendeur.length) {
-    zone.innerHTML =
-      "<p style='font-size:10px;color:#666'>Tu n'as encore publié aucun produit. Clique sur + PUBLIER UN PRODUIT.</p>";
+    zone.innerHTML = "<p style='font-size:10px;color:#666'>Tu n'as encore publié aucun produit. Clique sur + PUBLIER UN PRODUIT.</p>";
     return;
   }
 
@@ -551,38 +456,27 @@ async function chargerProduits() {
 
   _produitsVendeur.forEach(function(p) {
     var finBoost = p.boost_fin ? new Date(p.boost_fin) : null;
-    var estBoost = (p.boost || p.booster) &&
-                   finBoost &&
-                   !isNaN(finBoost.getTime()) &&
-                   new Date() < finBoost;
-
+    var estBoost = (p.boost || p.booster) && finBoost && !isNaN(finBoost.getTime()) && new Date() < finBoost;
     var boostTxt = estBoost ? "⭐ BOOSTÉ - À LA UNE" : "";
     var boutonTxt = estBoost ? "BOOST actif" : "⭐ Booster 500 F / 7 jours";
 
     var div = document.createElement("div");
     div.className = "produit";
-    div.onclick = function() {
-      voirDetailProduit(p.id);
-    };
+    div.onclick = function() { voirDetailProduit(p.id); };
 
     var img = document.createElement("img");
     img.src = p.photo || p.photo_url || "";
     img.alt = p.nom || "Produit";
-    img.onerror = function() {
-      img.style.display = "none";
-    };
+    img.onerror = function() { img.style.display = "none"; };
 
     var contenu = document.createElement("div");
-
     var titre = document.createElement("b");
     titre.textContent = (p.nom || "Produit") + " - " + fmt(p.prix || 0);
 
     var infos = document.createElement("span");
-    infos.textContent = "En ligne - " + (p.vues || 0) +
-      " vues - Clique pour voir le détail 👁️ " + boostTxt;
+    infos.textContent = "En ligne - " + (p.vues || 0) + " vues - Clique pour voir le détail 👁️ " + boostTxt;
 
     var saut = document.createElement("br");
-
     var boost = document.createElement("button");
     boost.className = "btn-boost";
     boost.textContent = boutonTxt;
@@ -594,16 +488,12 @@ async function chargerProduits() {
     };
 
     var br2 = document.createElement("br");
-
     var modifier = document.createElement("a");
     modifier.href = "publier.html?id=" + encodeURIComponent(p.id);
     modifier.textContent = "Modifier";
-    modifier.onclick = function(e) {
-      e.stopPropagation();
-    };
+    modifier.onclick = function(e) { e.stopPropagation(); };
 
     var separateur = document.createTextNode(" | ");
-
     var supprimer = document.createElement("a");
     supprimer.href = "#";
     supprimer.className = "red";
@@ -630,53 +520,24 @@ async function chargerProduits() {
   });
 }
 
-/* ==========================================
-   COMMANDES VENDEUR
-========================================== */
-
 function statutCommande(statut) {
   var s = String(statut || "").toLowerCase();
-
-  if (s === "envoye" || s === "colis_envoye") {
-    return {classe:"statut-envoye",texte:"📦 Expédié"};
-  }
-
-  if (s === "colis_recu") {
-    return {classe:"statut-recu",texte:"Réception enregistrée"};
-  }
-
-  if (s === "litige") {
-    return {classe:"statut-bloque",texte:"⚠️ Litige"};
-  }
-
-  if (s === "rembourse") {
-    return {classe:"statut-neutre",texte:"Remboursement enregistré"};
-  }
-
-  if (s === "paiement_confirme") {
-    return {classe:"statut-bloque",texte:"Paiement confirmé - Expédition à déclarer"};
-  }
-
-  if (s === "en_attente_paiement") {
-    return {classe:"statut-bloque",texte:"En attente de paiement vérifié"};
-  }
-
+  if (s === "envoye" || s === "colis_envoye") return {classe:"statut-envoye",texte:"📦 Expédié"};
+  if (s === "colis_recu") return {classe:"statut-recu",texte:"Réception enregistrée"};
+  if (s === "litige") return {classe:"statut-bloque",texte:"⚠️ Litige"};
+  if (s === "rembourse") return {classe:"statut-neutre",texte:"Remboursement enregistré"};
+  if (s === "paiement_confirme") return {classe:"statut-bloque",texte:"Paiement confirmé - Expédition à déclarer"};
+  if (s === "en_attente_paiement") return {classe:"statut-bloque",texte:"En attente de paiement vérifié"};
   return {classe:"statut-neutre",texte:statut || "Statut en attente"};
 }
 
 function basculerCommande(id) {
   var detail = document.getElementById("detail-cmd-" + id);
   if (!detail) return;
-
   var ouvert = detail.classList.contains("open");
 
-  document.querySelectorAll(".vente-detail").forEach(function(d) {
-    d.classList.remove("open");
-  });
-
-  document.querySelectorAll(".vente-fleche").forEach(function(f) {
-    f.textContent = "›";
-  });
+  document.querySelectorAll(".vente-detail").forEach(function(d) { d.classList.remove("open"); });
+  document.querySelectorAll(".vente-fleche").forEach(function(f) { f.textContent = "›"; });
 
   if (!ouvert) {
     detail.classList.add("open");
@@ -694,25 +555,20 @@ async function chargerCommandes() {
   if (res.error) {
     console.error("Erreur RPC commandes vendeur :", res.error.message);
     _commandesVendeur = [];
-    zone.innerHTML =
-      "<p style='font-size:10px;color:#b71c1c'>Impossible de charger les commandes : " +
-      echapper(res.error.message) + "</p>";
+    zone.innerHTML = "<p style='font-size:10px;color:#b71c1c'>Impossible de charger les commandes : " + echapper(res.error.message) + "</p>";
     mettreAJourStatistiques();
     return;
   }
 
   _commandesVendeur = res.data || [];
-
   afficherCommandes();
   mettreAJourStatistiques();
 }
 
 function afficherCommandes() {
   var zone = document.getElementById("listeVentes");
-
   if (!_commandesVendeur.length) {
-    zone.innerHTML =
-      "<p style='font-size:10px;color:#666'>Aucune commande reçue pour le moment.</p>";
+    zone.innerHTML = "<p style='font-size:10px;color:#666'>Aucune commande reçue pour le moment.</p>";
     return;
   }
 
@@ -734,10 +590,7 @@ function afficherCommandes() {
     if (c.note_envoi) infosEnvoi += ligneDetail("Note d'expédition", c.note_envoi);
 
     if (c.preuve_envoi && /^https?:\/\//i.test(c.preuve_envoi)) {
-      infosEnvoi +=
-        '<div class="detail-row"><span>Preuve d’envoi</span><b><a href="' +
-        echapper(c.preuve_envoi) +
-        '" target="_blank" rel="noopener noreferrer">Consulter</a></b></div>';
+      infosEnvoi += '<div class="detail-row"><span>Preuve d’envoi</span><b><a href="' + echapper(c.preuve_envoi) + '" target="_blank" rel="noopener noreferrer">Consulter</a></b></div>';
     }
 
     var actionHtml = "";
@@ -749,20 +602,15 @@ function afficherCommandes() {
         '\')">📦 Déclarer l’expédition</button>' +
         '<div style="font-size:10px;color:#1565C0;margin-top:6px">Le paiement est confirmé. Tu peux déclarer l’expédition.</div>';
     } else if (statut.toLowerCase() === "envoye" || statut.toLowerCase() === "colis_envoye") {
-      actionHtml =
-        '<div style="font-size:10px;color:#1565C0;margin-top:8px;font-weight:700">📦 Expédition déclarée. Le suivi de livraison est géré séparément.</div>';
+      actionHtml = '<div style="font-size:10px;color:#1565C0;margin-top:8px;font-weight:700">📦 Expédition déclarée. Le suivi de livraison est géré séparément.</div>';
     } else if (statut.toLowerCase() === "colis_recu") {
-      actionHtml =
-        '<div style="font-size:10px;color:#2E7D32;margin-top:8px;font-weight:700">La réception a été enregistrée. Cela ne signifie pas qu’un versement a été effectué.</div>';
+      actionHtml = '<div style="font-size:10px;color:#2E7D32;margin-top:8px;font-weight:700">La réception a été enregistrée. Cela ne signifie pas qu’un versement a été effectué.</div>';
     } else if (statut.toLowerCase() === "litige") {
-      actionHtml =
-        '<div style="font-size:10px;color:#E65100;margin-top:8px;font-weight:700">⚠️ Commande en litige. Aucun versement automatique ne doit être effectué.</div>';
+      actionHtml = '<div style="font-size:10px;color:#E65100;margin-top:8px;font-weight:700">⚠️ Commande en litige. Aucun versement automatique ne doit être effectué.</div>';
     } else if (statut.toLowerCase() === "rembourse") {
-      actionHtml =
-        '<div style="font-size:10px;color:#666;margin-top:8px;font-weight:700">Remboursement enregistré dans le statut de la commande.</div>';
+      actionHtml = '<div style="font-size:10px;color:#666;margin-top:8px;font-weight:700">Remboursement enregistré dans le statut de la commande.</div>';
     } else {
-      actionHtml =
-        '<div style="font-size:10px;color:#E65100;margin-top:8px">L’expédition sera possible après confirmation sécurisée du paiement.</div>';
+      actionHtml = '<div style="font-size:10px;color:#E65100;margin-top:8px">L’expédition sera possible après confirmation sécurisée du paiement.</div>';
     }
 
     var vente = document.createElement("div");
@@ -801,14 +649,12 @@ function afficherCommandes() {
 
     droite.appendChild(prix);
     droite.appendChild(fleche);
-
     ligne.appendChild(gauche);
     ligne.appendChild(droite);
 
     var detail = document.createElement("div");
     detail.className = "vente-detail";
     detail.id = "detail-cmd-" + id;
-
     detail.innerHTML =
       ligneDetail("Produit", nom) +
       ligneDetail("Acheteur", acheteur) +
@@ -826,17 +672,11 @@ function afficherCommandes() {
 }
 
 function ligneDetail(label, valeur) {
-  return '<div class="detail-row"><span>' + echapper(label) +
-    '</span><b>' + echapper(valeur) + '</b></div>';
+  return '<div class="detail-row"><span>' + echapper(label) + '</span><b>' + echapper(valeur) + '</b></div>';
 }
-
-/* ==========================================
-   STATISTIQUES
-========================================== */
 
 function mettreAJourStatistiques() {
   var commandes = _commandesVendeur || [];
-
   var receptions = commandes.filter(function(c) {
     return String(c.statut || "").toLowerCase() === "colis_recu";
   }).length;
@@ -847,10 +687,6 @@ function mettreAJourStatistiques() {
   document.getElementById("soldeDispo").textContent = "Non disponible";
   document.getElementById("soldeEscrow").textContent = "Non disponible";
 }
-
-/* ==========================================
-   DÉCLARATION D'EXPÉDITION
-========================================== */
 
 function ouvrirPreuveEnvoi(idCommande, nomProduit) {
   var commande = _commandesVendeur.find(function(c) {
@@ -932,16 +768,13 @@ async function confirmerEnvoi() {
   bouton.textContent = "Enregistrement...";
 
   try {
-    var res = await supabaseClient.rpc(
-      "rocy_vendeur_declarer_expedition",
-      {
-        p_commande_id:idCommande,
-        p_transporteur:transporteur,
-        p_numero_colis:numero,
-        p_preuve_envoi:preuve || null,
-        p_note:note || null
-      }
-    );
+    var res = await supabaseClient.rpc("rocy_vendeur_declarer_expedition", {
+      p_commande_id:idCommande,
+      p_transporteur:transporteur,
+      p_numero_colis:numero,
+      p_preuve_envoi:preuve || null,
+      p_note:note || null
+    });
 
     if (res.error) {
       console.error("Erreur déclaration expédition :", res.error);
@@ -962,33 +795,21 @@ async function confirmerEnvoi() {
   }
 }
 
-/* ==========================================
-   DÉTAIL PRODUIT
-========================================== */
-
 function voirDetailProduit(id) {
-  var p = _produitsVendeur.find(function(x) {
-    return String(x.id) === String(id);
-  });
-
+  var p = _produitsVendeur.find(function(x) { return String(x.id) === String(id); });
   if (!p) {
     alert("Produit introuvable.");
     return;
   }
 
   _produitDetailId = p.id;
-
   document.getElementById("detailPhoto").src = p.photo || p.photo_url || "";
   document.getElementById("detailNom").textContent = p.nom || "";
   document.getElementById("detailPrix").textContent = fmt(p.prix || 0);
-
   document.getElementById("detailLieu").textContent =
     (p.pays ? "Pays : " + p.pays + " - " : "") +
     (p.ville ? "Ville : " + p.ville : "");
-
-  document.getElementById("detailDesc").textContent =
-    p.description || "Pas de description.";
-
+  document.getElementById("detailDesc").textContent = p.description || "Pas de description.";
   document.getElementById("detailInfos").textContent =
     (p.vues || 0) + " vues - Statut : " + (p.statut || "Non renseigné");
 
@@ -1004,8 +825,7 @@ function fermerDetailProduit() {
 
 function modifierDepuisDetail() {
   if (_produitDetailId) {
-    window.location.href =
-      "publier.html?id=" + encodeURIComponent(_produitDetailId);
+    window.location.href = "publier.html?id=" + encodeURIComponent(_produitDetailId);
   }
 }
 
@@ -1015,10 +835,6 @@ async function supprimerDepuisDetail() {
   await supprimerProduit(id);
 }
 
-/* ==========================================
-   SUPPRESSION PRODUIT
-========================================== */
-
 async function supprimerProduit(id) {
   if (!confirm("Supprimer ce produit ? Cette action est définitive.")) return;
 
@@ -1027,9 +843,7 @@ async function supprimerProduit(id) {
     return;
   }
 
-  var res = await supabaseClient
-    .from("produits")
-    .delete()
+  var res = await supabaseClient.from("produits").delete()
     .eq("id", id)
     .eq("vendeur_id", vendeurIdActuel);
 
@@ -1043,15 +857,8 @@ async function supprimerProduit(id) {
   await chargerProduits();
 }
 
-/* ==========================================
-   RETRAITS
-========================================== */
-
 function retirerArgent() {
-  alert(
-    "Les retraits ne sont pas encore disponibles. " +
-    "Aucun solde réel ne peut actuellement être versé."
-  );
+  alert("Les retraits ne sont pas encore disponibles. Aucun solde réel ne peut actuellement être versé.");
 }
 
 async function demanderRetrait() {
@@ -1061,22 +868,12 @@ async function demanderRetrait() {
 
 async function chargerMesRetraits() {
   var box = document.getElementById("mesRetraits");
-  if (box) {
-    box.textContent = "Les retraits ne sont pas encore activés.";
-  }
+  if (box) box.textContent = "Les retraits ne sont pas encore activés.";
 }
-
-/* ==========================================
-   NAVIGATION
-========================================== */
 
 function allerPublier() {
   window.location.href = "publier.html";
 }
-
-/* ==========================================
-   CHARGEMENT GÉNÉRAL
-========================================== */
 
 async function chargerVendeur() {
   var ok = await verifierVendeur();
@@ -1084,11 +881,8 @@ async function chargerVendeur() {
 
   await chargerProfilVendeur();
   majStatutUI();
-
   await chargerProduits();
   await chargerCommandes();
-
-  /* La messagerie est désormais centralisée dans message.html. */
 
   if (typeof window.traduireTouteLaPage === "function") {
     window.traduireTouteLaPage();
@@ -1098,10 +892,6 @@ async function chargerVendeur() {
     window.RocyConvertirPrixPage();
   }
 }
-
-/* ==========================================
-   FONCTIONS ACCESSIBLES AU HTML
-========================================== */
 
 window.allerPublier = allerPublier;
 window.supprimerProduit = supprimerProduit;
@@ -1124,7 +914,6 @@ window.basculerCommande = basculerCommande;
 window.activerBoost = activerBoost;
 window.activerPro = activerPro;
 
-/* Démarrage */
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initialiserSupabase);
 } else {
