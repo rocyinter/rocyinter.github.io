@@ -1,131 +1,1315 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Messages - Rocyinter</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="rocy_devise.js"></script><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Messages - Rocyinter</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="rocy_devise.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;color:#111}
 .container{max-width:520px;margin:14px auto;background:#fff;padding:16px;border-radius:12px;min-height:60vh}
-.conv{display:flex;gap:10px;align-items:center;background:#f9f9f9;padding:10px;border-radius:12px;margin-bottom:10px;cursor:pointer}.conv img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#ddd;flex-shrink:0}.conv .pPhoto{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#eee}.conv b{font-size:15px}.conv small{color:#666}
-.convHead{display:flex;gap:10px;align-items:center;background:#f9f9f9;padding:10px;border-radius:10px;margin-bottom:10px}.convHead img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#ddd}.convHead .p{width:44px;height:44px;border-radius:8px;object-fit:cover}
-#fil{max-height:55vh;overflow:auto;padding:4px}.msg{padding:10px 12px;border-radius:14px;margin:8px 0;max-width:85%;font-size:14px;line-height:1.5;word-break:break-word}.moi{background:#000;color:#fff;margin-left:auto;border-bottom-right-radius:4px}.autre{background:#eee;color:#111;margin-right:auto;border-bottom-left-radius:4px}.msg small{display:block;font-size:11px;opacity:.7;margin-top:4px}.msg img{width:100%;max-width:260px;border-radius:10px;display:block;margin-top:6px}.msg video{width:100%;max-width:260px;border-radius:10px;display:block;margin-top:6px}.msg audio{width:100%;max-width:260px;display:block;margin-top:6px}
-#zoneMsg{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:8px}.mediaBar{display:flex;gap:8px;margin-top:8px}.mediaBtn{flex:1;padding:11px;border:1px solid #ddd;background:#fff;border-radius:10px;font-weight:800;cursor:pointer;text-align:center}#apercu img,#apercu video{width:100%;max-width:260px;border-radius:10px;margin-top:8px}#apercu audio{width:100%;max-width:260px;margin-top:8px}
+.conv{display:flex;gap:10px;align-items:center;background:#f9f9f9;padding:10px;border-radius:12px;margin-bottom:10px;cursor:pointer}
+.conv img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#ddd;flex-shrink:0}
+.conv .pPhoto{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#eee}
+.conv b{font-size:15px}
+.conv small{color:#666;overflow-wrap:anywhere}
+.convHead{display:flex;gap:10px;align-items:center;background:#f9f9f9;padding:10px;border-radius:10px;margin-bottom:10px}
+.convHead img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#ddd}
+.convHead .p{width:44px;height:44px;border-radius:8px;object-fit:cover}
+#fil{max-height:55vh;overflow:auto;padding:4px}
+.msg{padding:10px 12px;border-radius:14px;margin:8px 0;max-width:85%;font-size:14px;line-height:1.5;word-break:break-word}
+.moi{background:#000;color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.autre{background:#eee;color:#111;margin-right:auto;border-bottom-left-radius:4px}
+.msg small{display:block;font-size:11px;opacity:.7;margin-top:4px}
+.msg img,.msg video{width:100%;max-width:260px;border-radius:10px;display:block;margin-top:6px}
+.msg audio{width:100%;max-width:260px;display:block;margin-top:6px}
+#zoneMsg{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:8px;resize:vertical;min-height:48px}
+.mediaBar{display:flex;gap:8px;margin-top:8px}
+.mediaBtn{flex:1;padding:11px;border:1px solid #ddd;background:#fff;border-radius:10px;font-weight:800;cursor:pointer;text-align:center;color:#111}
+#apercu img,#apercu video{width:100%;max-width:260px;border-radius:10px;margin-top:8px}
+#apercu audio{width:100%;max-width:260px;margin-top:8px}
 .alerteChat{background:#fce4ec;border:1px solid #e74c3c;padding:10px;border-radius:10px;font-size:12px;line-height:1.6;margin-bottom:10px;color:#111}
-</style></head><body>
-<div class="container"><h2 data-original="💬 Mes Messages">💬 Mes Messages</h2><p style="font-size:13px;color:#666" data-original="Toutes tes discussions, par personne. Clique sur la personne pour voir la discussion.">Toutes tes discussions, par personne. Clique sur la personne pour voir la discussion.</p>
-<div class="alerteChat" data-original="⚠️ Interdit : numéro de téléphone, WhatsApp, Facebook, email. Reste sur ROCYINTER pour ta sécurité. 1er signal = avertissement, 2ème = bannissement.">⚠️ Interdit : numéro de téléphone, WhatsApp, Facebook, email. Reste sur ROCYINTER pour ta sécurité. 1er signal = avertissement, 2ème = bannissement.</div>
-<div id="liste"></div>
-<div id="detail" style="display:none">
-<div class="convHead"><img id="teteAvatar" src=""><div><b id="teteNom">Nom</b><br><small id="teteProduit">Produit</small></div><img id="teteProduitPhoto" class="p" src=""></div>
-<div id="fil"></div>
-<div id="apercu"></div>
-<input id="zoneMsg" data-ph-original="Écris ton message... Ex: Tu es où ? Livraison possible ?" placeholder="Écris ton message... Ex: Tu es où ? Livraison possible ?">
-<div class="mediaBar"><label class="mediaBtn"><span data-original="📷 Photo">📷 Photo</span><input type="file" id="inputPhoto" accept="image/*" hidden></label><label class="mediaBtn"><span data-original="🎥 Vidéo">🎥 Vidéo</span><input type="file" id="inputVideo" accept="video/*" hidden></label><button type="button" class="mediaBtn" id="btnAudio" onclick="toggleAudio()" data-original="🎙️ Audio">🎙️ Audio</button></div>
-<div id="zoneAudio" style="display:none;background:#FFF8E1;padding:10px;border-radius:10px;margin-top:8px;text-align:center">
-  <b id="timerAudio">00:00 / 01:30</b><br>
-  <button onclick="demarrerAudio()" style="padding:10px 14px;background:#E40000;color:#fff;border:none;border-radius:8px;font-weight:800;margin-top:6px" data-original="● Enregistrer">● Enregistrer</button>
-  <button onclick="arreterAudio()" style="padding:10px 14px;background:#111;color:#fff;border:none;border-radius:8px;font-weight:800;margin-top:6px" data-original="■ Arrêter">■ Arrêter</button>
-  <p style="font-size:11px;color:#666" data-original="Max 1min30. Après 1min30, ça coupe tout seul.">Max 1min30. Après 1min30, ça coupe tout seul.</p>
-  <div id="apercuAudio"></div>
+.info{padding:10px;background:#f5f5f5;border-radius:8px;font-size:13px;margin:8px 0}
+.erreur{background:#ffe5e5;color:#a00000;padding:10px;border-radius:8px;font-size:13px;margin:8px 0}
+.succes{background:#e8f5e9;color:#176b28;padding:10px;border-radius:8px;font-size:13px;margin:8px 0}
+button:disabled{opacity:.5;cursor:not-allowed}
+#zoneAudio{display:none;background:#FFF8E1;padding:10px;border-radius:10px;margin-top:8px;text-align:center}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>💬 Mes Messages</h2>
+
+<p style="font-size:13px;color:#666">
+Toutes tes discussions, par personne. Clique sur une personne pour voir la discussion.
+</p>
+
+<div class="alerteChat">
+⚠️ Interdit : numéro de téléphone, WhatsApp, Facebook, email.
+Reste sur ROCYINTER pour ta sécurité.
 </div>
-<button onclick="envoyer()" style="width:100%;padding:12px;margin-top:8px;background:#000;color:#fff;border:none;border-radius:10px;font-weight:900" data-original="Envoyer">Envoyer</button>
-<button onclick="retourListe()" style="width:100%;padding:11px;margin-top:8px;background:#fff;border:1px solid #ddd;border-radius:10px" data-original="← Retour">← Retour</button></div></div>
+
+<div id="statut"></div>
+<div id="liste"></div>
+
+<div id="detail" style="display:none">
+
+  <div class="convHead">
+    <img id="teteAvatar" alt="">
+    <div style="flex:1;min-width:0">
+      <b id="teteNom">Nom</b><br>
+      <small id="teteProduit">Produit</small>
+    </div>
+    <img id="teteProduitPhoto" class="p" alt="">
+  </div>
+
+  <div id="fil"></div>
+
+  <div id="apercu"></div>
+
+  <textarea id="zoneMsg"
+    placeholder="Écris ton message... Ex : Tu es où ? Livraison possible ?"></textarea>
+
+  <div class="mediaBar">
+
+    <label class="mediaBtn">
+      📷 Photo
+      <input type="file" id="inputPhoto" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+    </label>
+
+    <label class="mediaBtn">
+      🎥 Vidéo
+      <input type="file" id="inputVideo" accept="video/mp4,video/webm,video/quicktime" hidden>
+    </label>
+
+    <button type="button" class="mediaBtn" id="btnAudio">
+      🎙️ Audio
+    </button>
+
+  </div>
+
+  <div id="zoneAudio">
+
+    <b id="timerAudio">00:00 / 01:30</b><br>
+
+    <button type="button" id="btnDemarrer"
+      style="padding:10px 14px;background:#E40000;color:#fff;border:none;border-radius:8px;font-weight:800;margin-top:6px">
+      ● Enregistrer
+    </button>
+
+    <button type="button" id="btnArreter"
+      style="padding:10px 14px;background:#111;color:#fff;border:none;border-radius:8px;font-weight:800;margin-top:6px">
+      ■ Arrêter
+    </button>
+
+    <p style="font-size:11px;color:#666">
+      Maximum 1 minute 30 secondes.
+    </p>
+
+    <div id="apercuAudio"></div>
+
+  </div>
+
+  <div id="statutEnvoi"></div>
+
+  <button type="button" id="btnEnvoyer"
+    style="width:100%;padding:12px;margin-top:8px;background:#000;color:#fff;border:none;border-radius:10px;font-weight:900">
+    Envoyer
+  </button>
+
+  <button type="button" id="btnRetour"
+    style="width:100%;padding:11px;margin-top:8px;background:#fff;border:1px solid #ddd;border-radius:10px">
+    ← Retour
+  </button>
+
+</div>
+</div>
+
 <script>
-// ===== MESSAGES.HTML V8 SECURISE - CONTENU SEUL - rocy_devise.js V7 chef =====
-var supa=null,convKey=null,convInfo=null,mediaEnCours=null,mediaType=null;
-if(!localStorage.getItem("email_user")){location.href="connexion.html"}
-try{supa=window.supabase.createClient('https://ahoxxzmdjxqvvpphxeow.supabase.co','sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3')}catch(e){}
-function monNom(){return localStorage.getItem("nom_user")||localStorage.getItem("nom_complet")||localStorage.getItem("email_user")||"Moi"}
-function monEmail(){return localStorage.getItem("email_user")||""}
-function nomDepuisEmail(email,nom){if(nom&&nom!==email)return nom;if(!email)return "Vendeur";return email.split("@")[0].replace(/[._-]/g," ").replace(/\b\w/g,function(c){return c.toUpperCase()})}
-function avatarPour(nom){return "https://ui-avatars.com/api/?name="+encodeURIComponent(nom||"V")+"&background=FF6B00&color=fff&bold=true"}
-// ===== REGLE CHAT - CAHIER V7 =====
-function masquerNumero(txt){if(!txt)return "";return String(txt).replace(/\d{8,}/g,"********").replace(/\b\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}\b/g,"********").replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g,"********")}
-function contientInterdit(txt){var t=String(txt||"").toLowerCase();return /\d{8,}/.test(t)||t.includes("whatsapp")||t.includes("facebook")||t.includes("@")||t.includes("wa.me")||t.includes("+229")||t.includes("+234")||t.includes("telegram")||t.includes("snapchat")||t.includes("instagram.com")}
-// ===== V8 - TRACE SILENCIEUSE POUR ADMIN / POLICE - AUCUN MESSAGE AFFICHE =====
-async function traceSecuriseV8(typeMsg, audioUrl, texteOriginal){
-  if(!supa) return;
-  var me=monEmail();
-  var payload={user_id:me,email:me,action:typeMsg==="audio"?"message_audio_envoye_messages":"message_texte_envoye_messages",produit_id:convInfo?convInfo.produit_id:"",audio_url:audioUrl||null,texte_masque:masquerNumero(texteOriginal||""),date:new Date().toISOString()};
-  try{ await supa.from("logs").insert([payload]); }catch(e){}
-  if(contientInterdit(texteOriginal||"")){
-    try{ await supa.from("alertes_admin").insert([{type:"numero_detecte_chat",email:me,auteur_email:me,destinataire_email:convInfo?convInfo.autre_email:"",produit_id:convInfo?convInfo.produit_id:"",message_masque:masquerNumero(texteOriginal||""),audio_url:audioUrl||null,nombre_signal:1,statut:"a_verifier",date:new Date().toISOString()}]); }catch(e){}
+"use strict";
+
+/* =====================================================
+   CONFIGURATION SUPABASE
+===================================================== */
+
+const SUPABASE_URL = "https://ahoxxzmdjxqvvpphxeow.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Q2oaPQMj4H4_cTlZCKKh6Jg_FVIa7VE3";
+const BUCKET_MESSAGES = "messages";
+const LIMITE_FICHIER = 15 * 1024 * 1024;
+const DUREE_MAX_AUDIO = 90;
+
+const supa = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let session = null;
+let utilisateur = null;
+
+let messagesCache = [];
+let conversationsCache = [];
+
+let convKey = null;
+let convInfo = null;
+
+let mediaEnCours = null;
+let mediaType = null;
+let fichierAudio = null;
+let urlApercu = null;
+
+let mediaRecorderAudio = null;
+let chunksAudio = [];
+let timerAudio = null;
+let secondesAudio = 0;
+
+/* =====================================================
+   OUTILS GENERAUX
+===================================================== */
+
+function el(id){
+  return document.getElementById(id);
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,function(c){
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[c];
+  });
+}
+
+function monNom(){
+  return localStorage.getItem("nom_user")
+    || localStorage.getItem("nom_complet")
+    || utilisateur?.email
+    || "Utilisateur";
+}
+
+function nomDepuisEmail(email,nom){
+  if(nom && nom !== email) return nom;
+
+  if(!email) return "Utilisateur";
+
+  return email.split("@")[0]
+    .replace(/[._-]/g," ")
+    .replace(/\b\w/g,c=>c.toUpperCase());
+}
+
+function avatarPour(nom){
+  return "https://ui-avatars.com/api/?name="
+    + encodeURIComponent(nom || "U")
+    + "&background=FF6B00&color=fff&bold=true";
+}
+
+function afficherStatut(message,type){
+  const zone = el("statut");
+  zone.className = type || "info";
+  zone.textContent = message;
+}
+
+function afficherStatutEnvoi(message,type){
+  const zone = el("statutEnvoi");
+  zone.className = type || "info";
+  zone.textContent = message;
+}
+
+function masquerNumero(txt){
+  if(!txt) return "";
+
+  return String(txt)
+    .replace(/\d{8,}/g,"********")
+    .replace(/\b\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}\b/g,"********")
+    .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g,"********");
+}
+
+function contientInterdit(txt){
+  const t = String(txt || "").toLowerCase();
+
+  return /\d{8,}/.test(t)
+    || t.includes("whatsapp")
+    || t.includes("facebook")
+    || t.includes("@")
+    || t.includes("wa.me")
+    || t.includes("+229")
+    || t.includes("+234")
+    || t.includes("telegram")
+    || t.includes("snapchat")
+    || t.includes("instagram.com");
+}
+
+function dateLisible(date){
+  try{
+    return new Date(date).toLocaleString("fr-FR",{
+      day:"2-digit",
+      month:"short",
+      hour:"2-digit",
+      minute:"2-digit"
+    });
+  }catch(e){
+    return "";
   }
 }
-async function uploadAudioV8(blob){
-  if(!supa) return null;
-  var nom="audios/messages_"+(convInfo?convInfo.produit_id:"general")+"_"+Date.now()+"_"+Math.floor(Math.random()*10000)+".webm";
+
+function uuidFichier(){
+  if(window.crypto && crypto.randomUUID){
+    return crypto.randomUUID();
+  }
+
+  return Date.now() + "_" + Math.floor(Math.random()*1000000);
+}
+
+/* =====================================================
+   AUTHENTIFICATION
+===================================================== */
+
+async function initialiser(){
+
+  afficherStatut("Vérification de la connexion...","info");
+
   try{
-    var up=await supa.storage.from("audios").upload(nom, blob, {contentType:"audio/webm", upsert:false});
-    if(up.error) return null;
-    var pub=supa.storage.from("audios").getPublicUrl(nom);
-    return pub.data ? pub.data.publicUrl : null;
-  }catch(e){ return null; }
+
+    const {data,error} = await supa.auth.getSession();
+
+    if(error) throw error;
+
+    session = data.session;
+
+    if(!session || !session.user){
+      location.href = "connexion.html";
+      return;
+    }
+
+    utilisateur = session.user;
+
+    if(!utilisateur.id || !utilisateur.email){
+      afficherStatut("Impossible de vérifier ton compte.","erreur");
+      return;
+    }
+
+    await charger();
+
+  }catch(error){
+
+    console.error("Erreur authentification :",error);
+
+    afficherStatut(
+      "Erreur de connexion à ROCYINTER : " + (error.message || "Erreur inconnue"),
+      "erreur"
+    );
+
+  }
 }
-async function signalerAdmin(txt){
-  var me=monEmail();
-  var nb=Number(localStorage.getItem("rocy_signal_"+me)||0)+1;
-  localStorage.setItem("rocy_signal_"+me, String(nb));
-  try{var l=JSON.parse(localStorage.getItem("rocy_logs")||"[]");l.push({action:"signal_numero_chat_"+nb+"eme",produit_id:convInfo?convInfo.produit_id:"",date:new Date().toISOString(),email:me,texte_masque:masquerNumero(txt)});localStorage.setItem("rocy_logs",JSON.stringify(l))}catch(e){}
-  if(supa){try{await supa.from('logs').insert([{user_id:me,email:me,action:"signal_numero_chat_"+nb+"eme",produit_id:convInfo?convInfo.produit_id:"",texte_masque:masquerNumero(txt),date:new Date().toISOString()}])}catch(e){} try{await supa.from('alertes_admin').insert([{type:"numero_detecte_chat",email:me,auteur_email:me,destinataire_email:convInfo?convInfo.autre_email:"",produit_id:convInfo?convInfo.produit_id:"",message_masque:masquerNumero(txt),nombre_signal:nb,statut:"a_verifier",date:new Date().toISOString()}])}catch(e){}}
-  if(nb===1){ alert("⚠️ 1er avertissement : numéro / WhatsApp / Facebook / email interdits. Reste sur ROCYINTER. Au 2ème signal, tu seras banni."); }
-  else { alert("⛔ 2ème signal : tu es banni. Numéro / WhatsApp / Facebook / email interdits sur ROCYINTER."); localStorage.setItem("rocy_banni","oui"); }
+
+/* =====================================================
+   IDENTIFICATION DES PARTICIPANTS
+===================================================== */
+
+function infosConversationDepuisMessage(m){
+
+  const monId = utilisateur.id;
+  const vendeurId = String(m.vendeur_id || "");
+
+  if(!vendeurId) return null;
+
+  let autreId = "";
+  let autreEmail = "";
+  let autreNom = "";
+
+  if(monId === vendeurId){
+
+    // Je suis le vendeur : l'autre participant est l'acheteur.
+
+    if(String(m.auteur_id || "") !== monId){
+
+      autreId = String(m.auteur_id || "");
+      autreEmail = m.auteur_email || "";
+      autreNom = m.auteur_nom || "";
+
+    }else{
+
+      autreId = String(m.destinataire_id || "");
+      autreEmail = m.destinataire_email || "";
+      autreNom = m.destinataire_nom || "";
+
+    }
+
+  }else{
+
+    // Je suis l'acheteur : l'autre participant est le vendeur.
+
+    autreId = vendeurId;
+
+    if(String(m.auteur_id || "") === vendeurId){
+
+      autreEmail = m.auteur_email || "";
+      autreNom = m.auteur_nom || "";
+
+    }else{
+
+      autreEmail = m.destinataire_email || "";
+      autreNom = m.destinataire_nom || "";
+
+    }
+
+  }
+
+  if(!autreId || autreId === monId) return null;
+
+  return {
+    autre_id:autreId,
+    autre_email:autreEmail,
+    autre_nom:nomDepuisEmail(autreEmail,autreNom),
+    vendeur_id:vendeurId
+  };
 }
-// ===== AUDIO V8 - MAX 1min30 - BLOB GARDE POUR UPLOAD STORAGE =====
-var mediaRecorderAudio=null, chunksAudio=[], timerAudio=null, secondesAudio=0, audioBlobV8=null, audioUrlPreviewV8=null;
-function fmtTimer(s){ var m=Math.floor(s/60); var sec=s%60; return (m<10?"0"+m:m)+":"+(sec<10?"0"+sec:sec)+" / 01:30"; }
-function toggleAudio(){ var z=document.getElementById("zoneAudio"); z.style.display=(z.style.display==="none"||!z.style.display)?"block":"none"; }
+
+/* =====================================================
+   CHARGEMENT DES MESSAGES DEPUIS SUPABASE
+===================================================== */
+
+async function collecter(){
+
+  const {data,error} = await supa
+    .from("messages")
+    .select("*")
+    .order("created_at",{ascending:true})
+    .limit(500);
+
+  if(error){
+    console.error("Erreur chargement messages :",error);
+    throw error;
+  }
+
+  messagesCache = data || [];
+
+  return messagesCache;
+}
+
+/* =====================================================
+   CONSTRUCTION DES CONVERSATIONS
+===================================================== */
+
+function grouper(liste){
+
+  const groupes = {};
+
+  liste.forEach(function(m){
+
+    const participants = infosConversationDepuisMessage(m);
+
+    if(!participants) return;
+
+    const produitId = String(m.produit_id || "");
+
+    if(!produitId) return;
+
+    const key = produitId + "|" + participants.autre_id;
+
+    if(!groupes[key]){
+
+      groupes[key] = {
+        key:key,
+        produit_id:m.produit_id,
+        produit_nom:m.produit_nom || "Produit",
+        produit_photo:m.produit_photo || "",
+        autre_id:participants.autre_id,
+        autre_email:participants.autre_email,
+        autre_nom:participants.autre_nom,
+        vendeur_id:participants.vendeur_id,
+        msgs:[]
+      };
+
+    }
+
+    const g = groupes[key];
+
+    // Complète les informations si une ancienne ligne est incomplète.
+    if(participants.autre_email){
+      g.autre_email = participants.autre_email;
+    }
+
+    if(participants.autre_nom){
+      g.autre_nom = participants.autre_nom;
+    }
+
+    if(m.produit_nom){
+      g.produit_nom = m.produit_nom;
+    }
+
+    if(m.produit_photo){
+      g.produit_photo = m.produit_photo;
+    }
+
+    g.msgs.push(m);
+
+  });
+
+  const resultat = Object.values(groupes);
+
+  resultat.forEach(function(g){
+
+    g.msgs.sort(function(a,b){
+      return new Date(a.created_at) - new Date(b.created_at);
+    });
+
+    g.dernier = g.msgs[g.msgs.length - 1];
+
+  });
+
+  return resultat.sort(function(a,b){
+    return new Date(b.dernier.created_at) - new Date(a.dernier.created_at);
+  });
+
+}
+
+/* =====================================================
+   APERCU DES CONVERSATIONS
+===================================================== */
+
+function texteDernierMessage(m){
+
+  if(m.audio_url) return "🎙️ Message audio";
+
+  if(m.media_url){
+
+    if(m.media_type === "video") return "🎥 Vidéo";
+
+    return "📷 Photo";
+
+  }
+
+  return masquerNumero(m.contenu || "");
+
+}
+
+async function charger(){
+
+  try{
+
+    afficherStatut("Chargement des discussions...","info");
+
+    const liste = await collecter();
+
+    conversationsCache = grouper(liste);
+
+    afficherListe();
+
+    afficherStatut("","");
+
+  }catch(error){
+
+    console.error(error);
+
+    afficherStatut(
+      "Impossible de charger les messages : " + (error.message || ""),
+      "erreur"
+    );
+
+  }
+
+}
+
+function afficherListe(){
+
+  const box = el("liste");
+
+  if(!conversationsCache.length){
+
+    box.innerHTML =
+      "<p>Aucun message pour l'instant. Discute depuis une page produit.</p>";
+
+    return;
+
+  }
+
+  box.innerHTML = conversationsCache.map(function(g){
+
+    const nom = escapeHTML(g.autre_nom);
+    const produit = escapeHTML(g.produit_nom);
+    const apercu = escapeHTML(texteDernierMessage(g.dernier));
+    const avatar = escapeHTML(avatarPour(g.autre_nom));
+    const photo = escapeHTML(g.produit_photo);
+
+    return `
+      <div class="conv" data-conv-key="${escapeHTML(g.key)}">
+
+        <img src="${avatar}" alt="">
+
+        <div style="flex:1;min-width:0">
+
+          <b>${nom}</b><br>
+
+          <small>🛍️ ${produit}</small><br>
+
+          <small style="color:#111">${apercu}</small><br>
+
+          <small>${escapeHTML(dateLisible(g.dernier.created_at))}</small>
+
+        </div>
+
+        ${photo ? `<img class="pPhoto" src="${photo}" alt="">` : ""}
+
+      </div>
+    `;
+
+  }).join("");
+
+  box.querySelectorAll("[data-conv-key]").forEach(function(item){
+
+    item.addEventListener("click",function(){
+
+      ouvrirConv(item.dataset.convKey);
+
+    });
+
+  });
+
+}
+
+/* =====================================================
+   OUVERTURE D'UNE CONVERSATION
+===================================================== */
+
+function ouvrirConv(key){
+
+  const g = conversationsCache.find(function(x){
+    return x.key === key;
+  });
+
+  if(!g) return;
+
+  convKey = key;
+  convInfo = g;
+
+  el("liste").style.display = "none";
+  el("detail").style.display = "block";
+
+  el("teteAvatar").src = avatarPour(g.autre_nom);
+  el("teteNom").textContent = g.autre_nom;
+  el("teteProduit").textContent = "🛍️ " + g.produit_nom;
+
+  el("teteProduitPhoto").src = g.produit_photo || "";
+  el("teteProduitPhoto").style.display = g.produit_photo ? "block" : "none";
+
+  el("zoneMsg").value = "";
+  el("statutEnvoi").textContent = "";
+
+  afficherFil(g.msgs);
+
+}
+
+function retourListe(){
+
+  annulerMedia();
+
+  el("detail").style.display = "none";
+  el("liste").style.display = "block";
+
+  convInfo = null;
+  convKey = null;
+
+  charger();
+
+}
+
+/* =====================================================
+   LIENS TEMPORAIRES DU STOCKAGE PRIVE
+===================================================== */
+
+async function obtenirLienPrive(chemin){
+
+  if(!chemin) return null;
+
+  const {data,error} = await supa
+    .storage
+    .from(BUCKET_MESSAGES)
+    .createSignedUrl(chemin,3600);
+
+  if(error){
+
+    console.error("Erreur lien privé :",error);
+
+    return null;
+
+  }
+
+  return data?.signedUrl || null;
+
+}
+
+/* =====================================================
+   AFFICHAGE DU FIL
+===================================================== */
+
+async function afficherFil(msgs){
+
+  const fil = el("fil");
+
+  fil.innerHTML = "<p style='text-align:center;color:#777'>Chargement...</p>";
+
+  const elements = await Promise.all(msgs.map(async function(m){
+
+    let urlMedia = null;
+    let urlAudio = null;
+
+    if(m.media_url){
+      urlMedia = await obtenirLienPrive(m.media_url);
+    }
+
+    if(m.audio_url){
+      urlAudio = await obtenirLienPrive(m.audio_url);
+    }
+
+    return {message:m,urlMedia,urlAudio};
+
+  }));
+
+  // Ne pas remplacer le fil si l'utilisateur a changé de discussion.
+  if(!convInfo) return;
+
+  fil.innerHTML = elements.map(function(item){
+
+    const m = item.message;
+
+    const moi = String(m.auteur_id || "") === utilisateur.id
+      || String(m.auteur_email || "").toLowerCase() === utilisateur.email.toLowerCase();
+
+    const heure = escapeHTML(dateLisible(m.created_at));
+
+    const nomAuteur = moi
+      ? "Toi"
+      : nomDepuisEmail(m.auteur_email,m.auteur_nom);
+
+    let media = "";
+
+    if(m.audio_url){
+
+      if(item.urlAudio){
+
+        media = `<audio src="${escapeHTML(item.urlAudio)}" controls preload="none"></audio>`;
+
+      }else{
+
+        media = "<small>Audio indisponible ou accès refusé.</small>";
+
+      }
+
+    }else if(m.media_url){
+
+      if(item.urlMedia){
+
+        if(m.media_type === "video"){
+
+          media = `<video src="${escapeHTML(item.urlMedia)}" controls preload="metadata"></video>`;
+
+        }else{
+
+          media = `<img src="${escapeHTML(item.urlMedia)}" alt="Photo envoyée" loading="lazy">`;
+
+        }
+
+      }else{
+
+        media = "<small>Fichier indisponible ou accès refusé.</small>";
+
+      }
+
+    }
+
+    return `
+      <div class="msg ${moi ? "moi" : "autre"}">
+
+        <b>${escapeHTML(nomAuteur)} :</b>
+
+        ${escapeHTML(m.contenu || "")}
+
+        ${media}
+
+        <small>${heure}</small>
+
+      </div>
+    `;
+
+  }).join("");
+
+  fil.scrollTop = fil.scrollHeight;
+
+}
+
+/* =====================================================
+   SELECTION DES FICHIERS
+===================================================== */
+
+function extensionDepuisType(type){
+
+  const t = String(type || "").split(";")[0].toLowerCase();
+
+  const extensions = {
+    "image/jpeg":"jpg",
+    "image/png":"png",
+    "image/webp":"webp",
+    "image/gif":"gif",
+    "video/mp4":"mp4",
+    "video/webm":"webm",
+    "video/quicktime":"mov",
+    "audio/webm":"webm",
+    "audio/ogg":"ogg",
+    "audio/mp4":"m4a",
+    "audio/mpeg":"mp3",
+    "audio/wav":"wav"
+  };
+
+  return extensions[t] || null;
+
+}
+
+function annulerMedia(){
+
+  if(urlApercu){
+    URL.revokeObjectURL(urlApercu);
+  }
+
+  urlApercu = null;
+  mediaEnCours = null;
+  mediaType = null;
+  fichierAudio = null;
+
+  el("apercu").innerHTML = "";
+  el("apercuAudio").innerHTML = "";
+
+  el("inputPhoto").value = "";
+  el("inputVideo").value = "";
+
+  el("zoneAudio").style.display = "none";
+
+  el("timerAudio").textContent = "00:00 / 01:30";
+
+}
+
+function selectionnerFichier(input,type){
+
+  const fichier = input.files && input.files[0];
+
+  if(!fichier) return;
+
+  if(fichier.size > LIMITE_FICHIER){
+
+    alert("Fichier trop grand. Maximum 15 Mo.");
+
+    input.value = "";
+
+    return;
+
+  }
+
+  const extension = extensionDepuisType(fichier.type);
+
+  if(!extension){
+
+    alert("Format non accepté. Utilise JPG, PNG, WEBP, GIF, MP4, WEBM ou MOV.");
+
+    input.value = "";
+
+    return;
+
+  }
+
+  annulerMedia();
+
+  mediaEnCours = fichier;
+  mediaType = type;
+
+  urlApercu = URL.createObjectURL(fichier);
+
+  if(type === "video"){
+
+    el("apercu").innerHTML =
+      `<video src="${escapeHTML(urlApercu)}" controls></video>`;
+
+  }else{
+
+    el("apercu").innerHTML =
+      `<img src="${escapeHTML(urlApercu)}" alt="Aperçu photo">`;
+
+  }
+
+  const retirer = document.createElement("button");
+
+  retirer.type = "button";
+  retirer.textContent = "✕ Retirer le fichier";
+  retirer.style.cssText =
+    "padding:8px 12px;margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px";
+
+  retirer.addEventListener("click",annulerMedia);
+
+  el("apercu").appendChild(retirer);
+
+}
+
+/* =====================================================
+   ENREGISTREMENT AUDIO
+===================================================== */
+
+function formatTimer(s){
+
+  const m = Math.floor(s/60);
+  const sec = s%60;
+
+  return (m<10?"0"+m:m)
+    + ":"
+    + (sec<10?"0"+sec:sec)
+    + " / 01:30";
+
+}
+
+function toggleAudio(){
+
+  const zone = el("zoneAudio");
+
+  zone.style.display =
+    zone.style.display === "none" || !zone.style.display
+      ? "block"
+      : "none";
+
+}
+
 async function demarrerAudio(){
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ alert("Ton téléphone / navigateur ne permet pas l'audio."); return; }
-  try{
-    var stream=await navigator.mediaDevices.getUserMedia({audio:true});
-    chunksAudio=[]; secondesAudio=0; audioBlobV8=null;
-    mediaRecorderAudio=new MediaRecorder(stream);
-    mediaRecorderAudio.ondataavailable=function(e){ if(e.data.size>0) chunksAudio.push(e.data); };
-    mediaRecorderAudio.onstop=function(){
-      stream.getTracks().forEach(function(t){ t.stop(); });
-      var blob=new Blob(chunksAudio,{type:"audio/webm"});
-      audioBlobV8=blob;
-      audioUrlPreviewV8=URL.createObjectURL(blob);
-      mediaEnCours=audioUrlPreviewV8; mediaType="audio";
-      document.getElementById("apercuAudio").innerHTML='<audio src="'+audioUrlPreviewV8+'" controls style="width:100%"></audio><br><button onclick="annulerAudio()" style="padding:8px 12px;margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px">✕ Retirer l\'audio</button>';
-    };
-    mediaRecorderAudio.start();
-    document.getElementById("timerAudio").innerText=fmtTimer(0);
-    clearInterval(timerAudio);
-    timerAudio=setInterval(function(){
-      secondesAudio++;
-      document.getElementById("timerAudio").innerText=fmtTimer(secondesAudio);
-      if(secondesAudio>=90){ arreterAudio(); alert("⏱️ 1min30 atteint, audio arrêté."); }
-    },1000);
-  }catch(e){ alert("Autorise le micro pour enregistrer l'audio."); }
-}
-function arreterAudio(){ clearInterval(timerAudio); if(mediaRecorderAudio && mediaRecorderAudio.state!=="inactive") mediaRecorderAudio.stop(); }
-function annulerAudio(){ audioBlobV8=null; audioUrlPreviewV8=null; mediaEnCours=null; mediaType=null; document.getElementById("apercuAudio").innerHTML=""; }
-function getMsgs(){try{return JSON.parse(localStorage.getItem("rocy_msgs")||"[]")}catch(e){return[]}}
-function setMsgs(a){try{localStorage.setItem("rocy_msgs",JSON.stringify(a))}catch(e){}}
-async function collecter(){var me=monEmail();var liste=getMsgs().filter(function(m){return m.auteur_email===me||m.destinataire_email===me||!m.destinataire_email});
-try{var n=JSON.parse(localStorage.getItem("rocy_notifs")||"[]");n.forEach(function(x){if(!x.texte)return;var estMoi=(x.de===me);var autreEmail=estMoi?(x.pour||""):x.de;var autreNom=nomDepuisEmail(autreEmail,x.nom_autre||"");var deja=liste.some(function(m){return m.contenu===x.texte&&String(m.produit_id)===String(x.produit_id)});if(!deja)liste.push({produit_id:x.produit_id||"inconnu",produit_nom:x.produit||"Produit",produit_photo:x.produit_photo||"",auteur_email:estMoi?me:x.de,auteur_nom:estMoi?monNom():autreNom,destinataire_email:estMoi?(x.pour||""):me,destinataire_nom:estMoi?autreNom:monNom(),contenu:x.texte,media:null,media_type:null,date:x.date||new Date().toISOString(),lu:true})})}catch(e){}
-if(supa){try{var r=await supa.from('messages').select('*').order('created_at',{ascending:true}).limit(200);if(r.data)r.data.forEach(function(m){var monId=localStorage.getItem("user_id")||"";if(m.auteur_email!==me&&m.destinataire_email!==me&&m.destinataire_id!==monId&&m.vendeur_id!==monId)return;var estMoi=(m.auteur_email===me);var autreEmail=estMoi?(m.destinataire_email||""):m.auteur_email;var autreNom=nomDepuisEmail(autreEmail,m.auteur_nom||m.destinataire_nom||"");var deja2=liste.some(function(x){return x.contenu===m.contenu&&String(x.produit_id)===String(m.produit_id)&&String(x.date)===String(m.created_at)});if(!deja2)liste.push({produit_id:m.produit_id,produit_nom:m.produit_nom||"Produit",produit_photo:m.produit_photo||"",auteur_email:m.auteur_email||"",auteur_nom:estMoi?monNom():autreNom,destinataire_email:estMoi?autreEmail:me,destinataire_nom:estMoi?autreNom:monNom(),contenu:m.contenu||"",media:m.audio_url||m.media_url||m.photo||null,media_type:m.media_type||(m.audio_url?"audio":null),date:m.created_at||new Date().toISOString(),lu:true})})}catch(e){}}
-setMsgs(liste);return liste}
-function grouper(liste){var me=monEmail();var g={};liste.forEach(function(m){var estMoi=(m.auteur_email===me);var autreEmail=estMoi?m.destinataire_email:m.auteur_email;var autreNom=estMoi?m.destinataire_nom:m.auteur_nom;autreNom=nomDepuisEmail(autreEmail,autreNom);if(!autreEmail&&!autreNom)return;var key=String(m.produit_id||"")+"|"+(autreEmail||autreNom);if(!g[key])g[key]={key:key,produit_id:m.produit_id,produit_nom:m.produit_nom||"Produit",produit_photo:m.produit_photo||"",autre_email:autreEmail,autre_nom:autreNom,msgs:[]};g[key].msgs.push(m)});Object.values(g).forEach(function(x){x.msgs.sort(function(a,b){return new Date(a.date)-new Date(b.date)});x.dernier=x.msgs[x.msgs.length-1]});return Object.values(g).sort(function(a,b){return new Date(b.dernier.date)-new Date(a.dernier.date)})}
-async function charger(){var liste=await collecter();var groupes=grouper(liste);var box=document.getElementById("liste");if(!groupes.length){box.innerHTML="<p data-original='Aucun message pour l'instant. Discute depuis une page produit.'>Aucun message pour l'instant. Discute depuis une page produit.</p>";if(typeof window.traduireTouteLaPage==="function")window.traduireTouteLaPage();return}box.innerHTML=groupes.map(function(g){var prev="";if(g.dernier.media_type==="audio")prev="🎙️ Audio"+(g.dernier.contenu?" - "+masquerNumero(g.dernier.contenu):"");else if(g.dernier.media)prev=((g.dernier.media_type==="video"?"🎥 Vidéo":"📷 Photo")+(g.dernier.contenu?" - "+masquerNumero(g.dernier.contenu):""));else prev=masquerNumero(g.dernier.contenu||"");return '<div class="conv" onclick="ouvrirConv(\''+g.key.replace(/'/g,"")+'\')"><img src="'+avatarPour(g.autre_nom)+'" alt=""><div style="flex:1;min-width:0"><b>'+g.autre_nom+'</b><br><small>🛍️ '+(g.produit_nom||"Produit")+'</small><br><small style="color:#111">'+prev+'</small></div>'+(g.produit_photo?'<img class="pPhoto" src="'+g.produit_photo+'">':"")+'</div>'}).join("")}
-function ouvrirConv(key){var groupes=grouper(getMsgs());var g=groupes.find(function(x){return x.key===key});if(!g)return;convKey=key;convInfo=g;document.getElementById("liste").style.display="none";document.getElementById("detail").style.display="block";document.getElementById("teteAvatar").src=avatarPour(g.autre_nom);document.getElementById("teteNom").innerText=g.autre_nom;document.getElementById("teteProduit").innerText="🛍️ "+(g.produit_nom||"Produit");document.getElementById("teteProduitPhoto").src=g.produit_photo||"";document.getElementById("teteProduitPhoto").style.display=g.produit_photo?"block":"none";afficherFil(g.msgs)}
-function afficherFil(msgs){var me=monEmail();var fil=document.getElementById("fil");fil.innerHTML=msgs.map(function(m){var moi=(m.auteur_email===me);var heure="";try{heure=new Date(m.date).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){}var media="";if(m.media){if(m.media_type==="audio")media='<audio src="'+m.media+'" controls></audio>';else if(m.media_type==="video")media='<video src="'+m.media+'" controls></video>';else media='<img src="'+m.media+'">'}return '<div class="msg '+(moi?"moi":"autre")+'"><b>'+(moi?"Toi":nomDepuisEmail(m.auteur_email,m.auteur_nom))+' :</b> '+masquerNumero(m.contenu||"")+media+'<small>'+heure+'</small></div>'}).join("");fil.scrollTop=fil.scrollHeight}
-function lireFichier(input,type){var f=input.files&&input.files[0];if(!f)return;if(f.size>15*1024*1024){alert("Fichier trop grand, max 15 Mo");return}var rd=new FileReader();rd.onload=function(e){mediaEnCours=e.target.result;mediaType=type;document.getElementById("apercu").innerHTML=(type==="video"?'<video src="'+mediaEnCours+'" controls></video>':'<img src="'+mediaEnCours+'">')+'<br><button onclick="annulerMedia()" style="padding:8px 12px;margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px">✕ Retirer</button>'};rd.readAsDataURL(f)}
-function annulerMedia(){mediaEnCours=null;mediaType=null;document.getElementById("apercu").innerHTML="";document.getElementById("inputPhoto").value="";document.getElementById("inputVideo").value="";annulerAudio();}
-async function envoyer(){
-  var inp=document.getElementById("zoneMsg");var txt=inp.value.trim();if(!txt&&!mediaEnCours)return;if(!convInfo)return;if(contientInterdit(txt)){await signalerAdmin(txt);return}var me=monEmail();
-  // V8 : upload audio vers Storage avant envoi
-  var audioUrlFinal=null;
-  if(mediaType==="audio" && audioBlobV8){
-    audioUrlFinal=await uploadAudioV8(audioBlobV8);
-    if(!audioUrlFinal){ alert("Échec envoi audio, réessaie."); return; }
+
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+
+    alert("Ton navigateur ne permet pas l'enregistrement audio.");
+
+    return;
+
   }
-  var mediaFinal = mediaType==="audio" ? audioUrlFinal : mediaEnCours;
-  var nouveau={produit_id:convInfo.produit_id,produit_nom:convInfo.produit_nom,produit_photo:convInfo.produit_photo||"",auteur_email:me,auteur_nom:monNom(),destinataire_email:convInfo.autre_email,destinataire_nom:convInfo.autre_nom,contenu:txt,media:mediaFinal,media_type:mediaType,date:new Date().toISOString(),lu:false};var liste=getMsgs();liste.push(nouveau);setMsgs(liste);inp.value="";annulerMedia();document.getElementById("zoneAudio").style.display="none";var gg=grouper(liste).find(function(x){return x.key===convKey});if(gg)afficherFil(gg.msgs);
-  if(supa){try{var res=await supa.from('messages').insert([{produit_id:nouveau.produit_id,produit_nom:nouveau.produit_nom,contenu:txt,media_url:mediaFinal,audio_url:mediaType==="audio"?audioUrlFinal:null,media_type:mediaType,type:"logistique",auteur_email:me,auteur_nom:monNom(),destinataire_email:convInfo.autre_email,destinataire_nom:convInfo.autre_nom,lu:false,duree:secondesAudio||0}]);if(res.error){var f=JSON.parse(localStorage.getItem('file_attente_rocy')||'[]');f.push({type:'messages',donnees:{produit_id:nouveau.produit_id,contenu:txt,auteur_email:me,audio_url:audioUrlFinal}});localStorage.setItem('file_attente_rocy',JSON.stringify(f))}}catch(e){}}
-  // V8 trace silencieuse
-  await traceSecuriseV8(mediaType, audioUrlFinal, txt);
-  try{var n=JSON.parse(localStorage.getItem("rocy_notifs")||"[]");n.push({produit_id:nouveau.produit_id,produit:nouveau.produit_nom,produit_photo:nouveau.produit_photo,pour:convInfo.autre_email,de:me,nom_autre:monNom(),texte:txt||(mediaType==="audio"?"🎙️ Audio":mediaType==="video"?"🎥 Vidéo":"📷 Photo"),date:new Date().toISOString(),lu:false});localStorage.setItem("rocy_notifs",JSON.stringify(n))}catch(e){}
-  try{var l=JSON.parse(localStorage.getItem("rocy_logs")||"[]");l.push({action:"message_envoye_messages",produit_id:nouveau.produit_id,date:new Date().toISOString(),email:me,audio_url:audioUrlFinal});localStorage.setItem("rocy_logs",JSON.stringify(l))}catch(e){}
+
+  if(!window.MediaRecorder){
+
+    alert("L'enregistrement audio n'est pas disponible sur ce navigateur.");
+
+    return;
+
+  }
+
+  try{
+
+    annulerMedia();
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio:true
+    });
+
+    chunksAudio = [];
+    secondesAudio = 0;
+
+    let options = {};
+
+    const formats = [
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/ogg;codecs=opus",
+      "audio/mp4"
+    ];
+
+    for(const format of formats){
+
+      if(MediaRecorder.isTypeSupported(format)){
+
+        options.mimeType = format;
+        break;
+
+      }
+
+    }
+
+    mediaRecorderAudio = new MediaRecorder(stream,options);
+
+    mediaRecorderAudio.ondataavailable = function(e){
+
+      if(e.data && e.data.size > 0){
+        chunksAudio.push(e.data);
+      }
+
+    };
+
+    mediaRecorderAudio.onstop = function(){
+
+      stream.getTracks().forEach(function(track){
+        track.stop();
+      });
+
+      clearInterval(timerAudio);
+
+      const mime = mediaRecorderAudio.mimeType || "audio/webm";
+
+      const blob = new Blob(chunksAudio,{type:mime});
+
+      if(blob.size > LIMITE_FICHIER){
+
+        alert("Audio trop volumineux. Maximum 15 Mo.");
+
+        return;
+
+      }
+
+      fichierAudio = blob;
+      mediaEnCours = blob;
+      mediaType = "audio";
+
+      urlApercu = URL.createObjectURL(blob);
+
+      el("apercuAudio").innerHTML =
+        `<audio src="${escapeHTML(urlApercu)}" controls style="width:100%"></audio>`;
+
+      const retirer = document.createElement("button");
+
+      retirer.type = "button";
+      retirer.textContent = "✕ Retirer l'audio";
+      retirer.style.cssText =
+        "padding:8px 12px;margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px";
+
+      retirer.addEventListener("click",annulerMedia);
+
+      el("apercuAudio").appendChild(retirer);
+
+    };
+
+    mediaRecorderAudio.start();
+
+    el("timerAudio").textContent = formatTimer(0);
+
+    clearInterval(timerAudio);
+
+    timerAudio = setInterval(function(){
+
+      secondesAudio++;
+
+      el("timerAudio").textContent = formatTimer(secondesAudio);
+
+      if(secondesAudio >= DUREE_MAX_AUDIO){
+
+        arreterAudio();
+
+        alert("Durée maximale de 1 minute 30 atteinte.");
+
+      }
+
+    },1000);
+
+  }catch(error){
+
+    console.error(error);
+
+    alert("Autorise l'accès au microphone pour enregistrer un audio.");
+
+  }
+
 }
-function retourListe(){document.getElementById("detail").style.display="none";document.getElementById("liste").style.display="block";charger()}
-document.getElementById("inputPhoto").addEventListener("change",function(){lireFichier(this,"photo")});
-document.getElementById("inputVideo").addEventListener("change",function(){lireFichier(this,"video")});
-charger();
-</script></body></html>
+
+function arreterAudio(){
+
+  clearInterval(timerAudio);
+
+  if(mediaRecorderAudio && mediaRecorderAudio.state !== "inactive"){
+
+    mediaRecorderAudio.stop();
+
+  }
+
+}
+
+/* =====================================================
+   UPLOAD DANS LE BUCKET PRIVE
+===================================================== */
+
+async function televerserFichier(fichier,type){
+
+  if(!convInfo || !utilisateur){
+
+    throw new Error("Conversation ou utilisateur introuvable.");
+
+  }
+
+  const extension = extensionDepuisType(fichier.type);
+
+  if(!extension){
+
+    throw new Error("Format de fichier non autorisé.");
+
+  }
+
+  const produitId = String(convInfo.produit_id);
+
+  if(!/^\d+$/.test(produitId)){
+
+    throw new Error("Identifiant du produit invalide.");
+
+  }
+
+  // Structure exigée par les politiques Storage :
+  // produit_id / auth.uid() / nom_unique.extension
+
+  const chemin =
+    produitId
+    + "/"
+    + utilisateur.id
+    + "/"
+    + uuidFichier()
+    + "."
+    + extension;
+
+  const contentType = String(fichier.type || "").split(";")[0];
+
+  const {data,error} = await supa
+    .storage
+    .from(BUCKET_MESSAGES)
+    .upload(chemin,fichier,{
+      contentType:contentType,
+      upsert:false
+    });
+
+  if(error){
+
+    console.error("Erreur upload :",error);
+
+    throw error;
+
+  }
+
+  return data.path;
+
+}
+
+/* =====================================================
+   ENVOI DU MESSAGE
+===================================================== */
+
+async function envoyer(){
+
+  if(!convInfo || !utilisateur) return;
+
+  const bouton = el("btnEnvoyer");
+
+  const texte = el("zoneMsg").value.trim();
+
+  if(!texte && !mediaEnCours){
+
+    alert("Écris un message ou sélectionne un fichier.");
+
+    return;
+
+  }
+
+  if(contientInterdit(texte)){
+
+    alert(
+      "⚠️ Ce message contient une information interdite. "
+      + "Les numéros et coordonnées personnelles ne sont pas autorisés."
+    );
+
+    return;
+
+  }
+
+  if(!convInfo.autre_id || !convInfo.vendeur_id){
+
+    alert("Les informations des participants sont incomplètes.");
+
+    return;
+
+  }
+
+  bouton.disabled = true;
+
+  afficherStatutEnvoi("Préparation de l'envoi...","info");
+
+  let cheminMedia = null;
+  let cheminAudio = null;
+
+  try{
+
+    // Upload du fichier avant l'insertion du message.
+    if(mediaEnCours){
+
+      afficherStatutEnvoi("Envoi du fichier...","info");
+
+      const chemin = await televerserFichier(
+        mediaEnCours,
+        mediaType
+      );
+
+      if(mediaType === "audio"){
+
+        cheminAudio = chemin;
+
+      }else{
+
+        cheminMedia = chemin;
+
+      }
+
+    }
+
+    const vendeurId = String(convInfo.vendeur_id);
+
+    const destinataireId = String(convInfo.autre_id);
+
+    const emailMoi = utilisateur.email;
+
+    const nomMoi = monNom();
+
+    const payload = {
+
+      produit_id:convInfo.produit_id,
+
+      produit_nom:convInfo.produit_nom || "Produit",
+
+      produit_photo:convInfo.produit_photo || null,
+
+      contenu:texte,
+
+      media_url:cheminMedia,
+
+      audio_url:cheminAudio,
+
+      media_type:mediaType || null,
+
+      type:"logistique",
+
+      auteur_id:utilisateur.id,
+
+      auteur_email:emailMoi,
+
+      auteur_nom:nomMoi,
+
+      vendeur_id:vendeurId,
+
+      destinataire_id:destinataireId,
+
+      destinataire_email:convInfo.autre_email || null,
+
+      destinataire_nom:convInfo.autre_nom || null,
+
+      lu:false,
+
+      duree:mediaType === "audio" ? secondesAudio : 0
+
+    };
+
+    afficherStatutEnvoi("Enregistrement du message...","info");
+
+    // Ne pas utiliser .select() : l'insertion seule suffit.
+    const {error} = await supa
+      .from("messages")
+      .insert([payload]);
+
+    if(error){
+
+      console.error("Erreur insertion message :",error);
+
+      // Si le message n'a pas été enregistré, on retire le fichier envoyé.
+      const fichiersASupprimer = [];
+
+      if(cheminMedia) fichiersASupprimer.push(cheminMedia);
+      if(cheminAudio) fichiersASupprimer.push(cheminAudio);
+
+      if(fichiersASupprimer.length){
+
+        const {error:deleteError} = await supa
+          .storage
+          .from(BUCKET_MESSAGES)
+          .remove(fichiersASupprimer);
+
+        if(deleteError){
+          console.error("Nettoyage fichier impossible :",deleteError);
+        }
+
+      }
+
+      throw error;
+
+    }
+
+    el("zoneMsg").value = "";
+
+    annulerMedia();
+
+    afficherStatutEnvoi("Message envoyé avec succès.","succes");
+
+    // Recharge les messages depuis la base réelle.
+    await collecter();
+
+    conversationsCache = grouper(messagesCache);
+
+    const discussion = conversationsCache.find(function(g){
+      return g.key === convKey;
+    });
+
+    if(discussion){
+
+      convInfo = discussion;
+
+      await afficherFil(discussion.msgs);
+
+    }
+
+  }catch(error){
+
+    console.error("Erreur envoi :",error);
+
+    afficherStatutEnvoi(
+      "Échec de l'envoi : " + (error.message || "Erreur inconnue"),
+      "erreur"
+    );
+
+  }finally{
+
+    bouton.disabled = false;
+
+  }
+
+}
+
+/* =====================================================
+   EVENEMENTS
+===================================================== */
+
+el("inputPhoto").addEventListener("change",function(){
+  selectionnerFichier(this,"photo");
+});
+
+el("inputVideo").addEventListener("change",function(){
+  selectionnerFichier(this,"video");
+});
+
+el("btnAudio").addEventListener("click",toggleAudio);
+
+el("btnDemarrer").addEventListener("click",demarrerAudio);
+
+el("btnArreter").addEventListener("click",arreterAudio);
+
+el("btnEnvoyer").addEventListener("click",envoyer);
+
+el("btnRetour").addEventListener("click",retourListe);
+
+/* =====================================================
+   DEMARRAGE
+===================================================== */
+
+initialiser();
+
+</script>
+</body>
+</html>
