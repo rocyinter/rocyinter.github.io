@@ -115,7 +115,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
 
   <div id="zoneVendeur" style="display:none;background:#EFF6FF;padding:12px;border-radius:10px;margin-top:10px;text-align:center;font-size:13px">
-    <span>C'est ton produit. Tu ne peux pas te commander toi-même.</span>
+    <span>C'est ton propre produit. Tu ne peux pas te commander toi-même.</span>
     <br>
     <a href="vendeur.html" style="font-weight:800">→ Aller à mon Tableau Vendeur</a>
   </div>
@@ -306,6 +306,29 @@ async function obtenirSession(){
   return data.session || null;
 }
 
+/* NOUVEAU : vérification centralisée du propriétaire du produit */
+
+function actualiserDroitsProduit(){
+  const monId = sessionUtilisateur?.id || "";
+
+  cestMonProduit = Boolean(
+    vendeurId &&
+    monId &&
+    String(vendeurId) === String(monId)
+  );
+
+  if(cestMonProduit){
+    el("zoneAcheteur").style.display = "none";
+    el("zoneVendeur").style.display = "block";
+    el("btnChat").style.display = "none";
+    el("choixPaiement").style.display = "none";
+  }else{
+    el("zoneAcheteur").style.display = "block";
+    el("zoneVendeur").style.display = "none";
+    el("btnChat").style.display = "inline-block";
+  }
+}
+
 function afficherErreurProduit(titre,erreur){
   const zone = el("erreurProduit");
 
@@ -383,17 +406,19 @@ function fermerPaiement(){
 }
 
 async function ouvrirChat(){
-  if(cestMonProduit){
-    alert("C'est ton produit.");
-    return;
-  }
-
   try{
     const session = await obtenirSession();
 
     if(!session){
-      alert("Connecte-toi pour discuter.");
+      alert("Tu dois te connecter d'abord pour discuter.");
       retourConnexion();
+      return;
+    }
+
+    actualiserDroitsProduit();
+
+    if(cestMonProduit){
+      alert("C'est ton propre produit.");
       return;
     }
 
@@ -472,6 +497,13 @@ async function chargerProduit(){
   el("erreurProduit").style.display = "none";
 
   try{
+    /*
+      On récupère d'abord la session pour connaître
+      le propriétaire connecté avant d'afficher les boutons.
+      Un visiteur reste autorisé à consulter le produit.
+    */
+    await obtenirSession();
+
     const {data,error} = await supabaseClient
       .from("produits")
       .select("*")
@@ -556,21 +588,8 @@ function afficherProduit(p){
 
   el("badgeProZone").style.display = isPro ? "block" : "none";
 
-  const monId = sessionUtilisateur?.id || "";
-
-  cestMonProduit = Boolean(
-    vendeurId && monId && vendeurId === monId
-  );
-
-  if(cestMonProduit){
-    el("zoneAcheteur").style.display = "none";
-    el("zoneVendeur").style.display = "block";
-    el("btnChat").style.display = "none";
-  }else{
-    el("zoneAcheteur").style.display = "block";
-    el("zoneVendeur").style.display = "none";
-    el("btnChat").style.display = "inline-block";
-  }
+  /* NOUVEAU : affichage selon l'identité réellement connectée */
+  actualiserDroitsProduit();
 
   mettreAJourPrix();
 
@@ -635,31 +654,40 @@ function mettreAJourPrix(){
 
 /* =====================================================
    COMMANDE
-   LOGIQUE EXISTANTE CONSERVÉE
 ===================================================== */
 
 async function commander(){
-  if(cestMonProduit){
-    alert("Tu ne peux pas commander ton propre produit.");
-    return;
-  }
-
   if(!supabaseClient){
     alert("Connexion au serveur indisponible.");
     return;
   }
 
-  if(!produitId || !/^\d+$/.test(produitId) || prixProduit <= 0){
-    alert("Aucun produit valide sélectionné.");
-    return;
-  }
-
   try{
+    /*
+      Vérifier d'abord si le visiteur est connecté.
+      S'il ne l'est pas, retour vers la connexion.
+    */
     const session = await obtenirSession();
 
     if(!session){
-      alert("Connecte-toi pour commander.");
+      alert("Tu dois te connecter d'abord pour commander.");
       retourConnexion();
+      return;
+    }
+
+    sessionUtilisateur = session.user;
+    actualiserDroitsProduit();
+
+    /*
+      Vérifier ensuite si le produit appartient au compte connecté.
+    */
+    if(cestMonProduit){
+      alert("C'est ton propre produit. Tu ne peux pas te commander toi-même.");
+      return;
+    }
+
+    if(!produitId || !/^\d+$/.test(produitId) || prixProduit <= 0){
+      alert("Aucun produit valide sélectionné.");
       return;
     }
 
@@ -674,11 +702,6 @@ async function commander(){
 
 async function enregistrerCommande(){
   if(window.rocyCommandeEnCours) return;
-
-  if(cestMonProduit){
-    alert("Tu ne peux pas commander ton propre produit.");
-    return;
-  }
 
   if(!supabaseClient){
     alert("Connexion au serveur impossible.");
@@ -704,14 +727,30 @@ async function enregistrerCommande(){
   bouton.textContent = "Enregistrement en cours...";
 
   try{
+    /*
+      Nouvelle vérification obligatoire juste avant la commande.
+    */
     const session = await obtenirSession();
 
     if(!session){
-      alert("Ta session a expiré. Reconnecte-toi.");
+      alert("Tu dois te connecter d'abord pour commander.");
       retourConnexion();
       return;
     }
 
+    sessionUtilisateur = session.user;
+    actualiserDroitsProduit();
+
+    if(cestMonProduit){
+      el("choixPaiement").style.display = "none";
+      alert("C'est ton propre produit. Tu ne peux pas te commander toi-même.");
+      return;
+    }
+
+    /*
+      Appel de la fonction SQL existante.
+      Aucun changement au système financier.
+    */
     const {data,error} = await supabaseClient.rpc(
       "rocy_acheteur_creer_commande",
       {
@@ -1028,21 +1067,11 @@ async function televerserMediaChat(fichier){
     throw new Error("Identifiant du produit invalide.");
   }
 
-  /*
-    Chemin conforme aux politiques Storage créées :
-    produit_id / auth.uid() / fichier_unique.extension
-  */
-
   const chemin =
     String(produitId) + "/" +
     sessionUtilisateur.id + "/" +
     uuidFichier() + "." + extension;
 
-  /*
-    Normalisation du MIME audio.
-    Certains navigateurs indiquent audio/webm;codecs=opus.
-    Le bucket autorise audio/webm.
-  */
   const mime = String(fichier.type || "").split(";")[0].toLowerCase();
 
   const {data,error} = await supabaseClient
@@ -1291,10 +1320,6 @@ async function envoyerMsg(){
   let cheminAudio = null;
 
   try{
-    /*
-      Étape 1 : upload du fichier, si nécessaire.
-    */
-
     if(mediaChat){
       afficherStatutChat("Envoi du fichier vers le stockage privé...","info");
 
@@ -1306,14 +1331,6 @@ async function envoyerMsg(){
         cheminMedia = chemin;
       }
     }
-
-    /*
-      Étape 2 : insertion du message.
-      auteur_id = UUID authentifié.
-      vendeur_id = UUID du vendeur du produit.
-      destinataire_id = UUID du vendeur.
-      media_url/audio_url = chemin Storage, jamais URL publique.
-    */
 
     const donneesServeur = {
       produit_id:produitId,
@@ -1344,20 +1361,12 @@ async function envoyerMsg(){
 
     afficherStatutChat("Enregistrement du message...","info");
 
-    /*
-      Pas de .select() : l'insertion seule est suffisante.
-    */
-
     const {error} = await supabaseClient
       .from("messages")
       .insert([donneesServeur]);
 
     if(error){
       console.error("Erreur insertion message :",error);
-
-      /*
-        Nettoyage du fichier si l'insertion du message échoue.
-      */
 
       const fichiers = [];
 
@@ -1377,10 +1386,6 @@ async function envoyerMsg(){
 
       throw error;
     }
-
-    /*
-      Étape 3 : nettoyage de l'interface et rechargement.
-    */
 
     el("msgChat").value = "";
     annulerMediaChat();
