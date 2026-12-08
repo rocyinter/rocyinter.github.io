@@ -32,7 +32,7 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
 .badge-vendeur{background:#ff6b00}
 .badge-acheteur{background:#3498db}
 .badge-admin{background:#111}
-#modalProfil{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:99;padding:15px;overflow:auto}
+#modalProfil{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:99;padding:15px;overflow:auto}
 #modalProfil .contenu{background:#fff;max-width:480px;margin:20px auto;padding:18px;border-radius:12px}
 .ligneProfil{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
 .ligneProfil b{color:#111;flex-shrink:0}
@@ -51,10 +51,14 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
 .etat-inactif{background:#fce4ec;color:#b42318}
 .note{font-size:12px;color:#666;line-height:1.5}
 .hidden{display:none!important}
+.mode-collab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.mode-collab button{border:1px solid #ddd;background:#f7f7f7;border-radius:8px;padding:10px;cursor:pointer;font-weight:bold}
+.mode-collab button.actif{background:#111;color:#fff;border-color:#111}
 @media(max-width:420px){.permission-grid{grid-template-columns:1fr}.ligneProfil{font-size:12px}}
 </style>
 </head>
 <body>
+
 <div class="wrap" id="adminApp" style="display:none">
 
 <div class="box">
@@ -65,19 +69,64 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
 <!-- GESTION DES COLLABORATEURS -->
 <div class="box">
   <h3>👥 Gestion des collaborateurs</h3>
-  <p class="note">Ajoute des comptes déjà inscrits sur ROCYINTER. Les collaborateurs n'obtiennent que les permissions de leur rôle. Les administrateurs secondaires reçoivent uniquement les autorisations que tu sélectionnes.</p>
+  <p class="note">
+    Tu peux attribuer un rôle à un compte déjà inscrit ou inviter une nouvelle personne.
+    Le rôle professionnel reste indépendant du rôle acheteur/vendeur du compte.
+  </p>
 
-  <h4>1. Rechercher un compte</h4>
-  <input id="rechercheCollaborateur" placeholder="Nom ou adresse email (3 caractères minimum)">
-  <button class="btnNoir" onclick="rechercherComptesCollaborateurs()">Rechercher un compte</button>
-  <div id="resultatsCollaborateurs"></div>
+  <div class="mode-collab">
+    <button type="button" id="modeExistant" class="actif" onclick="changerModeCollaborateur('existant')">Compte existant</button>
+    <button type="button" id="modeNouveau" onclick="changerModeCollaborateur('nouveau')">Nouveau compte</button>
+  </div>
 
-  <div id="formCollaborateur" class="hidden">
-    <hr style="border:0;border-top:1px solid #eee;margin:15px 0">
-    <h4>2. Définir les accès</h4>
-    <p id="compteSelectionne" class="note"></p>
-    <label for="roleCollaborateur">Rôle du collaborateur</label>
-    <select id="roleCollaborateur" onchange="afficherPermissionsPersonnalisees()">
+  <!-- PARCOURS COMPTE EXISTANT -->
+  <div id="blocCompteExistant">
+    <h4>1. Rechercher un compte</h4>
+    <input id="rechercheCollaborateur" placeholder="Nom ou adresse email (3 caractères minimum)">
+    <button class="btnNoir" onclick="rechercherComptesCollaborateurs()">Rechercher un compte</button>
+    <div id="resultatsCollaborateurs"></div>
+
+    <div id="formCollaborateur" class="hidden">
+      <hr style="border:0;border-top:1px solid #eee;margin:15px 0">
+      <h4>2. Définir les accès</h4>
+      <p id="compteSelectionne" class="note"></p>
+
+      <label for="roleCollaborateur">Rôle du collaborateur</label>
+      <select id="roleCollaborateur" onchange="afficherPermissionsPersonnalisees()">
+        <option value="admin_secondaire">Administrateur secondaire</option>
+        <option value="gestionnaire_produits">Gestionnaire des produits</option>
+        <option value="gestionnaire_commandes">Gestionnaire des commandes</option>
+        <option value="gestionnaire_financier">Gestionnaire financier</option>
+        <option value="service_client">Service client</option>
+      </select>
+
+      <div id="blocPermissions" class="hidden">
+        <p class="note"><b>Permissions personnalisées</b> — coche uniquement les actions autorisées.</p>
+        <div id="listePermissions" class="permission-grid"></div>
+      </div>
+
+      <button class="btnOrange" onclick="enregistrerCollaborateur()">Enregistrer le collaborateur</button>
+      <button class="btnNoir" style="background:#777" onclick="annulerSelectionCollaborateur()">Annuler</button>
+    </div>
+  </div>
+
+  <!-- PARCOURS NOUVEAU COMPTE -->
+  <div id="blocNouveauCompte" class="hidden">
+    <h4>Inviter un nouveau collaborateur</h4>
+    <p class="note">
+      Un compte professionnel sera créé par invitation e-mail.
+      La personne conservera le rôle de base « acheteur » sur ROCYINTER ;
+      son rôle professionnel sera enregistré séparément.
+    </p>
+
+    <label for="nouveauNomCollaborateur">Nom complet</label>
+    <input id="nouveauNomCollaborateur" type="text" maxlength="120" placeholder="Nom et prénom du collaborateur">
+
+    <label for="nouvelEmailCollaborateur">Adresse e-mail</label>
+    <input id="nouvelEmailCollaborateur" type="email" maxlength="254" placeholder="exemple@email.com" autocomplete="email">
+
+    <label for="nouveauRoleCollaborateur">Rôle professionnel</label>
+    <select id="nouveauRoleCollaborateur" onchange="afficherPermissionsNouveauCollaborateur()">
       <option value="admin_secondaire">Administrateur secondaire</option>
       <option value="gestionnaire_produits">Gestionnaire des produits</option>
       <option value="gestionnaire_commandes">Gestionnaire des commandes</option>
@@ -85,15 +134,17 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
       <option value="service_client">Service client</option>
     </select>
 
-    <div id="blocPermissions" class="hidden">
+    <div id="blocPermissionsNouveau" class="hidden">
       <p class="note"><b>Permissions personnalisées</b> — coche uniquement les actions autorisées.</p>
-      <div id="listePermissions" class="permission-grid"></div>
+      <div id="listePermissionsNouveau" class="permission-grid"></div>
     </div>
-    <button class="btnOrange" onclick="enregistrerCollaborateur()">Enregistrer le collaborateur</button>
-    <button class="btnNoir" style="background:#777" onclick="annulerSelectionCollaborateur()">Annuler</button>
+
+    <button class="btnOrange" id="btnInviterCollaborateur" onclick="inviterNouveauCollaborateur()">Créer et inviter le collaborateur</button>
+    <p class="note" id="messageInvitation"></p>
   </div>
 
   <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
+
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
     <h4 style="margin:0">Collaborateurs enregistrés</h4>
     <button class="btnVert" onclick="chargerCollaborateurs()">Actualiser</button>
@@ -116,7 +167,9 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
 
 <div class="box">
   <h3 data-original="🚨 Alertes à traiter">🚨 Alertes à traiter</h3>
-  <p style="font-size:12px;color:#666" data-original="Numéro détecté dans le chat, problème signalé par l'acheteur, litige, commande bloquée depuis plus de 48h.">Numéro détecté dans le chat, problème signalé par l'acheteur, litige, commande bloquée depuis plus de 48h.</p>
+  <p style="font-size:12px;color:#666" data-original="Numéro détecté dans le chat, problème signalé par l'acheteur, litige, commande bloquée depuis plus de 48h.">
+    Numéro détecté dans le chat, problème signalé par l'acheteur, litige, commande bloquée depuis plus de 48h.
+  </p>
   <div id="listeAlertes"><p style="font-size:13px;color:#666">Chargement des alertes...</p></div>
   <button onclick="chargerAlertes()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer">🔄 Actualiser les alertes</button>
 </div>
@@ -129,9 +182,18 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
     <button class="btnBilan" id="btnAnnee" onclick="afficherBilan('annee')">📅 Année</button>
   </div>
   <div style="display:flex;gap:10px;text-align:center">
-    <div style="flex:1;background:#fff7e6;padding:10px;border-radius:10px"><b id="bilanCommission" style="font-size:18px">0</b><br><span style="font-size:11px;color:#666" id="bilanCommissionTxt">Commission cette semaine</span></div>
-    <div style="flex:1;background:#e8f5e9;padding:10px;border-radius:10px"><b id="bilanVentes" style="font-size:18px">0</b><br><span style="font-size:11px;color:#666" id="bilanVentesTxt">Ventes cette semaine</span></div>
-    <div style="flex:1;background:#e3f2fd;padding:10px;border-radius:10px"><b id="bilanNb" style="font-size:18px">0</b><br><span style="font-size:11px;color:#666">Commandes</span></div>
+    <div style="flex:1;background:#fff7e6;padding:10px;border-radius:10px">
+      <b id="bilanCommission" style="font-size:18px">0</b><br>
+      <span style="font-size:11px;color:#666" id="bilanCommissionTxt">Commission cette semaine</span>
+    </div>
+    <div style="flex:1;background:#e8f5e9;padding:10px;border-radius:10px">
+      <b id="bilanVentes" style="font-size:18px">0</b><br>
+      <span style="font-size:11px;color:#666" id="bilanVentesTxt">Ventes cette semaine</span>
+    </div>
+    <div style="flex:1;background:#e3f2fd;padding:10px;border-radius:10px">
+      <b id="bilanNb" style="font-size:18px">0</b><br>
+      <span style="font-size:11px;color:#666">Commandes</span>
+    </div>
   </div>
   <div id="listeBilan" style="margin-top:10px"></div>
   <canvas id="graphBilan" width="340" height="180" style="width:100%;background:#fff;border:1px solid #eee;border-radius:10px;margin-top:10px"></canvas>
@@ -164,8 +226,15 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
 <div class="box">
   <h3>💰 Commissions par opération - Détail</h3>
   <div style="overflow:auto">
-  <table><thead><tr><th>Date</th><th>Article</th><th>Acheteur</th><th>Vendeur</th><th>Total payé</th><th>Commission</th><th>Vendeur touche</th><th>Statut</th><th>Action</th></tr></thead>
-  <tbody id="tableCommandes"><tr><td colspan="9">Chargement...</td></tr></tbody></table>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>Article</th><th>Acheteur</th><th>Vendeur</th>
+          <th>Total payé</th><th>Commission</th><th>Vendeur touche</th><th>Statut</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="tableCommandes"><tr><td colspan="9">Chargement...</td></tr></tbody>
+    </table>
   </div>
 </div>
 
@@ -179,8 +248,10 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
     <option value="admin">Admin seulement</option>
   </select>
   <div style="overflow:auto">
-  <table><thead><tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Rôle</th><th>Ville</th><th>Date</th><th>Voir</th></tr></thead>
-  <tbody id="tableUsers"><tr><td colspan="7">Chargement...</td></tr></tbody></table>
+    <table>
+      <thead><tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Rôle</th><th>Ville</th><th>Date</th><th>Voir</th></tr></thead>
+      <tbody id="tableUsers"><tr><td colspan="7">Chargement...</td></tr></tbody>
+    </table>
   </div>
 </div>
 
@@ -196,6 +267,7 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
     <button class="btnNoir" onclick="fermerProfil()">Fermer</button>
   </div>
 </div>
+
 </div>
 
 <script>
@@ -218,6 +290,7 @@ let profilOuvert=null;
 let periodeBilan="semaine";
 let compteCollaborateurSelectionne=null;
 let rechercheEnCours=false;
+let invitationEnCours=false;
 
 const PERMISSIONS=[
   ["produits.lire","Voir les produits"],
@@ -270,11 +343,11 @@ function redirigerSelonProfil(role){
 
 /* =========================================================
    AUTHENTIFICATION RÉELLE SUPABASE
-   L'autorisation ne dépend PAS du localStorage.
 ========================================================= */
 async function protegerPage(){
   try{
     const sessionResult=await supabaseAdmin.auth.getUser();
+
     if(sessionResult.error||!sessionResult.data||!sessionResult.data.user){
       alert("Connecte-toi d'abord.");
       window.location.href="connexion.html";
@@ -291,9 +364,15 @@ async function protegerPage(){
       return false;
     }
 
-    const acces=accesResult.data||{};
+    let acces=accesResult.data||{};
+
     if(typeof acces==="string"){
-      try{Object.assign(acces,JSON.parse(acces))}catch(e){}
+      try{
+        acces=JSON.parse(acces);
+      }catch(e){
+        console.error("Réponse rocy_mes_acces invalide :",e);
+        acces={};
+      }
     }
 
     if(
@@ -310,6 +389,7 @@ async function protegerPage(){
       "Connecté en tant qu'administrateur principal : "+(user.email||EMAIL_ADMIN);
 
     if(window.RocyRestaurerDevise)window.RocyRestaurerDevise();
+
     afficherApp();
     return true;
 
@@ -331,6 +411,362 @@ async function appelerRPC(nom,args){
 }
 
 /* =========================================================
+   GESTION DES MODES COLLABORATEURS
+========================================================= */
+function changerModeCollaborateur(mode){
+  const existant=mode==="existant";
+
+  document.getElementById("blocCompteExistant").classList.toggle("hidden",!existant);
+  document.getElementById("blocNouveauCompte").classList.toggle("hidden",existant);
+
+  document.getElementById("modeExistant").classList.toggle("actif",existant);
+  document.getElementById("modeNouveau").classList.toggle("actif",!existant);
+}
+
+function construireListePermissions(conteneurId){
+  const conteneur=document.getElementById(conteneurId);
+  if(!conteneur)return;
+
+  conteneur.innerHTML=PERMISSIONS.map(function(p){
+    return '<label class="permission-item">'+
+      '<input type="checkbox" class="permission-check" value="'+esc(p[0])+'">'+
+      '<span>'+esc(p[1])+'</span>'+
+    '</label>';
+  }).join("");
+}
+
+function recupererPermissions(conteneurId){
+  const permissions={};
+  document.querySelectorAll("#"+conteneurId+" .permission-check:checked").forEach(function(c){
+    permissions[c.value]=true;
+  });
+  return permissions;
+}
+
+function afficherListePermissions(){
+  construireListePermissions("listePermissions");
+  construireListePermissions("listePermissionsNouveau");
+}
+
+function afficherPermissionsPersonnalisees(){
+  const role=document.getElementById("roleCollaborateur").value;
+  document.getElementById("blocPermissions").classList.toggle("hidden",role!=="admin_secondaire");
+}
+
+function afficherPermissionsNouveauCollaborateur(){
+  const role=document.getElementById("nouveauRoleCollaborateur").value;
+  document.getElementById("blocPermissionsNouveau").classList.toggle("hidden",role!=="admin_secondaire");
+}
+
+/* =========================================================
+   RECHERCHE D'UN COMPTE EXISTANT
+========================================================= */
+async function rechercherComptesCollaborateurs(){
+  if(rechercheEnCours)return;
+
+  const recherche=document.getElementById("rechercheCollaborateur").value.trim();
+  const box=document.getElementById("resultatsCollaborateurs");
+
+  if(recherche.length<3){
+    box.innerHTML='<p class="note">Saisis au moins 3 caractères.</p>';
+    return;
+  }
+
+  rechercheEnCours=true;
+  box.innerHTML='<p class="note">Recherche en cours...</p>';
+
+  try{
+    const result=await appelerRPC("rocy_rechercher_comptes_collaborateurs",{
+      p_recherche:recherche
+    });
+
+    const liste=Array.isArray(result)?result:[];
+
+    if(!liste.length){
+      box.innerHTML='<p class="note">Aucun compte disponible trouvé. Vérifie que cette personne possède déjà un compte ROCYINTER.</p>';
+      return;
+    }
+
+    box.innerHTML=liste.map(function(u,index){
+      return '<div class="collab-item">'+
+        '<b>'+esc(u.nom_complet||"Utilisateur")+'</b><br>'+
+        '<small>'+esc(u.email||"Email non renseigné")+'</small><br>'+
+        '<small>Rôle actuel : '+esc(u.role_actuel||"inconnu")+'</small>'+
+        '<button type="button" class="btnVert" style="display:block;margin-top:8px" '+
+        'data-action="selectionner-compte" data-index="'+index+'">Choisir ce compte</button>'+
+      '</div>';
+    }).join("");
+
+    // Les données ne sont pas injectées dans du code JavaScript inline.
+    box.querySelectorAll('[data-action="selectionner-compte"]').forEach(function(btn){
+      btn.addEventListener("click",function(){
+        const u=liste[Number(btn.dataset.index)];
+        if(u)selectionnerCollaborateur(u.user_id,u.nom_complet||"Utilisateur",u.email||"");
+      });
+    });
+
+  }catch(e){
+    console.error(e);
+    box.innerHTML='<p style="color:#c0392b">Erreur : '+esc(e.message)+'</p>';
+  }finally{
+    rechercheEnCours=false;
+  }
+}
+
+function selectionnerCollaborateur(id,nom,email){
+  compteCollaborateurSelectionne={id:id,nom:nom,email:email};
+
+  document.getElementById("compteSelectionne").innerHTML=
+    "<b>Compte sélectionné :</b><br>"+esc(nom)+"<br>"+esc(email);
+
+  document.getElementById("formCollaborateur").classList.remove("hidden");
+  document.getElementById("roleCollaborateur").value="admin_secondaire";
+
+  document.querySelectorAll("#listePermissions .permission-check").forEach(function(c){
+    c.checked=false;
+  });
+
+  afficherPermissionsPersonnalisees();
+
+  document.getElementById("formCollaborateur").scrollIntoView({
+    behavior:"smooth",
+    block:"center"
+  });
+}
+
+function annulerSelectionCollaborateur(){
+  compteCollaborateurSelectionne=null;
+  document.getElementById("formCollaborateur").classList.add("hidden");
+}
+
+async function enregistrerCollaborateur(){
+  if(!compteCollaborateurSelectionne){
+    erreur("Sélectionne d'abord un compte.");
+    return;
+  }
+
+  const role=document.getElementById("roleCollaborateur").value;
+  let permissions={};
+
+  if(role==="admin_secondaire"){
+    permissions=recupererPermissions("listePermissions");
+
+    if(!Object.keys(permissions).length){
+      erreur("Sélectionne au moins une permission pour cet administrateur secondaire.");
+      return;
+    }
+  }
+
+  if(!confirm("Confirmer l'attribution du rôle "+role+" à "+compteCollaborateurSelectionne.nom+" ?"))return;
+
+  try{
+    await appelerRPC("rocy_gerer_collaborateur",{
+      p_user_id:compteCollaborateurSelectionne.id,
+      p_role:role,
+      p_permissions:permissions,
+      p_actif:true
+    });
+
+    alert("✅ Collaborateur enregistré avec succès.");
+    annulerSelectionCollaborateur();
+
+    document.getElementById("rechercheCollaborateur").value="";
+    document.getElementById("resultatsCollaborateurs").innerHTML="";
+
+    await chargerCollaborateurs();
+
+  }catch(e){
+    console.error(e);
+    erreur(formatErreur("Impossible d'enregistrer le collaborateur : ",e));
+  }
+}
+
+/* =========================================================
+   INVITATION D'UN NOUVEAU COLLABORATEUR
+   Edge Function : rocy-inviter-collaborateur
+   La clé SERVICE_ROLE reste côté serveur.
+========================================================= */
+async function inviterNouveauCollaborateur(){
+  if(invitationEnCours)return;
+
+  const nom=document.getElementById("nouveauNomCollaborateur").value.trim();
+  const email=document.getElementById("nouvelEmailCollaborateur").value.trim().toLowerCase();
+  const role=document.getElementById("nouveauRoleCollaborateur").value;
+  const message=document.getElementById("messageInvitation");
+  const bouton=document.getElementById("btnInviterCollaborateur");
+
+  message.textContent="";
+
+  if(nom.length<2){
+    erreur("Saisis le nom complet du collaborateur.");
+    return;
+  }
+
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    erreur("Saisis une adresse e-mail valide.");
+    return;
+  }
+
+  let permissions={};
+
+  if(role==="admin_secondaire"){
+    permissions=recupererPermissions("listePermissionsNouveau");
+
+    if(!Object.keys(permissions).length){
+      erreur("Sélectionne au moins une permission pour cet administrateur secondaire.");
+      return;
+    }
+  }
+
+  const confirmation=
+    "Confirmer l'invitation de "+nom+" ("+email+") comme "+role+" ?\n\n"+
+    "Un e-mail d'invitation sera envoyé à cette personne.";
+
+  if(!confirm(confirmation))return;
+
+  invitationEnCours=true;
+  bouton.disabled=true;
+  bouton.textContent="Invitation en cours...";
+  message.style.color="#666";
+  message.textContent="Création du compte et envoi de l'invitation...";
+
+  try{
+    // Supabase ajoute automatiquement la clé publique et le jeton de session.
+    // La Edge Function vérifie elle-même l'identité de l'administrateur principal.
+    const {data,error}=await supabaseAdmin.functions.invoke(
+      "rocy-inviter-collaborateur",
+      {
+        body:{
+          nom_complet:nom,
+          email:email,
+          role:role,
+          permissions:permissions
+        }
+      }
+    );
+
+    if(error){
+      let detail=error.message||"Erreur lors de l'appel à la fonction.";
+
+      // Certaines erreurs Edge Function contiennent le message détaillé du serveur.
+      if(error.context&&typeof error.context.json==="function"){
+        try{
+          const body=await error.context.json();
+          if(body&&body.message)detail=body.message;
+          else if(body&&body.error)detail=body.error;
+        }catch(e){}
+      }
+
+      throw new Error(detail);
+    }
+
+    if(!data||data.success!==true){
+      throw new Error(data&&data.message?data.message:"La fonction n'a pas confirmé la création du collaborateur.");
+    }
+
+    message.style.color="#188038";
+    message.textContent=
+      "✅ "+(data.message||"Collaborateur créé et invitation envoyée.");
+
+    document.getElementById("nouveauNomCollaborateur").value="";
+    document.getElementById("nouvelEmailCollaborateur").value="";
+    document.getElementById("nouveauRoleCollaborateur").value="admin_secondaire";
+
+    document.querySelectorAll("#listePermissionsNouveau .permission-check").forEach(function(c){
+      c.checked=false;
+    });
+
+    afficherPermissionsNouveauCollaborateur();
+
+    await chargerCollaborateurs();
+
+  }catch(e){
+    console.error("Invitation collaborateur :",e);
+    message.style.color="#c0392b";
+    message.textContent="❌ "+(e.message||"Impossible d'inviter ce collaborateur.");
+  }finally{
+    invitationEnCours=false;
+    bouton.disabled=false;
+    bouton.textContent="Créer et inviter le collaborateur";
+  }
+}
+
+/* =========================================================
+   LISTE ET ACTIVATION DES COLLABORATEURS
+========================================================= */
+async function chargerCollaborateurs(){
+  const box=document.getElementById("listeCollaborateurs");
+  if(!box)return;
+
+  box.innerHTML='<p class="note">Chargement...</p>';
+
+  try{
+    const liste=await appelerRPC("rocy_liste_collaborateurs");
+    const collaborateurs=Array.isArray(liste)?liste:[];
+
+    if(!collaborateurs.length){
+      box.innerHTML='<p class="note">Aucun collaborateur enregistré pour le moment.</p>';
+      return;
+    }
+
+    box.innerHTML=collaborateurs.map(function(c,index){
+      const actif=c.actif===true;
+      const permissions=c.permissions&&typeof c.permissions==="object"?c.permissions:{};
+      const nomsPermissions=Object.keys(permissions).filter(k=>permissions[k]===true);
+
+      return '<div class="collab-item">'+
+        '<b>'+esc(c.nom_complet||"Collaborateur")+'</b><br>'+
+        '<small>'+esc(c.email||"Email non renseigné")+'</small><br>'+
+        '<p style="margin:8px 0">Rôle : <b>'+esc(c.role)+'</b> — '+
+        '<span class="etat '+(actif?"etat-actif":"etat-inactif")+'">'+(actif?"ACTIF":"DÉSACTIVÉ")+'</span></p>'+
+        '<p class="note">Permissions : '+(nomsPermissions.length?nomsPermissions.map(esc).join(", "):"Aucune")+'</p>'+
+        '<button type="button" class="'+(actif?"btnRouge":"btnVert")+'" data-action="etat-collaborateur" data-index="'+index+'">'+
+        (actif?"Désactiver":"Réactiver")+'</button>'+
+      '</div>';
+    }).join("");
+
+    box.querySelectorAll('[data-action="etat-collaborateur"]').forEach(function(btn){
+      btn.addEventListener("click",function(){
+        const c=collaborateurs[Number(btn.dataset.index)];
+        if(c)modifierEtatCollaborateur(c.user_id,!c.actif);
+      });
+    });
+
+  }catch(e){
+    console.error(e);
+    box.innerHTML='<p style="color:#c0392b">Erreur de chargement : '+esc(e.message)+'</p>';
+  }
+}
+
+async function modifierEtatCollaborateur(userId,nouvelEtat){
+  const actif=nouvelEtat===true;
+  const action=actif?"réactiver":"désactiver";
+
+  if(!confirm("Confirmer : "+action+" ce collaborateur ?"))return;
+
+  try{
+    const liste=await appelerRPC("rocy_liste_collaborateurs");
+    const c=(Array.isArray(liste)?liste:[]).find(x=>String(x.user_id)===String(userId));
+
+    if(!c)throw new Error("Collaborateur introuvable.");
+
+    await appelerRPC("rocy_gerer_collaborateur",{
+      p_user_id:userId,
+      p_role:c.role,
+      p_permissions:c.permissions||{},
+      p_actif:actif
+    });
+
+    alert("✅ Statut du collaborateur mis à jour.");
+    await chargerCollaborateurs();
+
+  }catch(e){
+    console.error(e);
+    erreur(formatErreur("Modification impossible : ",e));
+  }
+}
+
+/* =========================================================
    STATISTIQUES
 ========================================================= */
 function afficherTotaux(){
@@ -339,6 +775,7 @@ function afficherTotaux(){
 
   toutesCommandes.forEach(function(c){
     const calc=RocyCalculCommande(c.montant_total||c.total||c.prix||0);
+
     totalPaye+=calc.total;
     totalComm+=calc.commission;
 
@@ -370,6 +807,7 @@ async function chargerAdmin(){
     ]);
 
     tousUsers=Array.isArray(resUsers)?resUsers:[];
+
     document.getElementById("nbTotal").textContent=tousUsers.length;
     document.getElementById("nbVendeurs").textContent=tousUsers.filter(u=>u.role==="vendeur").length;
     document.getElementById("nbAcheteurs").textContent=tousUsers.filter(u=>u.role==="acheteur").length;
@@ -406,189 +844,6 @@ async function chargerAdmin(){
   }catch(e){
     console.error(e);
     erreur(formatErreur("Erreur de chargement : ",e));
-  }
-}
-
-/* =========================================================
-   COLLABORATEURS
-========================================================= */
-function afficherListePermissions(){
-  document.getElementById("listePermissions").innerHTML=PERMISSIONS.map(function(p){
-    return '<label class="permission-item"><input type="checkbox" class="permission-check" value="'+esc(p[0])+'"><span>'+esc(p[1])+'</span></label>';
-  }).join("");
-}
-
-function afficherPermissionsPersonnalisees(){
-  const role=document.getElementById("roleCollaborateur").value;
-  document.getElementById("blocPermissions").classList.toggle("hidden",role!=="admin_secondaire");
-}
-
-async function rechercherComptesCollaborateurs(){
-  if(rechercheEnCours)return;
-
-  const recherche=document.getElementById("rechercheCollaborateur").value.trim();
-  const box=document.getElementById("resultatsCollaborateurs");
-
-  if(recherche.length<3){
-    box.innerHTML='<p class="note">Saisis au moins 3 caractères.</p>';
-    return;
-  }
-
-  rechercheEnCours=true;
-  box.innerHTML='<p class="note">Recherche en cours...</p>';
-
-  try{
-    const result=await appelerRPC("rocy_rechercher_comptes_collaborateurs",{p_recherche:recherche});
-    const liste=Array.isArray(result)?result:[];
-
-    if(!liste.length){
-      box.innerHTML='<p class="note">Aucun compte disponible trouvé. Vérifie que cette personne possède déjà un compte ROCYINTER.</p>';
-      return;
-    }
-
-    box.innerHTML=liste.map(function(u){
-      const id=esc(u.user_id);
-      return '<div class="collab-item">'+
-        '<b>'+esc(u.nom_complet||"Utilisateur")+'</b><br>'+
-        '<small>'+esc(u.email||"Email non renseigné")+'</small><br>'+
-        '<small>Rôle actuel : '+esc(u.role_actuel||"inconnu")+'</small>'+
-        '<button class="btnVert" style="display:block;margin-top:8px" onclick="selectionnerCollaborateur(\''+id+'\',\''+esc(u.nom_complet||"Utilisateur")+'\',\''+esc(u.email||"")+'\')">Choisir ce compte</button>'+
-      '</div>';
-    }).join("");
-
-  }catch(e){
-    console.error(e);
-    box.innerHTML='<p style="color:#c0392b">Erreur : '+esc(e.message)+'</p>';
-  }finally{
-    rechercheEnCours=false;
-  }
-}
-
-function selectionnerCollaborateur(id,nom,email){
-  compteCollaborateurSelectionne={id:id,nom:nom,email:email};
-
-  document.getElementById("compteSelectionne").innerHTML=
-    "<b>Compte sélectionné :</b><br>"+esc(nom)+"<br>"+esc(email);
-
-  document.getElementById("formCollaborateur").classList.remove("hidden");
-  document.getElementById("roleCollaborateur").value="admin_secondaire";
-  document.querySelectorAll(".permission-check").forEach(c=>c.checked=false);
-  afficherPermissionsPersonnalisees();
-
-  document.getElementById("formCollaborateur").scrollIntoView({behavior:"smooth",block:"center"});
-}
-
-function annulerSelectionCollaborateur(){
-  compteCollaborateurSelectionne=null;
-  document.getElementById("formCollaborateur").classList.add("hidden");
-}
-
-async function enregistrerCollaborateur(){
-  if(!compteCollaborateurSelectionne){
-    erreur("Sélectionne d'abord un compte.");
-    return;
-  }
-
-  const role=document.getElementById("roleCollaborateur").value;
-  const permissions={};
-
-  if(role==="admin_secondaire"){
-    document.querySelectorAll(".permission-check:checked").forEach(function(c){
-      permissions[c.value]=true;
-    });
-
-    if(!Object.keys(permissions).length){
-      erreur("Sélectionne au moins une permission pour cet administrateur secondaire.");
-      return;
-    }
-  }
-
-  if(!confirm("Confirmer l'attribution du rôle "+role+" à "+compteCollaborateurSelectionne.nom+" ?"))return;
-
-  try{
-    await appelerRPC("rocy_gerer_collaborateur",{
-      p_user_id:compteCollaborateurSelectionne.id,
-      p_role:role,
-      p_permissions:permissions,
-      p_actif:true
-    });
-
-    alert("✅ Collaborateur enregistré avec succès.");
-    annulerSelectionCollaborateur();
-    document.getElementById("rechercheCollaborateur").value="";
-    document.getElementById("resultatsCollaborateurs").innerHTML="";
-    await chargerCollaborateurs();
-
-  }catch(e){
-    console.error(e);
-    erreur(formatErreur("Impossible d'enregistrer le collaborateur : ",e));
-  }
-}
-
-async function chargerCollaborateurs(){
-  const box=document.getElementById("listeCollaborateurs");
-  if(!box)return;
-
-  box.innerHTML='<p class="note">Chargement...</p>';
-
-  try{
-    const liste=await appelerRPC("rocy_liste_collaborateurs");
-    const collaborateurs=Array.isArray(liste)?liste:[];
-
-    if(!collaborateurs.length){
-      box.innerHTML='<p class="note">Aucun collaborateur enregistré pour le moment.</p>';
-      return;
-    }
-
-    box.innerHTML=collaborateurs.map(function(c){
-      const actif=c.actif===true;
-      const permissions=c.permissions&&typeof c.permissions==="object"?c.permissions:{};
-      const nomsPermissions=Object.keys(permissions).filter(k=>permissions[k]===true);
-
-      return '<div class="collab-item">'+
-        '<b>'+esc(c.nom_complet||"Collaborateur")+'</b><br>'+
-        '<small>'+esc(c.email||"Email non renseigné")+'</small><br>'+
-        '<p style="margin:8px 0">Rôle : <b>'+esc(c.role)+'</b> — '+
-        '<span class="etat '+(actif?"etat-actif":"etat-inactif")+'">'+(actif?"ACTIF":"DÉSACTIVÉ")+'</span></p>'+
-        '<p class="note">Permissions : '+(nomsPermissions.length?nomsPermissions.map(esc).join(", "):"Aucune")+'</p>'+
-        '<button class="'+(actif?"btnRouge":"btnVert")+'" onclick="modifierEtatCollaborateur(\''+esc(c.user_id)+'\','+(actif?"false":"true")+',\''+esc(c.role)+'\')">'+(actif?"Désactiver":"Réactiver")+'</button>'+
-      '</div>';
-    }).join("");
-
-  }catch(e){
-    console.error(e);
-    box.innerHTML='<p style="color:#c0392b">Erreur de chargement : '+esc(e.message)+'</p>';
-  }
-}
-
-async function modifierEtatCollaborateur(userId,nouvelEtat,role){
-  const actif=nouvelEtat==="true";
-  const action=actif?"réactiver":"désactiver";
-
-  if(!confirm("Confirmer : "+action+" ce collaborateur ?"))return;
-
-  try{
-    // Les permissions existantes sont conservées par la fonction SQL
-    // uniquement si elles sont renvoyées ici. Pour ne pas les écraser,
-    // on récupère d'abord la liste actuelle.
-    const liste=await appelerRPC("rocy_liste_collaborateurs");
-    const c=(Array.isArray(liste)?liste:[]).find(x=>x.user_id===userId);
-
-    if(!c)throw new Error("Collaborateur introuvable.");
-
-    await appelerRPC("rocy_gerer_collaborateur",{
-      p_user_id:userId,
-      p_role:c.role,
-      p_permissions:c.permissions||{},
-      p_actif:actif
-    });
-
-    alert("✅ Statut du collaborateur mis à jour.");
-    await chargerCollaborateurs();
-
-  }catch(e){
-    console.error(e);
-    erreur(formatErreur("Modification impossible : ",e));
   }
 }
 
@@ -725,7 +980,9 @@ async function chargerAlertes(){
 
   let html="";
 
-  const litiges=toutesCommandes.filter(c=>String(c.statut||"").toLowerCase()==="litige");
+  const litiges=toutesCommandes.filter(function(c){
+    return String(c.statut||"").toLowerCase()==="litige";
+  });
 
   litiges.forEach(function(c){
     html+='<div class="alerte" style="background:#fce4ec">'+
@@ -740,8 +997,11 @@ async function chargerAlertes(){
 
   const bloquees=toutesCommandes.filter(function(c){
     if(!c.created_at)return false;
+
     const st=String(c.statut||"").toLowerCase();
+
     if(st==="colis reçu"||st==="colis_recu"||st==="rembourse")return false;
+
     return maintenant-new Date(c.created_at).getTime()>48*3600*1000;
   });
 
@@ -757,7 +1017,9 @@ async function chargerAlertes(){
     const resMsg=await supabaseAdmin.from("messages").select("*").order("created_at",{ascending:false}).limit(50);
 
     if(!resMsg.error){
-      const msgs=(resMsg.data||[]).filter(m=>/\d{8}/.test(m.contenu||m.texte||""));
+      const msgs=(resMsg.data||[]).filter(function(m){
+        return /\d{8}/.test(m.contenu||m.texte||"");
+      });
 
       msgs.forEach(function(m){
         const userId=m.expediteur_id||"";
@@ -926,8 +1188,6 @@ async function voirProfil(userId){
   document.getElementById("activiteProfil").innerHTML="";
   document.getElementById("actionsProfil").innerHTML="";
 
-  // Les profils sont récupérés par RPC sécurisé.
-  // On utilise le profil déjà chargé plutôt qu'une lecture directe de profils.
   const u=tousUsers.find(x=>String(x.id)===String(userId));
 
   if(!u){
@@ -1192,10 +1452,13 @@ async function changerStatutRetrait(id,statut){
 /* =========================================================
    EXPOSITION DES FONCTIONS UTILISÉES PAR LES BOUTONS HTML
 ========================================================= */
+window.changerModeCollaborateur=changerModeCollaborateur;
 window.rechercherComptesCollaborateurs=rechercherComptesCollaborateurs;
 window.selectionnerCollaborateur=selectionnerCollaborateur;
 window.afficherPermissionsPersonnalisees=afficherPermissionsPersonnalisees;
+window.afficherPermissionsNouveauCollaborateur=afficherPermissionsNouveauCollaborateur;
 window.enregistrerCollaborateur=enregistrerCollaborateur;
+window.inviterNouveauCollaborateur=inviterNouveauCollaborateur;
 window.annulerSelectionCollaborateur=annulerSelectionCollaborateur;
 window.chargerCollaborateurs=chargerCollaborateurs;
 window.modifierEtatCollaborateur=modifierEtatCollaborateur;
@@ -1221,8 +1484,11 @@ window.repasserGratuit=repasserGratuit;
 ========================================================= */
 (async function demarrer(){
   afficherListePermissions();
+  afficherPermissionsNouveauCollaborateur();
+
   const autorise=await protegerPage();
   if(!autorise)return;
+
   await chargerAdmin();
 })();
 </script>
