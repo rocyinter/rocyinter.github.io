@@ -252,6 +252,151 @@ h3{
     line-height:1.6;
     color:#7c3f00
 }
+
+/* =========================================
+   MESSAGERIE ACHETEUR
+========================================= */
+
+.messages-acheteur{
+    margin-top:10px
+}
+
+.messages-layout{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px
+}
+
+@media(min-width:700px){
+    .messages-layout{
+        grid-template-columns:.9fr 1.1fr
+    }
+}
+
+.liste-conversations{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-top:8px
+}
+
+.conversation-item{
+    width:100%;
+    text-align:left;
+    background:#f8f9fc;
+    border:1px solid #e8eaf0;
+    border-radius:10px;
+    padding:11px;
+    cursor:pointer
+}
+
+.conversation-item.active{
+    border:2px solid #ff6b00;
+    background:#fff8f1
+}
+
+.conversation-item b{
+    display:block;
+    font-size:11px;
+    color:#0a1a2f
+}
+
+.conversation-item small{
+    display:block;
+    font-size:10px;
+    color:#666;
+    margin-top:4px
+}
+
+.conversation-non-lu{
+    display:inline-block;
+    background:#e53935;
+    color:#fff;
+    border-radius:20px;
+    padding:2px 7px;
+    font-size:9px;
+    margin-top:5px
+}
+
+.zone-conversation{
+    border:1px solid #eee;
+    border-radius:12px;
+    overflow:hidden;
+    background:#fff;
+    min-height:250px
+}
+
+.entete-conversation{
+    background:#0a1a2f;
+    color:#fff;
+    padding:12px;
+    font-size:11px;
+    font-weight:bold
+}
+
+.liste-messages{
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    max-height:380px;
+    overflow-y:auto;
+    background:#f8f9fc;
+    min-height:190px
+}
+
+.message-bulle{
+    max-width:88%;
+    padding:9px 11px;
+    border-radius:12px;
+    font-size:11px;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+    white-space:pre-wrap
+}
+
+.message-bulle.entrant{
+    align-self:flex-start;
+    background:#fff;
+    border:1px solid #e5e5e5;
+    color:#222
+}
+
+.message-bulle.sortant{
+    align-self:flex-end;
+    background:#fff0df;
+    border:1px solid #ffd6ad;
+    color:#222
+}
+
+.message-date{
+    display:block;
+    font-size:9px;
+    color:#777;
+    margin-top:5px
+}
+
+.form-message{
+    padding:10px;
+    border-top:1px solid #eee
+}
+
+.form-message textarea{
+    width:100%;
+    min-height:75px;
+    resize:vertical;
+    border:1px solid #ddd;
+    border-radius:9px;
+    padding:10px;
+    font:12px Arial,sans-serif
+}
+
+.info-messages{
+    font-size:10px;
+    line-height:1.5;
+    color:#666;
+    margin:7px 0
+}
 </style>
 </head>
 
@@ -315,6 +460,79 @@ h3{
         <p style="font-size:13px;color:#666">
             Chargement de tes commandes...
         </p>
+    </div>
+
+    <!-- =========================================
+         MESSAGERIE ACHETEUR
+    ========================================== -->
+
+    <h3>Mes messages</h3>
+
+    <p style="font-size:12px;color:#666;margin:-5px 0 10px">
+        Consulte tes échanges avec les vendeurs et réponds directement
+        depuis ton espace acheteur.
+    </p>
+
+    <div class="messages-acheteur">
+
+        <button class="btn-small"
+                type="button"
+                onclick="chargerConversationsAcheteur()">
+            ↻ Actualiser les messages
+        </button>
+
+        <div class="messages-layout">
+
+            <div>
+                <b style="font-size:11px">Mes conversations</b>
+
+                <div id="listeConversationsAcheteur"
+                     class="liste-conversations">
+                    <p style="font-size:11px;color:#666">
+                        Chargement des conversations...
+                    </p>
+                </div>
+            </div>
+
+            <div class="zone-conversation">
+
+                <div class="entete-conversation"
+                     id="titreConversationAcheteur">
+                    Sélectionne une conversation
+                </div>
+
+                <div class="liste-messages"
+                     id="listeMessagesAcheteur">
+                    <p style="font-size:11px;color:#666">
+                        Tes messages apparaîtront ici.
+                    </p>
+                </div>
+
+                <div class="form-message">
+
+                    <textarea id="contenuMessageAcheteur"
+                              maxlength="2000"
+                              placeholder="Écris ta réponse..."
+                              disabled></textarea>
+
+                    <p class="info-messages">
+                        Maximum 2 000 caractères.
+                        Photos, vidéos et audios non disponibles pour le moment.
+                    </p>
+
+                    <button class="btn"
+                            id="btnEnvoyerMessageAcheteur"
+                            type="button"
+                            onclick="envoyerMessageAcheteur()"
+                            disabled>
+                        Envoyer le message
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
     </div>
 
     <p style="margin-top:22px">
@@ -397,7 +615,7 @@ window.allerAccueil=function(){
 
 const SUPABASE_URL="https://ahoxxzmdjxqvvpphxeow.supabase.co";
 
-const SUPABASE_KEY="sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
+const SUPABASE_KEY="sb_publishable_Q2oaPQMj4H4_cTlZCKKh6Jg_FVIa7VE3";
 
 let supabaseClient=null;
 
@@ -412,6 +630,16 @@ let suivisCommandes={};
 let confirmationsCommandes={};
 
 let chargementEnCours=false;
+
+// -----------------------------------------------------
+// VARIABLES MESSAGERIE
+// -----------------------------------------------------
+
+let _messagesAcheteur=[];
+
+let _conversationsAcheteur=[];
+
+let _conversationActiveAcheteur=null;
 
 // -----------------------------------------------------
 // OUTILS
@@ -834,6 +1062,12 @@ async function chargerAcheteur(){
 
         mettreAJourStatistiques();
 
+        // Chargement séparé de la messagerie.
+        // Une erreur de messagerie ne doit pas bloquer
+        // l'affichage des commandes.
+
+        await chargerConversationsAcheteur();
+
         if(typeof window.RocyConvertirPrixPage==="function"){
 
             window.RocyConvertirPrixPage();
@@ -1152,9 +1386,6 @@ function afficherCommandes(){
 
         }else if(statut==="colis_recu"){
 
-            // Un statut de commande ne remplace jamais
-            // une confirmation personnelle de l'acheteur.
-
             html+='<p class="orange">';
 
             html+='Le statut de la commande indique une réception, ';
@@ -1234,10 +1465,6 @@ function mettreAJourStatistiques(){
 
     const total=commandesAcheteur.length;
 
-    // Seule une confirmation enregistrée dans
-    // rocy_confirmations_reception compte comme reçue.
-    // Le statut commandes.colis_recu ne suffit pas.
-
     const recues=commandesAcheteur.filter(function(c){
 
         return !!confirmationsCommandes[c.id];
@@ -1302,9 +1529,6 @@ async function colisRecu(commandeId){
 
         return;
     }
-
-    // Vérification du dernier événement de suivi.
-    // Le backend applique également cette règle.
 
     if(!aEteDeclareLivre(commandeId)){
 
@@ -1489,6 +1713,495 @@ function voirDetails(id){
     );
 }
 
+// =====================================================
+// MESSAGERIE ACHETEUR ROCYINTER
+// =====================================================
+
+// -----------------------------------------------------
+// CLÉ D'UNE CONVERSATION
+// -----------------------------------------------------
+
+function cleConversationAcheteur(produitId,vendeurId){
+
+    return String(produitId)+"::"+String(vendeurId);
+}
+
+// -----------------------------------------------------
+// CHARGER LES CONVERSATIONS
+// -----------------------------------------------------
+
+async function chargerConversationsAcheteur(){
+
+    const zone=document.getElementById(
+        "listeConversationsAcheteur"
+    );
+
+    if(!zone||!supabaseClient||!acheteurIdActuel)return;
+
+    zone.textContent="Chargement des conversations...";
+
+    try{
+
+        const {data,error}=await supabaseClient
+            .from("messages")
+            .select(`
+                id,
+                produit_id,
+                contenu,
+                created_at,
+                auteur_id,
+                auteur_email,
+                auteur_nom,
+                destinataire_id,
+                destinataire_email,
+                destinataire_nom,
+                vendeur_id,
+                produit_nom,
+                lu
+            `)
+            .or(
+                "auteur_id.eq."+acheteurIdActuel+
+                ",destinataire_id.eq."+acheteurIdActuel
+            )
+            .order("created_at",{ascending:true});
+
+        if(error)throw error;
+
+        _messagesAcheteur=data||[];
+
+        const groupes={};
+
+        _messagesAcheteur.forEach(function(m){
+
+            const vendeurId=String(m.vendeur_id||"");
+
+            if(!vendeurId||m.produit_id==null)return;
+
+            const estAcheteur=
+                String(m.auteur_id||"")===
+                String(acheteurIdActuel);
+
+            const key=cleConversationAcheteur(
+                m.produit_id,
+                vendeurId
+            );
+
+            if(!groupes[key]){
+
+                groupes[key]={
+                    key:key,
+                    produit_id:m.produit_id,
+                    produit_nom:m.produit_nom||"Produit",
+                    vendeurId:vendeurId,
+                    vendeurNom:"Vendeur",
+                    vendeurEmail:"",
+                    messages:[],
+                    lastAt:m.created_at,
+                    unread:0
+                };
+            }
+
+            const g=groupes[key];
+
+            if(estAcheteur){
+
+                g.vendeurNom=
+                    m.destinataire_nom||g.vendeurNom;
+
+                g.vendeurEmail=
+                    m.destinataire_email||g.vendeurEmail;
+
+            }else{
+
+                g.vendeurNom=
+                    m.auteur_nom||g.vendeurNom;
+
+                g.vendeurEmail=
+                    m.auteur_email||g.vendeurEmail;
+            }
+
+            g.messages.push(m);
+
+            if(
+                m.created_at&&
+                (!g.lastAt||
+                new Date(m.created_at)>new Date(g.lastAt))
+            ){
+
+                g.lastAt=m.created_at;
+            }
+
+            if(
+                !estAcheteur&&
+                String(m.destinataire_id||"")===
+                String(acheteurIdActuel)&&
+                m.lu!==true
+            ){
+
+                g.unread++;
+            }
+
+        });
+
+        _conversationsAcheteur=Object.keys(groupes)
+            .map(function(k){
+                return groupes[k];
+            });
+
+        _conversationsAcheteur.sort(function(a,b){
+
+            return new Date(b.lastAt||0)-
+                   new Date(a.lastAt||0);
+
+        });
+
+        zone.innerHTML="";
+
+        if(!_conversationsAcheteur.length){
+
+            zone.textContent=
+                "Aucune conversation pour le moment. "+
+                "Tu peux contacter un vendeur depuis la fiche d'un produit.";
+
+            _conversationActiveAcheteur=null;
+
+            document.getElementById(
+                "titreConversationAcheteur"
+            ).textContent="Sélectionne une conversation";
+
+            document.getElementById(
+                "listeMessagesAcheteur"
+            ).textContent="Aucun message à afficher.";
+
+            document.getElementById(
+                "contenuMessageAcheteur"
+            ).disabled=true;
+
+            document.getElementById(
+                "btnEnvoyerMessageAcheteur"
+            ).disabled=true;
+
+            return;
+        }
+
+        _conversationsAcheteur.forEach(function(g){
+
+            const b=document.createElement("button");
+
+            b.type="button";
+
+            b.className="conversation-item";
+
+            b.dataset.key=g.key;
+
+            const nom=document.createElement("b");
+
+            nom.textContent=
+                g.vendeurNom+" - "+g.produit_nom;
+
+            const dernier=
+                g.messages[g.messages.length-1];
+
+            const extrait=document.createElement("small");
+
+            extrait.textContent=dernier
+                ?String(dernier.contenu||"").slice(0,90)
+                :"Aucun message";
+
+            const date=document.createElement("small");
+
+            date.textContent=g.lastAt
+                ?new Date(g.lastAt).toLocaleString("fr-FR")
+                :"";
+
+            b.appendChild(nom);
+
+            b.appendChild(extrait);
+
+            b.appendChild(date);
+
+            if(g.unread){
+
+                const badge=document.createElement("span");
+
+                badge.className="conversation-non-lu";
+
+                badge.textContent=g.unread+" non lu(s)";
+
+                b.appendChild(badge);
+            }
+
+            b.onclick=function(){
+
+                ouvrirConversationAcheteur(g.key);
+
+            };
+
+            zone.appendChild(b);
+
+        });
+
+        if(_conversationActiveAcheteur){
+
+            const existe=_conversationsAcheteur.find(
+                function(g){
+                    return g.key===
+                        _conversationActiveAcheteur.key;
+                }
+            );
+
+            if(existe){
+
+                ouvrirConversationAcheteur(existe.key);
+
+            }else{
+
+                _conversationActiveAcheteur=null;
+            }
+        }
+
+    }catch(e){
+
+        console.error(
+            "Erreur conversations acheteur :",
+            e
+        );
+
+        zone.textContent=
+            "Impossible de charger les messages : "+
+            (e.message||"Erreur serveur");
+    }
+}
+
+// -----------------------------------------------------
+// OUVRIR UNE CONVERSATION
+// -----------------------------------------------------
+
+function ouvrirConversationAcheteur(key){
+
+    const g=_conversationsAcheteur.find(
+        function(x){
+            return x.key===key;
+        }
+    );
+
+    if(!g)return;
+
+    _conversationActiveAcheteur=g;
+
+    document.getElementById(
+        "titreConversationAcheteur"
+    ).textContent=
+        g.vendeurNom+" - "+g.produit_nom;
+
+    const liste=document.getElementById(
+        "listeMessagesAcheteur"
+    );
+
+    liste.innerHTML="";
+
+    g.messages.forEach(function(m){
+
+        const sortant=
+            String(m.auteur_id||"")===
+            String(acheteurIdActuel);
+
+        const bulle=document.createElement("div");
+
+        bulle.className=
+            "message-bulle "+
+            (sortant?"sortant":"entrant");
+
+        const contenu=document.createElement("div");
+
+        contenu.textContent=m.contenu||"";
+
+        const date=document.createElement("small");
+
+        date.className="message-date";
+
+        date.textContent=
+            (sortant?"Vous · ":g.vendeurNom+" · ")+
+            (m.created_at
+                ?new Date(m.created_at).toLocaleString("fr-FR")
+                :"");
+
+        bulle.appendChild(contenu);
+
+        bulle.appendChild(date);
+
+        liste.appendChild(bulle);
+
+    });
+
+    liste.scrollTop=liste.scrollHeight;
+
+    document.getElementById(
+        "contenuMessageAcheteur"
+    ).disabled=false;
+
+    document.getElementById(
+        "btnEnvoyerMessageAcheteur"
+    ).disabled=false;
+
+    document.querySelectorAll(
+        "#listeConversationsAcheteur .conversation-item"
+    ).forEach(function(el){
+
+        el.classList.toggle(
+            "active",
+            el.dataset.key===key
+        );
+
+    });
+}
+
+// -----------------------------------------------------
+// ENVOYER UNE RÉPONSE AU VENDEUR
+// -----------------------------------------------------
+
+async function envoyerMessageAcheteur(){
+
+    const g=_conversationActiveAcheteur;
+
+    const zone=document.getElementById(
+        "contenuMessageAcheteur"
+    );
+
+    const bouton=document.getElementById(
+        "btnEnvoyerMessageAcheteur"
+    );
+
+    if(!g){
+
+        alert("Sélectionne une conversation.");
+
+        return;
+    }
+
+    const contenu=zone.value.trim();
+
+    if(!contenu){
+
+        alert("Écris un message avant de l'envoyer.");
+
+        return;
+    }
+
+    if(contenu.length>2000){
+
+        alert("Le message ne doit pas dépasser 2 000 caractères.");
+
+        return;
+    }
+
+    if(!acheteurIdActuel||!emailAcheteurActuel){
+
+        alert("Ta session est incomplète. Reconnecte-toi.");
+
+        return;
+    }
+
+    const produitId=Number(g.produit_id);
+
+    if(
+        !Number.isSafeInteger(produitId)||
+        produitId<=0
+    ){
+
+        alert("Identifiant du produit invalide.");
+
+        return;
+    }
+
+    if(
+        !g.vendeurId||
+        String(g.vendeurId)===String(acheteurIdActuel)
+    ){
+
+        alert("Identifiant du vendeur invalide.");
+
+        return;
+    }
+
+    bouton.disabled=true;
+
+    bouton.textContent="Envoi...";
+
+    try{
+
+        const nomAffiche=
+            document.getElementById("nomAcheteur")
+                .innerText
+                .replace(/^Bonjour,?\s*/,"")
+                .replace(/\s*👋$/,"")
+                .trim();
+
+        const donnees={
+
+            produit_id:produitId,
+
+            produit_nom:g.produit_nom||"Produit",
+
+            contenu:contenu,
+
+            type:"logistique",
+
+            auteur_id:acheteurIdActuel,
+
+            auteur_email:emailAcheteurActuel,
+
+            auteur_nom:nomAffiche||"Acheteur",
+
+            vendeur_id:String(g.vendeurId),
+
+            destinataire_id:String(g.vendeurId),
+
+            destinataire_email:g.vendeurEmail||null,
+
+            destinataire_nom:g.vendeurNom||"Vendeur",
+
+            lu:false,
+
+            duree:0
+
+        };
+
+        // Insertion sans SELECT après INSERT :
+        // respecte les droits actuellement accordés.
+
+        const {error}=await supabaseClient
+            .from("messages")
+            .insert([donnees]);
+
+        if(error)throw error;
+
+        zone.value="";
+
+        await chargerConversationsAcheteur();
+
+        alert("Message envoyé au vendeur.");
+
+    }catch(e){
+
+        console.error(
+            "Erreur envoi message acheteur :",
+            e
+        );
+
+        alert(
+            "Le message n'a pas été envoyé : "+
+            (e.message||"Erreur serveur")
+        );
+
+    }finally{
+
+        bouton.disabled=!_conversationActiveAcheteur;
+
+        bouton.textContent="Envoyer le message";
+    }
+}
+
 // -----------------------------------------------------
 // EXPOSITION DES FONCTIONS
 // -----------------------------------------------------
@@ -1506,6 +2219,15 @@ window.ouvrirComment=ouvrirComment;
 window.fermerComment=fermerComment;
 
 window.chargerAcheteur=chargerAcheteur;
+
+window.chargerConversationsAcheteur=
+    chargerConversationsAcheteur;
+
+window.ouvrirConversationAcheteur=
+    ouvrirConversationAcheteur;
+
+window.envoyerMessageAcheteur=
+    envoyerMessageAcheteur;
 
 </script>
 
