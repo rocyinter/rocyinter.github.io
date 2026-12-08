@@ -49,9 +49,9 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
 .btn:disabled,.btn-small:disabled{opacity:.5;cursor:not-allowed}
 .message-financier{background:#fff7ed;border-left:3px solid #ff6b00;padding:10px;margin-top:10px;border-radius:6px;font-size:12px;line-height:1.6;color:#7c3f00}
 
-.btn-messages{display:block;text-align:center;text-decoration:none;width:100%;background:#0a1a2f;color:white;border-radius:10px;padding:15px 12px;font-size:14px;font-weight:bold;margin-top:12px}
-.btn-messages:active{opacity:.85}
-.texte-messages{font-size:12px;color:#666;line-height:1.6;margin:-5px 0 10px}
+/* Accès direct à la messagerie centrale */
+.btn-messagerie{display:block;text-align:center;text-decoration:none;width:100%;background:#0a1a2f;color:white;border-radius:10px;padding:15px 12px;font-size:14px;font-weight:bold;margin-top:18px}
+.btn-messagerie:active{opacity:.85}
 </style>
 </head>
 
@@ -77,6 +77,11 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
 
     <button class="btn" onclick="allerAccueil()">🛒 CONTINUER MES ACHATS</button>
 
+    <!-- Accès à l'unique messagerie ROCYINTER -->
+    <a class="btn-messagerie" href="./message.html">
+        💬 OUVRIR LA MESSAGERIE
+    </a>
+
     <h3>Mes commandes</h3>
 
     <p style="font-size:12px;color:#666;margin:-5px 0 10px">
@@ -87,21 +92,6 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
     <div id="listeCommandes">
         <p style="font-size:13px;color:#666">Chargement de tes commandes...</p>
     </div>
-
-    <h3>Mes messages</h3>
-
-    <p class="texte-messages">
-        Retrouve ici tous tes échanges avec les vendeurs. La messagerie ROCYINTER est centralisée dans un espace unique.
-        Tu peux y consulter tes conversations et envoyer des textes, photos, vidéos et messages audio.
-    </p>
-
-    <a class="btn-messages" href="message.html">
-        💬 ACCÉDER À MA MESSAGERIE
-    </a>
-
-    <p style="font-size:11px;color:#888;text-align:center;margin-top:8px">
-        Tes conversations sont accessibles depuis la messagerie centrale ROCYINTER.
-    </p>
 
     <p style="margin-top:22px">
         <span class="commentLink" onclick="ouvrirComment()">Comment ça marche pour toi ? ›</span>
