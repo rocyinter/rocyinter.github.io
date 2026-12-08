@@ -7,6 +7,7 @@
 <title>Tableau Vendeur - RocyInter</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="rocy_devise.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#f6f7fb;margin:0;padding:0}
@@ -27,9 +28,10 @@ body{font-family:Arial,sans-serif;background:#f6f7fb;margin:0;padding:0}
 .card span{font-size:9px;color:#666}
 h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px;font-size:14px}
 .btn{width:100%;background:#ff6b00;color:#fff;border:none;padding:14px;border-radius:10px;font-size:12px;font-weight:bold;margin-top:10px;cursor:pointer}
+.btn:disabled,.btn-small:disabled{opacity:.55;cursor:not-allowed}
 .btn-pro{width:100%;background:#FFC107;color:#111;border:none;padding:14px;border-radius:10px;font-size:13px;font-weight:900;margin-top:10px;cursor:pointer}
 .produit{display:flex;gap:12px;background:#f9f9f9;padding:10px;border-radius:10px;margin-top:10px;cursor:pointer}
-.produit img{width:70px;height:70px;object-fit:cover;border-radius:8px}
+.produit img{width:70px;height:70px;object-fit:cover;border-radius:8px;flex-shrink:0}
 .produit span{font-size:10px;color:#666}
 .produit b{font-size:11px}
 .produit a{font-size:10px;color:#ff6b00;text-decoration:none;font-weight:bold}
@@ -43,22 +45,27 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
 .vente-fleche{font-size:14px;color:#999}
 .vente-detail{display:none;padding:0 12px 12px;background:#FFFBF5;border-top:1px solid #FFE0B2}
 .vente-detail.open{display:block}
-.detail-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #FFE0B2;font-size:11px}
+.detail-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #FFE0B2;font-size:11px}
 .detail-row span{color:#666}
-.detail-row b{color:#111}
+.detail-row b{text-align:right;color:#111;overflow-wrap:anywhere}
 .detail-row.total{border-bottom:none;background:#111;color:#fff;border-radius:8px;padding:10px;margin-top:8px}
 .detail-row.total span{color:#FFC107}
 .detail-row.total b{color:#fff;font-size:13px}
-.badge-statut{padding:4px 8px;border-radius:20px;font-size:10px;font-weight:800}
+.badge-statut{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:800;margin-top:5px}
 .statut-bloque{background:#FFF3E0;color:#E65100}
 .statut-envoye{background:#E3F2FD;color:#1565C0}
 .statut-recu{background:#E8F5E9;color:#2E7D32}
+.statut-neutre{background:#eee;color:#444}
 .orange{color:#ff6b00;font-weight:bold}
 .green{color:#2e7d32;font-weight:bold}
 .btn-small{background:#0a1a2f;color:#fff;border:none;padding:11px;border-radius:8px;font-size:11px;font-weight:bold;margin-top:8px;cursor:pointer;width:100%}
 .btn-boost{background:#FFC107;color:#111;border:none;padding:10px;border-radius:8px;font-size:10px;font-weight:900;margin-top:6px;cursor:pointer}
 .btn-boost:disabled{background:#fff!important;color:#111!important;border:1px solid #ddd!important;cursor:not-allowed!important}
-.argent{background:#f4f8ff;padding:14px;border-radius:10px;margin-top:10px;line-height:1.8;font-size:11px}
+.info-securite{background:#f4f8ff;border:1px solid #dce8fa;padding:12px;border-radius:10px;margin-top:10px;font-size:11px;line-height:1.6;color:#26364d}
+.avertissement{background:#fff8e1;border:1px solid #ffe0a3;padding:12px;border-radius:10px;margin-top:10px;font-size:11px;line-height:1.6;color:#684b00}
+.form-envoi{display:none;border:2px solid #FF6B00;padding:12px;border-radius:10px;margin-top:10px;background:#FFF8E1}
+.form-envoi label,.form-retrait label{font-size:11px;display:block;margin-top:8px}
+.form-envoi input,.form-envoi select,.form-retrait input,.form-retrait select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;font-size:11px}
 #detailOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2000}
 #detailBox{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:92%;max-width:480px;max-height:88vh;overflow:auto;background:#fff;border-radius:16px;padding:16px;z-index:2001}
 #detailBox img{width:100%;height:230px;object-fit:cover;border-radius:12px}
@@ -66,359 +73,385 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
 #detailBox p{font-size:11px;color:#444;line-height:1.6;margin:4px 0}
 #detailPrix{font-size:14px;font-weight:800;color:#0a1a2f}
 #detailFermer{width:100%;padding:12px;background:#000;color:#fff;border:none;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;margin-top:10px}
+#popupPaiement{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:3000;padding:20px}
+.popup-interieur{background:#fff;max-width:400px;margin:15% auto;padding:16px;border-radius:14px}
 </style>
 </head>
-<body>
 
+<body>
 <div class="container">
 
-<div class="profil">
-<div class="avatar" id="avatarVendeur">R</div>
-<div>
-<h2 id="nomVendeur">Bonjour... 👋</h2>
-<p id="villeVendeur">Chargement...</p>
-<span class="badge" id="badgeKYC">Vérification...</span>
-</div>
-</div>
+  <div class="profil">
+    <div class="avatar" id="avatarVendeur">R</div>
+    <div>
+      <h2 id="nomVendeur">Bonjour... 👋</h2>
+      <p id="villeVendeur">Chargement...</p>
+      <span class="badge" id="badgeKYC">Vérification...</span>
+    </div>
+  </div>
 
-<div style="background:#FFF8E1;padding:12px;border-radius:10px;margin-top:14px;text-align:center">
-<span id="badgeStatut" class="badge-gratuit">GRATUIT - 0 F</span>
-<p id="finProTexte" style="font-size:11px;color:#666;margin:6px 0 0"></p>
-<p style="font-size:11px;margin:6px 0 0">GRATUIT : 5 produits max. PRO : 2 000 F / mois, illimité, badge doré, en haut.</p>
-<button class="btn-pro" id="btnPasserPro" onclick="passerPro()" style="display:none">⭐ Passer PRO - 2 000 F / mois</button>
-</div>
+  <div style="background:#FFF8E1;padding:12px;border-radius:10px;margin-top:14px;text-align:center">
+    <span id="badgeStatut" class="badge-gratuit">GRATUIT - 0 F</span>
+    <p id="finProTexte" style="font-size:11px;color:#666;margin:6px 0 0"></p>
+    <p style="font-size:11px;margin:6px 0 0">GRATUIT : 5 produits maximum. PRO : 2 000 F / mois, sous réserve de paiement vérifié.</p>
+    <button class="btn-pro" id="btnPasserPro" onclick="passerPro()" style="display:none">⭐ Passer PRO - 2 000 F / mois</button>
+  </div>
 
-<div id="alerteProImpaye" style="display:none;background:#FCE4EC;border:1px solid #E40000;padding:12px;border-radius:10px;margin-top:14px">
-<b>⚠️ Ton PRO n'est pas payé</b><br>
-<span>Choisis 5 produits à garder, tu as 24h. Après 24h, seuls 5 produits resteront visibles.</span><br>
-<button class="btn-pro" onclick="passerPro()">💳 Payer PRO - 2 000 F / mois</button>
-</div>
+  <div id="alerteProImpaye" style="display:none;background:#FCE4EC;border:1px solid #E40000;padding:12px;border-radius:10px;margin-top:14px">
+    <b>⚠️ Abonnement PRO à vérifier</b><br>
+    <span>Le renouvellement sécurisé n'est pas encore disponible.</span><br>
+    <button class="btn-pro" onclick="passerPro()">Voir les informations PRO</button>
+  </div>
 
-<div class="stats">
-<div class="card"><b id="statArgent">0 F</b><span>Mon argent</span></div>
-<div class="card"><b id="statProduits">0</b><span>Produits</span></div>
-<div class="card"><b id="statVentes">0</b><span>Ventes</span></div>
-<div class="card"><b id="statCommandes">0</b><span>Commande</span></div>
-</div>
+  <div class="stats">
+    <div class="card"><b id="statArgent">Non disponible</b><span>Argent réellement payable</span></div>
+    <div class="card"><b id="statProduits">0</b><span>Produits</span></div>
+    <div class="card"><b id="statVentes">0</b><span>Réceptions enregistrées</span></div>
+    <div class="card"><b id="statCommandes">0</b><span>Commandes</span></div>
+  </div>
 
-<button class="btn" id="btnPublier" onclick="allerPublier()">+ PUBLIER UN PRODUIT</button>
+  <button class="btn" id="btnPublier" onclick="allerPublier()">+ PUBLIER UN PRODUIT</button>
 
-<h3>Mes produits - Clique pour voir le détail</h3>
-<div id="listeProduits">
-<p style="font-size:10px;color:#666">Chargement de tes produits...</p>
-</div>
+  <h3>Mes produits - Clique pour voir le détail</h3>
+  <div id="listeProduits">
+    <p style="font-size:10px;color:#666">Chargement de tes produits...</p>
+  </div>
 
-<h3>Mes ventes / Commandes reçues</h3>
-<p style="font-size:9px;color:#666;margin:-5px 0 10px">
-Clique sur une commande pour voir le détail. Tu cliques 📦 J'AI ENVOYÉ quand tu envoies + tu mets ta preuve dans 24h. Tu es payé seulement quand l'acheteur clique COLIS REÇU.
-</p>
+  <h3>Mes ventes / Commandes reçues</h3>
+  <p style="font-size:10px;color:#666;margin:-5px 0 10px;line-height:1.5">
+    Tu peux déclarer l'expédition uniquement lorsque le paiement de la commande est confirmé par le système sécurisé. La livraison du transporteur et la confirmation de réception de l'acheteur sont deux étapes distinctes.
+  </p>
 
-<div id="listeVentes">
-<p style="font-size:10px;color:#666">Chargement de tes commandes...</p>
-</div>
+  <div id="listeVentes">
+    <p style="font-size:10px;color:#666">Chargement de tes commandes...</p>
+  </div>
 
-<div id="formEnvoi" style="display:none;border:2px solid #FF6B00;padding:12px;border-radius:10px;margin-top:10px;background:#FFF8E1">
-<b style="font-size:11px">📦 Preuve d'envoi - <span id="nomProduitEnvoi"></span></b><br>
-<small style="color:#666;font-size:10px">L'acheteur verra ça dans son Tableau Acheteur. Sans preuve, il ne cliquera pas COLIS REÇU. Envoie dans 24h.</small><br><br>
+  <div id="formEnvoi" class="form-envoi">
+    <b style="font-size:11px">📦 Déclarer l'expédition - <span id="nomProduitEnvoi"></span></b>
+    <p style="color:#666;font-size:10px;line-height:1.5">
+      Indique le transporteur et le numéro de suivi. Pour une preuve photo ou vidéo, utilise un lien sécurisé accessible à l'acheteur. Ne colle pas une image encodée en base64 dans la commande.
+    </p>
 
-<label style="font-size:11px">Transporteur</label>
-<select id="transporteurEnvoi" style="width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;font-size:11px">
-<option value="DHL">DHL - Mondial</option>
-<option value="Bus">Bus - Afrique</option>
-<option value="STM">STM - Bénin / Afrique</option>
-<option value="Autre">Autre - Préciser dans la note</option>
-</select>
+    <label>Transporteur</label>
+    <select id="transporteurEnvoi">
+      <option value="DHL">DHL - Mondial</option>
+      <option value="Bus">Bus - Afrique</option>
+      <option value="STM">STM - Bénin / Afrique</option>
+      <option value="Autre">Autre</option>
+    </select>
 
-<label style="font-size:11px">Numéro de colis / Suivi</label>
-<input id="numeroColis" placeholder="Ex: DHL 1234567890 ou Bus Cotonou-Dakar N°45" style="width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;font-size:11px">
+    <label>Numéro de colis / Suivi</label>
+    <input id="numeroColis" placeholder="Ex : DHL 1234567890">
 
-<label style="font-size:11px">Photo du colis / Vidéo d'emballage</label>
-<input id="preuveEnvoi" type="file" accept="image/*,video/*" style="width:100%;padding:10px;margin:5px 0">
+    <label>Lien de la preuve d'envoi (facultatif)</label>
+    <input id="preuveEnvoi" type="url" placeholder="https://...">
 
-<label style="font-size:11px">Note pour l'acheteur (optionnel)</label>
-<input id="noteEnvoi" placeholder="Ex: Colis déposé à DHL Cotonou, arrivée dans 3 jours" style="width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px">
+    <label>Note pour l'acheteur (facultatif)</label>
+    <input id="noteEnvoi" maxlength="500" placeholder="Ex : Colis déposé à DHL Cotonou">
 
-<input type="hidden" id="idCommandeEnvoi">
+    <input type="hidden" id="idCommandeEnvoi">
 
-<button onclick="confirmerEnvoi()" style="width:100%;padding:12px;background:#FF6B00;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px;cursor:pointer;font-size:11px">📦 CONFIRMER - J'AI ENVOYÉ</button>
-<button onclick="fermerEnvoi()" style="width:100%;padding:10px;background:#fff;border:1px solid #ddd;border-radius:8px;margin-top:6px;cursor:pointer;font-size:11px">Annuler</button>
-</div>
+    <button id="btnConfirmerEnvoi" onclick="confirmerEnvoi()" style="width:100%;padding:12px;background:#FF6B00;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px;cursor:pointer;font-size:11px">
+      📦 CONFIRMER L'EXPÉDITION
+    </button>
+    <button onclick="fermerEnvoi()" style="width:100%;padding:10px;background:#fff;border:1px solid #ddd;border-radius:8px;margin-top:6px;cursor:pointer;font-size:11px">
+      Annuler
+    </button>
+  </div>
 
-<h3>Mon argent (Escrow)</h3>
-<div>
-<span>Solde disponible :</span> <b id="soldeDispo">0 F</b><br>
-<span>En attente Escrow :</span> <b id="soldeEscrow">0 F</b><br>
-<small style="color:#666;font-size:9px">En attente = argent bloqué, tu le reçois après COLIS REÇU. Commission déjà déduite : 8,5% jusqu'à 500 000F - 7,5% jusqu'à 2 000 000F - 6,5% au-delà.</small><br>
-<button class="btn" onclick="retirerArgent()" style="margin-top:8px">RETIRER MON ARGENT</button>
-</div>
+  <h3>Mon argent et mes retraits</h3>
+  <div class="info-securite">
+    <b>Informations financières</b><br>
+    Le système de paiement et de versement réel est encore en cours de mise en place. Les montants des commandes affichés ici ne constituent pas un solde bancaire disponible.
+    <br><br>
+    La confirmation de réception par l'acheteur ne déclenche pas automatiquement un transfert au vendeur. Le règlement devra être effectué séparément après vérifications et autorisation du système financier.
+  </div>
 
-<div id="formRetrait" style="display:none;border:1px solid #eee;padding:12px;border-radius:10px;margin-top:10px">
-<b style="font-size:11px">💸 Demander mon Retrait</b><br><br>
+  <div class="argent">
+    <div>Solde disponible pour retrait : <b id="soldeDispo">Non disponible</b></div>
+    <div>Argent en séquestre vérifié : <b id="soldeEscrow">Non disponible</b></div>
+    <button class="btn" onclick="retirerArgent()" disabled>RETRAITS TEMPORAIREMENT INDISPONIBLES</button>
+    <p style="font-size:10px;color:#666;margin-bottom:0">
+      Les demandes de retrait seront ouvertes après la mise en service et la vérification des paiements et des fonds réellement encaissés.
+    </p>
+  </div>
 
-<label style="font-size:11px">Montant à retirer</label>
-<input id="montantRetrait" type="number" placeholder="Ex: 15000" style="width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;font-size:11px">
-
-<label style="font-size:11px">Moyen - FedaPay / Autre</label>
-<select id="methodeRetrait" style="width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;font-size:11px">
-<option value="FedaPay - MTN MoMo">FedaPay - MTN MoMo</option>
-<option value="FedaPay - Moov Money">FedaPay - Moov Money</option>
-<option value="FedaPay - Orange Money">FedaPay - Orange Money</option>
-<option value="FedaPay - Wave">FedaPay - Wave</option>
-<option value="FedaPay - Airtel Money">FedaPay - Airtel Money</option>
-<option value="FedaPay - Carte bancaire">FedaPay - Carte bancaire</option>
-<option value="PayPal">PayPal</option>
-<option value="Virement bancaire">Virement bancaire</option>
-</select>
-
-<label style="font-size:11px">Pays</label>
-<input id="paysRetrait" placeholder="Ex: Sénégal, Bénin, France..." style="width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;font-size:11px">
-
-<label style="font-size:11px">Devise</label>
-<select id="deviseRetrait" style="width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;font-size:11px">
-<option value="XOF">XOF - Franc CFA</option>
-<option value="EUR">EUR - Euro</option>
-<option value="USD">USD - Dollar</option>
-<option value="NGN">NGN - Naira</option>
-<option value="GHS">GHS - Cedi</option>
-</select>
-
-<label style="font-size:11px">Numéro / Compte pour recevoir</label>
-<input id="numeroRetrait" placeholder="Ex: 221770000000 ou email PayPal" style="width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;font-size:11px">
-
-<button onclick="demanderRetrait()" style="width:100%;padding:12px;background:#FF6B00;color:#fff;border:none;border-radius:10px;font-weight:bold;cursor:pointer;margin-top:8px;font-size:11px">💸 DEMANDER MON RETRAIT</button>
-
-<h4 style="font-size:11px">Mes demandes</h4>
-<div id="mesRetraits" style="font-size:11px">Chargement...</div>
-</div>
+  <div id="formRetrait" class="form-envoi form-retrait" style="display:none">
+    <b style="font-size:11px">Demandes de retrait</b>
+    <p>Les retraits ne sont pas encore activés.</p>
+    <div id="mesRetraits"></div>
+  </div>
 
 </div>
 
 <div id="detailOverlay" onclick="fermerDetailProduit()"></div>
 
 <div id="detailBox">
-<img id="detailPhoto" src="">
-<h2 id="detailNom"></h2>
-<p id="detailPrix"></p>
-<p id="detailLieu"></p>
-<p id="detailDesc"></p>
-<p id="detailInfos"></p>
-<button class="btn" onclick="modifierDepuisDetail()">Modifier ce produit</button>
-<button class="btn" style="background:#e53935" onclick="supprimerDepuisDetail()">Supprimer ce produit</button>
-<button id="detailFermer" onclick="fermerDetailProduit()">Fermer ✕</button>
+  <img id="detailPhoto" src="" alt="Photo du produit">
+  <h2 id="detailNom"></h2>
+  <p id="detailPrix"></p>
+  <p id="detailLieu"></p>
+  <p id="detailDesc"></p>
+  <p id="detailInfos"></p>
+  <button class="btn" onclick="modifierDepuisDetail()">Modifier ce produit</button>
+  <button class="btn" style="background:#e53935" onclick="supprimerDepuisDetail()">Supprimer ce produit</button>
+  <button id="detailFermer" onclick="fermerDetailProduit()">Fermer ✕</button>
 </div>
 
-<div id="popupPaiement" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:3000">
-<div style="background:#fff;max-width:400px;margin:15% auto;padding:16px;border-radius:14px">
-<b id="titrePaiement">Paiement</b><br><br>
-
-<p style="font-size:12px;color:#b71c1c;font-weight:bold">
-Paiement temporairement indisponible. Le système sécurisé est en cours d'installation.
-</p>
-
-<label style="font-size:11px">Moyen de paiement</label>
-<select id="moyenPaiement" style="width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px">
-<option>MTN MoMo</option>
-<option>Moov Money</option>
-<option>Orange Money</option>
-<option>Wave</option>
-<option>Carte bancaire</option>
-</select>
-
-<label style="font-size:11px">Numéro / Compte</label>
-<input id="numeroPaiement" placeholder="Ex: 22997000000" style="width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px">
-
-<button onclick="confirmerPaiement()" style="width:100%;padding:12px;background:#999;color:#fff;border:none;border-radius:10px;font-weight:bold">
-💳 PAIEMENT TEMPORAIREMENT INDISPONIBLE
-</button>
-
-<button onclick="fermerPaiement()" style="width:100%;padding:10px;background:#fff;border:1px solid #ddd;border-radius:8px;margin-top:6px">
-Annuler
-</button>
-</div>
+<div id="popupPaiement">
+  <div class="popup-interieur">
+    <b id="titrePaiement">Paiement</b>
+    <p style="font-size:12px;color:#b71c1c;font-weight:bold;line-height:1.5">
+      Le paiement sécurisé PRO et BOOST n'est pas encore disponible. Aucun paiement ne doit être effectué depuis cette page.
+    </p>
+    <button onclick="fermerPaiement()" style="width:100%;padding:10px;background:#fff;border:1px solid #ddd;border-radius:10px;margin-top:6px">
+      Fermer
+    </button>
+  </div>
 </div>
 
 <script>
+"use strict";
+
+/* ==========================================
+   CONFIGURATION SUPABASE
+========================================== */
+
 var supabaseClient = null;
 var vendeurIdActuel = "";
-var emailVendeurActuel = localStorage.getItem('email_user') || "";
-
+var profilVendeur = null;
 var _produitsVendeur = [];
+var _commandesVendeur = [];
 var _produitDetailId = null;
 var _isPro = false;
 var _finPro = null;
 var _proImpaye = false;
 var _paiementEnCours = null;
-var _produitABooster = null;
+
+var SUPABASE_URL = "https://ahoxxzmdjxqvvpphxeow.supabase.co";
+var SUPABASE_KEY = "sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
 
 function fmt(v) {
   if (window.fmtMontant) return window.fmtMontant(v);
-  return Math.round(Number(v || 0)).toLocaleString('fr-FR') + " F";
+  return Math.round(Number(v || 0)).toLocaleString("fr-FR") + " F";
 }
 
-function calculerDetail(vente) {
-  if (window.RocyCalculCommande) {
-    var r = window.RocyCalculCommande(Number(vente || 0));
+function echapper(v) {
+  return String(v == null ? "" : v).replace(/[&<>"']/g, function(c) {
     return {
-      vente: Number(vente || 0),
-      commission: r.commission,
-      fraisVendeur: r.fraisVendeur,
-      fraisTotal: r.fraisTotal,
-      net: r.net
-    };
-  }
-
-  var taux = vente <= 500000 ? 0.085 : vente <= 2000000 ? 0.075 : 0.065;
-  var comm = Math.round(vente * taux);
-  var fraisTotal = Math.round(vente * 0.036);
-  var fraisVendeur = Math.round(fraisTotal * 0.25);
-
-  return {
-    vente: vente,
-    commission: comm,
-    fraisVendeur: fraisVendeur,
-    fraisTotal: fraisTotal,
-    net: vente - comm - fraisVendeur
-  };
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[c];
+  });
 }
 
-function chargerSupabaseVendeur() {
-  if (window.supabase) {
-    try {
-      supabaseClient = window.supabase.createClient(
-        'https://ahoxxzmdjxqvvpphxeow.supabase.co',
-        'sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3'
-      );
-    } catch(e) {
-      supabaseClient = null;
-    }
+function dateFr(v) {
+  if (!v) return "Non renseignée";
+  var d = new Date(v);
+  if (isNaN(d.getTime())) return "Non renseignée";
+  return d.toLocaleDateString("fr-FR");
+}
 
-    chargerVendeur();
+function initialiserSupabase() {
+  if (!window.supabase) {
+    alert("La bibliothèque Supabase n'a pas pu être chargée.");
     return;
   }
 
-  var sc = document.createElement('script');
-  sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-
-  sc.onload = function() {
-    try {
-      supabaseClient = window.supabase.createClient(
-        'https://ahoxxzmdjxqvvpphxeow.supabase.co',
-        'sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3'
-      );
-    } catch(e) {
-      supabaseClient = null;
-    }
-
+  try {
+    supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
     chargerVendeur();
-  };
-
-  document.head.appendChild(sc);
+  } catch(e) {
+    console.error(e);
+    alert("Impossible d'initialiser la connexion.");
+  }
 }
 
-chargerSupabaseVendeur();
+/* ==========================================
+   AUTHENTIFICATION
+   La session Supabase est la référence.
+   On ne fait pas confiance au user_id localStorage.
+========================================== */
 
 async function verifierVendeur() {
-  var userId = localStorage.getItem('user_id') || "";
-  var estConnecte = !!userId || !!emailVendeurActuel;
+  if (!supabaseClient) {
+    alert("Connexion à la base de données indisponible.");
+    return false;
+  }
 
-  if (!estConnecte) {
-    localStorage.setItem('retour_apres_connexion', 'vendeur.html');
-    alert("Pour voir ton tableau vendeur, connecte-toi ou crée ton compte.");
+  var sessionRes = await supabaseClient.auth.getUser();
+
+  if (sessionRes.error || !sessionRes.data || !sessionRes.data.user) {
+    localStorage.setItem("retour_apres_connexion", "vendeur.html");
+    alert("Ta session a expiré. Connecte-toi pour accéder à ton tableau vendeur.");
     window.location.href = "connexion.html";
     return false;
   }
 
-  vendeurIdActuel = userId;
+  vendeurIdActuel = sessionRes.data.user.id;
+
   return true;
 }
 
+/* ==========================================
+   PROFIL VENDEUR
+========================================== */
+
 function afficherPhotoProfil(profil) {
-  var av = document.getElementById('avatarVendeur');
+  var av = document.getElementById("avatarVendeur");
   if (!av) return;
 
-  var photo = (profil && (
+  var photo = profil && (
     profil.photo_profil ||
     profil.avatar ||
     profil.photo ||
     profil.avatar_url ||
     profil.image ||
     profil.photo_url
-  )) || localStorage.getItem('photo_user') ||
-       localStorage.getItem('avatar_user') || "";
+  );
 
-  if (photo && photo.length > 5) {
-    av.innerHTML = '<img src="' + photo + '" onerror="this.onerror=null;this.parentNode.innerHTML=\'V\'">';
+  if (photo && typeof photo === "string") {
+    av.innerHTML = "";
+    var img = document.createElement("img");
+    img.src = photo;
+    img.alt = "Photo du vendeur";
+    img.onerror = function() {
+      av.innerHTML = "";
+      av.textContent = "V";
+      av.style.background = "#ff6b00";
+    };
+    av.appendChild(img);
     av.style.background = "transparent";
   } else {
     av.innerHTML = "";
-    av.innerText = ((profil && profil.nom) || "V").charAt(0);
+    av.textContent = ((profil && profil.nom) || "V").charAt(0).toUpperCase();
     av.style.background = "#ff6b00";
   }
 }
 
 function majStatutUI() {
-  var badge = document.getElementById('badgeStatut');
-  var fin = document.getElementById('finProTexte');
-  var btnPro = document.getElementById('btnPasserPro');
-  var alerte = document.getElementById('alerteProImpaye');
+  var badge = document.getElementById("badgeStatut");
+  var fin = document.getElementById("finProTexte");
+  var btnPro = document.getElementById("btnPasserPro");
+  var alerte = document.getElementById("alerteProImpaye");
 
   if (_proImpaye) {
-    badge.innerText = '⚠️ PRO IMPAYÉ - 24h pour payer';
-    badge.className = 'badge-pro';
-    badge.style.background = '#E40000';
-    badge.style.color = '#fff';
-    fin.innerText = 'Choisis 5 produits à garder, tu as 24h.';
-    if (btnPro) btnPro.style.display = 'none';
-    if (alerte) alerte.style.display = 'block';
+    badge.textContent = "PRO À RENOUVELER";
+    badge.className = "badge-pro";
+    badge.style.background = "#E40000";
+    badge.style.color = "#fff";
+    fin.textContent = "Le renouvellement sécurisé n'est pas encore disponible.";
+    if (btnPro) btnPro.style.display = "none";
+    if (alerte) alerte.style.display = "block";
   } else if (_isPro) {
-    badge.innerText = '⭐ PRO - 2 000 F / mois';
-    badge.className = 'badge-pro';
-    fin.innerText = _finPro
-      ? ('Fin PRO : ' + new Date(_finPro).toLocaleDateString('fr-FR'))
-      : 'PRO actif';
-
-    if (btnPro) btnPro.style.display = 'none';
-    if (alerte) alerte.style.display = 'none';
+    badge.textContent = "⭐ PRO";
+    badge.className = "badge-pro";
+    fin.textContent = _finPro
+      ? "Fin PRO : " + dateFr(_finPro)
+      : "Statut PRO indiqué sur ton profil";
+    if (btnPro) btnPro.style.display = "none";
+    if (alerte) alerte.style.display = "none";
   } else {
-    badge.innerText = 'GRATUIT - 0 F';
-    badge.className = 'badge-gratuit';
-    fin.innerText = 'GRATUIT : 5 produits max. Passe PRO pour illimité.';
-    if (btnPro) btnPro.style.display = 'block';
-    if (alerte) alerte.style.display = 'none';
+    badge.textContent = "GRATUIT - 0 F";
+    badge.className = "badge-gratuit";
+    fin.textContent = "GRATUIT : 5 produits maximum. PRO : 2 000 F / mois.";
+    if (btnPro) btnPro.style.display = "block";
+    if (alerte) alerte.style.display = "none";
   }
 }
 
-/* ================================
-   PAIEMENTS : ACTIVATION DÉSACTIVÉE
-   EN ATTENDANT LE SERVEUR SÉCURISÉ
-================================ */
+async function chargerProfilVendeur() {
+  var res = await supabaseClient
+    .from("profils")
+    .select("*")
+    .eq("id", vendeurIdActuel)
+    .maybeSingle();
+
+  if (res.error) {
+    console.error("Erreur profil vendeur :", res.error.message);
+    document.getElementById("nomVendeur").textContent = "Bonjour, vendeur 👋";
+    document.getElementById("villeVendeur").textContent = "Profil non chargé";
+    afficherPhotoProfil({nom:"V"});
+    return;
+  }
+
+  profilVendeur = res.data;
+
+  if (!profilVendeur) {
+    document.getElementById("nomVendeur").textContent = "Bonjour, vendeur 👋";
+    document.getElementById("villeVendeur").textContent = "Profil non renseigné";
+    afficherPhotoProfil({nom:"V"});
+    return;
+  }
+
+  document.getElementById("nomVendeur").textContent =
+    "Bonjour, " + (profilVendeur.nom || "Vendeur") + " 👋";
+
+  document.getElementById("villeVendeur").textContent =
+    "Vendeur - " + (profilVendeur.ville || "Bénin");
+
+  afficherPhotoProfil(profilVendeur);
+
+  var kyc = document.getElementById("badgeKYC");
+  if (kyc) {
+    kyc.textContent = profilVendeur.kyc_verifie
+      ? "Compte vérifié KYC"
+      : "KYC en attente - Vérification nécessaire";
+  }
+
+  _isPro = (
+    profilVendeur.statut === "pro" ||
+    profilVendeur.abonnement === "pro" ||
+    profilVendeur.is_pro === true ||
+    profilVendeur.type_compte === "pro" ||
+    profilVendeur.statut_vendeur === "pro"
+  );
+
+  _finPro = profilVendeur.fin_pro ||
+            profilVendeur.pro_fin ||
+            profilVendeur.date_fin_pro ||
+            null;
+
+  _proImpaye = (
+    profilVendeur.statut_pro === "impaye" ||
+    profilVendeur.pro_impaye === true ||
+    profilVendeur.abonnement_impaye === true
+  );
+
+  if (_isPro && _finPro && new Date(_finPro).getTime() < Date.now()) {
+    _isPro = false;
+    _proImpaye = true;
+  }
+}
+
+/* ==========================================
+   PAIEMENTS PRO / BOOST : DÉSACTIVÉS
+========================================== */
 
 function ouvrirPaiement(type, produitId, montant, titre) {
   _paiementEnCours = {
-    type: type,
-    produitId: produitId,
-    montant: montant
+    type:type,
+    produitId:produitId,
+    montant:montant
   };
 
-  document.getElementById('titrePaiement').innerText =
-    titre + " - " + montant + " F";
-
-  document.getElementById('popupPaiement').style.display = 'block';
+  document.getElementById("titrePaiement").textContent = titre || "Paiement";
+  document.getElementById("popupPaiement").style.display = "block";
 }
 
 function fermerPaiement() {
-  document.getElementById('popupPaiement').style.display = 'none';
+  document.getElementById("popupPaiement").style.display = "none";
   _paiementEnCours = null;
-  _produitABooster = null;
 }
 
 function passerPro() {
-  ouvrirPaiement(
-    'pro',
-    null,
-    2000,
-    "Passer PRO - 2 000 F / mois"
-  );
+  ouvrirPaiement("pro", null, 2000, "Passer PRO - 2 000 F / mois");
 }
 
 function boosterProduit(id) {
@@ -431,406 +464,647 @@ function boosterProduit(id) {
     return;
   }
 
-  var maintenant = new Date();
-  var finBoost = p.boost_fin ? new Date(p.boost_fin) : null;
-
-  if ((p.boost || p.booster) && finBoost && maintenant < finBoost) {
-    var reste = Math.ceil(
-      (finBoost - maintenant) / (1000 * 60 * 60 * 24)
-    );
-
-    alert("Ce produit est déjà boosté. Il reste " + reste + " jour(s).");
-    return;
-  }
-
-  _produitABooster = id;
-
-  if (_isPro) {
-    alert(
-      "Le BOOST gratuit PRO sera disponible lorsque le système " +
-      "de gestion sécurisé sera installé."
-    );
-  }
-
-  ouvrirPaiement('boost', id, 500, "Booster 7 jours");
+  alert(
+    "Le BOOST n'est pas activable pour le moment. " +
+    "Il sera activé uniquement après vérification sécurisée du paiement."
+  );
 }
 
 async function confirmerPaiement() {
-  if (!_paiementEnCours) {
-    alert("Aucun paiement en cours.");
-    return;
-  }
-
-  /*
-    Ne jamais insérer un paiement comme payé depuis le navigateur.
-    Ne jamais activer un BOOST ou PRO depuis le navigateur.
-    La confirmation devra venir du serveur après vérification
-    auprès du prestataire de paiement.
-  */
-
-  alert(
-    "Le système de paiement sécurisé est en cours d'installation. " +
-    "Aucun paiement ne doit être effectué pour le moment. " +
-    "Ton compte et tes produits n'ont pas été modifiés."
-  );
-
+  alert("Paiement temporairement indisponible. Aucun changement n'a été effectué.");
   fermerPaiement();
 }
 
-async function activerBoost(id, prix, moyen) {
-  alert(
-    "Activation directe du BOOST désactivée. " +
-    "Le serveur doit d'abord vérifier ton droit au BOOST."
-  );
-
+async function activerBoost() {
+  alert("Activation BOOST désactivée en attendant le paiement sécurisé.");
   return false;
 }
 
-async function activerPro(moyen) {
-  alert(
-    "Activation directe du PRO désactivée. " +
-    "Ton abonnement ne sera activé qu'après confirmation sécurisée."
-  );
-
+async function activerPro() {
+  alert("Activation PRO désactivée en attendant le paiement sécurisé.");
   return false;
 }
 
-/* ================================
-   COMMANDES
-================================ */
+/* ==========================================
+   CHARGEMENT DES PRODUITS
+========================================== */
+
+async function chargerProduits() {
+  var zone = document.getElementById("listeProduits");
+  zone.innerHTML = "<p style='font-size:10px;color:#666'>Chargement...</p>";
+
+  var res = await supabaseClient
+    .from("produits")
+    .select("*")
+    .eq("vendeur_id", vendeurIdActuel)
+    .order("created_at", {ascending:false});
+
+  if (res.error) {
+    console.error("Erreur produits :", res.error.message);
+    zone.innerHTML =
+      "<p style='font-size:10px;color:#b71c1c'>Impossible de charger les produits : " +
+      echapper(res.error.message) + "</p>";
+    return;
+  }
+
+  _produitsVendeur = res.data || [];
+
+  document.getElementById("statProduits").textContent = _produitsVendeur.length;
+
+  if (!_produitsVendeur.length) {
+    zone.innerHTML =
+      "<p style='font-size:10px;color:#666'>Tu n'as encore publié aucun produit. Clique sur + PUBLIER UN PRODUIT.</p>";
+    return;
+  }
+
+  zone.innerHTML = "";
+
+  _produitsVendeur.forEach(function(p) {
+    var finBoost = p.boost_fin ? new Date(p.boost_fin) : null;
+    var estBoost = (p.boost || p.booster) &&
+                   finBoost &&
+                   !isNaN(finBoost.getTime()) &&
+                   new Date() < finBoost;
+
+    var boostTxt = estBoost ? "⭐ BOOSTÉ - À LA UNE" : "";
+    var boutonTxt = estBoost ? "BOOST actif" : "⭐ Booster 500 F / 7 jours";
+
+    var div = document.createElement("div");
+    div.className = "produit";
+    div.onclick = function() {
+      voirDetailProduit(p.id);
+    };
+
+    var img = document.createElement("img");
+    img.src = p.photo || p.photo_url || "";
+    img.alt = p.nom || "Produit";
+    img.onerror = function() {
+      img.style.display = "none";
+    };
+
+    var contenu = document.createElement("div");
+
+    var titre = document.createElement("b");
+    titre.textContent = (p.nom || "Produit") + " - " + fmt(p.prix || 0);
+
+    var infos = document.createElement("span");
+    infos.textContent = "En ligne - " + (p.vues || 0) +
+      " vues - Clique pour voir le détail 👁️ " + boostTxt;
+
+    var saut = document.createElement("br");
+
+    var boost = document.createElement("button");
+    boost.className = "btn-boost";
+    boost.textContent = boutonTxt;
+    boost.disabled = true;
+    boost.title = "Le paiement BOOST sécurisé n'est pas encore disponible.";
+    boost.onclick = function(e) {
+      e.stopPropagation();
+      boosterProduit(p.id);
+    };
+
+    var br2 = document.createElement("br");
+
+    var modifier = document.createElement("a");
+    modifier.href = "publier.html?id=" + encodeURIComponent(p.id);
+    modifier.textContent = "Modifier";
+    modifier.onclick = function(e) {
+      e.stopPropagation();
+    };
+
+    var separateur = document.createTextNode(" | ");
+
+    var supprimer = document.createElement("a");
+    supprimer.href = "#";
+    supprimer.className = "red";
+    supprimer.textContent = "Supprimer";
+    supprimer.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      supprimerProduit(p.id);
+    };
+
+    contenu.appendChild(titre);
+    contenu.appendChild(document.createElement("br"));
+    contenu.appendChild(infos);
+    contenu.appendChild(saut);
+    contenu.appendChild(boost);
+    contenu.appendChild(br2);
+    contenu.appendChild(modifier);
+    contenu.appendChild(separateur);
+    contenu.appendChild(supprimer);
+
+    div.appendChild(img);
+    div.appendChild(contenu);
+    zone.appendChild(div);
+  });
+}
+
+/* ==========================================
+   COMMANDES VENDEUR
+   RPC sécurisé : pas de SELECT direct
+   sur la table commandes.
+========================================== */
+
+function statutCommande(statut) {
+  var s = String(statut || "").toLowerCase();
+
+  if (s === "envoye" || s === "colis_envoye") {
+    return {
+      classe:"statut-envoye",
+      texte:"📦 Expédié"
+    };
+  }
+
+  if (s === "colis_recu") {
+    return {
+      classe:"statut-recu",
+      texte:"Réception enregistrée"
+    };
+  }
+
+  if (s === "litige") {
+    return {
+      classe:"statut-bloque",
+      texte:"⚠️ Litige"
+    };
+  }
+
+  if (s === "rembourse") {
+    return {
+      classe:"statut-neutre",
+      texte:"Remboursement enregistré"
+    };
+  }
+
+  if (s === "paiement_confirme") {
+    return {
+      classe:"statut-bloque",
+      texte:"Paiement confirmé - Expédition à déclarer"
+    };
+  }
+
+  if (s === "en_attente_paiement") {
+    return {
+      classe:"statut-bloque",
+      texte:"En attente de paiement vérifié"
+    };
+  }
+
+  return {
+    classe:"statut-neutre",
+    texte:statut || "Statut en attente"
+  };
+}
 
 function basculerCommande(id) {
-  var detail = document.getElementById('detail-cmd-' + id);
+  var detail = document.getElementById("detail-cmd-" + id);
   if (!detail) return;
 
-  var estOuvert = detail.classList.contains('open');
+  var ouvert = detail.classList.contains("open");
 
-  document.querySelectorAll('.vente-detail').forEach(function(d) {
-    d.classList.remove('open');
+  document.querySelectorAll(".vente-detail").forEach(function(d) {
+    d.classList.remove("open");
   });
 
-  document.querySelectorAll('.vente-fleche').forEach(function(f) {
-    f.innerText = '›';
+  document.querySelectorAll(".vente-fleche").forEach(function(f) {
+    f.textContent = "›";
   });
 
-  if (!estOuvert) {
-    detail.classList.add('open');
-    var fl = document.getElementById('fleche-cmd-' + id);
-    if (fl) fl.innerText = '⌄';
+  if (!ouvert) {
+    detail.classList.add("open");
+    var fleche = document.getElementById("fleche-cmd-" + id);
+    if (fleche) fleche.textContent = "⌄";
   }
 }
 
-/* ================================
-   CHARGEMENT DU TABLEAU VENDEUR
-================================ */
+async function chargerCommandes() {
+  var zone = document.getElementById("listeVentes");
+  zone.innerHTML = "<p style='font-size:10px;color:#666'>Chargement des commandes...</p>";
+
+  var res = await supabaseClient.rpc("rocy_vendeur_mes_commandes");
+
+  if (res.error) {
+    console.error("Erreur RPC commandes vendeur :", res.error.message);
+    _commandesVendeur = [];
+    zone.innerHTML =
+      "<p style='font-size:10px;color:#b71c1c'>Impossible de charger les commandes : " +
+      echapper(res.error.message) + "</p>";
+    mettreAJourStatistiques();
+    return;
+  }
+
+  _commandesVendeur = res.data || [];
+
+  afficherCommandes();
+  mettreAJourStatistiques();
+}
+
+function afficherCommandes() {
+  var zone = document.getElementById("listeVentes");
+
+  if (!_commandesVendeur.length) {
+    zone.innerHTML =
+      "<p style='font-size:10px;color:#666'>Aucune commande reçue pour le moment.</p>";
+    return;
+  }
+
+  zone.innerHTML = "";
+
+  _commandesVendeur.forEach(function(c, index) {
+    var id = c.id;
+    var nom = c.nom_produit || c.nom || "Produit";
+    var acheteur = c.nom_acheteur || c.email_acheteur || "Acheteur";
+    var ville = c.ville_acheteur || "";
+    var statut = String(c.statut || "");
+    var st = statutCommande(statut);
+    var total = Number(c.total || c.montant_total || c.prix || 0);
+
+    var infosEnvoi = "";
+    if (c.transporteur) {
+      infosEnvoi += ligneDetail("Transporteur", c.transporteur);
+    }
+    if (c.numero_colis) {
+      infosEnvoi += ligneDetail("Numéro de suivi", c.numero_colis);
+    }
+    if (c.date_envoi) {
+      infosEnvoi += ligneDetail("Date d'expédition", dateFr(c.date_envoi));
+    }
+    if (c.note_envoi) {
+      infosEnvoi += ligneDetail("Note d'expédition", c.note_envoi);
+    }
+    if (c.preuve_envoi && /^https?:\/\//i.test(c.preuve_envoi)) {
+      infosEnvoi +=
+        '<div class="detail-row"><span>Preuve d’envoi</span><b><a href="' +
+        echapper(c.preuve_envoi) +
+        '" target="_blank" rel="noopener noreferrer">Consulter</a></b></div>';
+    }
+
+    var actionHtml = "";
+
+    if (statut.toLowerCase() === "paiement_confirme") {
+      actionHtml =
+        '<button class="btn-small" onclick="event.stopPropagation();ouvrirPreuveEnvoi(\'' +
+        echapper(id) + '\',\'' + echapper(nom).replace(/'/g, "\\'") +
+        '\')">📦 Déclarer l’expédition</button>' +
+        '<div style="font-size:10px;color:#1565C0;margin-top:6px">Le paiement est confirmé. Tu peux déclarer l’expédition.</div>';
+    } else if (
+      statut.toLowerCase() === "envoye" ||
+      statut.toLowerCase() === "colis_envoye"
+    ) {
+      actionHtml =
+        '<div style="font-size:10px;color:#1565C0;margin-top:8px;font-weight:700">' +
+        '📦 Expédition déclarée. Le suivi de livraison est géré séparément.</div>';
+    } else if (statut.toLowerCase() === "colis_recu") {
+      actionHtml =
+        '<div style="font-size:10px;color:#2E7D32;margin-top:8px;font-weight:700">' +
+        'La réception a été enregistrée. Cela ne signifie pas qu’un versement a été effectué.</div>';
+    } else if (statut.toLowerCase() === "litige") {
+      actionHtml =
+        '<div style="font-size:10px;color:#E65100;margin-top:8px;font-weight:700">' +
+        '⚠️ Commande en litige. Aucun versement automatique ne doit être effectué.</div>';
+    } else if (statut.toLowerCase() === "rembourse") {
+      actionHtml =
+        '<div style="font-size:10px;color:#666;margin-top:8px;font-weight:700">' +
+        'Remboursement enregistré dans le statut de la commande.</div>';
+    } else {
+      actionHtml =
+        '<div style="font-size:10px;color:#E65100;margin-top:8px">' +
+        'L’expédition sera possible après confirmation sécurisée du paiement.</div>';
+    }
+
+    var vente = document.createElement("div");
+    vente.className = "vente";
+
+    var ligne = document.createElement("div");
+    ligne.className = "vente-ligne";
+    ligne.onclick = function() {
+      basculerCommande(id);
+    };
+
+    var gauche = document.createElement("div");
+    var titre = document.createElement("b");
+    titre.textContent = "Commande #" +
+      String(index + 1).padStart(4, "0") + " - " + nom;
+
+    var acheteurEl = document.createElement("small");
+    acheteurEl.textContent = acheteur + (ville ? " - " + ville : "");
+
+    var badge = document.createElement("span");
+    badge.className = "badge-statut " + st.classe;
+    badge.textContent = st.texte;
+
+    gauche.appendChild(titre);
+    gauche.appendChild(acheteurEl);
+    gauche.appendChild(badge);
+
+    var droite = document.createElement("div");
+    droite.style.textAlign = "right";
+
+    var prix = document.createElement("div");
+    prix.className = "vente-prix";
+    prix.textContent = fmt(total);
+
+    var fleche = document.createElement("div");
+    fleche.className = "vente-fleche";
+    fleche.id = "fleche-cmd-" + id;
+    fleche.textContent = "›";
+
+    droite.appendChild(prix);
+    droite.appendChild(fleche);
+
+    ligne.appendChild(gauche);
+    ligne.appendChild(droite);
+
+    var detail = document.createElement("div");
+    detail.className = "vente-detail";
+    detail.id = "detail-cmd-" + id;
+
+    detail.innerHTML =
+      ligneDetail("Produit", nom) +
+      ligneDetail("Acheteur", acheteur) +
+      ligneDetail("Ville", ville || "Non renseignée") +
+      ligneDetail("Statut", statut || "Non renseigné") +
+      ligneDetail("Date de commande", dateFr(c.created_at || c.date_commande)) +
+      ligneDetail("Montant de la commande", fmt(total)) +
+      infosEnvoi +
+      actionHtml;
+
+    vente.appendChild(ligne);
+    vente.appendChild(detail);
+    zone.appendChild(vente);
+  });
+}
+
+function ligneDetail(label, valeur) {
+  return '<div class="detail-row"><span>' + echapper(label) +
+    '</span><b>' + echapper(valeur) + '</b></div>';
+}
+
+/* ==========================================
+   STATISTIQUES
+   Pas de calcul de solde ou de bénéfice fictif.
+========================================== */
+
+function mettreAJourStatistiques() {
+  var commandes = _commandesVendeur || [];
+
+  var receptions = commandes.filter(function(c) {
+    return String(c.statut || "").toLowerCase() === "colis_recu";
+  }).length;
+
+  document.getElementById("statVentes").textContent = receptions;
+  document.getElementById("statCommandes").textContent = commandes.length;
+  document.getElementById("statArgent").textContent = "Non disponible";
+  document.getElementById("soldeDispo").textContent = "Non disponible";
+  document.getElementById("soldeEscrow").textContent = "Non disponible";
+}
+
+/* ==========================================
+   DÉCLARATION D'EXPÉDITION
+   Utilise exclusivement la fonction RPC.
+   Aucun UPDATE direct sur commandes.
+========================================== */
+
+function ouvrirPreuveEnvoi(idCommande, nomProduit) {
+  var commande = _commandesVendeur.find(function(c) {
+    return String(c.id) === String(idCommande);
+  });
+
+  if (!commande) {
+    alert("Commande introuvable.");
+    return;
+  }
+
+  if (String(commande.statut || "").toLowerCase() !== "paiement_confirme") {
+    alert("L'expédition n'est pas autorisée : le paiement de cette commande n'est pas confirmé par le système.");
+    return;
+  }
+
+  document.getElementById("idCommandeEnvoi").value = idCommande;
+  document.getElementById("nomProduitEnvoi").textContent = nomProduit || "";
+  document.getElementById("formEnvoi").style.display = "block";
+  document.getElementById("formEnvoi").scrollIntoView({behavior:"smooth"});
+}
+
+function fermerEnvoi() {
+  document.getElementById("formEnvoi").style.display = "none";
+  document.getElementById("idCommandeEnvoi").value = "";
+  document.getElementById("numeroColis").value = "";
+  document.getElementById("preuveEnvoi").value = "";
+  document.getElementById("noteEnvoi").value = "";
+}
+
+async function confirmerEnvoi() {
+  var idCommande = document.getElementById("idCommandeEnvoi").value;
+  var numero = document.getElementById("numeroColis").value.trim();
+  var transporteur = document.getElementById("transporteurEnvoi").value;
+  var preuve = document.getElementById("preuveEnvoi").value.trim();
+  var note = document.getElementById("noteEnvoi").value.trim();
+  var bouton = document.getElementById("btnConfirmerEnvoi");
+
+  if (!idCommande) {
+    alert("Commande introuvable.");
+    return;
+  }
+
+  var commande = _commandesVendeur.find(function(c) {
+    return String(c.id) === String(idCommande);
+  });
+
+  if (!commande || String(commande.statut || "").toLowerCase() !== "paiement_confirme") {
+    alert("Cette commande n'est pas autorisée à être expédiée.");
+    return;
+  }
+
+  if (!numero) {
+    alert("Saisis le numéro de colis ou de suivi.");
+    return;
+  }
+
+  if (numero.length > 150) {
+    alert("Le numéro de suivi est trop long.");
+    return;
+  }
+
+  if (preuve && !/^https?:\/\//i.test(preuve)) {
+    alert("Le lien de preuve doit commencer par https:// ou http://.");
+    return;
+  }
+
+  if (note.length > 500) {
+    alert("La note ne doit pas dépasser 500 caractères.");
+    return;
+  }
+
+  if (!supabaseClient) {
+    alert("Connexion à la base de données indisponible.");
+    return;
+  }
+
+  bouton.disabled = true;
+  bouton.textContent = "Enregistrement...";
+
+  try {
+    var res = await supabaseClient.rpc(
+      "rocy_vendeur_declarer_expedition",
+      {
+        p_commande_id:idCommande,
+        p_transporteur:transporteur,
+        p_numero_colis:numero,
+        p_preuve_envoi:preuve || null,
+        p_note:note || null
+      }
+    );
+
+    if (res.error) {
+      console.error("Erreur déclaration expédition :", res.error);
+      alert("L'expédition n'a pas été enregistrée : " + res.error.message);
+      return;
+    }
+
+    alert("Expédition enregistrée. Le suivi de livraison reste une étape distincte.");
+    fermerEnvoi();
+    await chargerCommandes();
+
+  } catch(e) {
+    console.error(e);
+    alert("Une erreur est survenue lors de l'enregistrement.");
+  } finally {
+    bouton.disabled = false;
+    bouton.textContent = "📦 CONFIRMER L'EXPÉDITION";
+  }
+}
+
+/* ==========================================
+   DÉTAIL PRODUIT
+========================================== */
+
+function voirDetailProduit(id) {
+  var p = _produitsVendeur.find(function(x) {
+    return String(x.id) === String(id);
+  });
+
+  if (!p) {
+    alert("Produit introuvable.");
+    return;
+  }
+
+  _produitDetailId = p.id;
+
+  document.getElementById("detailPhoto").src = p.photo || p.photo_url || "";
+  document.getElementById("detailNom").textContent = p.nom || "";
+  document.getElementById("detailPrix").textContent = fmt(p.prix || 0);
+
+  document.getElementById("detailLieu").textContent =
+    (p.pays ? "Pays : " + p.pays + " - " : "") +
+    (p.ville ? "Ville : " + p.ville : "");
+
+  document.getElementById("detailDesc").textContent =
+    p.description || "Pas de description.";
+
+  document.getElementById("detailInfos").textContent =
+    (p.vues || 0) + " vues - Statut : " + (p.statut || "Non renseigné");
+
+  document.getElementById("detailOverlay").style.display = "block";
+  document.getElementById("detailBox").style.display = "block";
+}
+
+function fermerDetailProduit() {
+  document.getElementById("detailOverlay").style.display = "none";
+  document.getElementById("detailBox").style.display = "none";
+  _produitDetailId = null;
+}
+
+function modifierDepuisDetail() {
+  if (_produitDetailId) {
+    window.location.href =
+      "publier.html?id=" + encodeURIComponent(_produitDetailId);
+  }
+}
+
+async function supprimerDepuisDetail() {
+  if (!_produitDetailId) return;
+  var id = _produitDetailId;
+  await supprimerProduit(id);
+}
+
+/* ==========================================
+   SUPPRESSION PRODUIT
+   La politique RLS doit vérifier le propriétaire.
+========================================== */
+
+async function supprimerProduit(id) {
+  if (!confirm("Supprimer ce produit ? Cette action est définitive.")) return;
+
+  if (!supabaseClient || !vendeurIdActuel) {
+    alert("Session ou connexion indisponible.");
+    return;
+  }
+
+  var res = await supabaseClient
+    .from("produits")
+    .delete()
+    .eq("id", id)
+    .eq("vendeur_id", vendeurIdActuel);
+
+  if (res.error) {
+    alert("Suppression refusée ou impossible : " + res.error.message);
+    return;
+  }
+
+  alert("Produit supprimé.");
+  fermerDetailProduit();
+  await chargerProduits();
+}
+
+/* ==========================================
+   RETRAITS
+   Désactivés tant que les fonds réels
+   et le prestataire de paiement ne sont
+   pas opérationnels.
+========================================== */
+
+function retirerArgent() {
+  alert(
+    "Les retraits ne sont pas encore disponibles. " +
+    "Aucun solde réel ne peut actuellement être versé."
+  );
+}
+
+async function demanderRetrait() {
+  alert("Les demandes de retrait sont désactivées jusqu'à la mise en service du système financier sécurisé.");
+  return false;
+}
+
+async function chargerMesRetraits() {
+  var box = document.getElementById("mesRetraits");
+  if (box) {
+    box.textContent = "Les retraits ne sont pas encore activés.";
+  }
+}
+
+/* ==========================================
+   NAVIGATION
+========================================== */
+
+function allerPublier() {
+  window.location.href = "publier.html";
+}
+
+/* ==========================================
+   CHARGEMENT GÉNÉRAL
+========================================== */
 
 async function chargerVendeur() {
   var ok = await verifierVendeur();
   if (!ok) return;
 
-  if (supabaseClient) {
-    try {
-      var profRes = await supabaseClient
-        .from('profils')
-        .select('*')
-        .eq('id', vendeurIdActuel)
-        .single();
-
-      var profil = profRes.data;
-
-      if (profil) {
-        var nv = document.getElementById('nomVendeur');
-        if (nv) nv.innerText = "Bonjour, " + (profil.nom || "Vendeur") + " 👋";
-
-        var vv = document.getElementById('villeVendeur');
-        if (vv) vv.innerText = "Vendeur - " + (profil.ville || "Bénin");
-
-        afficherPhotoProfil(profil);
-
-        var kyc = document.getElementById('badgeKYC');
-        if (kyc) {
-          kyc.innerText = profil.kyc_verifie
-            ? "Compte vérifié KYC"
-            : "KYC en attente - Vérifie ton identité pour retirer";
-        }
-
-        _isPro = (
-          profil.statut === 'pro' ||
-          profil.abonnement === 'pro' ||
-          profil.is_pro === true ||
-          profil.type_compte === 'pro' ||
-          profil.statut_vendeur === 'pro'
-        );
-
-        _finPro = profil.fin_pro || profil.pro_fin || profil.date_fin_pro || null;
-
-        _proImpaye = (
-          profil.statut_pro === 'impaye' ||
-          profil.pro_impaye === true ||
-          profil.abonnement_impaye === true
-        );
-
-        if (_isPro && _finPro && new Date(_finPro).getTime() < Date.now()) {
-          _isPro = false;
-          _proImpaye = true;
-        }
-      } else {
-        afficherPhotoProfil({nom: localStorage.getItem('nom_user') || "V"});
-      }
-    } catch(e) {
-      console.error("Erreur chargement profil :", e);
-      afficherPhotoProfil({nom: localStorage.getItem('nom_user') || "V"});
-    }
-  }
-
+  await chargerProfilVendeur();
   majStatutUI();
 
-  var produits = [];
-
-  if (supabaseClient) {
-    try {
-      var pr = await supabaseClient
-        .from('produits')
-        .select('*')
-        .eq('vendeur_id', vendeurIdActuel)
-        .order('created_at', {ascending:false});
-
-      if (pr.data) produits = pr.data;
-    } catch(e) {
-      console.error("Erreur chargement produits :", e);
-    }
-  }
-
-  if (!produits.length && emailVendeurActuel && supabaseClient) {
-    try {
-      var pr2 = await supabaseClient
-        .from('produits')
-        .select('*')
-        .eq('email_vendeur', emailVendeurActuel);
-
-      if (pr2.data) produits = pr2.data;
-    } catch(e) {
-      console.error("Erreur recherche produits par email :", e);
-    }
-  }
-
-  _produitsVendeur = produits || [];
-
-  var zoneP = document.getElementById('listeProduits');
-
-  if (zoneP) {
-    if (!produits || produits.length === 0) {
-      zoneP.innerHTML =
-        "<p style='font-size:10px;color:#666'>Tu n'as encore publié aucun produit. Clique sur + PUBLIER UN PRODUIT.</p>";
-    } else {
-      zoneP.innerHTML = "";
-
-      produits.forEach(function(p) {
-        var maintenant = new Date();
-        var finBoost = p.boost_fin ? new Date(p.boost_fin) : null;
-
-        var estEncoreBooste =
-          (p.boost || p.booster) &&
-          finBoost &&
-          maintenant < finBoost;
-
-        var boostTxt = estEncoreBooste ? "⭐ BOOSTÉ - À LA UNE" : "";
-        var texteBouton = "⭐ Booster 500 F / 7 jours";
-        var styleBouton = "background:#FFC107;color:#111;";
-        var disabledAttr = "";
-        var clicBouton = "event.stopPropagation();boosterProduit('" + p.id + "')";
-
-        if (estEncoreBooste) {
-          var joursRestants = Math.ceil(
-            (finBoost - maintenant) / (1000 * 60 * 60 * 24)
-          );
-
-          texteBouton = "✅ BOOSTÉ - Reste " + joursRestants + " jour(s)";
-          styleBouton = "background:#fff;color:#111;border:1px solid #ddd;cursor:not-allowed;";
-          disabledAttr = "disabled";
-          clicBouton = "event.stopPropagation();";
-        }
-
-        zoneP.innerHTML +=
-          '<div class="produit" onclick="voirDetailProduit(\'' + p.id + '\')">' +
-          '<img src="' + (p.photo || "") + '">' +
-          '<div><b>' + (p.nom || "Produit") +
-          ' - <span class="prix" data-prix="' + Number(p.prix || 0) + '">' +
-          fmt(p.prix || 0) + '</span></b><br>' +
-          '<span>En ligne - ' + (p.vues || 0) +
-          ' vues - Clique pour voir le détail 👁️ ' + boostTxt + '</span><br>' +
-          '<button class="btn-boost" style="' + styleBouton + '" ' +
-          disabledAttr + ' onclick="' + clicBouton + '">' +
-          texteBouton + '</button><br>' +
-          '<a href="publier.html?id=' + encodeURIComponent(p.id) +
-          '" onclick="event.stopPropagation()">Modifier</a> | ' +
-          '<a href="#" class="red" onclick="event.stopPropagation();supprimerProduit(\'' +
-          p.id + '\');return false;">Supprimer</a></div></div>';
-      });
-    }
-  }
-
-  var commandes = [];
-
-  if (supabaseClient) {
-    try {
-      var cr = await supabaseClient
-        .from('commandes')
-        .select('*')
-        .eq('vendeur_id', vendeurIdActuel)
-        .order('created_at', {ascending:false});
-
-      if (cr.data && cr.data.length) commandes = cr.data;
-    } catch(e) {
-      console.error("Erreur chargement commandes :", e);
-    }
-  }
-
-  if (!commandes.length) {
-    try {
-      var enCours = JSON.parse(
-        localStorage.getItem('commande_en_cours') || 'null'
-      );
-
-      if (enCours && enCours.total) commandes = [enCours];
-    } catch(e) {}
-  }
-
-  var zoneV = document.getElementById('listeVentes');
-
-  if (zoneV) {
-    if (!commandes || commandes.length === 0) {
-      zoneV.innerHTML =
-        "<p style='font-size:10px;color:#666'>Aucune commande reçue pour le moment.</p>";
-    } else {
-      zoneV.innerHTML = "";
-
-      commandes.forEach(function(c, index) {
-        var numeroCommande = String(index + 1).padStart(4, '0');
-        var nomAff = c.nom || c.nom_produit || "Produit";
-        var nomSafe = nomAff.split("'").join("");
-        var acheteurAff = c.nom_acheteur || c.email_acheteur || "Acheteur";
-        var villeAff = c.ville_acheteur || "";
-        var moyenAff = c.moyen_paiement || "Non précisé";
-        var statutAff = c.statut || "argent_bloque";
-
-        var totalVente = Number(c.total || c.prix || 0);
-        var fraisTotal = c.frais_livraison_total
-          ? Number(c.frais_livraison_total)
-          : Math.round(totalVente * 0.036);
-
-        var fraisVendeur = c.frais_vendeur
-          ? Number(c.frais_vendeur)
-          : Math.round(fraisTotal * 0.25);
-
-        var d = calculerDetail(totalVente);
-        d.fraisVendeur = fraisVendeur;
-        d.net = totalVente - d.commission - fraisVendeur;
-
-        var classeStatut =
-          (statutAff === "colis_recu" || statutAff === "Colis reçu")
-            ? "statut-recu"
-            : (statutAff === "envoye" || statutAff === "Colis envoyé")
-              ? "statut-envoye"
-              : "statut-bloque";
-
-        var texteStatut =
-          (statutAff === "colis_recu" || statutAff === "Colis reçu")
-            ? "✅ Colis reçu"
-            : (statutAff === "envoye" || statutAff === "Colis envoyé")
-              ? "📦 Envoyé"
-              : "💰 Argent bloqué";
-
-        var btn = "";
-        var infoEnvoi = "";
-
-        if (statutAff === "argent_bloque" || statutAff === "En attente d'envoi") {
-          btn =
-            '<button class="btn-small" onclick="event.stopPropagation();ouvrirPreuveEnvoi(\'' +
-            c.id + '\',\'' + nomSafe + '\')">📦 J\'AI ENVOYÉ - Mettre la preuve</button>' +
-            '<div style="font-size:10px;color:#E65100;margin-top:6px;font-weight:700">' +
-            '💰 Argent bloqué - Tu dois envoyer + mettre ta preuve dans 24h</div>';
-        } else if (statutAff === "envoye" || statutAff === "Colis envoyé") {
-          infoEnvoi =
-            '<div class="detail-row"><span>Transporteur</span><b>' +
-            (c.transporteur || "-") + '</b></div>' +
-            '<div class="detail-row"><span>N° Colis</span><b>' +
-            (c.numero_colis || "-") + '</b></div>';
-
-          btn =
-            '<div style="font-size:10px;color:#1565C0;margin-top:6px;font-weight:700">' +
-            'En attente COLIS REÇU par l\'acheteur</div>';
-        } else if (statutAff === "colis_recu" || statutAff === "Colis reçu") {
-          btn =
-            '<div style="font-size:10px;color:#2E7D32;margin-top:6px;font-weight:700">' +
-            '✅ Colis reçu - Argent débloqué</div>';
-        } else {
-          btn =
-            '<button class="btn-small" onclick="event.stopPropagation();ouvrirPreuveEnvoi(\'' +
-            c.id + '\',\'' + nomSafe + '\')">📦 J\'AI ENVOYÉ - Mettre la preuve</button>';
-        }
-
-        zoneV.innerHTML +=
-          '<div class="vente">' +
-          '<div class="vente-ligne" onclick="basculerCommande(\'' + c.id + '\')">' +
-          '<div><b>Commande #' + numeroCommande + ' - ' + nomAff + '</b>' +
-          '<small>' + acheteurAff + ' - ' + villeAff + '</small>' +
-          '<span class="badge-statut ' + classeStatut + '">' + texteStatut + '</span></div>' +
-          '<div style="text-align:right"><div class="vente-prix">' +
-          fmt(totalVente) + '</div><div class="vente-fleche" id="fleche-cmd-' +
-          c.id + '">›</div></div></div>' +
-          '<div class="vente-detail" id="detail-cmd-' + c.id + '">' +
-          '<div class="detail-row"><span>Produit</span><b>' + nomAff + '</b></div>' +
-          '<div class="detail-row"><span>Acheteur</span><b>' + acheteurAff + '</b></div>' +
-          '<div class="detail-row"><span>Moyen de paiement</span><b>' + moyenAff + '</b></div>' +
-          '<div class="detail-row"><span>Statut</span><b>' + statutAff + '</b></div>' +
-          infoEnvoi +
-          '<div class="detail-row"><span>Vente</span><b>' + fmt(totalVente) + '</b></div>' +
-          '<div class="detail-row"><span>Commission</span><b>' + fmt(d.commission) + '</b></div>' +
-          '<div class="detail-row"><span>Frais 25%</span><b>' + fmt(fraisVendeur) + '</b></div>' +
-          '<div class="detail-row total"><span>Tu reçois</span><b>' + fmt(d.net) + '</b></div>' +
-          btn + '</div></div>';
-      });
-    }
-  }
-
-  if (produits && commandes) {
-    var ventesRecues = commandes.filter(function(c) {
-      return c.statut === "colis_recu" || c.statut === "Colis reçu";
-    }).length;
-
-    var enAttente = commandes.filter(function(c) {
-      return c.statut !== "colis_recu" && c.statut !== "Colis reçu";
-    }).reduce(function(s, c) {
-      var dd = calculerDetail(Number(c.total || c.prix || 0));
-      return s + dd.net;
-    }, 0);
-
-    var dispo = commandes.filter(function(c) {
-      return c.statut === "colis_recu" || c.statut === "Colis reçu";
-    }).reduce(function(s, c) {
-      var dd = calculerDetail(Number(c.total || c.prix || 0));
-      return s + dd.net;
-    }, 0);
-
-    var a1 = document.getElementById('statArgent');
-    if (a1) a1.innerText = fmt(dispo);
-
-    var a2 = document.getElementById('statProduits');
-    if (a2) a2.innerText = produits.length;
-
-    var a3 = document.getElementById('statVentes');
-    if (a3) a3.innerText = ventesRecues;
-
-    var a4 = document.getElementById('statCommandes');
-    if (a4) a4.innerText = commandes.length;
-
-    var a5 = document.getElementById('soldeDispo');
-    if (a5) a5.innerText = fmt(dispo);
-
-    var a6 = document.getElementById('soldeEscrow');
-    if (a6) a6.innerText = fmt(enAttente);
-  }
+  await chargerProduits();
+  await chargerCommandes();
 
   if (typeof window.traduireTouteLaPage === "function") {
     window.traduireTouteLaPage();
@@ -841,295 +1115,9 @@ async function chargerVendeur() {
   }
 }
 
-/* ================================
-   DÉTAIL ET GESTION DES PRODUITS
-================================ */
-
-function voirDetailProduit(id) {
-  var p = _produitsVendeur.find(function(x) {
-    return String(x.id) === String(id);
-  });
-
-  if (!p) {
-    alert("Produit introuvable");
-    return;
-  }
-
-  _produitDetailId = p.id;
-
-  document.getElementById('detailPhoto').src = p.photo || "";
-  document.getElementById('detailNom').innerText = p.nom || "";
-  document.getElementById('detailPrix').innerText = fmt(p.prix || 0);
-
-  document.getElementById('detailLieu').innerText =
-    (p.pays ? "Pays : " + p.pays + " - " : "") +
-    (p.ville ? "Ville : " + p.ville : "");
-
-  document.getElementById('detailDesc').innerText =
-    p.description || "Pas de description.";
-
-  document.getElementById('detailInfos').innerText =
-    (p.vues || 0) + " vues - Statut : " + (p.statut || "En ligne");
-
-  document.getElementById('detailOverlay').style.display = "block";
-  document.getElementById('detailBox').style.display = "block";
-}
-
-function fermerDetailProduit() {
-  document.getElementById('detailOverlay').style.display = "none";
-  document.getElementById('detailBox').style.display = "none";
-  _produitDetailId = null;
-}
-
-function modifierDepuisDetail() {
-  if (_produitDetailId) {
-    window.location.href = "publier.html?id=" + encodeURIComponent(_produitDetailId);
-  }
-}
-
-async function supprimerDepuisDetail() {
-  if (!_produitDetailId) return;
-  await supprimerProduit(_produitDetailId);
-  fermerDetailProduit();
-}
-
-/* ================================
-   PREUVE D'ENVOI
-================================ */
-
-function ouvrirPreuveEnvoi(idCommande, nomProduit) {
-  var idEl = document.getElementById('idCommandeEnvoi');
-  if (idEl) idEl.value = idCommande;
-
-  var nomEl = document.getElementById('nomProduitEnvoi');
-  if (nomEl) nomEl.innerText = nomProduit || '';
-
-  var f = document.getElementById('formEnvoi');
-
-  if (f) {
-    f.style.display = 'block';
-    f.scrollIntoView({behavior:'smooth'});
-  }
-}
-
-function fermerEnvoi() {
-  var f = document.getElementById('formEnvoi');
-  if (f) f.style.display = 'none';
-}
-
-async function confirmerEnvoi() {
-  var numero = document.getElementById('numeroColis').value.trim();
-  var transporteur = document.getElementById('transporteurEnvoi').value;
-  var note = document.getElementById('noteEnvoi').value.trim();
-  var fichier = document.getElementById('preuveEnvoi').files[0];
-
-  if (!numero) {
-    alert("Mets le numéro de colis, sinon l'acheteur ne peut pas suivre.");
-    return;
-  }
-
-  if (!fichier) {
-    if (!confirm("Tu n'as pas mis de photo / vidéo. Tu veux quand même envoyer avec juste le numéro ?")) {
-      return;
-    }
-  }
-
-  var preuveUrl = "";
-
-  if (fichier) {
-    preuveUrl = await new Promise(function(resolve) {
-      var r = new FileReader();
-
-      r.onload = function(e) {
-        resolve(e.target.result);
-      };
-
-      r.readAsDataURL(fichier);
-
-      r.onerror = function() {
-        resolve("");
-      };
-    });
-  }
-
-  var idCommande = document.getElementById('idCommandeEnvoi').value;
-
-  if (!idCommande) {
-    alert("Commande introuvable.");
-    return;
-  }
-
-  if (!supabaseClient) {
-    alert("Connexion à la base de données indisponible.");
-    return;
-  }
-
-  var res = await supabaseClient
-    .from('commandes')
-    .update({
-      statut: 'envoye',
-      transporteur: transporteur,
-      numero_colis: numero,
-      preuve_envoi: preuveUrl,
-      note_envoi: note,
-      date_envoi: new Date().toISOString()
-    })
-    .eq('id', idCommande)
-    .eq('vendeur_id', vendeurIdActuel);
-
-  if (res.error) {
-    alert("Erreur : " + res.error.message);
-    return;
-  }
-
-  alert("✅ Demande d'envoi enregistrée.");
-  fermerEnvoi();
-  chargerVendeur();
-}
-
-/* ================================
-   AUTRES FONCTIONS
-================================ */
-
-function allerPublier() {
-  window.location.href = "publier.html";
-}
-
-async function supprimerProduit(id) {
-  if (!confirm("Supprimer ce produit ?")) return;
-
-  if (!supabaseClient) {
-    alert("Connexion à la base de données indisponible.");
-    return;
-  }
-
-  var res = await supabaseClient
-    .from('produits')
-    .delete()
-    .eq('id', id)
-    .eq('vendeur_id', vendeurIdActuel);
-
-  if (res.error) {
-    alert("Erreur lors de la suppression : " + res.error.message);
-    return;
-  }
-
-  location.reload();
-}
-
-function retirerArgent() {
-  var f = document.getElementById('formRetrait');
-  if (!f) return;
-
-  f.style.display = (f.style.display === 'block') ? 'none' : 'block';
-  chargerMesRetraits();
-}
-
-async function demanderRetrait() {
-  var montant = Number(document.getElementById('montantRetrait').value || 0);
-  var methode = document.getElementById('methodeRetrait').value;
-  var pays = document.getElementById('paysRetrait').value || 'Bénin';
-  var devise = document.getElementById('deviseRetrait').value || 'XOF';
-  var numero = document.getElementById('numeroRetrait').value.trim();
-
-  if (!montant || montant < 1000) {
-    alert("Montant minimum : 1000 F");
-    return;
-  }
-
-  if (!numero) {
-    alert("Mets ton numéro ou ton compte pour recevoir");
-    return;
-  }
-
-  if (!vendeurIdActuel) {
-    alert("Identifiant vendeur introuvable. Reconnecte-toi.");
-    return;
-  }
-
-  if (!supabaseClient) {
-    alert("Connexion en cours, réessaie.");
-    return;
-  }
-
-  var res = await supabaseClient
-    .from('retraits')
-    .insert([{
-      vendeur_id: vendeurIdActuel,
-      montant: montant,
-      methode: methode,
-      pays: pays,
-      devise: devise,
-      numero: numero,
-      statut: 'en_attente'
-    }]);
-
-  if (res.error) {
-    alert('Erreur : ' + res.error.message);
-    return;
-  }
-
-  alert('✅ Demande envoyée !');
-
-  document.getElementById('montantRetrait').value = '';
-  document.getElementById('numeroRetrait').value = '';
-
-  chargerMesRetraits();
-}
-
-async function chargerMesRetraits() {
-  var box = document.getElementById('mesRetraits');
-
-  if (!box || !supabaseClient) return;
-
-  if (!vendeurIdActuel) {
-    box.innerHTML = 'Identifiant vendeur introuvable.';
-    return;
-  }
-
-  var res = await supabaseClient
-    .from('retraits')
-    .select('*')
-    .eq('vendeur_id', vendeurIdActuel)
-    .order('created_at', {ascending:false});
-
-  if (res.error) {
-    box.innerHTML = 'Erreur : ' + res.error.message;
-    return;
-  }
-
-  if (!res.data || !res.data.length) {
-    box.innerHTML = 'Aucune demande pour le moment.';
-    return;
-  }
-
-  box.innerHTML = res.data.map(function(r) {
-    var coul = r.statut === 'paye'
-      ? 'green'
-      : r.statut === 'refuse'
-        ? 'red'
-        : 'orange';
-
-    var txt = r.statut === 'paye'
-      ? '✅ Payé'
-      : r.statut === 'refuse'
-        ? '❌ Refusé'
-        : '⏳ En attente';
-
-    return (
-      '<div style="border:1px solid #eee;padding:8px;border-radius:8px;margin-top:6px">' +
-      '<b>' + fmt(r.montant || 0) + ' ' + (r.devise || 'XOF') + '</b> - ' +
-      (r.methode || 'FedaPay') + '<br>' +
-      '<span class="' + coul + '">' + txt + '</span> - ' +
-      (r.pays || '') +
-      '</div>'
-    );
-  }).join('');
-}
-
-/* ================================
+/* ==========================================
    FONCTIONS ACCESSIBLES AU HTML
-================================ */
+========================================== */
 
 window.allerPublier = allerPublier;
 window.supprimerProduit = supprimerProduit;
@@ -1151,6 +1139,13 @@ window.confirmerPaiement = confirmerPaiement;
 window.basculerCommande = basculerCommande;
 window.activerBoost = activerBoost;
 window.activerPro = activerPro;
+
+/* Démarrage */
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initialiserSupabase);
+} else {
+  initialiserSupabase();
+}
 </script>
 
 </body>
