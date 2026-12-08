@@ -76,42 +76,11 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
 #popupPaiement{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:3000;padding:20px}
 .popup-interieur{background:#fff;max-width:400px;margin:15% auto;padding:16px;border-radius:14px}
 
-/* MESSAGERIE VENDEUR */
-.messages-section{margin-top:24px}
-.messages-intro{font-size:10px;color:#666;line-height:1.6}
-.messages-layout{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
-.conversations-box{border:1px solid #eee;border-radius:12px;padding:10px;background:#fafafa}
-.conversations-titre{font-size:11px;font-weight:bold;color:#0a1a2f;margin:0 0 8px}
-.conversation-item{width:100%;border:1px solid #eee;background:#fff;border-radius:9px;padding:11px;margin-top:7px;text-align:left;cursor:pointer}
-.conversation-item.active{border:2px solid #ff6b00;background:#fff8f1}
-.conversation-item strong{display:block;font-size:11px;color:#0a1a2f}
-.conversation-item small{display:block;font-size:10px;color:#777;margin-top:4px;overflow-wrap:anywhere}
-.conversation-item .conv-bas{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:6px}
-.conv-date{font-size:9px;color:#999}
-.conv-nonlu{background:#e53935;color:#fff;border-radius:20px;padding:3px 7px;font-size:9px;font-weight:bold}
-.chat-box{border:1px solid #eee;border-radius:12px;overflow:hidden;background:#fff;min-height:250px}
-.chat-header{background:#0a1a2f;color:#fff;padding:12px}
-.chat-header strong{font-size:12px;display:block}
-.chat-header small{font-size:10px;color:#ddd;display:block;margin-top:4px}
-.chat-messages{height:310px;overflow-y:auto;padding:12px;background:#f6f7fb;display:flex;flex-direction:column;gap:9px}
-.message-bulle{max-width:85%;padding:10px 12px;border-radius:12px;font-size:11px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
-.message-bulle.entrant{align-self:flex-start;background:#fff;border:1px solid #eee;color:#222;border-bottom-left-radius:3px}
-.message-bulle.sortant{align-self:flex-end;background:#fff0e5;border:1px solid #ffd7bd;color:#222;border-bottom-right-radius:3px}
-.message-auteur{font-size:9px;font-weight:bold;color:#777;margin-bottom:4px}
-.message-heure{font-size:9px;color:#999;margin-top:5px;text-align:right}
-.chat-form{padding:10px;border-top:1px solid #eee;background:#fff}
-.chat-form textarea{width:100%;min-height:75px;resize:vertical;padding:11px;border:1px solid #ddd;border-radius:9px;font-family:Arial,sans-serif;font-size:12px;outline:none}
-.chat-form textarea:focus{border-color:#ff6b00}
-.chat-form-bas{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px}
-.chat-form-bas small{font-size:9px;color:#888}
-.btn-envoyer-message{background:#ff6b00;color:#fff;border:0;border-radius:8px;padding:11px 16px;font-size:11px;font-weight:bold;cursor:pointer}
-.btn-envoyer-message:disabled{opacity:.5;cursor:not-allowed}
-.message-vide{font-size:10px;color:#777;text-align:center;padding:25px 10px;line-height:1.6}
-.message-erreur{font-size:10px;color:#b71c1c;padding:10px;line-height:1.5}
-@media(min-width:650px){
-  .messages-layout{grid-template-columns:0.9fr 1.5fr;align-items:start}
-  .chat-messages{height:380px}
-}
+/* ACCÈS À LA MESSAGERIE CENTRALE */
+.messagerie-acces{margin-top:24px;padding:16px;background:#f4f8ff;border:1px solid #dce8fa;border-radius:12px}
+.messagerie-acces p{font-size:11px;color:#555;line-height:1.6}
+.btn-messagerie{display:block;width:100%;padding:14px;background:#0a1a2f;color:#fff;text-align:center;text-decoration:none;border-radius:10px;font-size:12px;font-weight:bold;margin-top:12px}
+.btn-messagerie:active{opacity:.85}
 </style>
 </head>
 
@@ -196,63 +165,17 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
     </button>
   </div>
 
-  <!-- MESSAGERIE -->
-  <section class="messages-section">
-    <h3>💬 Messages des acheteurs</h3>
-    <p class="messages-intro">
-      Consulte les messages envoyés par tes acheteurs et réponds directement depuis ton tableau vendeur.
-      Les conversations sont associées au produit concerné.
+  <!-- ACCÈS À LA MESSAGERIE CENTRALE -->
+  <section class="messagerie-acces">
+    <h3 style="margin-top:0">💬 Ma messagerie</h3>
+    <p>
+      Retrouve ici toutes tes conversations avec les acheteurs.
+      Les échanges de messages, photos, vidéos et audios se font désormais
+      dans un espace centralisé et sécurisé.
     </p>
-
-    <button type="button" class="btn-small" id="btnActualiserMessages" onclick="chargerConversations()">
-      ↻ ACTUALISER LES MESSAGES
-    </button>
-
-    <div class="messages-layout">
-      <div class="conversations-box">
-        <p class="conversations-titre">Mes conversations</p>
-        <div id="listeConversations">
-          <p class="message-vide">Chargement des conversations...</p>
-        </div>
-      </div>
-
-      <div class="chat-box">
-        <div class="chat-header">
-          <strong id="titreConversation">Aucune conversation sélectionnée</strong>
-          <small id="sousTitreConversation">Sélectionne un acheteur pour consulter ses messages.</small>
-        </div>
-
-        <div class="chat-messages" id="listeMessages">
-          <div class="message-vide">
-            Tes conversations avec les acheteurs apparaîtront ici.
-          </div>
-        </div>
-
-        <div class="chat-form">
-          <textarea
-            id="contenuMessageVendeur"
-            maxlength="2000"
-            placeholder="Écris ta réponse à l'acheteur..."
-            disabled
-          ></textarea>
-
-          <div class="chat-form-bas">
-            <small>Message texte uniquement · 2 000 caractères maximum</small>
-            <button
-              type="button"
-              class="btn-envoyer-message"
-              id="btnEnvoyerMessageVendeur"
-              onclick="envoyerMessageVendeur()"
-              disabled
-            >Envoyer</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <p style="font-size:10px;color:#888;line-height:1.5">
-      Les photos, vidéos et messages audio seront activés après configuration des autorisations et du stockage privé.
-    </p>
+    <a class="btn-messagerie" href="message.html">
+      💬 OUVRIR MA MESSAGERIE
+    </a>
   </section>
 
   <h3>Mon argent et mes retraits</h3>
@@ -327,11 +250,7 @@ var _finPro = null;
 var _proImpaye = false;
 var _paiementEnCours = null;
 
-/* Variables de messagerie */
-var _messagesVendeur = [];
-var _conversationsVendeur = [];
-var _conversationActive = null;
-
+/* Configuration fournie et confirmée */
 var SUPABASE_URL = "https://ahoxxzmdjxqvvpphxeow.supabase.co";
 var SUPABASE_KEY = "sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
 
@@ -912,400 +831,6 @@ function ligneDetail(label, valeur) {
 }
 
 /* ==========================================
-   MESSAGERIE VENDEUR
-========================================== */
-
-function dateHeureMessage(v) {
-  if (!v) return "";
-  var d = new Date(v);
-  if (isNaN(d.getTime())) return "";
-  return d.toLocaleString("fr-FR", {
-    day:"2-digit",
-    month:"2-digit",
-    year:"numeric",
-    hour:"2-digit",
-    minute:"2-digit"
-  });
-}
-
-function afficherErreurMessages(message) {
-  var zone = document.getElementById("listeConversations");
-  zone.innerHTML = "";
-  var p = document.createElement("p");
-  p.className = "message-erreur";
-  p.textContent = message;
-  zone.appendChild(p);
-}
-
-function afficherConversations() {
-  var zone = document.getElementById("listeConversations");
-  zone.innerHTML = "";
-
-  if (!_conversationsVendeur.length) {
-    var vide = document.createElement("p");
-    vide.className = "message-vide";
-    vide.textContent = "Aucune conversation pour le moment. Les messages envoyés par les acheteurs apparaîtront ici.";
-    zone.appendChild(vide);
-    return;
-  }
-
-  _conversationsVendeur.forEach(function(conv) {
-    var bouton = document.createElement("button");
-    bouton.type = "button";
-    bouton.className = "conversation-item";
-
-    if (_conversationActive && _conversationActive.key === conv.key) {
-      bouton.classList.add("active");
-    }
-
-    bouton.onclick = function() {
-      ouvrirConversationVendeur(conv.key);
-    };
-
-    var nom = document.createElement("strong");
-    nom.textContent = conv.buyerName || "Acheteur";
-
-    var produit = document.createElement("small");
-    produit.textContent = "Produit : " + (conv.produit_nom || "Produit");
-
-    var bas = document.createElement("div");
-    bas.className = "conv-bas";
-
-    var date = document.createElement("span");
-    date.className = "conv-date";
-    date.textContent = dateHeureMessage(conv.lastAt);
-
-    bas.appendChild(date);
-
-    if (conv.unreadCount > 0) {
-      var nonLu = document.createElement("span");
-      nonLu.className = "conv-nonlu";
-      nonLu.textContent = conv.unreadCount + " nouveau(x)";
-      bas.appendChild(nonLu);
-    }
-
-    bouton.appendChild(nom);
-    bouton.appendChild(produit);
-    bouton.appendChild(bas);
-    zone.appendChild(bouton);
-  });
-}
-
-/*
- * Les conversations sont construites à partir des messages reçus.
- * L'identifiant de l'acheteur provient de auteur_id sur un message
- * réellement envoyé par cet acheteur.
- */
-async function chargerConversations() {
-  var zone = document.getElementById("listeConversations");
-
-  if (!supabaseClient || !vendeurIdActuel) {
-    afficherErreurMessages("La session vendeur n'est pas disponible.");
-    return;
-  }
-
-  zone.innerHTML = '<p class="message-vide">Chargement des conversations...</p>';
-
-  var boutonActualiser = document.getElementById("btnActualiserMessages");
-  if (boutonActualiser) boutonActualiser.disabled = true;
-
-  try {
-    var res = await supabaseClient
-      .from("messages")
-      .select(
-        "id,produit_id,contenu,created_at,auteur_id,auteur_email,auteur_nom,destinataire_id,destinataire_email,destinataire_nom,vendeur_id,produit_nom,lu"
-      )
-      .eq("vendeur_id", vendeurIdActuel)
-      .order("created_at", {ascending:true});
-
-    if (res.error) {
-      console.error("Erreur chargement messages vendeur :", res.error);
-      afficherErreurMessages("Impossible de charger les messages : " + res.error.message);
-      return;
-    }
-
-    _messagesVendeur = res.data || [];
-
-    var groupes = {};
-
-    _messagesVendeur.forEach(function(m) {
-      var auteurId = String(m.auteur_id || "");
-      var destinataireId = String(m.destinataire_id || "");
-      var estMessageVendeur = auteurId === String(vendeurIdActuel);
-
-      var buyerId = estMessageVendeur ? destinataireId : auteurId;
-
-      if (!buyerId || buyerId === String(vendeurIdActuel)) return;
-
-      var produitId = String(m.produit_id || "");
-      if (!produitId) return;
-
-      var key = produitId + "::" + buyerId;
-
-      if (!groupes[key]) {
-        groupes[key] = {
-          key:key,
-          produit_id:produitId,
-          produit_nom:m.produit_nom || "Produit",
-          buyerId:buyerId,
-          buyerName:"Acheteur",
-          buyerEmail:"",
-          messages:[],
-          lastAt:m.created_at || null,
-          unreadCount:0
-        };
-      }
-
-      var conv = groupes[key];
-
-      if (m.produit_nom) conv.produit_nom = m.produit_nom;
-
-      if (!estMessageVendeur) {
-        conv.buyerName = m.auteur_nom || conv.buyerName;
-        conv.buyerEmail = m.auteur_email || conv.buyerEmail;
-      } else {
-        if (m.destinataire_nom) conv.buyerName = m.destinataire_nom;
-        if (m.destinataire_email) conv.buyerEmail = m.destinataire_email;
-      }
-
-      conv.messages.push(m);
-
-      if (
-        m.created_at &&
-        (!conv.lastAt || new Date(m.created_at) > new Date(conv.lastAt))
-      ) {
-        conv.lastAt = m.created_at;
-      }
-
-      if (
-        !estMessageVendeur &&
-        destinataireId === String(vendeurIdActuel) &&
-        m.lu !== true
-      ) {
-        conv.unreadCount++;
-      }
-    });
-
-    _conversationsVendeur = Object.keys(groupes).map(function(k) {
-      return groupes[k];
-    });
-
-    _conversationsVendeur.sort(function(a,b) {
-      return new Date(b.lastAt || 0) - new Date(a.lastAt || 0);
-    });
-
-    afficherConversations();
-
-    if (_conversationActive) {
-      var active = _conversationsVendeur.find(function(c) {
-        return c.key === _conversationActive.key;
-      });
-
-      if (active) {
-        _conversationActive = active;
-        afficherMessagesConversation(active);
-      } else {
-        _conversationActive = null;
-        reinitialiserZoneConversation();
-      }
-    }
-
-  } catch(e) {
-    console.error("Erreur inattendue messagerie :", e);
-    afficherErreurMessages("Une erreur est survenue pendant le chargement des messages.");
-  } finally {
-    if (boutonActualiser) boutonActualiser.disabled = false;
-  }
-}
-
-function reinitialiserZoneConversation() {
-  document.getElementById("titreConversation").textContent =
-    "Aucune conversation sélectionnée";
-
-  document.getElementById("sousTitreConversation").textContent =
-    "Sélectionne un acheteur pour consulter ses messages.";
-
-  var zone = document.getElementById("listeMessages");
-  zone.innerHTML = "";
-
-  var vide = document.createElement("div");
-  vide.className = "message-vide";
-  vide.textContent = "Tes conversations avec les acheteurs apparaîtront ici.";
-  zone.appendChild(vide);
-
-  document.getElementById("contenuMessageVendeur").value = "";
-  document.getElementById("contenuMessageVendeur").disabled = true;
-  document.getElementById("btnEnvoyerMessageVendeur").disabled = true;
-}
-
-function ouvrirConversationVendeur(key) {
-  var conv = _conversationsVendeur.find(function(c) {
-    return c.key === key;
-  });
-
-  if (!conv) {
-    alert("Cette conversation est introuvable.");
-    return;
-  }
-
-  _conversationActive = conv;
-
-  afficherConversations();
-  afficherMessagesConversation(conv);
-
-  document.getElementById("contenuMessageVendeur").disabled = false;
-  document.getElementById("btnEnvoyerMessageVendeur").disabled = false;
-}
-
-function afficherMessagesConversation(conv) {
-  document.getElementById("titreConversation").textContent =
-    conv.buyerName || "Acheteur";
-
-  document.getElementById("sousTitreConversation").textContent =
-    "Produit : " + (conv.produit_nom || "Produit");
-
-  var zone = document.getElementById("listeMessages");
-  zone.innerHTML = "";
-
-  if (!conv.messages || !conv.messages.length) {
-    var vide = document.createElement("div");
-    vide.className = "message-vide";
-    vide.textContent = "Aucun message dans cette conversation.";
-    zone.appendChild(vide);
-    return;
-  }
-
-  conv.messages.forEach(function(m) {
-    var estVendeur = String(m.auteur_id || "") === String(vendeurIdActuel);
-
-    var bulle = document.createElement("div");
-    bulle.className = "message-bulle " + (estVendeur ? "sortant" : "entrant");
-
-    var auteur = document.createElement("div");
-    auteur.className = "message-auteur";
-    auteur.textContent = estVendeur
-      ? "Vous"
-      : (m.auteur_nom || conv.buyerName || "Acheteur");
-
-    var contenu = document.createElement("div");
-    contenu.textContent = m.contenu || "";
-
-    var heure = document.createElement("div");
-    heure.className = "message-heure";
-    heure.textContent = dateHeureMessage(m.created_at);
-
-    bulle.appendChild(auteur);
-    bulle.appendChild(contenu);
-    bulle.appendChild(heure);
-
-    zone.appendChild(bulle);
-  });
-
-  zone.scrollTop = zone.scrollHeight;
-}
-
-async function envoyerMessageVendeur() {
-  if (!_conversationActive) {
-    alert("Sélectionne d'abord une conversation.");
-    return;
-  }
-
-  var champ = document.getElementById("contenuMessageVendeur");
-  var bouton = document.getElementById("btnEnvoyerMessageVendeur");
-
-  var contenu = champ.value.trim();
-
-  if (!contenu) {
-    alert("Écris un message avant de l'envoyer.");
-    champ.focus();
-    return;
-  }
-
-  if (contenu.length > 2000) {
-    alert("Ton message ne doit pas dépasser 2 000 caractères.");
-    return;
-  }
-
-  if (!vendeurIdActuel || !vendeurEmailActuel) {
-    alert("La session vendeur ou l'adresse e-mail authentifiée est introuvable. Reconnecte-toi.");
-    return;
-  }
-
-  var buyerId = String(_conversationActive.buyerId || "");
-  var produitId = Number(_conversationActive.produit_id);
-
-  if (
-    !buyerId ||
-    buyerId === String(vendeurIdActuel) ||
-    !Number.isSafeInteger(produitId) ||
-    produitId <= 0
-  ) {
-    alert("Les informations de cette conversation ne sont pas valides.");
-    return;
-  }
-
-  bouton.disabled = true;
-  champ.disabled = true;
-  bouton.textContent = "Envoi...";
-
-  try {
-    var donnees = {
-      produit_id:produitId,
-      produit_nom:_conversationActive.produit_nom || "Produit",
-      contenu:contenu,
-      type:"logistique",
-      auteur_id:vendeurIdActuel,
-      auteur_email:vendeurEmailActuel,
-      auteur_nom:vendeurNomActuel || "Vendeur",
-      vendeur_id:vendeurIdActuel,
-      destinataire_id:buyerId,
-      destinataire_email:_conversationActive.buyerEmail || null,
-      destinataire_nom:_conversationActive.buyerName || "Acheteur",
-      lu:false,
-      duree:0
-    };
-
-    /*
-     * Pas de .select() après insert :
-     * l'envoi utilise le droit INSERT déjà accordé.
-     */
-    var res = await supabaseClient
-      .from("messages")
-      .insert([donnees]);
-
-    if (res.error) {
-      console.error("Erreur envoi message vendeur :", res.error);
-      alert("Le message n'a pas été envoyé : " + res.error.message);
-      return;
-    }
-
-    champ.value = "";
-
-    var ancienneKey = _conversationActive.key;
-
-    await chargerConversations();
-
-    var conversation = _conversationsVendeur.find(function(c) {
-      return c.key === ancienneKey;
-    });
-
-    if (conversation) {
-      _conversationActive = conversation;
-      afficherConversations();
-      afficherMessagesConversation(conversation);
-    }
-
-  } catch(e) {
-    console.error("Erreur inattendue envoi message :", e);
-    alert("Une erreur inattendue a empêché l'envoi du message.");
-  } finally {
-    bouton.disabled = !_conversationActive;
-    champ.disabled = !_conversationActive;
-    bouton.textContent = "Envoyer";
-  }
-}
-
-/* ==========================================
    STATISTIQUES
 ========================================== */
 
@@ -1563,8 +1088,7 @@ async function chargerVendeur() {
   await chargerProduits();
   await chargerCommandes();
 
-  /* Chargement des conversations du vendeur */
-  await chargerConversations();
+  /* La messagerie est désormais centralisée dans message.html. */
 
   if (typeof window.traduireTouteLaPage === "function") {
     window.traduireTouteLaPage();
@@ -1599,11 +1123,6 @@ window.confirmerPaiement = confirmerPaiement;
 window.basculerCommande = basculerCommande;
 window.activerBoost = activerBoost;
 window.activerPro = activerPro;
-
-/* Fonctions messagerie */
-window.chargerConversations = chargerConversations;
-window.ouvrirConversationVendeur = ouvrirConversationVendeur;
-window.envoyerMessageVendeur = envoyerMessageVendeur;
 
 /* Démarrage */
 if (document.readyState === "loading") {
