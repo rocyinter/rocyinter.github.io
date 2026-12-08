@@ -39,11 +39,11 @@ body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;color:#111}
 .succes{background:#e8f5e9;color:#176b28;padding:10px;border-radius:8px;font-size:13px;margin:8px 0}
 button:disabled{opacity:.5;cursor:not-allowed}
 #zoneAudio{display:none;background:#FFF8E1;padding:10px;border-radius:10px;margin-top:8px;text-align:center}
+#btnRetour{cursor:pointer}
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
 <h2>💬 Mes Messages</h2>
@@ -72,32 +72,28 @@ Reste sur ROCYINTER pour ta sécurité.
   </div>
 
   <div id="fil"></div>
-
   <div id="apercu"></div>
 
   <textarea id="zoneMsg"
     placeholder="Écris ton message... Ex : Tu es où ? Livraison possible ?"></textarea>
 
   <div class="mediaBar">
-
     <label class="mediaBtn">
       📷 Photo
-      <input type="file" id="inputPhoto" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+      <input type="file" id="inputPhoto"
+        accept="image/jpeg,image/png,image/webp,image/gif" hidden>
     </label>
 
     <label class="mediaBtn">
       🎥 Vidéo
-      <input type="file" id="inputVideo" accept="video/mp4,video/webm,video/quicktime" hidden>
+      <input type="file" id="inputVideo"
+        accept="video/mp4,video/webm,video/quicktime" hidden>
     </label>
 
-    <button type="button" class="mediaBtn" id="btnAudio">
-      🎙️ Audio
-    </button>
-
+    <button type="button" class="mediaBtn" id="btnAudio">🎙️ Audio</button>
   </div>
 
   <div id="zoneAudio">
-
     <b id="timerAudio">00:00 / 01:30</b><br>
 
     <button type="button" id="btnDemarrer"
@@ -115,7 +111,6 @@ Reste sur ROCYINTER pour ta sécurité.
     </p>
 
     <div id="apercuAudio"></div>
-
   </div>
 
   <div id="statutEnvoi"></div>
@@ -138,10 +133,12 @@ Reste sur ROCYINTER pour ta sécurité.
 
 /* =====================================================
    CONFIGURATION SUPABASE
+   Conserver la clé publishable précédemment indiquée.
 ===================================================== */
 
 const SUPABASE_URL = "https://ahoxxzmdjxqvvpphxeow.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Q2oaPQMj4H4_cTlZCKKh6Jg_FVIa7VE3";
+const SUPABASE_KEY = "sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
+
 const BUCKET_MESSAGES = "messages";
 const LIMITE_FICHIER = 15 * 1024 * 1024;
 const DUREE_MAX_AUDIO = 90;
@@ -166,9 +163,11 @@ let fichierAudio = null;
 let urlApercu = null;
 
 let mediaRecorderAudio = null;
+let streamAudio = null;
 let chunksAudio = [];
 let timerAudio = null;
 let secondesAudio = 0;
+let generationFil = 0;
 
 /* =====================================================
    OUTILS GENERAUX
@@ -199,7 +198,6 @@ function monNom(){
 
 function nomDepuisEmail(email,nom){
   if(nom && nom !== email) return nom;
-
   if(!email) return "Utilisateur";
 
   return email.split("@")[0]
@@ -215,14 +213,14 @@ function avatarPour(nom){
 
 function afficherStatut(message,type){
   const zone = el("statut");
-  zone.className = type || "info";
-  zone.textContent = message;
+  zone.className = type || "";
+  zone.textContent = message || "";
 }
 
 function afficherStatutEnvoi(message,type){
   const zone = el("statutEnvoi");
-  zone.className = type || "info";
-  zone.textContent = message;
+  zone.className = type || "";
+  zone.textContent = message || "";
 }
 
 function masquerNumero(txt){
@@ -270,6 +268,16 @@ function uuidFichier(){
   return Date.now() + "_" + Math.floor(Math.random()*1000000);
 }
 
+function valeurProduit(produit,champs){
+  for(const champ of champs){
+    if(produit && produit[champ] !== undefined && produit[champ] !== null
+      && String(produit[champ]).trim() !== ""){
+      return produit[champ];
+    }
+  }
+  return "";
+}
+
 /* =====================================================
    AUTHENTIFICATION
 ===================================================== */
@@ -279,7 +287,6 @@ async function initialiser(){
   afficherStatut("Vérification de la connexion...","info");
 
   try{
-
     const {data,error} = await supa.auth.getSession();
 
     if(error) throw error;
@@ -300,15 +307,17 @@ async function initialiser(){
 
     await charger();
 
-  }catch(error){
+    // Si l'utilisateur arrive depuis une fiche produit,
+    // ouvrir la discussion correspondante ou en préparer une nouvelle.
+    await ouvrirDepuisProduit();
 
+  }catch(error){
     console.error("Erreur authentification :",error);
 
     afficherStatut(
       "Erreur de connexion à ROCYINTER : " + (error.message || "Erreur inconnue"),
       "erreur"
     );
-
   }
 }
 
@@ -318,7 +327,7 @@ async function initialiser(){
 
 function infosConversationDepuisMessage(m){
 
-  const monId = utilisateur.id;
+  const monId = String(utilisateur.id);
   const vendeurId = String(m.vendeur_id || "");
 
   if(!vendeurId) return null;
@@ -330,7 +339,6 @@ function infosConversationDepuisMessage(m){
   if(monId === vendeurId){
 
     // Je suis le vendeur : l'autre participant est l'acheteur.
-
     if(String(m.auteur_id || "") !== monId){
 
       autreId = String(m.auteur_id || "");
@@ -348,7 +356,6 @@ function infosConversationDepuisMessage(m){
   }else{
 
     // Je suis l'acheteur : l'autre participant est le vendeur.
-
     autreId = vendeurId;
 
     if(String(m.auteur_id || "") === vendeurId){
@@ -362,7 +369,6 @@ function infosConversationDepuisMessage(m){
       autreNom = m.destinataire_nom || "";
 
     }
-
   }
 
   if(!autreId || autreId === monId) return null;
@@ -376,7 +382,7 @@ function infosConversationDepuisMessage(m){
 }
 
 /* =====================================================
-   CHARGEMENT DES MESSAGES DEPUIS SUPABASE
+   CHARGEMENT DES MESSAGES
 ===================================================== */
 
 async function collecter(){
@@ -393,7 +399,6 @@ async function collecter(){
   }
 
   messagesCache = data || [];
-
   return messagesCache;
 }
 
@@ -408,17 +413,14 @@ function grouper(liste){
   liste.forEach(function(m){
 
     const participants = infosConversationDepuisMessage(m);
-
     if(!participants) return;
 
     const produitId = String(m.produit_id || "");
-
     if(!produitId) return;
 
     const key = produitId + "|" + participants.autre_id;
 
     if(!groupes[key]){
-
       groupes[key] = {
         key:key,
         produit_id:m.produit_id,
@@ -430,12 +432,10 @@ function grouper(liste){
         vendeur_id:participants.vendeur_id,
         msgs:[]
       };
-
     }
 
     const g = groupes[key];
 
-    // Complète les informations si une ancienne ligne est incomplète.
     if(participants.autre_email){
       g.autre_email = participants.autre_email;
     }
@@ -453,29 +453,25 @@ function grouper(liste){
     }
 
     g.msgs.push(m);
-
   });
 
   const resultat = Object.values(groupes);
 
   resultat.forEach(function(g){
-
     g.msgs.sort(function(a,b){
       return new Date(a.created_at) - new Date(b.created_at);
     });
 
     g.dernier = g.msgs[g.msgs.length - 1];
-
   });
 
   return resultat.sort(function(a,b){
     return new Date(b.dernier.created_at) - new Date(a.dernier.created_at);
   });
-
 }
 
 /* =====================================================
-   APERCU DES CONVERSATIONS
+   AFFICHAGE DE LA LISTE
 ===================================================== */
 
 function texteDernierMessage(m){
@@ -483,21 +479,16 @@ function texteDernierMessage(m){
   if(m.audio_url) return "🎙️ Message audio";
 
   if(m.media_url){
-
     if(m.media_type === "video") return "🎥 Vidéo";
-
     return "📷 Photo";
-
   }
 
   return masquerNumero(m.contenu || "");
-
 }
 
 async function charger(){
 
   try{
-
     afficherStatut("Chargement des discussions...","info");
 
     const liste = await collecter();
@@ -509,16 +500,13 @@ async function charger(){
     afficherStatut("","");
 
   }catch(error){
-
     console.error(error);
 
     afficherStatut(
       "Impossible de charger les messages : " + (error.message || ""),
       "erreur"
     );
-
   }
-
 }
 
 function afficherListe(){
@@ -526,12 +514,9 @@ function afficherListe(){
   const box = el("liste");
 
   if(!conversationsCache.length){
-
     box.innerHTML =
-      "<p>Aucun message pour l'instant. Discute depuis une page produit.</p>";
-
+      "<p>Aucun message pour l'instant. Tu peux commencer une discussion depuis une page produit.</p>";
     return;
-
   }
 
   box.innerHTML = conversationsCache.map(function(g){
@@ -544,42 +529,29 @@ function afficherListe(){
 
     return `
       <div class="conv" data-conv-key="${escapeHTML(g.key)}">
-
         <img src="${avatar}" alt="">
 
         <div style="flex:1;min-width:0">
-
           <b>${nom}</b><br>
-
           <small>🛍️ ${produit}</small><br>
-
           <small style="color:#111">${apercu}</small><br>
-
           <small>${escapeHTML(dateLisible(g.dernier.created_at))}</small>
-
         </div>
 
         ${photo ? `<img class="pPhoto" src="${photo}" alt="">` : ""}
-
       </div>
     `;
-
   }).join("");
 
   box.querySelectorAll("[data-conv-key]").forEach(function(item){
-
     item.addEventListener("click",function(){
-
       ouvrirConv(item.dataset.convKey);
-
     });
-
   });
-
 }
 
 /* =====================================================
-   OUVERTURE D'UNE CONVERSATION
+   OUVERTURE D'UNE CONVERSATION EXISTANTE
 ===================================================== */
 
 function ouvrirConv(key){
@@ -589,6 +561,8 @@ function ouvrirConv(key){
   });
 
   if(!g) return;
+
+  annulerMedia();
 
   convKey = key;
   convInfo = g;
@@ -604,15 +578,135 @@ function ouvrirConv(key){
   el("teteProduitPhoto").style.display = g.produit_photo ? "block" : "none";
 
   el("zoneMsg").value = "";
-  el("statutEnvoi").textContent = "";
+  afficherStatutEnvoi("","");
 
   afficherFil(g.msgs);
-
 }
+
+/* =====================================================
+   NOUVELLE DISCUSSION DEPUIS UNE FICHE PRODUIT
+===================================================== */
+
+async function ouvrirDepuisProduit(){
+
+  const params = new URLSearchParams(location.search);
+  const produitId = params.get("produit_id");
+
+  if(!produitId) return;
+
+  if(!/^\d+$/.test(produitId)){
+    afficherStatut("Identifiant du produit invalide.","erreur");
+    return;
+  }
+
+  afficherStatut("Préparation de la discussion...","info");
+
+  try{
+
+    // Le vendeur est récupéré depuis la base.
+    // Aucun vendeur_id reçu dans l'URL n'est utilisé.
+    const {data:produit,error} = await supa
+      .from("produits")
+      .select("*")
+      .eq("id",produitId)
+      .single();
+
+    if(error) throw error;
+
+    if(!produit){
+      throw new Error("Produit introuvable.");
+    }
+
+    const vendeurId = String(produit.vendeur_id || "");
+
+    if(!vendeurId){
+      throw new Error("Le vendeur de ce produit n'est pas renseigné.");
+    }
+
+    if(vendeurId === String(utilisateur.id)){
+      afficherStatut("Tu ne peux pas démarrer une discussion avec toi-même pour ton propre produit.","erreur");
+      return;
+    }
+
+    const nomProduit = valeurProduit(produit,[
+      "nom","nom_produit","titre","libelle"
+    ]) || "Produit";
+
+    const photoProduit = valeurProduit(produit,[
+      "photo","photo_produit","image","image_url","photo_url"
+    ]) || "";
+
+    const key = String(produit.id) + "|" + vendeurId;
+
+    // Si la discussion existe déjà, on l'ouvre.
+    const existante = conversationsCache.find(function(g){
+      return g.key === key;
+    });
+
+    if(existante){
+      ouvrirConv(existante.key);
+      afficherStatut("","");
+
+      // Nettoyer le paramètre après ouverture.
+      history.replaceState({},document.title,location.pathname);
+      return;
+    }
+
+    // Sinon, préparer une nouvelle discussion acheteur -> vendeur.
+    convInfo = {
+      key:key,
+      produit_id:produit.id,
+      produit_nom:String(nomProduit),
+      produit_photo:String(photoProduit),
+      autre_id:vendeurId,
+      autre_email:"",
+      autre_nom:"Vendeur",
+      vendeur_id:vendeurId,
+      msgs:[]
+    };
+
+    convKey = key;
+
+    el("liste").style.display = "none";
+    el("detail").style.display = "block";
+
+    el("teteAvatar").src = avatarPour("Vendeur");
+    el("teteNom").textContent = "Vendeur";
+    el("teteProduit").textContent = "🛍️ " + nomProduit;
+
+    el("teteProduitPhoto").src = photoProduit || "";
+    el("teteProduitPhoto").style.display = photoProduit ? "block" : "none";
+
+    el("fil").innerHTML =
+      "<p style='text-align:center;color:#777'>Tu peux envoyer ton premier message au vendeur.</p>";
+
+    el("zoneMsg").value = "";
+    afficherStatutEnvoi("","");
+
+    afficherStatut("","");
+
+    history.replaceState({},document.title,location.pathname);
+
+  }catch(error){
+
+    console.error("Erreur ouverture produit :",error);
+
+    afficherStatut(
+      "Impossible d'ouvrir cette discussion : " + (error.message || "Erreur inconnue"),
+      "erreur"
+    );
+  }
+}
+
+/* =====================================================
+   RETOUR A LA LISTE
+===================================================== */
 
 function retourListe(){
 
   annulerMedia();
+
+  generationFil++;
 
   el("detail").style.display = "none";
   el("liste").style.display = "block";
@@ -621,7 +715,6 @@ function retourListe(){
   convKey = null;
 
   charger();
-
 }
 
 /* =====================================================
@@ -638,15 +731,11 @@ async function obtenirLienPrive(chemin){
     .createSignedUrl(chemin,3600);
 
   if(error){
-
     console.error("Erreur lien privé :",error);
-
     return null;
-
   }
 
   return data?.signedUrl || null;
-
 }
 
 /* =====================================================
@@ -656,8 +745,11 @@ async function obtenirLienPrive(chemin){
 async function afficherFil(msgs){
 
   const fil = el("fil");
+  const cleAuDebut = convKey;
+  const generation = ++generationFil;
 
-  fil.innerHTML = "<p style='text-align:center;color:#777'>Chargement...</p>";
+  fil.innerHTML =
+    "<p style='text-align:center;color:#777'>Chargement...</p>";
 
   const elements = await Promise.all(msgs.map(async function(m){
 
@@ -673,18 +765,21 @@ async function afficherFil(msgs){
     }
 
     return {message:m,urlMedia,urlAudio};
-
   }));
 
-  // Ne pas remplacer le fil si l'utilisateur a changé de discussion.
-  if(!convInfo) return;
+  // Empêche un ancien chargement de remplacer la discussion actuelle.
+  if(!convInfo || convKey !== cleAuDebut || generationFil !== generation){
+    return;
+  }
 
   fil.innerHTML = elements.map(function(item){
 
     const m = item.message;
 
-    const moi = String(m.auteur_id || "") === utilisateur.id
-      || String(m.auteur_email || "").toLowerCase() === utilisateur.email.toLowerCase();
+    const moi =
+      String(m.auteur_id || "") === String(utilisateur.id)
+      || String(m.auteur_email || "").toLowerCase()
+        === String(utilisateur.email).toLowerCase();
 
     const heure = escapeHTML(dateLisible(m.created_at));
 
@@ -697,13 +792,9 @@ async function afficherFil(msgs){
     if(m.audio_url){
 
       if(item.urlAudio){
-
         media = `<audio src="${escapeHTML(item.urlAudio)}" controls preload="none"></audio>`;
-
       }else{
-
         media = "<small>Audio indisponible ou accès refusé.</small>";
-
       }
 
     }else if(m.media_url){
@@ -711,41 +802,27 @@ async function afficherFil(msgs){
       if(item.urlMedia){
 
         if(m.media_type === "video"){
-
           media = `<video src="${escapeHTML(item.urlMedia)}" controls preload="metadata"></video>`;
-
         }else{
-
           media = `<img src="${escapeHTML(item.urlMedia)}" alt="Photo envoyée" loading="lazy">`;
-
         }
 
       }else{
-
         media = "<small>Fichier indisponible ou accès refusé.</small>";
-
       }
-
     }
 
     return `
       <div class="msg ${moi ? "moi" : "autre"}">
-
         <b>${escapeHTML(nomAuteur)} :</b>
-
         ${escapeHTML(m.contenu || "")}
-
         ${media}
-
         <small>${heure}</small>
-
       </div>
     `;
-
   }).join("");
 
   fil.scrollTop = fil.scrollHeight;
-
 }
 
 /* =====================================================
@@ -772,10 +849,33 @@ function extensionDepuisType(type){
   };
 
   return extensions[t] || null;
+}
 
+function libererStreamAudio(){
+
+  if(streamAudio){
+    streamAudio.getTracks().forEach(function(track){
+      track.stop();
+    });
+  }
+
+  streamAudio = null;
 }
 
 function annulerMedia(){
+
+  clearInterval(timerAudio);
+  timerAudio = null;
+
+  if(mediaRecorderAudio && mediaRecorderAudio.state !== "inactive"){
+    try{
+      mediaRecorderAudio.onstop = null;
+      mediaRecorderAudio.stop();
+    }catch(e){}
+  }
+
+  mediaRecorderAudio = null;
+  libererStreamAudio();
 
   if(urlApercu){
     URL.revokeObjectURL(urlApercu);
@@ -786,6 +886,9 @@ function annulerMedia(){
   mediaType = null;
   fichierAudio = null;
 
+  chunksAudio = [];
+  secondesAudio = 0;
+
   el("apercu").innerHTML = "";
   el("apercuAudio").innerHTML = "";
 
@@ -793,37 +896,29 @@ function annulerMedia(){
   el("inputVideo").value = "";
 
   el("zoneAudio").style.display = "none";
-
   el("timerAudio").textContent = "00:00 / 01:30";
 
+  el("btnDemarrer").disabled = false;
+  el("btnArreter").disabled = false;
 }
 
 function selectionnerFichier(input,type){
 
   const fichier = input.files && input.files[0];
-
   if(!fichier) return;
 
   if(fichier.size > LIMITE_FICHIER){
-
     alert("Fichier trop grand. Maximum 15 Mo.");
-
     input.value = "";
-
     return;
-
   }
 
   const extension = extensionDepuisType(fichier.type);
 
   if(!extension){
-
     alert("Format non accepté. Utilise JPG, PNG, WEBP, GIF, MP4, WEBM ou MOV.");
-
     input.value = "";
-
     return;
-
   }
 
   annulerMedia();
@@ -834,15 +929,11 @@ function selectionnerFichier(input,type){
   urlApercu = URL.createObjectURL(fichier);
 
   if(type === "video"){
-
     el("apercu").innerHTML =
       `<video src="${escapeHTML(urlApercu)}" controls></video>`;
-
   }else{
-
     el("apercu").innerHTML =
       `<img src="${escapeHTML(urlApercu)}" alt="Aperçu photo">`;
-
   }
 
   const retirer = document.createElement("button");
@@ -855,7 +946,6 @@ function selectionnerFichier(input,type){
   retirer.addEventListener("click",annulerMedia);
 
   el("apercu").appendChild(retirer);
-
 }
 
 /* =====================================================
@@ -871,7 +961,6 @@ function formatTimer(s){
     + ":"
     + (sec<10?"0"+sec:sec)
     + " / 01:30";
-
 }
 
 function toggleAudio(){
@@ -882,32 +971,32 @@ function toggleAudio(){
     zone.style.display === "none" || !zone.style.display
       ? "block"
       : "none";
-
 }
 
 async function demarrerAudio(){
 
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-
-    alert("Ton navigateur ne permet pas l'enregistrement audio.");
-
+  if(mediaRecorderAudio && mediaRecorderAudio.state === "recording"){
     return;
+  }
 
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    alert("Ton navigateur ne permet pas l'enregistrement audio.");
+    return;
   }
 
   if(!window.MediaRecorder){
-
     alert("L'enregistrement audio n'est pas disponible sur ce navigateur.");
-
     return;
-
   }
 
   try{
 
     annulerMedia();
 
-    const stream = await navigator.mediaDevices.getUserMedia({
+    el("zoneAudio").style.display = "block";
+    el("btnDemarrer").disabled = true;
+
+    streamAudio = await navigator.mediaDevices.getUserMedia({
       audio:true
     });
 
@@ -924,44 +1013,38 @@ async function demarrerAudio(){
     ];
 
     for(const format of formats){
-
       if(MediaRecorder.isTypeSupported(format)){
-
         options.mimeType = format;
         break;
-
       }
-
     }
 
-    mediaRecorderAudio = new MediaRecorder(stream,options);
+    mediaRecorderAudio = new MediaRecorder(streamAudio,options);
 
     mediaRecorderAudio.ondataavailable = function(e){
-
       if(e.data && e.data.size > 0){
         chunksAudio.push(e.data);
       }
-
     };
 
     mediaRecorderAudio.onstop = function(){
 
-      stream.getTracks().forEach(function(track){
-        track.stop();
-      });
-
+      libererStreamAudio();
       clearInterval(timerAudio);
 
-      const mime = mediaRecorderAudio.mimeType || "audio/webm";
-
+      const mime = mediaRecorderAudio?.mimeType || "audio/webm";
       const blob = new Blob(chunksAudio,{type:mime});
 
       if(blob.size > LIMITE_FICHIER){
-
         alert("Audio trop volumineux. Maximum 15 Mo.");
-
+        el("btnDemarrer").disabled = false;
         return;
+      }
 
+      if(blob.size === 0){
+        alert("L'enregistrement audio est vide. Réessaie.");
+        el("btnDemarrer").disabled = false;
+        return;
       }
 
       fichierAudio = blob;
@@ -984,13 +1067,14 @@ async function demarrerAudio(){
 
       el("apercuAudio").appendChild(retirer);
 
+      el("btnDemarrer").disabled = false;
+      el("timerAudio").textContent = formatTimer(secondesAudio);
     };
 
     mediaRecorderAudio.start();
 
+    el("btnArreter").disabled = false;
     el("timerAudio").textContent = formatTimer(0);
-
-    clearInterval(timerAudio);
 
     timerAudio = setInterval(function(){
 
@@ -999,11 +1083,8 @@ async function demarrerAudio(){
       el("timerAudio").textContent = formatTimer(secondesAudio);
 
       if(secondesAudio >= DUREE_MAX_AUDIO){
-
         arreterAudio();
-
         alert("Durée maximale de 1 minute 30 atteinte.");
-
       }
 
     },1000);
@@ -1012,10 +1093,11 @@ async function demarrerAudio(){
 
     console.error(error);
 
+    libererStreamAudio();
+    el("btnDemarrer").disabled = false;
+
     alert("Autorise l'accès au microphone pour enregistrer un audio.");
-
   }
-
 }
 
 function arreterAudio(){
@@ -1023,44 +1105,35 @@ function arreterAudio(){
   clearInterval(timerAudio);
 
   if(mediaRecorderAudio && mediaRecorderAudio.state !== "inactive"){
-
+    el("btnArreter").disabled = true;
     mediaRecorderAudio.stop();
-
   }
-
 }
 
 /* =====================================================
    UPLOAD DANS LE BUCKET PRIVE
 ===================================================== */
 
-async function televerserFichier(fichier,type){
+async function televerserFichier(fichier){
 
   if(!convInfo || !utilisateur){
-
     throw new Error("Conversation ou utilisateur introuvable.");
-
   }
 
   const extension = extensionDepuisType(fichier.type);
 
   if(!extension){
-
     throw new Error("Format de fichier non autorisé.");
-
   }
 
   const produitId = String(convInfo.produit_id);
 
   if(!/^\d+$/.test(produitId)){
-
     throw new Error("Identifiant du produit invalide.");
-
   }
 
   // Structure exigée par les politiques Storage :
   // produit_id / auth.uid() / nom_unique.extension
-
   const chemin =
     produitId
     + "/"
@@ -1081,15 +1154,11 @@ async function televerserFichier(fichier,type){
     });
 
   if(error){
-
     console.error("Erreur upload :",error);
-
     throw error;
-
   }
 
   return data.path;
-
 }
 
 /* =====================================================
@@ -1101,38 +1170,37 @@ async function envoyer(){
   if(!convInfo || !utilisateur) return;
 
   const bouton = el("btnEnvoyer");
-
   const texte = el("zoneMsg").value.trim();
 
   if(!texte && !mediaEnCours){
-
     alert("Écris un message ou sélectionne un fichier.");
-
     return;
-
   }
 
   if(contientInterdit(texte)){
-
     alert(
       "⚠️ Ce message contient une information interdite. "
       + "Les numéros et coordonnées personnelles ne sont pas autorisés."
     );
-
     return;
-
   }
 
   if(!convInfo.autre_id || !convInfo.vendeur_id){
-
     alert("Les informations des participants sont incomplètes.");
-
     return;
+  }
 
+  // Vérification du rôle et du destinataire.
+  const vendeurId = String(convInfo.vendeur_id);
+  const autreId = String(convInfo.autre_id);
+  const monId = String(utilisateur.id);
+
+  if(vendeurId === monId && autreId === monId){
+    alert("Destinataire invalide.");
+    return;
   }
 
   bouton.disabled = true;
-
   afficherStatutEnvoi("Préparation de l'envoi...","info");
 
   let cheminMedia = null;
@@ -1140,77 +1208,52 @@ async function envoyer(){
 
   try{
 
-    // Upload du fichier avant l'insertion du message.
     if(mediaEnCours){
 
       afficherStatutEnvoi("Envoi du fichier...","info");
 
-      const chemin = await televerserFichier(
-        mediaEnCours,
-        mediaType
-      );
+      const chemin = await televerserFichier(mediaEnCours);
 
       if(mediaType === "audio"){
-
         cheminAudio = chemin;
-
       }else{
-
         cheminMedia = chemin;
-
       }
-
     }
 
-    const vendeurId = String(convInfo.vendeur_id);
-
-    const destinataireId = String(convInfo.autre_id);
-
     const emailMoi = utilisateur.email;
-
     const nomMoi = monNom();
 
     const payload = {
-
       produit_id:convInfo.produit_id,
-
       produit_nom:convInfo.produit_nom || "Produit",
-
       produit_photo:convInfo.produit_photo || null,
 
       contenu:texte,
 
       media_url:cheminMedia,
-
       audio_url:cheminAudio,
-
       media_type:mediaType || null,
 
       type:"logistique",
 
       auteur_id:utilisateur.id,
-
       auteur_email:emailMoi,
-
       auteur_nom:nomMoi,
 
       vendeur_id:vendeurId,
-
-      destinataire_id:destinataireId,
+      destinataire_id:autreId,
 
       destinataire_email:convInfo.autre_email || null,
-
       destinataire_nom:convInfo.autre_nom || null,
 
       lu:false,
-
       duree:mediaType === "audio" ? secondesAudio : 0
-
     };
 
     afficherStatutEnvoi("Enregistrement du message...","info");
 
-    // Ne pas utiliser .select() : l'insertion seule suffit.
+    // Important : ne pas ajouter .select() après insert.
     const {error} = await supa
       .from("messages")
       .insert([payload]);
@@ -1219,7 +1262,6 @@ async function envoyer(){
 
       console.error("Erreur insertion message :",error);
 
-      // Si le message n'a pas été enregistré, on retire le fichier envoyé.
       const fichiersASupprimer = [];
 
       if(cheminMedia) fichiersASupprimer.push(cheminMedia);
@@ -1235,34 +1277,33 @@ async function envoyer(){
         if(deleteError){
           console.error("Nettoyage fichier impossible :",deleteError);
         }
-
       }
 
       throw error;
-
     }
 
     el("zoneMsg").value = "";
-
     annulerMedia();
 
     afficherStatutEnvoi("Message envoyé avec succès.","succes");
 
-    // Recharge les messages depuis la base réelle.
+    const cleApresEnvoi = convKey;
+
     await collecter();
 
     conversationsCache = grouper(messagesCache);
+    afficherListe();
 
+    // Récupération de la discussion actualisée.
     const discussion = conversationsCache.find(function(g){
-      return g.key === convKey;
+      return g.key === cleApresEnvoi;
     });
 
-    if(discussion){
+    // Ne pas modifier une autre conversation si l'utilisateur a changé d'écran.
+    if(discussion && convKey === cleApresEnvoi){
 
       convInfo = discussion;
-
       await afficherFil(discussion.msgs);
-
     }
 
   }catch(error){
@@ -1277,9 +1318,7 @@ async function envoyer(){
   }finally{
 
     bouton.disabled = false;
-
   }
-
 }
 
 /* =====================================================
@@ -1295,14 +1334,20 @@ el("inputVideo").addEventListener("change",function(){
 });
 
 el("btnAudio").addEventListener("click",toggleAudio);
-
 el("btnDemarrer").addEventListener("click",demarrerAudio);
-
 el("btnArreter").addEventListener("click",arreterAudio);
-
 el("btnEnvoyer").addEventListener("click",envoyer);
-
 el("btnRetour").addEventListener("click",retourListe);
+
+/* Nettoyage du microphone si l'utilisateur quitte la page. */
+window.addEventListener("beforeunload",function(){
+  clearInterval(timerAudio);
+  libererStreamAudio();
+
+  if(urlApercu){
+    URL.revokeObjectURL(urlApercu);
+  }
+});
 
 /* =====================================================
    DEMARRAGE
