@@ -35,18 +35,24 @@ h2{color:#0a1a2f;margin:12px 0 5px;font-size:22px}
 .pop{background:#fff;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
 @media(min-width:768px){.pop{border-radius:16px;margin:20px}}
 #messagesChat{min-height:80px;background:#f9f9f9;padding:10px;border-radius:8px;font-size:14px;line-height:1.6;max-height:260px;overflow:auto}
-#messagesChat img,#messagesChat video{width:100%;max-width:260px;border-radius:10px;margin-top:6px}
+#messagesChat img,#messagesChat video{width:100%;max-width:260px;border-radius:10px;margin-top:6px;display:block}
 #messagesChat audio{width:100%;max-width:260px;margin-top:6px;display:block}
 #msgChat{width:100%;padding:11px;margin-top:8px;border:1px solid #ddd;border-radius:8px}
 .mediaBar{display:flex;gap:8px;margin-top:8px}
-.mediaBtn{flex:1;padding:10px;border:1px solid #ddd;background:#fff;border-radius:10px;font-weight:800;cursor:pointer;text-align:center}
-#apercuChat img,#apercuChat video{width:100%;max-width:260px;border-radius:10px;margin-top:8px}
+.mediaBtn{flex:1;padding:10px;border:1px solid #ddd;background:#fff;border-radius:10px;font-weight:800;cursor:pointer;text-align:center;color:#111}
+#apercuChat img,#apercuChat video{width:100%;max-width:260px;border-radius:10px;margin-top:8px;display:block}
 #apercuChat audio{width:100%;max-width:260px;margin-top:8px}
 .badgePro{background:#FFC107;color:#111;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900;display:inline-block;margin-top:4px}
 .badgeBoost{background:#FFC107;color:#111;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:800}
 button:disabled{opacity:.55;cursor:not-allowed}
 .erreur{display:none;background:#fff0f0;color:#9b1717;border:1px solid #e7b4b4;padding:12px;border-radius:9px;font-size:12px;line-height:1.5;margin:10px 0;overflow-wrap:anywhere}
 .info{background:#eef6ff;color:#17456d;padding:10px;border-radius:8px;font-size:12px;line-height:1.5;margin-top:8px}
+.statutChat{font-size:12px;line-height:1.5;margin-top:8px;overflow-wrap:anywhere}
+.statutErreur{color:#a00000;background:#fff0f0;padding:9px;border-radius:8px}
+.statutSucces{color:#176b28;background:#e8f5e9;padding:9px;border-radius:8px}
+.statutInfo{color:#17456d;background:#eef6ff;padding:9px;border-radius:8px}
+.msgChat{padding:8px;margin-bottom:10px;border-radius:8px;background:#fff;overflow-wrap:anywhere}
+.msgChat small{display:block;color:#777;font-size:10px;margin-top:5px}
 </style>
 </head>
 
@@ -153,32 +159,30 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
     <div id="messagesChat"></div>
     <div id="apercuChat"></div>
+
     <input id="msgChat" placeholder="Ex: Tu es où ? Livraison possible ?">
 
     <div class="mediaBar">
       <label class="mediaBtn">
         📷 Photo
-        <input type="file" id="photoChat" accept="image/*" hidden>
+        <input type="file" id="photoChat" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
       </label>
       <label class="mediaBtn">
         🎥 Vidéo
-        <input type="file" id="videoChat" accept="video/*" hidden>
+        <input type="file" id="videoChat" accept="video/mp4,video/webm,video/quicktime" hidden>
       </label>
       <button type="button" class="mediaBtn" onclick="toggleAudioChat()">🎙️ Audio</button>
     </div>
 
     <div id="zoneAudioChat" style="display:none;background:#FFF8E1;padding:10px;border-radius:10px;margin-top:8px;text-align:center">
       <b id="timerAudioChat">00:00 / 01:30</b><br>
-      <button onclick="demarrerAudioChat()" style="padding:10px 14px;background:#E40000;color:#fff;border:none;border-radius:8px;font-weight:800;margin-top:6px">● Enregistrer</button>
-      <button onclick="arreterAudioChat()" style="padding:10px 14px;background:#111;color:#fff;border:none;border-radius:8px;font-weight:800;margin-top:6px">■ Arrêter</button>
+      <button type="button" onclick="demarrerAudioChat()" style="padding:10px 14px;background:#E40000;color:#fff;border:none;border-radius:8px;font-weight:800;margin-top:6px">● Enregistrer</button>
+      <button type="button" onclick="arreterAudioChat()" style="padding:10px 14px;background:#111;color:#fff;border:none;border-radius:8px;font-weight:800;margin-top:6px">■ Arrêter</button>
       <p style="font-size:11px;color:#666">Maximum 1 min 30.</p>
       <div id="apercuAudioChat"></div>
     </div>
 
-    <div class="info">
-      L'envoi des photos, vidéos et audios reste désactivé tant que le stockage privé
-      et ses autorisations ne sont pas configurés et vérifiés.
-    </div>
+    <div id="statutChat" class="statutChat"></div>
 
     <button id="btnEnvoyerMsg" onclick="envoyerMsg()" style="width:100%;padding:11px;margin-top:8px;background:#000;color:#fff;border:none;border-radius:8px">
       Envoyer
@@ -190,24 +194,27 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <script>
 "use strict";
 
-/* =========================
+/* =====================================================
    CONFIGURATION
-========================= */
+===================================================== */
 
 const SUPABASE_URL = "https://ahoxxzmdjxqvvpphxeow.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
+const SUPABASE_KEY = "sb_publishable_Q2oaPQMj4H4_cTlZCKKh6Jg_FVIa7VE3";
 
-/* Garder l'identifiant en chaîne : la colonne SQL est BIGINT. */
+const BUCKET_MESSAGES = "messages";
+const LIMITE_FICHIER = 15 * 1024 * 1024;
+const DUREE_MAX_AUDIO = 90;
+
 const params = new URLSearchParams(window.location.search);
 const produitId = params.get("id");
 
 let supabaseClient = null;
+let sessionUtilisateur = null;
+
 let prixProduit = 0;
 let commission = 0;
 let total = 0;
 let qty = 1;
-
-/* Aucun choix de taille n'est affiché dans cette page. */
 let taille = null;
 
 let nomProduitActuel = "";
@@ -220,6 +227,8 @@ let cestMonProduit = false;
 
 let mediaChat = null;
 let mediaChatType = null;
+let urlApercuChat = null;
+
 let audioChatBlob = null;
 let audioChatUrlPreview = null;
 let mediaRecorderAudioChat = null;
@@ -227,9 +236,9 @@ let chunksAudioChat = [];
 let timerAudioChat = null;
 let secondesAudioChat = 0;
 
-/* =========================
+/* =====================================================
    OUTILS
-========================= */
+===================================================== */
 
 function el(id){
   return document.getElementById(id);
@@ -252,11 +261,8 @@ function fmtMontantSafe(valeur){
 function monNom(){
   return localStorage.getItem("nom_user") ||
     localStorage.getItem("nom_complet") ||
+    sessionUtilisateur?.email ||
     "Utilisateur";
-}
-
-function emailLocal(){
-  return localStorage.getItem("email_user") || "";
 }
 
 function masquerNumero(txt){
@@ -264,7 +270,8 @@ function masquerNumero(txt){
 
   return String(txt)
     .replace(/\d{8,}/g,"********")
-    .replace(/\b\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}\b/g,"********");
+    .replace(/\b\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}\b/g,"********")
+    .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g,"********");
 }
 
 function contientInterdit(txt){
@@ -275,7 +282,11 @@ function contientInterdit(txt){
     t.includes("facebook") ||
     t.includes("@") ||
     t.includes("wa.me") ||
-    t.includes("telegram");
+    t.includes("+229") ||
+    t.includes("+234") ||
+    t.includes("telegram") ||
+    t.includes("snapchat") ||
+    t.includes("instagram.com");
 }
 
 function retourConnexion(){
@@ -290,11 +301,14 @@ async function obtenirSession(){
 
   if(error) throw error;
 
+  sessionUtilisateur = data.session?.user || null;
+
   return data.session || null;
 }
 
 function afficherErreurProduit(titre,erreur){
   const zone = el("erreurProduit");
+
   const details = erreur ? [
     erreur.message ? "Message : " + erreur.message : "",
     erreur.code ? "Code : " + erreur.code : "",
@@ -306,9 +320,50 @@ function afficherErreurProduit(titre,erreur){
   zone.textContent = titre + (details ? "\n" + details : "");
 }
 
-/* =========================
+function afficherStatutChat(message,type){
+  const zone = el("statutChat");
+
+  zone.className = "statutChat";
+
+  if(type === "erreur") zone.classList.add("statutErreur");
+  else if(type === "succes") zone.classList.add("statutSucces");
+  else if(type === "info") zone.classList.add("statutInfo");
+
+  zone.textContent = message || "";
+}
+
+function extensionFichier(mime){
+  const type = String(mime || "").split(";")[0].toLowerCase();
+
+  const extensions = {
+    "image/jpeg":"jpg",
+    "image/png":"png",
+    "image/webp":"webp",
+    "image/gif":"gif",
+    "video/mp4":"mp4",
+    "video/webm":"webm",
+    "video/quicktime":"mov",
+    "audio/webm":"webm",
+    "audio/ogg":"ogg",
+    "audio/mp4":"m4a",
+    "audio/mpeg":"mp3",
+    "audio/wav":"wav"
+  };
+
+  return extensions[type] || null;
+}
+
+function uuidFichier(){
+  if(window.crypto && crypto.randomUUID){
+    return crypto.randomUUID();
+  }
+
+  return Date.now() + "_" + Math.floor(Math.random()*100000000);
+}
+
+/* =====================================================
    POPUPS
-========================= */
+===================================================== */
 
 function ouvrirDesc(){
   el("descPopup").classList.add("open");
@@ -342,27 +397,35 @@ async function ouvrirChat(){
       return;
     }
 
+    if(!vendeurId){
+      alert("L'identifiant du vendeur est introuvable.");
+      return;
+    }
+
+    if(session.user.id === String(vendeurId)){
+      alert("Tu ne peux pas discuter avec toi-même depuis ton propre produit.");
+      return;
+    }
+
     el("chatPopup").classList.add("open");
+    afficherStatutChat("Chargement des messages...","info");
+
     await chargerMessages();
 
   }catch(e){
     console.error("Vérification session :",e);
-    alert("Impossible de vérifier ta connexion. Réessaie.");
+    afficherStatutChat("Impossible de vérifier ta connexion : " + e.message,"erreur");
   }
 }
 
-/* =========================
+/* =====================================================
    INITIALISATION SUPABASE
-========================= */
+===================================================== */
 
 function chargerSupabase(){
   if(!window.supabase || typeof window.supabase.createClient !== "function"){
     el("nomProduit").textContent = "Service Supabase indisponible.";
-    afficherErreurProduit(
-      "La bibliothèque Supabase n'a pas pu être chargée.",
-      null
-    );
-    console.error("Bibliothèque Supabase absente.");
+    afficherErreurProduit("La bibliothèque Supabase n'a pas pu être chargée.",null);
     return;
   }
 
@@ -389,9 +452,9 @@ function chargerSupabase(){
   chargerProduit();
 }
 
-/* =========================
+/* =====================================================
    PRODUIT
-========================= */
+===================================================== */
 
 async function chargerProduit(){
   if(!produitId || !/^\d+$/.test(produitId)){
@@ -408,10 +471,6 @@ async function chargerProduit(){
   el("nomProduit").textContent = "Chargement du produit...";
   el("erreurProduit").style.display = "none";
 
-  /*
-    On transmet l'identifiant sous forme de chaîne.
-    Cela évite une perte de précision éventuelle sur BIGINT.
-  */
   try{
     const {data,error} = await supabaseClient
       .from("produits")
@@ -420,31 +479,20 @@ async function chargerProduit(){
       .maybeSingle();
 
     if(error){
-      console.error("Erreur Supabase chargement produit :",error);
-
+      console.error("Erreur chargement produit :",error);
       el("nomProduit").textContent = "Impossible de charger ce produit.";
-
-      afficherErreurProduit(
-        "Supabase a refusé ou n'a pas pu exécuter la lecture du produit.",
-        error
-      );
+      afficherErreurProduit("Supabase n'a pas pu exécuter la lecture du produit.",error);
       return;
     }
 
     if(!data){
       el("nomProduit").textContent = "Produit introuvable.";
-      afficherErreurProduit(
-        "Aucun produit visible avec l'identifiant " + produitId + ".",
-        null
-      );
+      afficherErreurProduit("Aucun produit visible avec l'identifiant " + produitId + ".",null);
       return;
     }
 
     try{
-      localStorage.setItem(
-        "rocy_cache_produit_" + produitId,
-        JSON.stringify(data)
-      );
+      localStorage.setItem("rocy_cache_produit_" + produitId,JSON.stringify(data));
     }catch(cacheError){
       console.warn("Cache produit non enregistré :",cacheError);
     }
@@ -452,14 +500,9 @@ async function chargerProduit(){
     afficherProduit(data);
 
   }catch(e){
-    console.error("Erreur réseau ou JavaScript chargement produit :",e);
-
+    console.error("Erreur chargement produit :",e);
     el("nomProduit").textContent = "Erreur de chargement du produit.";
-
-    afficherErreurProduit(
-      "Une erreur réseau ou JavaScript est survenue pendant la récupération du produit.",
-      e
-    );
+    afficherErreurProduit("Une erreur réseau ou JavaScript est survenue.",e);
   }
 }
 
@@ -469,7 +512,7 @@ function afficherProduit(p){
   nomProduitActuel = p.nom || "";
   prixProduit = Number(p.prix) || 0;
 
-  vendeurId = p.vendeur_id || "";
+  vendeurId = String(p.vendeur_id || "");
   vendeurEmail = p.email_vendeur || p.email || "";
   vendeurNom = p.nom_entreprise || p.nom_vendeur || "Vendeur";
   vendeurPhoto = p.photo_vendeur || p.avatar_vendeur || p.photo_profil || "";
@@ -479,12 +522,13 @@ function afficherProduit(p){
   el("nomProduit").textContent = p.nom || "Produit";
   el("prixProduit").dataset.prix = p.prix || 0;
   el("prixProduit").textContent = fmtMontantSafe(p.prix);
+  el("stockProduit").textContent = p.stock != null ? "Stock : " + p.stock : "";
+  el("vuesProduit").textContent = p.vues != null ? "Vues : " + p.vues : "";
   el("villeProduit").textContent = p.ville || "";
   el("descProduit").textContent = p.description || "";
 
   el("nomVendeur").textContent = vendeurNom;
-  el("infoVendeur").textContent =
-    [p.pays,p.ville].filter(Boolean).join(" • ");
+  el("infoVendeur").textContent = [p.pays,p.ville].filter(Boolean).join(" • ");
 
   const avatar = el("avatarVendeur");
   avatar.replaceChildren();
@@ -512,13 +556,10 @@ function afficherProduit(p){
 
   el("badgeProZone").style.display = isPro ? "block" : "none";
 
-  const monId = localStorage.getItem("user_id") || "";
-  const monEmail = emailLocal();
+  const monId = sessionUtilisateur?.id || "";
 
   cestMonProduit = Boolean(
-    (p.vendeur_id && String(p.vendeur_id) === String(monId)) ||
-    (p.email_vendeur && p.email_vendeur === monEmail) ||
-    (p.email && p.email === monEmail)
+    vendeurId && monId && vendeurId === monId
   );
 
   if(cestMonProduit){
@@ -542,9 +583,9 @@ function afficherProduit(p){
   }
 }
 
-/* =========================
+/* =====================================================
    PRIX
-========================= */
+===================================================== */
 
 function calculerCommission(montant){
   if(window.RocyCalculCommande){
@@ -592,9 +633,10 @@ function mettreAJourPrix(){
   }
 }
 
-/* =========================
+/* =====================================================
    COMMANDE
-========================= */
+   LOGIQUE EXISTANTE CONSERVÉE
+===================================================== */
 
 async function commander(){
   if(cestMonProduit){
@@ -670,10 +712,6 @@ async function enregistrerCommande(){
       return;
     }
 
-    /*
-      L'identifiant est transmis en chaîne au RPC BIGINT.
-      Le serveur reste responsable du prix, du vendeur et de la commission.
-    */
     const {data,error} = await supabaseClient.rpc(
       "rocy_acheteur_creer_commande",
       {
@@ -727,10 +765,9 @@ async function enregistrerCommande(){
   }
 }
 
-/* =========================
-   AUDIO : ENREGISTREMENT LOCAL
-   L'ENVOI SERVEUR RESTE BLOQUÉ
-========================= */
+/* =====================================================
+   AUDIO
+===================================================== */
 
 function fmtTimerChat(s){
   const m = Math.floor(s/60);
@@ -758,14 +795,37 @@ async function demarrerAudioChat(){
     return;
   }
 
+  if(mediaRecorderAudioChat && mediaRecorderAudioChat.state === "recording"){
+    alert("Un enregistrement est déjà en cours.");
+    return;
+  }
+
   try{
+    annulerMediaChat();
+
     const stream = await navigator.mediaDevices.getUserMedia({audio:true});
 
     chunksAudioChat = [];
     secondesAudioChat = 0;
     audioChatBlob = null;
 
-    mediaRecorderAudioChat = new MediaRecorder(stream);
+    let options = {};
+
+    const formats = [
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/ogg;codecs=opus",
+      "audio/mp4"
+    ];
+
+    for(const format of formats){
+      if(MediaRecorder.isTypeSupported(format)){
+        options.mimeType = format;
+        break;
+      }
+    }
+
+    mediaRecorderAudioChat = new MediaRecorder(stream,options);
 
     mediaRecorderAudioChat.ondataavailable = function(e){
       if(e.data && e.data.size > 0){
@@ -776,19 +836,23 @@ async function demarrerAudioChat(){
     mediaRecorderAudioChat.onstop = function(){
       stream.getTracks().forEach(t => t.stop());
 
-      const blob = new Blob(chunksAudioChat,{
-        type: mediaRecorderAudioChat.mimeType || "audio/webm"
-      });
+      const mime = mediaRecorderAudioChat.mimeType || "audio/webm";
+      const blob = new Blob(chunksAudioChat,{type:mime});
+
+      if(blob.size > LIMITE_FICHIER){
+        alert("Audio trop volumineux. Maximum 15 Mo.");
+        return;
+      }
 
       audioChatBlob = blob;
+      mediaChat = blob;
+      mediaChatType = "audio";
 
       if(audioChatUrlPreview){
         URL.revokeObjectURL(audioChatUrlPreview);
       }
 
       audioChatUrlPreview = URL.createObjectURL(blob);
-      mediaChat = audioChatUrlPreview;
-      mediaChatType = "audio";
 
       el("apercuAudioChat").replaceChildren();
 
@@ -800,6 +864,7 @@ async function demarrerAudioChat(){
       el("apercuAudioChat").appendChild(audio);
 
       const btn = document.createElement("button");
+      btn.type = "button";
       btn.textContent = "✕ Retirer l'audio";
       btn.style.cssText =
         "padding:8px 12px;margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px";
@@ -818,11 +883,13 @@ async function demarrerAudioChat(){
       secondesAudioChat++;
       el("timerAudioChat").textContent = fmtTimerChat(secondesAudioChat);
 
-      if(secondesAudioChat >= 90){
+      if(secondesAudioChat >= DUREE_MAX_AUDIO){
         arreterAudioChat();
         alert("Durée maximale de 1 min 30 atteinte.");
       }
     },1000);
+
+    afficherStatutChat("Enregistrement audio en cours...","info");
 
   }catch(e){
     console.error("Enregistrement audio :",e);
@@ -852,18 +919,186 @@ function annulerAudioChat(){
   }
 
   el("apercuAudioChat").replaceChildren();
+  el("timerAudioChat").textContent = "00:00 / 01:30";
 }
 
-/* =========================
-   MESSAGES
-========================= */
+/* =====================================================
+   APERÇU PHOTO ET VIDÉO
+===================================================== */
+
+function annulerMediaChat(){
+  if(urlApercuChat){
+    URL.revokeObjectURL(urlApercuChat);
+    urlApercuChat = null;
+  }
+
+  mediaChat = null;
+  mediaChatType = null;
+
+  el("apercuChat").replaceChildren();
+  el("photoChat").value = "";
+  el("videoChat").value = "";
+
+  annulerAudioChat();
+}
+
+function lireMediaChat(input,type){
+  const fichier = input.files && input.files[0];
+
+  if(!fichier) return;
+
+  if(fichier.size > LIMITE_FICHIER){
+    alert("Fichier trop volumineux. Maximum 15 Mo.");
+    input.value = "";
+    return;
+  }
+
+  const extension = extensionFichier(fichier.type);
+
+  if(!extension){
+    alert("Format de fichier non autorisé.");
+    input.value = "";
+    return;
+  }
+
+  if(type === "photo" && !fichier.type.startsWith("image/")){
+    alert("Sélectionne une image.");
+    input.value = "";
+    return;
+  }
+
+  if(type === "video" && !fichier.type.startsWith("video/")){
+    alert("Sélectionne une vidéo.");
+    input.value = "";
+    return;
+  }
+
+  annulerMediaChat();
+
+  mediaChat = fichier;
+  mediaChatType = type;
+  urlApercuChat = URL.createObjectURL(fichier);
+
+  const media = type === "video"
+    ? document.createElement("video")
+    : document.createElement("img");
+
+  media.src = urlApercuChat;
+  media.alt = "Aperçu du fichier";
+
+  if(type === "video"){
+    media.controls = true;
+  }
+
+  el("apercuChat").replaceChildren(media);
+
+  const retirer = document.createElement("button");
+  retirer.type = "button";
+  retirer.textContent = "✕ Retirer le fichier";
+  retirer.style.cssText =
+    "padding:8px 12px;margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px";
+
+  retirer.onclick = annulerMediaChat;
+
+  el("apercuChat").appendChild(retirer);
+
+  afficherStatutChat("Fichier prêt à être envoyé.","info");
+}
+
+/* =====================================================
+   UPLOAD BUCKET PRIVÉ MESSAGES
+===================================================== */
+
+async function televerserMediaChat(fichier){
+  if(!sessionUtilisateur || !produitId || !vendeurId){
+    throw new Error("Informations de connexion ou de produit manquantes.");
+  }
+
+  if(fichier.size > LIMITE_FICHIER){
+    throw new Error("Fichier trop volumineux. Maximum 15 Mo.");
+  }
+
+  const extension = extensionFichier(fichier.type);
+
+  if(!extension){
+    throw new Error("Format de fichier non autorisé par ROCYINTER.");
+  }
+
+  if(!/^\d+$/.test(String(produitId))){
+    throw new Error("Identifiant du produit invalide.");
+  }
+
+  /*
+    Chemin conforme aux politiques Storage créées :
+    produit_id / auth.uid() / fichier_unique.extension
+  */
+
+  const chemin =
+    String(produitId) + "/" +
+    sessionUtilisateur.id + "/" +
+    uuidFichier() + "." + extension;
+
+  /*
+    Normalisation du MIME audio.
+    Certains navigateurs indiquent audio/webm;codecs=opus.
+    Le bucket autorise audio/webm.
+  */
+  const mime = String(fichier.type || "").split(";")[0].toLowerCase();
+
+  const {data,error} = await supabaseClient
+    .storage
+    .from(BUCKET_MESSAGES)
+    .upload(chemin,fichier,{
+      contentType:mime,
+      upsert:false
+    });
+
+  if(error){
+    console.error("Erreur upload Storage :",error);
+    throw error;
+  }
+
+  return data.path;
+}
+
+/* =====================================================
+   LIENS TEMPORAIRES PRIVÉS
+===================================================== */
+
+async function obtenirLienMediaPrive(chemin){
+  if(!chemin) return null;
+
+  const {data,error} = await supabaseClient
+    .storage
+    .from(BUCKET_MESSAGES)
+    .createSignedUrl(chemin,3600);
+
+  if(error){
+    console.error("Erreur URL temporaire :",error);
+    return null;
+  }
+
+  return data?.signedUrl || null;
+}
+
+/* =====================================================
+   CHARGEMENT DES MESSAGES
+===================================================== */
 
 async function chargerMessages(){
   if(!produitId || !supabaseClient) return;
 
   const session = await obtenirSession();
 
-  if(!session) return;
+  if(!session){
+    afficherStatutChat("Connecte-toi pour accéder à la discussion.","erreur");
+    return;
+  }
+
+  if(!vendeurId){
+    afficherStatutChat("Identifiant du vendeur introuvable.","erreur");
+    return;
+  }
 
   const box = el("messagesChat");
   box.replaceChildren();
@@ -877,7 +1112,8 @@ async function chargerMessages(){
       .from("messages")
       .select("*")
       .eq("produit_id",produitId)
-      .order("created_at",{ascending:true});
+      .order("created_at",{ascending:true})
+      .limit(200);
 
     if(error){
       console.error("Lecture messages :",error);
@@ -885,158 +1121,135 @@ async function chargerMessages(){
 
       const erreur = document.createElement("small");
       erreur.textContent =
-        "Lecture des messages refusée par le serveur : " +
+        "Lecture des messages refusée : " +
         (error.message || "Erreur inconnue") +
         (error.code ? " (code " + error.code + ")" : "");
 
       box.appendChild(erreur);
+      afficherStatutChat("Impossible de charger les messages.","erreur");
       return;
     }
 
     box.replaceChildren();
 
-    if(!data || !data.length){
+    const me = session.user.id;
+
+    const messagesAutorises = (data || []).filter(function(m){
+      return String(m.vendeur_id || "") === vendeurId &&
+        (
+          String(m.auteur_id || "") === me ||
+          String(m.destinataire_id || "") === me ||
+          String(m.vendeur_id || "") === me
+        );
+    });
+
+    if(!messagesAutorises.length){
       const small = document.createElement("small");
       small.textContent = "Aucun message. Écris le premier.";
       box.appendChild(small);
+      afficherStatutChat("Discussion prête.","info");
       return;
     }
 
-    const me = session.user.email || "";
-
-    data.forEach(m => {
+    for(const m of messagesAutorises){
       const ligne = document.createElement("div");
-      ligne.style.marginBottom = "12px";
+      ligne.className = "msgChat";
 
       const titre = document.createElement("b");
+
       titre.textContent =
-        (m.auteur_email === me ? "Toi" : (m.auteur_nom || "Utilisateur")) + " : ";
+        String(m.auteur_id || "") === me
+          ? "Toi : "
+          : (m.auteur_nom || "Vendeur") + " : ";
 
       ligne.appendChild(titre);
+
       ligne.appendChild(
         document.createTextNode(masquerNumero(m.contenu || ""))
       );
 
-      /*
-        Les pièces jointes ne sont affichées que si une URL serveur existe.
-        Les fichiers locaux temporaires ne sont jamais partagés.
-      */
-      const mediaUrl = m.audio_url || m.media_url || m.photo || null;
+      let chemin = null;
+      let type = null;
 
-      if(mediaUrl){
-        let mediaEl;
-
-        if(m.media_type === "audio"){
-          mediaEl = document.createElement("audio");
-          mediaEl.controls = true;
-        }else if(m.media_type === "video"){
-          mediaEl = document.createElement("video");
-          mediaEl.controls = true;
-        }else{
-          mediaEl = document.createElement("img");
-          mediaEl.alt = "Média partagé";
-        }
-
-        mediaEl.src = mediaUrl;
-        ligne.appendChild(document.createElement("br"));
-        ligne.appendChild(mediaEl);
+      if(m.audio_url){
+        chemin = m.audio_url;
+        type = "audio";
+      }else if(m.media_url){
+        chemin = m.media_url;
+        type = m.media_type || "photo";
       }
 
+      if(chemin){
+        const url = await obtenirLienMediaPrive(chemin);
+
+        if(url){
+          let media;
+
+          if(type === "audio"){
+            media = document.createElement("audio");
+            media.controls = true;
+            media.preload = "none";
+          }else if(type === "video"){
+            media = document.createElement("video");
+            media.controls = true;
+            media.preload = "metadata";
+          }else{
+            media = document.createElement("img");
+            media.alt = "Photo envoyée";
+          }
+
+          media.src = url;
+          ligne.appendChild(document.createElement("br"));
+          ligne.appendChild(media);
+
+        }else{
+          const indisponible = document.createElement("small");
+          indisponible.textContent = "Fichier indisponible ou accès refusé.";
+          ligne.appendChild(indisponible);
+        }
+      }
+
+      const heure = document.createElement("small");
+      heure.textContent = m.created_at
+        ? new Date(m.created_at).toLocaleString("fr-FR",{
+            day:"2-digit",
+            month:"short",
+            hour:"2-digit",
+            minute:"2-digit"
+          })
+        : "";
+
+      ligne.appendChild(heure);
       box.appendChild(ligne);
-    });
+    }
 
     box.scrollTop = box.scrollHeight;
+    afficherStatutChat("Discussion chargée.","succes");
 
   }catch(e){
     console.error("Erreur lecture messages :",e);
     box.textContent = "Impossible de charger les messages.";
+    afficherStatutChat(e.message || "Erreur de lecture.","erreur");
   }
 }
 
-/* =========================
-   APERÇU DES FICHIERS
-   AUCUN ENVOI SANS STOCKAGE PRIVÉ
-========================= */
-
-function lireMediaChat(input,type){
-  const f = input.files && input.files[0];
-
-  if(!f) return;
-
-  if(f.size > 15 * 1024 * 1024){
-    alert("Fichier trop volumineux. Maximum 15 Mo.");
-    input.value = "";
-    return;
-  }
-
-  const rd = new FileReader();
-
-  rd.onload = function(e){
-    mediaChat = e.target.result;
-    mediaChatType = type;
-
-    el("apercuChat").replaceChildren();
-
-    const mediaEl = type === "video"
-      ? document.createElement("video")
-      : document.createElement("img");
-
-    mediaEl.src = mediaChat;
-
-    if(type === "video") mediaEl.controls = true;
-
-    el("apercuChat").appendChild(mediaEl);
-
-    const avertissement = document.createElement("p");
-    avertissement.style.cssText = "font-size:11px;color:#9b1717";
-    avertissement.textContent =
-      "Aperçu uniquement : l'envoi sera refusé tant que le stockage privé n'est pas configuré.";
-    el("apercuChat").appendChild(avertissement);
-
-    const btn = document.createElement("button");
-    btn.textContent = "✕ Retirer";
-    btn.style.cssText =
-      "padding:8px 12px;margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px";
-    btn.onclick = annulerMediaChat;
-
-    el("apercuChat").appendChild(btn);
-  };
-
-  rd.readAsDataURL(f);
-}
-
-function annulerMediaChat(){
-  mediaChat = null;
-  mediaChatType = null;
-
-  el("apercuChat").replaceChildren();
-  el("photoChat").value = "";
-  el("videoChat").value = "";
-
-  annulerAudioChat();
-}
-
-/* =========================
-   ENVOI DES MESSAGES
-========================= */
+/* =====================================================
+   ENVOI DES MESSAGES TEXTE, PHOTO, VIDÉO ET AUDIO
+===================================================== */
 
 async function envoyerMsg(){
   if(cestMonProduit) return;
 
-  const inp = el("msgChat");
-  const message = inp.value.trim();
+  const bouton = el("btnEnvoyerMsg");
+  const message = el("msgChat").value.trim();
 
   if(!message && !mediaChat){
     alert("Écris un message ou ajoute un média.");
     return;
   }
 
-  if(mediaChat || mediaChatType || audioChatBlob){
-    alert(
-      "L'envoi des fichiers est temporairement désactivé.\n\n" +
-      "Le stockage privé et ses autorisations doivent être configurés avant " +
-      "d'envoyer une photo, une vidéo ou un audio."
-    );
+  if(mediaRecorderAudioChat && mediaRecorderAudioChat.state === "recording"){
+    alert("Arrête d'abord l'enregistrement audio.");
     return;
   }
 
@@ -1051,7 +1264,7 @@ async function envoyerMsg(){
     session = await obtenirSession();
   }catch(e){
     console.error("Session avant envoi :",e);
-    alert("Impossible de vérifier ta session.");
+    afficherStatutChat("Impossible de vérifier ta session.","erreur");
     return;
   }
 
@@ -1066,62 +1279,124 @@ async function envoyerMsg(){
     return;
   }
 
-  const bouton = el("btnEnvoyerMsg");
+  if(!vendeurId || session.user.id === vendeurId){
+    alert("Impossible de déterminer le vendeur ou d'envoyer un message à ton propre compte.");
+    return;
+  }
+
   bouton.disabled = true;
   bouton.textContent = "Envoi...";
 
+  let cheminMedia = null;
+  let cheminAudio = null;
+
   try{
-    const donneesServeur = {
-      produit_id: produitId,
-      produit_nom: nomProduitActuel,
-      contenu: message,
-      media_url: null,
-      audio_url: null,
-      media_type: null,
-      type: "logistique",
-      auteur_email: session.user.email || "",
-      auteur_nom: monNom(),
-      vendeur_id: vendeurId,
-      destinataire_id: vendeurId,
-      destinataire_email: vendeurEmail,
-      destinataire_nom: vendeurNom,
-      lu: false,
-      duree: 0
-    };
+    /*
+      Étape 1 : upload du fichier, si nécessaire.
+    */
 
-    const {data,error} = await supabaseClient
-      .from("messages")
-      .insert([donneesServeur])
-      .select();
+    if(mediaChat){
+      afficherStatutChat("Envoi du fichier vers le stockage privé...","info");
 
-    if(error){
-      console.error("Erreur détaillée envoi message :",error);
+      const chemin = await televerserMediaChat(mediaChat);
 
-      alert(
-        "Le serveur a refusé le message. Il n'a pas été transmis au vendeur.\n\n" +
-        "Message : " + (error.message || "Inconnu") +
-        "\nCode : " + (error.code || "non fourni") +
-        (error.details ? "\nDétails : " + error.details : "") +
-        (error.hint ? "\nIndication : " + error.hint : "")
-      );
-      return;
+      if(mediaChatType === "audio"){
+        cheminAudio = chemin;
+      }else{
+        cheminMedia = chemin;
+      }
     }
 
-    inp.value = "";
+    /*
+      Étape 2 : insertion du message.
+      auteur_id = UUID authentifié.
+      vendeur_id = UUID du vendeur du produit.
+      destinataire_id = UUID du vendeur.
+      media_url/audio_url = chemin Storage, jamais URL publique.
+    */
 
-    alert(
-      "Le message a été accepté par la base de données.\n\n" +
-      "Cela confirme son enregistrement, mais pas encore la mise en place " +
-      "d'une notification instantanée au vendeur."
-    );
+    const donneesServeur = {
+      produit_id:produitId,
+      produit_nom:nomProduitActuel,
+      produit_photo:produitPhoto || null,
+
+      contenu:message,
+
+      media_url:cheminMedia,
+      audio_url:cheminAudio,
+      media_type:mediaChatType || null,
+
+      type:"logistique",
+
+      auteur_id:session.user.id,
+      auteur_email:session.user.email || "",
+      auteur_nom:monNom(),
+
+      vendeur_id:vendeurId,
+
+      destinataire_id:vendeurId,
+      destinataire_email:vendeurEmail || null,
+      destinataire_nom:vendeurNom || "Vendeur",
+
+      lu:false,
+      duree:mediaChatType === "audio" ? secondesAudioChat : 0
+    };
+
+    afficherStatutChat("Enregistrement du message...","info");
+
+    /*
+      Pas de .select() : l'insertion seule est suffisante.
+    */
+
+    const {error} = await supabaseClient
+      .from("messages")
+      .insert([donneesServeur]);
+
+    if(error){
+      console.error("Erreur insertion message :",error);
+
+      /*
+        Nettoyage du fichier si l'insertion du message échoue.
+      */
+
+      const fichiers = [];
+
+      if(cheminMedia) fichiers.push(cheminMedia);
+      if(cheminAudio) fichiers.push(cheminAudio);
+
+      if(fichiers.length){
+        const {error:erreurSuppression} = await supabaseClient
+          .storage
+          .from(BUCKET_MESSAGES)
+          .remove(fichiers);
+
+        if(erreurSuppression){
+          console.error("Nettoyage Storage impossible :",erreurSuppression);
+        }
+      }
+
+      throw error;
+    }
+
+    /*
+      Étape 3 : nettoyage de l'interface et rechargement.
+    */
+
+    el("msgChat").value = "";
+    annulerMediaChat();
+
+    afficherStatutChat("Message envoyé avec succès.","succes");
 
     await chargerMessages();
 
   }catch(e){
     console.error("Erreur envoi message :",e);
-    alert(
-      "Erreur pendant l'envoi du message :\n" +
-      (e.message || "Erreur inconnue")
+
+    afficherStatutChat(
+      "Le message n'a pas été envoyé : " +
+      (e.message || "Erreur inconnue") +
+      (e.code ? " (code " + e.code + ")" : ""),
+      "erreur"
     );
 
   }finally{
@@ -1130,28 +1405,9 @@ async function envoyerMsg(){
   }
 }
 
-/* =========================
-   NOTIFICATIONS
-   Affichage local uniquement
-========================= */
-
-function ouvrirNotif(e){
-  if(e) e.stopPropagation();
-
-  const box = el("notifList");
-  box.textContent =
-    "Les notifications locales ne constituent pas une notification serveur.";
-
-  el("notifPopup").classList.add("open");
-}
-
-function fermerNotif(){
-  el("notifPopup").classList.remove("open");
-}
-
-/* =========================
-   ÉVÉNEMENTS ET DÉMARRAGE
-========================= */
+/* =====================================================
+   INITIALISATION
+===================================================== */
 
 function initialiserArticle(){
   el("photoChat").addEventListener("change",function(){
@@ -1171,9 +1427,9 @@ if(document.readyState === "loading"){
   initialiserArticle();
 }
 
-/* =========================
-   FONCTIONS ACCESSIBLES HTML
-========================= */
+/* =====================================================
+   FONCTIONS ACCESSIBLES DEPUIS LE HTML
+===================================================== */
 
 window.ouvrirChat = ouvrirChat;
 window.commander = commander;
@@ -1187,9 +1443,8 @@ window.arreterAudioChat = arreterAudioChat;
 window.annulerAudioChat = annulerAudioChat;
 window.ouvrirDesc = ouvrirDesc;
 window.fermerDesc = fermerDesc;
-window.ouvrirNotif = ouvrirNotif;
-window.fermerNotif = fermerNotif;
 window.fermerChat = fermerChat;
+
 </script>
 
 </body>
