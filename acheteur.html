@@ -1,30 +1,28 @@
+
 <!DOCTYPE html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tableau Acheteur - Rocyinter</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="rocy_devise.js"></script>
-    <style>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tableau Acheteur - Rocyinter</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="rocy_devise.js"></script>
+<style>
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding:0}
 .container{max-width:520px;margin:14px auto;background:white;padding:20px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
 @media(min-width:768px){.container{max-width:680px}}
 @media(min-width:1024px){.container{max-width:820px}}
-
 .profil{display:flex;gap:12px;align-items:center}
 .avatar{width:50px;height:50px;background:#0a1a2f;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;flex-shrink:0}
 .profil h2{margin:0;font-size:18px;color:#0a1a2f}
 .profil p{margin:4px 0;color:#666;font-size:13px}
 .badge{background:#e8f5e9;color:#2e7d32;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:bold}
-
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}
 .card{background:#f9f9f9;padding:14px;border-radius:10px;text-align:center}
 .card b{display:block;font-size:18px;color:#0a1a2f}
 .card span{font-size:12px;color:#666}
 h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px}
-
 .btn{width:100%;background:#ff6b00;color:white;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:bold;margin-top:10px;cursor:pointer}
 .commande{display:flex;gap:12px;background:#f9f9f9;padding:12px;border-radius:10px;margin-top:12px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
 .commande img{width:70px;height:70px;object-fit:cover;border-radius:8px;flex-shrink:0}
@@ -34,107 +32,99 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
 .green-bg{background:#2e7d32}
 .info{background:#f4f8ff;padding:14px;border-radius:10px;margin-top:10px;line-height:1.8;font-size:14px}
 .commentLink{color:#0066FF;font-weight:900;cursor:pointer;text-decoration:underline;font-size:17px}
-
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:999}
 .overlay.open{display:flex}
 .pop{background:#fff;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
 @media(min-width:768px){.pop{border-radius:16px;margin:20px}}
-
 .suivi{background:#eef5ff;padding:10px;border-radius:8px;margin-top:9px;font-size:13px}
 .evenement{border-left:3px solid #ff6b00;padding:5px 0 7px 10px;margin:7px 0}
 .preuve{max-width:100%;height:auto;border-radius:8px;margin-top:7px}
 .btn:disabled,.btn-small:disabled{opacity:.5;cursor:not-allowed}
 .message-financier{background:#fff7ed;border-left:3px solid #ff6b00;padding:10px;margin-top:10px;border-radius:6px;font-size:12px;line-height:1.6;color:#7c3f00}
-
 </style>
-  </head>
-  <body>
-    <div class="container">
-      <div class="profil">
-        <div class="avatar" id="avatarAcheteur">A</div>
-        <div>
-          <h2 id="nomAcheteur" data-original="Bonjour... 👋">Bonjour... 👋</h2>
-          <p id="villeAcheteur" data-original="Chargement...">Chargement...</p>
-          <span class="badge" id="badgeAcheteur">Compte vérifié</span>
-        </div>
-      </div>
-      <div class="stats">
-        <div class="card">
-          <b id="statCommandes">0</b>
-          <span>Commandes</span>
-        </div>
-        <div class="card">
-          <b id="statEnCours">0</b>
-          <span>En cours</span>
-        </div>
-        <div class="card">
-          <b id="statRecues">0</b>
-          <span>Réceptions confirmées</span>
-        </div>
-        <div class="card">
-          <b id="statLitige">0</b>
-          <span>Litiges</span>
-        </div>
-      </div>
-      <button class="btn" onclick="allerAccueil()">🛒 CONTINUER MES ACHATS</button>
-      <div class="message-financier" style="margin-top:16px">
-        <b>Mode test FedaPay Sandbox</b>
-        <br>
-        Le bouton de paiement de test sera affiché uniquement pour la commande « Fiche » sélectionnée.
-        Aucun paiement réel n'est effectué depuis cette page.
-      </div>
-      <h3>Mes commandes</h3>
-      <p style="font-size:12px;color:#666;margin:-5px 0 10px">
-        Lorsque le vendeur expédie ton colis, tu peux consulter les informations d'expédition et le suivi.
-        Confirme la réception uniquement lorsque tu as réellement reçu ton colis.
-      </p>
-      <div id="listeCommandes">
-        <p style="font-size:13px;color:#666">Chargement de tes commandes...</p>
-      </div>
-      <p style="margin-top:22px">
-        <span class="commentLink" onclick="ouvrirComment()">Comment ça marche pour toi ? ›</span>
-      </p>
+</head>
+<body>
+<div class="container">
+  <div class="profil">
+    <div class="avatar" id="avatarAcheteur">A</div>
+    <div>
+      <h2 id="nomAcheteur" data-original="Bonjour... 👋">Bonjour... 👋</h2>
+      <p id="villeAcheteur" data-original="Chargement...">Chargement...</p>
+      <span class="badge" id="badgeAcheteur">Compte vérifié</span>
     </div>
-    <div id="commentPopup" class="overlay" onclick="if(event.target===this) fermerComment()">
-      <div class="pop">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <b style="color:#0066FF">Comment ça marche pour toi ?</b>
-          <button onclick="fermerComment()" style="border:none;background:#eee;padding:8px 12px;border-radius:20px;cursor:pointer">✕</button>
-        </div>
-        <div class="info">
-          <b>1. Tu commandes</b>
-          → Ta commande est enregistrée sur ROCYINTER.<br>
-          <b>2. Le vendeur expédie</b>
-          → Il renseigne le transporteur et le numéro de colis.<br>
-          <b>3. Le transporteur livre</b>
-          → Le suivi indique la livraison.<br>
-          <b>4. Tu confirmes</b>
-          → Tu confirmes personnellement que tu as reçu le colis.<br>
-          <br>
-          <b>Important :</b>
-          confirmer la réception ne débloque pas automatiquement l'argent du vendeur.
-          Le traitement financier est séparé et soumis à ses propres contrôles.
-        </div>
-      </div>
+  </div>
+
+  <div class="stats">
+    <div class="card"><b id="statCommandes">0</b><span>Commandes</span></div>
+    <div class="card"><b id="statEnCours">0</b><span>En cours</span></div>
+    <div class="card"><b id="statRecues">0</b><span>Réceptions confirmées</span></div>
+    <div class="card"><b id="statLitige">0</b><span>Litiges</span></div>
+  </div>
+
+  <button class="btn" onclick="allerAccueil()">🛒 CONTINUER MES ACHATS</button>
+
+  <div class="message-financier" style="margin-top:16px">
+    <b>Mode test FedaPay Sandbox</b><br>
+    Le bouton de paiement de test est réservé à la commande « Fiche » sélectionnée.
+    Aucun paiement réel n'est effectué depuis cette page.
+  </div>
+
+  <h3>Mes commandes</h3>
+  <p style="font-size:12px;color:#666;margin:-5px 0 10px">
+    Lorsque le vendeur expédie ton colis, tu peux consulter les informations d'expédition et le suivi.
+    Confirme la réception uniquement lorsque tu as réellement reçu ton colis.
+  </p>
+
+  <button class="btn-small" id="btnActualiserCommandes" onclick="actualiserCommandes()">
+    🔄 ACTUALISER MES COMMANDES
+  </button>
+
+  <div id="listeCommandes">
+    <p style="font-size:13px;color:#666">Chargement de tes commandes...</p>
+  </div>
+
+  <p style="margin-top:22px">
+    <span class="commentLink" onclick="ouvrirComment()">Comment ça marche pour toi ? ›</span>
+  </p>
+</div>
+
+<div id="commentPopup" class="overlay" onclick="if(event.target===this) fermerComment()">
+  <div class="pop">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="color:#0066FF">Comment ça marche pour toi ?</b>
+      <button onclick="fermerComment()" style="border:none;background:#eee;padding:8px 12px;border-radius:20px;cursor:pointer">✕</button>
     </div>
-    <script>
+    <div class="info">
+      <b>1. Tu commandes</b>
+      → Ta commande est enregistrée sur ROCYINTER.<br>
+      <b>2. Le vendeur expédie</b>
+      → Il renseigne le transporteur et le numéro de colis.<br>
+      <b>3. Le transporteur livre</b>
+      → Le suivi indique la livraison.<br>
+      <b>4. Tu confirmes</b>
+      → Tu confirmes personnellement que tu as reçu le colis.<br><br>
+      <b>Important :</b>
+      confirmer la réception ne débloque pas automatiquement l'argent du vendeur.
+      Le traitement financier est séparé et soumis à ses propres contrôles.
+    </div>
+  </div>
+</div>
+
+<script>
 // =====================================================
 // ACHETEUR ROCYINTER
-// Commandes et suivi via fonctions RPC sécurisées.
-// La confirmation de réception ne débloque aucun fonds.
-// Messagerie centralisée dans message.html.
 // =====================================================
 
 function ouvrirComment(){
-    document.getElementById("commentPopup").classList.add("open");
+  document.getElementById("commentPopup").classList.add("open");
 }
 
 function fermerComment(){
-    document.getElementById("commentPopup").classList.remove("open");
+  document.getElementById("commentPopup").classList.remove("open");
 }
 
 window.allerAccueil=function(){
-    window.location.href="index.html";
+  window.location.href="index.html";
 };
 
 // =====================================================
@@ -144,11 +134,12 @@ window.allerAccueil=function(){
 const SUPABASE_URL="https://ahoxxzmdjxqvvpphxeow.supabase.co";
 const SUPABASE_KEY="sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
 
+const COMMANDE_TEST="24eb196f-883b-4086-be31-cb817260bc3b";
+
 let supabaseClient=null;
 let acheteurIdActuel="";
 let emailAcheteurActuel="";
 let sessionAcheteurActuelle=null;
-
 let commandesAcheteur=[];
 let suivisCommandes={};
 let confirmationsCommandes={};
@@ -159,98 +150,90 @@ let chargementEnCours=false;
 // =====================================================
 
 function echapperHTML(v){
-    return String(v??"").replace(/[&<>"']/g,function(c){
-        return {
-            "&":"&amp;",
-            "<":"&lt;",
-            ">":"&gt;",
-            '"':"&quot;",
-            "'":"&#039;"
-        }[c];
-    });
+  return String(v??"").replace(/[&<>"']/g,function(c){
+    return {
+      "&":"&amp;","<":"&lt;",">":"&gt;",
+      '"':"&quot;","'":"&#039;"
+    }[c];
+  });
 }
 
 function dateLisible(v){
-    if(!v)return "Date non disponible";
-    const d=new Date(v);
-    if(isNaN(d.getTime()))return "Date non disponible";
-    return d.toLocaleString("fr-FR");
+  if(!v)return "Date non disponible";
+  const d=new Date(v);
+  if(isNaN(d.getTime()))return "Date non disponible";
+  return d.toLocaleString("fr-FR");
 }
 
 function formatMontant(v){
-    const n=Number(v||0);
-    if(typeof window.fmtMontant==="function")return window.fmtMontant(n);
-    return n.toLocaleString("fr-FR")+" FCFA";
+  const n=Number(v||0);
+  if(typeof window.fmtMontant==="function")return window.fmtMontant(n);
+  return n.toLocaleString("fr-FR")+" FCFA";
 }
 
 function normaliserStatut(s){
-    s=String(s||"en_attente_paiement").toLowerCase().trim();
-
-    if(s==="colis envoyé"||s==="colis envoye")return "envoye";
-    if(s==="colis reçu"||s==="colis recu")return "colis_recu";
-
-    return s;
+  s=String(s||"en_attente_paiement").toLowerCase().trim();
+  if(s==="colis envoyé"||s==="colis envoye")return "envoye";
+  if(s==="colis reçu"||s==="colis recu")return "colis_recu";
+  return s;
 }
 
 function libelleStatut(s){
-    const statuts={
-        "en_attente_paiement":"En attente de paiement",
-        "paiement_confirme":"Paiement confirmé",
-        "envoye":"Expédiée par le vendeur",
-        "colis_recu":"Statut de commande : colis reçu",
-        "litige":"Litige",
-        "rembourse":"Statut administratif : remboursement",
-        "argent_bloque":"Fonds en attente de traitement",
-        "en_attente":"En attente"
-    };
-
-    return statuts[s]||s;
+  const statuts={
+    "en_attente_paiement":"En attente de paiement",
+    "paiement_confirme":"Paiement confirmé",
+    "envoye":"Expédiée par le vendeur",
+    "colis_recu":"Statut de commande : colis reçu",
+    "litige":"Litige",
+    "rembourse":"Statut administratif : remboursement",
+    "argent_bloque":"Fonds en attente de traitement",
+    "fonds_bloques":"Paiement confirmé — fonds bloqués",
+    "en_attente":"En attente"
+  };
+  return statuts[s]||s;
 }
 
 function libelleSuivi(s){
-    const libelles={
-        "pris_en_charge":"Colis pris en charge",
-        "en_transit":"Colis en transit",
-        "tentative_livraison":"Tentative de livraison",
-        "livre_transporteur":"Livraison déclarée par le transporteur",
-        "incident":"Incident de livraison"
-    };
-
-    return libelles[s]||s;
+  const libelles={
+    "pris_en_charge":"Colis pris en charge",
+    "en_transit":"Colis en transit",
+    "tentative_livraison":"Tentative de livraison",
+    "livre_transporteur":"Livraison déclarée par le transporteur",
+    "incident":"Incident de livraison"
+  };
+  return libelles[s]||s;
 }
 
 function getRole(){
-    return localStorage.getItem("rocy_role")||
-           localStorage.getItem("role_user")||
-           "visiteur";
+  return localStorage.getItem("rocy_role")||
+         localStorage.getItem("role_user")||
+         "visiteur";
 }
 
 function protegerPage(){
-    const role=getRole();
+  const role=getRole();
 
-    if(role==="visiteur"){
-        alert("Connecte-toi d'abord.");
-        window.location.href="connexion.html";
-        return false;
+  if(role==="visiteur"){
+    alert("Connecte-toi d'abord.");
+    window.location.href="connexion.html";
+    return false;
+  }
+
+  if(role!=="acheteur"&&role!=="admin"){
+    alert("Accès refusé. Tu es : "+role);
+    if(role==="vendeur"){
+      window.location.href="vendeur.html";
+    }else{
+      window.location.href="index.html";
     }
+    return false;
+  }
 
-    if(role!=="acheteur"&&role!=="admin"){
-        alert("Accès refusé. Tu es : "+role);
-
-        if(role==="vendeur"){
-            window.location.href="vendeur.html";
-        }else{
-            window.location.href="index.html";
-        }
-
-        return false;
-    }
-
-    return true;
+  return true;
 }
 
 if(!protegerPage()){
-    throw new Error("Accès à la page acheteur refusé.");
+  throw new Error("Accès à la page acheteur refusé.");
 }
 
 // =====================================================
@@ -258,70 +241,65 @@ if(!protegerPage()){
 // =====================================================
 
 function chargerSupabaseAcheteur(){
-    if(!window.supabase){
-        document.getElementById("listeCommandes").textContent=
-            "Impossible de charger Supabase. Actualise la page.";
-        return;
-    }
+  if(!window.supabase){
+    document.getElementById("listeCommandes").textContent=
+      "Impossible de charger Supabase. Actualise la page.";
+    return;
+  }
 
-    try{
-        supabaseClient=window.supabase.createClient(
-            SUPABASE_URL,
-            SUPABASE_KEY,
-            {
-                auth:{
-                    persistSession:true,
-                    autoRefreshToken:true,
-                    detectSessionInUrl:true
-                }
-            }
-        );
+  try{
+    supabaseClient=window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY,
+      {
+        auth:{
+          persistSession:true,
+          autoRefreshToken:true,
+          detectSessionInUrl:true
+        }
+      }
+    );
+  }catch(e){
+    console.error(e);
+    document.getElementById("listeCommandes").textContent=
+      "Erreur de connexion au serveur.";
+    return;
+  }
 
-    }catch(e){
-        console.error(e);
-
-        document.getElementById("listeCommandes").textContent=
-            "Erreur de connexion au serveur.";
-
-        return;
-    }
-
-    chargerAcheteur();
+  chargerAcheteur();
 }
 
-chargerSupabaseAcheteur();
-
 async function verifierAcheteur(){
-    if(!supabaseClient){
-        alert("Connexion au serveur impossible.");
-        return false;
-    }
+  if(!supabaseClient){
+    alert("Connexion au serveur impossible.");
+    return false;
+  }
 
-    const {data,error}=await supabaseClient.auth.getSession();
+  const {data,error}=await supabaseClient.auth.getSession();
 
-    if(error){
-        console.error(error);
-        alert("Impossible de vérifier ta connexion.");
-        return false;
-    }
+  if(error){
+    console.error(error);
+    alert("Impossible de vérifier ta connexion.");
+    return false;
+  }
 
-    if(!data.session){
-        localStorage.setItem("retour_apres_connexion","acheteur.html");
-        alert("Connecte-toi à ton compte pour voir tes commandes.");
-        window.location.href="connexion.html";
-        return false;
-    }
+  if(!data.session){
+    localStorage.setItem("retour_apres_connexion","acheteur.html");
+    alert("Connecte-toi à ton compte pour voir tes commandes.");
+    window.location.href="connexion.html";
+    return false;
+  }
 
-    sessionAcheteurActuelle=data.session;
-    acheteurIdActuel=data.session.user.id;
-    emailAcheteurActuel=data.session.user.email||"";
+  sessionAcheteurActuelle=data.session;
+  acheteurIdActuel=data.session.user.id;
+  emailAcheteurActuel=data.session.user.email||"";
 
-    if(!acheteurIdActuel||!emailAcheteurActuel){
-        alert("Ta session est incomplète. Reconnecte-toi.");
-        return false;
-    }
+  if(!acheteurIdActuel||!emailAcheteurActuel){
+    alert("Ta session est incomplète. Reconnecte-toi.");
+    return false;
+  }
 
-    return true;
+  return true;
 }
 
 // =====================================================
@@ -329,146 +307,151 @@ async function verifierAcheteur(){
 // =====================================================
 
 async function chargerProfilAcheteur(){
-    if(!acheteurIdActuel)return;
+  if(!acheteurIdActuel)return;
 
-    try{
-        const {data:profil,error}=await supabaseClient
-            .from("profils")
-            .select("*")
-            .eq("id",acheteurIdActuel)
-            .single();
+  try{
+    const {data:profil,error}=await supabaseClient
+      .from("profils")
+      .select("*")
+      .eq("id",acheteurIdActuel)
+      .single();
 
-        if(error){
-            console.warn("Profil acheteur :",error.message);
-            return;
-        }
-
-        if(!profil)return;
-
-        const nom=profil.nom||"Acheteur";
-
-        const n=document.getElementById("nomAcheteur");
-
-        if(n){
-            n.innerText="Bonjour, "+nom+" 👋";
-            n.setAttribute("data-original","Bonjour, "+nom+" 👋");
-        }
-
-        const v=document.getElementById("villeAcheteur");
-
-        if(v){
-            v.innerText="Acheteur • "+(profil.ville||"Bénin");
-            v.setAttribute("data-original",v.innerText);
-        }
-
-        const a=document.getElementById("avatarAcheteur");
-
-        if(a)a.innerText=nom.charAt(0).toUpperCase();
-
-    }catch(e){
-        console.error("Erreur profil :",e);
+    if(error){
+      console.warn("Profil acheteur :",error.message);
+      return;
     }
+
+    if(!profil)return;
+
+    const nom=profil.nom||"Acheteur";
+    const n=document.getElementById("nomAcheteur");
+
+    if(n){
+      n.innerText="Bonjour, "+nom+" 👋";
+      n.setAttribute("data-original","Bonjour, "+nom+" 👋");
+    }
+
+    const v=document.getElementById("villeAcheteur");
+    if(v){
+      v.innerText="Acheteur • "+(profil.ville||"Bénin");
+      v.setAttribute("data-original",v.innerText);
+    }
+
+    const a=document.getElementById("avatarAcheteur");
+    if(a)a.innerText=nom.charAt(0).toUpperCase();
+
+  }catch(e){
+    console.error("Erreur profil :",e);
+  }
 }
 
 // =====================================================
-// COMMANDES - RPC EXISTANTES CONSERVÉES
+// COMMANDES ET SUIVI - RPC EXISTANTES
 // =====================================================
 
 async function chargerCommandesAcheteur(){
-    const {data,error}=await supabaseClient.rpc(
-        "rocy_acheteur_mes_commandes"
-    );
+  const {data,error}=await supabaseClient.rpc(
+    "rocy_acheteur_mes_commandes"
+  );
 
-    if(error){
-        console.error("Erreur commandes :",error);
-        throw error;
-    }
+  if(error){
+    console.error("Erreur commandes :",error);
+    throw error;
+  }
 
-    return Array.isArray(data)?data:[];
+  return Array.isArray(data)?data:[];
 }
 
 async function chargerSuiviCommande(commandeId){
-    const {data,error}=await supabaseClient.rpc(
-        "rocy_livraison_consulter_suivi",
-        {p_commande_id:commandeId}
-    );
+  const {data,error}=await supabaseClient.rpc(
+    "rocy_livraison_consulter_suivi",
+    {p_commande_id:commandeId}
+  );
 
-    if(error){
-        console.error("Erreur suivi commande "+commandeId,error);
-        return [];
-    }
+  if(error){
+    console.error("Erreur suivi commande "+commandeId,error);
+    return [];
+  }
 
-    return Array.isArray(data)?data:[];
+  return Array.isArray(data)?data:[];
 }
 
 async function chargerConfirmation(commandeId){
-    const {data,error}=await supabaseClient.rpc(
-        "rocy_consulter_confirmation_reception",
-        {p_commande_id:commandeId}
-    );
+  const {data,error}=await supabaseClient.rpc(
+    "rocy_consulter_confirmation_reception",
+    {p_commande_id:commandeId}
+  );
 
-    if(error){
-        console.warn("Confirmation non consultable :",error);
-        return null;
-    }
+  if(error){
+    console.warn("Confirmation non consultable :",error);
+    return null;
+  }
 
-    if(Array.isArray(data)){
-        return data.length?data[0]:null;
-    }
-
-    return data||null;
+  if(Array.isArray(data))return data.length?data[0]:null;
+  return data||null;
 }
 
 // =====================================================
-// CHARGEMENT GLOBAL ACHETEUR
+// CHARGEMENT GLOBAL
 // =====================================================
 
 async function chargerAcheteur(){
-    if(chargementEnCours)return;
+  if(chargementEnCours)return;
 
-    chargementEnCours=true;
+  chargementEnCours=true;
+  const zone=document.getElementById("listeCommandes");
+  const bouton=document.getElementById("btnActualiserCommandes");
 
-    const zone=document.getElementById("listeCommandes");
+  if(bouton){
+    bouton.disabled=true;
+    bouton.textContent="⏳ Actualisation...";
+  }
 
-    try{
-        const ok=await verifierAcheteur();
-        if(!ok)return;
+  try{
+    const ok=await verifierAcheteur();
+    if(!ok)return;
 
-        await chargerProfilAcheteur();
+    await chargerProfilAcheteur();
 
-        commandesAcheteur=await chargerCommandesAcheteur();
+    commandesAcheteur=await chargerCommandesAcheteur();
 
-        suivisCommandes={};
-        confirmationsCommandes={};
+    suivisCommandes={};
+    confirmationsCommandes={};
 
-        for(const c of commandesAcheteur){
-            suivisCommandes[c.id]=await chargerSuiviCommande(c.id);
-            confirmationsCommandes[c.id]=await chargerConfirmation(c.id);
-        }
-
-        afficherCommandes();
-        mettreAJourStatistiques();
-
-        if(typeof window.RocyConvertirPrixPage==="function"){
-            window.RocyConvertirPrixPage();
-        }
-
-        if(typeof window.traduireTouteLaPage==="function"){
-            window.traduireTouteLaPage();
-        }
-
-    }catch(e){
-        console.error("Chargement acheteur :",e);
-
-        if(zone){
-            zone.textContent=
-                "Impossible de charger tes commandes : "+
-                (e.message||"Erreur serveur");
-        }
-
-    }finally{
-        chargementEnCours=false;
+    for(const c of commandesAcheteur){
+      suivisCommandes[c.id]=await chargerSuiviCommande(c.id);
+      confirmationsCommandes[c.id]=await chargerConfirmation(c.id);
     }
+
+    afficherCommandes();
+    mettreAJourStatistiques();
+
+    if(typeof window.RocyConvertirPrixPage==="function"){
+      window.RocyConvertirPrixPage();
+    }
+
+    if(typeof window.traduireTouteLaPage==="function"){
+      window.traduireTouteLaPage();
+    }
+
+  }catch(e){
+    console.error("Chargement acheteur :",e);
+    if(zone){
+      zone.textContent=
+        "Impossible de charger tes commandes : "+
+        (e.message||"Erreur serveur");
+    }
+  }finally{
+    chargementEnCours=false;
+    if(bouton){
+      bouton.disabled=false;
+      bouton.textContent="🔄 ACTUALISER MES COMMANDES";
+    }
+  }
+}
+
+async function actualiserCommandes(){
+  await chargerAcheteur();
 }
 
 // =====================================================
@@ -476,61 +459,47 @@ async function chargerAcheteur(){
 // =====================================================
 
 function dernierSuivi(commandeId){
-    const liste=suivisCommandes[commandeId]||[];
-
-    if(!liste.length)return null;
-
-    return liste[liste.length-1];
+  const liste=suivisCommandes[commandeId]||[];
+  if(!liste.length)return null;
+  return liste[liste.length-1];
 }
 
 function aEteDeclareLivre(commandeId){
-    const dernier=dernierSuivi(commandeId);
-
-    return !!dernier&&
-        dernier.statut_suivi==="livre_transporteur";
+  const dernier=dernierSuivi(commandeId);
+  return !!dernier&&dernier.statut_suivi==="livre_transporteur";
 }
 
 function afficherSuivi(commandeId){
-    const liste=suivisCommandes[commandeId]||[];
+  const liste=suivisCommandes[commandeId]||[];
 
-    if(!liste.length){
-        return '<div class="suivi">📦 Aucun événement de suivi enregistré pour le moment.</div>';
+  if(!liste.length){
+    return '<div class="suivi">📦 Aucun événement de suivi enregistré pour le moment.</div>';
+  }
+
+  let html='<div class="suivi"><b>📍 Historique de livraison</b>';
+
+  liste.forEach(function(e){
+    html+='<div class="evenement">';
+    html+='<b>'+echapperHTML(libelleSuivi(e.statut_suivi))+'</b>';
+    html+='<br><small>'+echapperHTML(dateLisible(e.created_at))+'</small>';
+
+    if(e.note)html+='<br>'+echapperHTML(e.note);
+
+    if(e.preuve_livraison){
+      const url=String(e.preuve_livraison);
+      if(/^https?:\/\//i.test(url)){
+        html+='<br><a href="'+echapperHTML(url)+
+          '" target="_blank" rel="noopener noreferrer">Voir la preuve de livraison</a>';
+      }else{
+        html+='<br><small>Une preuve de livraison est enregistrée.</small>';
+      }
     }
 
-    let html='<div class="suivi"><b>📍 Historique de livraison</b>';
-
-    liste.forEach(function(e){
-        html+='<div class="evenement">';
-
-        html+='<b>'+
-            echapperHTML(libelleSuivi(e.statut_suivi))+
-            '</b>';
-
-        html+='<br><small>'+
-            echapperHTML(dateLisible(e.created_at))+
-            '</small>';
-
-        if(e.note){
-            html+='<br>'+echapperHTML(e.note);
-        }
-
-        if(e.preuve_livraison){
-            const url=String(e.preuve_livraison);
-
-            if(/^https?:\/\//i.test(url)){
-                html+='<br><a href="'+echapperHTML(url)+
-                    '" target="_blank" rel="noopener noreferrer">Voir la preuve de livraison</a>';
-            }else{
-                html+='<br><small>Une preuve de livraison est enregistrée.</small>';
-            }
-        }
-
-        html+='</div>';
-    });
-
     html+='</div>';
+  });
 
-    return html;
+  html+='</div>';
+  return html;
 }
 
 // =====================================================
@@ -538,165 +507,132 @@ function afficherSuivi(commandeId){
 // =====================================================
 
 function afficherCommandes(){
-    const zone=document.getElementById("listeCommandes");
+  const zone=document.getElementById("listeCommandes");
+  if(!zone)return;
 
-    if(!zone)return;
+  if(!commandesAcheteur.length){
+    zone.textContent=
+      "Tu n’as encore aucune commande. Va dans Accueil, choisis un produit et clique COMMANDER.";
+    return;
+  }
 
-    if(!commandesAcheteur.length){
-        zone.textContent=
-            "Tu n’as encore aucune commande. Va dans Accueil, choisis un produit et clique COMMANDER.";
-        return;
+  zone.innerHTML="";
+
+  commandesAcheteur.forEach(function(c){
+    const statut=normaliserStatut(c.statut);
+    const nom=echapperHTML(c.nom_produit||c.nom||"Produit");
+    const vendeur=echapperHTML(c.nom_vendeur||"Vendeur");
+    const montant=Number(c.total||c.montant_total||0);
+    const date=dateLisible(c.created_at||c.date_commande);
+    const id=String(c.id);
+    const img=c.photo_produit||c.photo||"";
+    const confirmation=confirmationsCommandes[id];
+    const livreTransporteur=aEteDeclareLivre(id);
+
+    let html='<div class="commande">';
+
+    if(img&&/^https?:\/\//i.test(img)){
+      html+='<img src="'+echapperHTML(img)+'" alt="Produit">';
     }
 
-    zone.innerHTML="";
+    html+='<div style="flex:1;min-width:0">';
+    html+='<b>'+nom+'</b> - ';
+    html+='<span class="prix" data-prix="'+montant+'">'+formatMontant(montant)+'</span>';
+    html+='<br>Vendeur : '+vendeur;
+    html+='<br>Commande #'+echapperHTML(id.slice(0,8));
+    html+='<br>Date : '+echapperHTML(date);
+    html+='<br>Statut : <span class="orange">'+
+      echapperHTML(libelleStatut(statut))+'</span>';
 
-    commandesAcheteur.forEach(function(c){
-        const statut=normaliserStatut(c.statut);
+    if(c.transporteur||c.numero_colis||c.date_envoi){
+      html+='<div class="suivi"><b>📦 Informations d’expédition</b>';
 
-        const nom=echapperHTML(c.nom_produit||c.nom||"Produit");
-        const vendeur=echapperHTML(c.nom_vendeur||"Vendeur");
+      if(c.transporteur){
+        html+='<br>Transporteur : <b>'+echapperHTML(c.transporteur)+'</b>';
+      }
+      if(c.numero_colis){
+        html+='<br>Numéro de colis : <b>'+echapperHTML(c.numero_colis)+'</b>';
+      }
+      if(c.date_envoi){
+        html+='<br>Date d’expédition : '+echapperHTML(dateLisible(c.date_envoi));
+      }
+      if(c.note_envoi){
+        html+='<br>Note du vendeur : '+echapperHTML(c.note_envoi);
+      }
 
-        const montant=Number(c.total||c.montant_total||0);
-        const date=dateLisible(c.created_at||c.date_commande);
-
-        const id=String(c.id);
-        const img=c.photo_produit||c.photo||"";
-
-        const confirmation=confirmationsCommandes[id];
-        const livreTransporteur=aEteDeclareLivre(id);
-
-        let html='<div class="commande">';
-
-        if(img&&/^https?:\/\//i.test(img)){
-            html+='<img src="'+echapperHTML(img)+'" alt="Produit">';
-        }
-
-        html+='<div style="flex:1;min-width:0">';
-
-        html+='<b>'+nom+'</b> - ';
-
-        html+='<span class="prix" data-prix="'+montant+'">'+
-            formatMontant(montant)+
-            '</span>';
-
-        html+='<br>Vendeur : '+vendeur;
-        html+='<br>Commande #'+echapperHTML(id.slice(0,8));
-        html+='<br>Date : '+echapperHTML(date);
-
-        html+='<br>Statut : <span class="orange">'+
-            echapperHTML(libelleStatut(statut))+
-            '</span>';
-
-        if(c.transporteur||c.numero_colis||c.date_envoi){
-            html+='<div class="suivi"><b>📦 Informations d’expédition</b>';
-
-            if(c.transporteur){
-                html+='<br>Transporteur : <b>'+
-                    echapperHTML(c.transporteur)+
-                    '</b>';
-            }
-
-            if(c.numero_colis){
-                html+='<br>Numéro de colis : <b>'+
-                    echapperHTML(c.numero_colis)+
-                    '</b>';
-            }
-
-            if(c.date_envoi){
-                html+='<br>Date d’expédition : '+
-                    echapperHTML(dateLisible(c.date_envoi));
-            }
-
-            if(c.note_envoi){
-                html+='<br>Note du vendeur : '+
-                    echapperHTML(c.note_envoi);
-            }
-
-            if(c.preuve_envoi){
-                const preuve=String(c.preuve_envoi);
-
-                if(/^https?:\/\//i.test(preuve)){
-                    if(/\.(mp4|webm|mov)(\?|$)/i.test(preuve)){
-                        html+='<br><video class="preuve" src="'+
-                            echapperHTML(preuve)+
-                            '" controls></video>';
-                    }else{
-                        html+='<br><a href="'+echapperHTML(preuve)+
-                            '" target="_blank" rel="noopener noreferrer">Voir la preuve d’expédition</a>';
-                    }
-                }else{
-                    html+='<br><small>Une preuve d’expédition est enregistrée.</small>';
-                }
-            }
-
-            html+='</div>';
-        }
-
-        html+=afficherSuivi(id);
-
-        if(confirmation){
-            html+='<p class="green">✅ Réception personnellement confirmée le '+
-                echapperHTML(dateLisible(confirmation.created_at))+
-                '</p>';
-
-            html+='<div class="message-financier"><b>Information financière :</b> '+
-                'ta confirmation est enregistrée. Elle ne déclenche aucun déblocage automatique des fonds. '+
-                'Le traitement financier reste une opération distincte.</div>';
-
-        }else if(livreTransporteur){
-            html+='<button class="btn-small green-bg" onclick="colisRecu(\''+
-                echapperHTML(id)+
-                '\')">✅ CONFIRMER QUE J’AI REÇU MON COLIS</button>';
-
-            html+='<small style="display:block;color:#666;margin-top:6px">Confirme uniquement si tu as réellement reçu le colis.</small>';
-
-        }else if(statut==="envoye"){
-            html+='<p class="orange">🚚 Colis expédié. En attente de la déclaration de livraison du transporteur.</p>';
-
-        }else if(statut==="colis_recu"){
-            html+='<p class="orange">Le statut de la commande indique une réception, mais aucune confirmation personnelle de ta part n’est enregistrée dans le système.</p>';
-
-        }else if(statut==="litige"){
-            html+='<p class="orange">⚠️ Cette commande est indiquée comme litigieuse.</p>';
-
-        }else if(statut==="rembourse"){
-            html+='<p class="orange">Le statut administratif de cette commande indique un remboursement.</p>';
-
+      if(c.preuve_envoi){
+        const preuve=String(c.preuve_envoi);
+        if(/^https?:\/\//i.test(preuve)){
+          if(/\.(mp4|webm|mov)(\?|$)/i.test(preuve)){
+            html+='<br><video class="preuve" src="'+echapperHTML(preuve)+'" controls></video>';
+          }else{
+            html+='<br><a href="'+echapperHTML(preuve)+
+              '" target="_blank" rel="noopener noreferrer">Voir la preuve d’expédition</a>';
+          }
         }else{
-            html+='<p class="orange">⏳ En attente des prochaines étapes de la commande.</p>';
+          html+='<br><small>Une preuve d’expédition est enregistrée.</small>';
         }
+      }
 
-        // Bouton temporaire réservé à la commande Fiche choisie pour le test Sandbox.
-        if(
-            id==="24eb196f-883b-4086-be31-cb817260bc3b" &&
-            statut==="en_attente_paiement"
-        ){
-            html+='<button class="btn-small" id="btnPaiementSandbox" '+
-                'onclick="lancerPaiementSandbox(&quot;'+echapperHTML(id)+'&quot;)">'+
-                '🧪 TESTER LE PAIEMENT SANDBOX — 1 000 F CFA</button>';
-            html+='<small style="display:block;color:#7c3f00;margin-top:6px">'+
-                'Test technique uniquement. La commande ne sera pas déclarée payée par le retour du navigateur.</small>';
-        }
-
-        if(!confirmation&&statut!=="rembourse"){
-            html+='<button class="btn-small" style="background:#fff;border:1px solid #d00;color:#d00" '+
-                'onclick="signalerLitige(\''+
-                echapperHTML(id)+
-                '\')">⚠️ SIGNALER UN PROBLÈME</button>';
-        }
-
-        html+='</div></div>';
-
-        zone.insertAdjacentHTML("beforeend",html);
-    });
-
-    if(typeof window.RocyConvertirPrixPage==="function"){
-        window.RocyConvertirPrixPage();
+      html+='</div>';
     }
 
-    if(typeof window.traduireTouteLaPage==="function"){
-        window.traduireTouteLaPage();
+    html+=afficherSuivi(id);
+
+    if(confirmation){
+      html+='<p class="green">✅ Réception personnellement confirmée le '+
+        echapperHTML(dateLisible(confirmation.created_at))+'</p>';
+      html+='<div class="message-financier"><b>Information financière :</b> '+
+        'ta confirmation est enregistrée. Elle ne déclenche aucun déblocage automatique des fonds. '+
+        'Le traitement financier reste une opération distincte.</div>';
+
+    }else if(livreTransporteur){
+      html+='<button class="btn-small green-bg" onclick="colisRecu(\''+
+        echapperHTML(id)+'\')">✅ CONFIRMER QUE J’AI REÇU MON COLIS</button>';
+      html+='<small style="display:block;color:#666;margin-top:6px">Confirme uniquement si tu as réellement reçu le colis.</small>';
+
+    }else if(statut==="envoye"){
+      html+='<p class="orange">🚚 Colis expédié. En attente de la déclaration de livraison du transporteur.</p>';
+
+    }else if(statut==="colis_recu"){
+      html+='<p class="orange">Le statut de la commande indique une réception, mais aucune confirmation personnelle de ta part n’est enregistrée dans le système.</p>';
+
+    }else if(statut==="litige"){
+      html+='<p class="orange">⚠️ Cette commande est indiquée comme litigieuse.</p>';
+
+    }else if(statut==="rembourse"){
+      html+='<p class="orange">Le statut administratif de cette commande indique un remboursement.</p>';
+
+    }else{
+      html+='<p class="orange">⏳ En attente des prochaines étapes de la commande.</p>';
     }
+
+    // Bouton de paiement de test réservé à la commande Fiche.
+    if(id===COMMANDE_TEST&&statut==="en_attente_paiement"){
+      html+='<button class="btn-small" id="btnPaiementSandbox" '+
+        'onclick="lancerPaiementSandbox(\''+COMMANDE_TEST+'\')">'+
+        '🧪 TESTER LE PAIEMENT SANDBOX — 1 000 F CFA</button>';
+      html+='<small style="display:block;color:#7c3f00;margin-top:6px">'+
+        'Test technique uniquement. Le retour du navigateur ne confirme pas le paiement. '+
+        'La confirmation dépend du serveur.</small>';
+    }
+
+    if(!confirmation&&statut!=="rembourse"){
+      html+='<button class="btn-small" style="background:#fff;border:1px solid #d00;color:#d00" '+
+        'onclick="signalerLitige(\''+echapperHTML(id)+'\')">'+
+        '⚠️ SIGNALER UN PROBLÈME</button>';
+    }
+
+    html+='</div></div>';
+    zone.insertAdjacentHTML("beforeend",html);
+  });
+
+  if(typeof window.RocyConvertirPrixPage==="function"){
+    window.RocyConvertirPrixPage();
+  }
+  if(typeof window.traduireTouteLaPage==="function"){
+    window.traduireTouteLaPage();
+  }
 }
 
 // =====================================================
@@ -704,100 +640,86 @@ function afficherCommandes(){
 // =====================================================
 
 function mettreAJourStatistiques(){
-    const total=commandesAcheteur.length;
+  const total=commandesAcheteur.length;
 
-    const recues=commandesAcheteur.filter(function(c){
-        return !!confirmationsCommandes[c.id];
-    }).length;
+  const recues=commandesAcheteur.filter(function(c){
+    return !!confirmationsCommandes[c.id];
+  }).length;
 
-    const litiges=commandesAcheteur.filter(function(c){
-        return normaliserStatut(c.statut)==="litige";
-    }).length;
+  const litiges=commandesAcheteur.filter(function(c){
+    return normaliserStatut(c.statut)==="litige";
+  }).length;
 
-    const enCours=Math.max(
-        0,
-        total-recueSafe(recues)-litiges
-    );
+  const enCours=Math.max(0,total-recueSafe(recues)-litiges);
 
-    document.getElementById("statCommandes").innerText=total;
-    document.getElementById("statEnCours").innerText=enCours;
-    document.getElementById("statRecues").innerText=recues;
-    document.getElementById("statLitige").innerText=litiges;
+  document.getElementById("statCommandes").innerText=total;
+  document.getElementById("statEnCours").innerText=enCours;
+  document.getElementById("statRecues").innerText=recues;
+  document.getElementById("statLitige").innerText=litiges;
 }
 
 function recueSafe(nombre){
-    return Number.isFinite(Number(nombre))?Number(nombre):0;
+  return Number.isFinite(Number(nombre))?Number(nombre):0;
 }
 
 // =====================================================
 // CONFIRMATION DE RÉCEPTION
-// RPC EXISTANTE CONSERVÉE
 // =====================================================
 
 async function colisRecu(commandeId){
-    if(!supabaseClient||!acheteurIdActuel){
-        alert("Connexion requise.");
-        return;
-    }
+  if(!supabaseClient||!acheteurIdActuel){
+    alert("Connexion requise.");
+    return;
+  }
 
-    const commande=commandesAcheteur.find(
-        c=>String(c.id)===String(commandeId)
+  const commande=commandesAcheteur.find(
+    c=>String(c.id)===String(commandeId)
+  );
+
+  if(!commande){
+    alert("Commande introuvable.");
+    return;
+  }
+
+  if(confirmationsCommandes[commandeId]){
+    alert("Tu as déjà confirmé cette réception.");
+    return;
+  }
+
+  if(!aEteDeclareLivre(commandeId)){
+    alert("La livraison n'a pas encore été déclarée par le transporteur comme dernier événement de suivi. Tu ne peux pas confirmer la réception pour le moment.");
+    return;
+  }
+
+  const confirmation=confirm(
+    "As-tu réellement reçu ton colis ?\n\n"+
+    "Cette confirmation sera enregistrée sous ton compte.\n"+
+    "Ne confirme pas si tu n'as pas reçu le colis.\n\n"+
+    "IMPORTANT : cette action ne débloque pas l'argent du vendeur et ne déclenche aucun transfert financier."
+  );
+
+  if(!confirmation)return;
+
+  try{
+    const {data,error}=await supabaseClient.rpc(
+      "rocy_acheteur_confirmer_reception",
+      {p_commande_id:commandeId,p_note:null}
     );
 
-    if(!commande){
-        alert("Commande introuvable.");
-        return;
-    }
+    if(error)throw error;
+    if(!data)throw new Error("La confirmation n'a pas été enregistrée.");
 
-    if(confirmationsCommandes[commandeId]){
-        alert("Tu as déjà confirmé cette réception.");
-        return;
-    }
-
-    if(!aEteDeclareLivre(commandeId)){
-        alert("La livraison n'a pas encore été déclarée par le transporteur comme dernier événement de suivi. Tu ne peux pas confirmer la réception pour le moment.");
-        return;
-    }
-
-    const confirmation=confirm(
-        "As-tu réellement reçu ton colis ?\n\n"+
-        "Cette confirmation sera enregistrée sous ton compte.\n"+
-        "Ne confirme pas si tu n'as pas reçu le colis.\n\n"+
-        "IMPORTANT : cette action ne débloque pas l'argent du vendeur et ne déclenche aucun transfert financier."
+    alert(
+      "✅ Ta réception a été confirmée et enregistrée.\n\n"+
+      "Aucun déblocage d'argent ni transfert financier n'est déclenché par cette action."
     );
 
-    if(!confirmation)return;
+    await chargerAcheteur();
 
-    try{
-        const {data,error}=await supabaseClient.rpc(
-            "rocy_acheteur_confirmer_reception",
-            {
-                p_commande_id:commandeId,
-                p_note:null
-            }
-        );
-
-        if(error)throw error;
-
-        if(!data){
-            throw new Error("La confirmation n'a pas été enregistrée.");
-        }
-
-        alert(
-            "✅ Ta réception a été confirmée et enregistrée.\n\n"+
-            "Aucun déblocage d'argent ni transfert financier n'est déclenché par cette action."
-        );
-
-        await chargerAcheteur();
-
-    }catch(e){
-        console.error("Confirmation réception :",e);
-
-        alert(
-            "Impossible de confirmer la réception.\n\n"+
-            (e.message||"Une erreur est survenue.")
-        );
-    }
+  }catch(e){
+    console.error("Confirmation réception :",e);
+    alert("Impossible de confirmer la réception.\n\n"+(e.message||"Une erreur est survenue."));
+  }
 }
 
 // =====================================================
@@ -805,33 +727,33 @@ async function colisRecu(commandeId){
 // =====================================================
 
 async function signalerLitige(commandeId){
-    const commande=commandesAcheteur.find(
-        c=>String(c.id)===String(commandeId)
-    );
+  const commande=commandesAcheteur.find(
+    c=>String(c.id)===String(commandeId)
+  );
 
-    if(!commande){
-        alert("Commande introuvable.");
-        return;
-    }
+  if(!commande){
+    alert("Commande introuvable.");
+    return;
+  }
 
-    const raison=prompt(
-        "Décris le problème rencontré :\n\n"+
-        "Exemples : colis non reçu, produit cassé, produit différent..."
-    );
+  const raison=prompt(
+    "Décris le problème rencontré :\n\n"+
+    "Exemples : colis non reçu, produit cassé, produit différent..."
+  );
 
-    if(!raison||!raison.trim())return;
+  if(!raison||!raison.trim())return;
 
-    alert(
-        "Ton problème a été saisi, mais le signalement n'a pas encore été enregistré sur le serveur.\n\n"+
-        "La fonction sécurisée de gestion des litiges doit être mise en place avant de pouvoir enregistrer ce signalement.\n\n"+
-        "Ne considère donc pas ce litige comme officiellement ouvert."
-    );
+  alert(
+    "Ton problème a été saisi, mais le signalement n'a pas encore été enregistré sur le serveur.\n\n"+
+    "La fonction sécurisée de gestion des litiges doit être mise en place avant de pouvoir enregistrer ce signalement.\n\n"+
+    "Ne considère donc pas ce litige comme officiellement ouvert."
+  );
 
-    console.warn(
-        "Signalement à traiter après création du backend litiges :",
-        commandeId,
-        raison
-    );
+  console.warn(
+    "Signalement à traiter après création du backend litiges :",
+    commandeId,
+    raison
+  );
 }
 
 // =====================================================
@@ -839,132 +761,130 @@ async function signalerLitige(commandeId){
 // =====================================================
 
 function suivreColis(id){
-    const zone=document.getElementById("listeCommandes");
+  const zone=document.getElementById("listeCommandes");
+  if(zone)zone.scrollIntoView({behavior:"smooth"});
 
-    if(zone){
-        zone.scrollIntoView({behavior:"smooth"});
-    }
-
-    const suivi=suivisCommandes[id]||[];
-
-    if(!suivi.length){
-        alert("Aucun événement de suivi n'est encore disponible.");
-    }
+  const suivi=suivisCommandes[id]||[];
+  if(!suivi.length){
+    alert("Aucun événement de suivi n'est encore disponible.");
+  }
 }
 
 function voirDetails(id){
-    const commande=commandesAcheteur.find(
-        c=>String(c.id)===String(id)
-    );
+  const commande=commandesAcheteur.find(
+    c=>String(c.id)===String(id)
+  );
 
-    if(!commande){
-        alert("Commande introuvable.");
-        return;
-    }
+  if(!commande){
+    alert("Commande introuvable.");
+    return;
+  }
 
-    alert(
-        "Commande #"+String(id).slice(0,8)+
-        "\nProduit : "+(commande.nom_produit||commande.nom||"Produit")+
-        "\nStatut : "+libelleStatut(normaliserStatut(commande.statut))+
-        "\nDate : "+dateLisible(commande.created_at)
-    );
+  alert(
+    "Commande #"+String(id).slice(0,8)+
+    "\nProduit : "+(commande.nom_produit||commande.nom||"Produit")+
+    "\nStatut : "+libelleStatut(normaliserStatut(commande.statut))+
+    "\nDate : "+dateLisible(commande.created_at)
+  );
 }
 
 // =====================================================
-// PAIEMENT FEDAPAY - TEST SANDBOX UNIQUEMENT
-// Le serveur vérifie l'acheteur et le montant.
+// FEDAPAY - TEST SANDBOX UNIQUEMENT
 // Le navigateur ne confirme jamais le paiement.
 // =====================================================
 
 async function lancerPaiementSandbox(commandeId){
-    const COMMANDE_TEST = "24eb196f-883b-4086-be31-cb817260bc3b";
+  if(commandeId!==COMMANDE_TEST){
+    alert("Cette fonction est réservée à la commande de test autorisée.");
+    return;
+  }
 
-    if(commandeId !== COMMANDE_TEST){
-        alert("Cette fonction est réservée à la commande de test autorisée.");
-        return;
-    }
+  if(!supabaseClient||!acheteurIdActuel){
+    alert("Connecte-toi à ton compte acheteur avant de continuer.");
+    return;
+  }
 
-    if(!supabaseClient || !acheteurIdActuel){
-        alert("Connecte-toi à ton compte acheteur avant de continuer.");
-        return;
-    }
+  const commande=commandesAcheteur.find(
+    c=>String(c.id)===String(commandeId)
+  );
 
-    const commande = commandesAcheteur.find(
-        c => String(c.id) === String(commandeId)
+  if(!commande||normaliserStatut(commande.statut)!=="en_attente_paiement"){
+    alert("Cette commande n'est pas disponible pour un paiement de test.");
+    return;
+  }
+
+  const montant=Number(commande.total||commande.montant_total||0);
+
+  if(montant!==1000){
+    alert("Le montant de cette commande ne correspond pas au test prévu.");
+    return;
+  }
+
+  const confirmation=confirm(
+    "Tu vas être redirigé vers FedaPay Sandbox pour tester le paiement de 1 000 F CFA.\n\n"+
+    "Il s'agit d'une simulation : aucun paiement réel ne sera effectué.\n"+
+    "Continuer ?"
+  );
+
+  if(!confirmation)return;
+
+  const bouton=document.getElementById("btnPaiementSandbox");
+
+  if(bouton){
+    bouton.disabled=true;
+    bouton.textContent="⏳ Préparation du paiement...";
+  }
+
+  try{
+    const {data,error}=await supabaseClient.functions.invoke(
+      "rocy-creer-paiement",
+      {body:{commande_id:commandeId}}
     );
 
-    if(!commande || normaliserStatut(commande.statut) !== "en_attente_paiement"){
-        alert("Cette commande n'est pas disponible pour un paiement de test.");
-        return;
+    if(error){
+      let message=error.message||"Erreur lors de l'appel à la fonction.";
+
+      if(error.context&&typeof error.context.json==="function"){
+        try{
+          const detail=await error.context.json();
+          if(detail&&detail.error)message=detail.error;
+        }catch(_){}
+      }
+
+      throw new Error(message);
     }
 
-    const montant = Number(commande.total || commande.montant_total || 0);
-    if(montant !== 1000){
-        alert("Le montant de cette commande ne correspond pas au test prévu.");
-        return;
+    if(!data||data.success!==true||typeof data.checkout_url!=="string"){
+      throw new Error(data?.error||"FedaPay n'a pas retourné de lien de paiement.");
     }
 
-    const confirmation = confirm(
-        "Tu vas être redirigé vers FedaPay Sandbox pour tester le paiement de 1 000 F CFA.\\n\\n"+
-        "Il s'agit d'une simulation : aucun paiement réel ne sera effectué.\\n"+
-        "Continuer ?"
+    const url=new URL(data.checkout_url);
+
+    if(url.protocol!=="https:"){
+      throw new Error("Le lien de paiement reçu n'est pas sécurisé.");
+    }
+
+    alert(
+      "Le lien de paiement Sandbox est prêt.\n\n"+
+      "Tu vas être redirigé vers FedaPay. La commande restera en attente "+
+      "tant que le serveur n'aura pas vérifié le paiement."
     );
 
-    if(!confirmation) return;
+    window.location.href=url.href;
 
-    const bouton = document.getElementById("btnPaiementSandbox");
+  }catch(e){
+    console.error("Paiement Sandbox :",e);
+
+    alert(
+      "Impossible de préparer le paiement Sandbox.\n\n"+
+      (e.message||"Erreur inconnue.")
+    );
+
     if(bouton){
-        bouton.disabled = true;
-        bouton.textContent = "⏳ Préparation du paiement...";
+      bouton.disabled=false;
+      bouton.textContent="🧪 TESTER LE PAIEMENT SANDBOX — 1 000 F CFA";
     }
-
-    try{
-        const {data, error} = await supabaseClient.functions.invoke(
-            "rocy-creer-paiement",
-            {
-                body: { commande_id: commandeId }
-            }
-        );
-
-        if(error){
-            let message = error.message || "Erreur lors de l'appel à la fonction.";
-            if(error.context && typeof error.context.json === "function"){
-                try{
-                    const detail = await error.context.json();
-                    if(detail && detail.error) message = detail.error;
-                }catch(_){}
-            }
-            throw new Error(message);
-        }
-
-        if(!data || data.success !== true || typeof data.checkout_url !== "string"){
-            throw new Error(data?.error || "FedaPay n'a pas retourné de lien de paiement.");
-        }
-
-        const url = new URL(data.checkout_url);
-        if(url.protocol !== "https:"){
-            throw new Error("Le lien de paiement reçu n'est pas sécurisé.");
-        }
-
-        alert(
-            "Le lien de paiement Sandbox est prêt.\\n\\n"+
-            "Tu vas être redirigé vers FedaPay. La commande restera en attente "+
-            "tant que le serveur n'aura pas vérifié le paiement."
-        );
-
-        window.location.href = url.href;
-
-    }catch(e){
-        console.error("Paiement Sandbox :", e);
-        alert(
-            "Impossible de préparer le paiement Sandbox.\\n\\n"+
-            (e.message || "Erreur inconnue.")
-        );
-        if(bouton){
-            bouton.disabled = false;
-            bouton.textContent = "🧪 TESTER LE PAIEMENT SANDBOX — 1 000 F CFA";
-        }
-    }
+  }
 }
 
 // =====================================================
@@ -979,7 +899,10 @@ window.voirDetails=voirDetails;
 window.ouvrirComment=ouvrirComment;
 window.fermerComment=fermerComment;
 window.chargerAcheteur=chargerAcheteur;
+window.actualiserCommandes=actualiserCommandes;
 
+// Démarrage
+chargerSupabaseAcheteur();
 </script>
-  </body>
+</body>
 </html>
