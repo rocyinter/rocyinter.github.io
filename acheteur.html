@@ -1,13 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tableau Acheteur - Rocyinter</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js"></script>
-<style>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau Acheteur - Rocyinter</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="rocy_devise.js"></script>
+    <style>
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding:0}
 .container{max-width:520px;margin:14px auto;background:white;padding:20px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
@@ -42,75 +41,80 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
 .btn:disabled,.btn-small:disabled{opacity:.5;cursor:not-allowed}
 .message-financier{background:#fff7ed;border-left:3px solid #ff6b00;padding:10px;margin-top:10px;border-radius:6px;font-size:12px;line-height:1.6;color:#7c3f00}
 </style>
-</head>
-<body>
-<div class="container">
-  <div class="profil">
-    <div class="avatar" id="avatarAcheteur">A</div>
-    <div>
-      <h2 id="nomAcheteur" data-original="Bonjour... 👋">Bonjour... 👋</h2>
-      <p id="villeAcheteur" data-original="Chargement...">Chargement...</p>
-      <span class="badge" id="badgeAcheteur">Compte vérifié</span>
+  </head>
+  <body>
+    <div class="container">
+      <div class="profil">
+        <div class="avatar" id="avatarAcheteur">A</div>
+        <div>
+          <h2 id="nomAcheteur" data-original="Bonjour... 👋">Bonjour... 👋</h2>
+          <p id="villeAcheteur" data-original="Chargement...">Chargement...</p>
+          <span class="badge" id="badgeAcheteur">Compte vérifié</span>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="card">
+          <b id="statCommandes">0</b>
+          <span>Commandes</span>
+        </div>
+        <div class="card">
+          <b id="statEnCours">0</b>
+          <span>En cours</span>
+        </div>
+        <div class="card">
+          <b id="statRecues">0</b>
+          <span>Réceptions confirmées</span>
+        </div>
+        <div class="card">
+          <b id="statLitige">0</b>
+          <span>Litiges</span>
+        </div>
+      </div>
+      <button class="btn" onclick="allerAccueil()">🛒 CONTINUER MES ACHATS</button>
+      <div class="message-financier" style="margin-top:16px">
+        <b>Mode test FedaPay Sandbox</b>
+        <br>
+        Le bouton de paiement de test est réservé à la commande « Inauguration » sélectionnée.
+        Aucun paiement réel n'est effectué depuis cette page.
+      </div>
+      <h3>Mes commandes</h3>
+      <p style="font-size:12px;color:#666;margin:-5px 0 10px">
+        Lorsque le vendeur expédie ton colis, tu peux consulter les informations d'expédition et le suivi.
+        Confirme la réception uniquement lorsque tu as réellement reçu ton colis.
+      </p>
+      <button class="btn-small" id="btnActualiserCommandes" onclick="actualiserCommandes()">
+        🔄 ACTUALISER MES COMMANDES
+      </button>
+      <div id="listeCommandes">
+        <p style="font-size:13px;color:#666">Chargement de tes commandes...</p>
+      </div>
+      <p style="margin-top:22px">
+        <span class="commentLink" onclick="ouvrirComment()">Comment ça marche pour toi ? ›</span>
+      </p>
     </div>
-  </div>
-
-  <div class="stats">
-    <div class="card"><b id="statCommandes">0</b><span>Commandes</span></div>
-    <div class="card"><b id="statEnCours">0</b><span>En cours</span></div>
-    <div class="card"><b id="statRecues">0</b><span>Réceptions confirmées</span></div>
-    <div class="card"><b id="statLitige">0</b><span>Litiges</span></div>
-  </div>
-
-  <button class="btn" onclick="allerAccueil()">🛒 CONTINUER MES ACHATS</button>
-
-  <div class="message-financier" style="margin-top:16px">
-    <b>Mode test FedaPay Sandbox</b><br>
-    Le bouton de paiement de test est réservé à la commande « Fiche » sélectionnée.
-    Aucun paiement réel n'est effectué depuis cette page.
-  </div>
-
-  <h3>Mes commandes</h3>
-  <p style="font-size:12px;color:#666;margin:-5px 0 10px">
-    Lorsque le vendeur expédie ton colis, tu peux consulter les informations d'expédition et le suivi.
-    Confirme la réception uniquement lorsque tu as réellement reçu ton colis.
-  </p>
-
-  <button class="btn-small" id="btnActualiserCommandes" onclick="actualiserCommandes()">
-    🔄 ACTUALISER MES COMMANDES
-  </button>
-
-  <div id="listeCommandes">
-    <p style="font-size:13px;color:#666">Chargement de tes commandes...</p>
-  </div>
-
-  <p style="margin-top:22px">
-    <span class="commentLink" onclick="ouvrirComment()">Comment ça marche pour toi ? ›</span>
-  </p>
-</div>
-
-<div id="commentPopup" class="overlay" onclick="if(event.target===this) fermerComment()">
-  <div class="pop">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="color:#0066FF">Comment ça marche pour toi ?</b>
-      <button onclick="fermerComment()" style="border:none;background:#eee;padding:8px 12px;border-radius:20px;cursor:pointer">✕</button>
+    <div id="commentPopup" class="overlay" onclick="if(event.target===this) fermerComment()">
+      <div class="pop">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <b style="color:#0066FF">Comment ça marche pour toi ?</b>
+          <button onclick="fermerComment()" style="border:none;background:#eee;padding:8px 12px;border-radius:20px;cursor:pointer">✕</button>
+        </div>
+        <div class="info">
+          <b>1. Tu commandes</b>
+          → Ta commande est enregistrée sur ROCYINTER.<br>
+          <b>2. Le vendeur expédie</b>
+          → Il renseigne le transporteur et le numéro de colis.<br>
+          <b>3. Le transporteur livre</b>
+          → Le suivi indique la livraison.<br>
+          <b>4. Tu confirmes</b>
+          → Tu confirmes personnellement que tu as reçu le colis.<br>
+          <br>
+          <b>Important :</b>
+          confirmer la réception ne débloque pas automatiquement l'argent du vendeur.
+          Le traitement financier est séparé et soumis à ses propres contrôles.
+        </div>
+      </div>
     </div>
-    <div class="info">
-      <b>1. Tu commandes</b>
-      → Ta commande est enregistrée sur ROCYINTER.<br>
-      <b>2. Le vendeur expédie</b>
-      → Il renseigne le transporteur et le numéro de colis.<br>
-      <b>3. Le transporteur livre</b>
-      → Le suivi indique la livraison.<br>
-      <b>4. Tu confirmes</b>
-      → Tu confirmes personnellement que tu as reçu le colis.<br><br>
-      <b>Important :</b>
-      confirmer la réception ne débloque pas automatiquement l'argent du vendeur.
-      Le traitement financier est séparé et soumis à ses propres contrôles.
-    </div>
-  </div>
-</div>
-
-<script>
+    <script>
 // =====================================================
 // ACHETEUR ROCYINTER
 // =====================================================
@@ -134,7 +138,7 @@ window.allerAccueil=function(){
 const SUPABASE_URL="https://ahoxxzmdjxqvvpphxeow.supabase.co";
 const SUPABASE_KEY="sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
 
-const COMMANDE_TEST="24eb196f-883b-4086-be31-cb817260bc3b";
+const COMMANDE_TEST="734d3330-531b-41b4-b959-307ddb2d33cc";
 
 let supabaseClient=null;
 let acheteurIdActuel="";
@@ -204,37 +208,9 @@ function libelleSuivi(s){
   return libelles[s]||s;
 }
 
-function getRole(){
-  return localStorage.getItem("rocy_role")||
-         localStorage.getItem("role_user")||
-         "visiteur";
-}
+// Le rôle stocké dans localStorage n'est pas une preuve d'identité.
+// L'accès aux données est vérifié par la session Supabase et les RPC/RLS côté serveur.
 
-function protegerPage(){
-  const role=getRole();
-
-  if(role==="visiteur"){
-    alert("Connecte-toi d'abord.");
-    window.location.href="connexion.html";
-    return false;
-  }
-
-  if(role!=="acheteur"&&role!=="admin"){
-    alert("Accès refusé. Tu es : "+role);
-    if(role==="vendeur"){
-      window.location.href="vendeur.html";
-    }else{
-      window.location.href="index.html";
-    }
-    return false;
-  }
-
-  return true;
-}
-
-if(!protegerPage()){
-  throw new Error("Accès à la page acheteur refusé.");
-}
 
 // =====================================================
 // INITIALISATION SUPABASE ET SESSION
@@ -275,26 +251,28 @@ async function verifierAcheteur(){
     return false;
   }
 
-  const {data,error}=await supabaseClient.auth.getSession();
+  const {data,error}=await supabaseClient.auth.getUser();
 
   if(error){
-    console.error(error);
-    alert("Impossible de vérifier ta connexion.");
+    console.error("Vérification de session :",error);
+    alert("Impossible de vérifier ta connexion. Reconnecte-toi.");
     return false;
   }
 
-  if(!data.session){
+  const utilisateur=data?.user;
+
+  if(!utilisateur){
     localStorage.setItem("retour_apres_connexion","acheteur.html");
     alert("Connecte-toi à ton compte pour voir tes commandes.");
     window.location.href="connexion.html";
     return false;
   }
 
-  sessionAcheteurActuelle=data.session;
-  acheteurIdActuel=data.session.user.id;
-  emailAcheteurActuel=data.session.user.email||"";
+  sessionAcheteurActuelle=(await supabaseClient.auth.getSession()).data?.session||null;
+  acheteurIdActuel=utilisateur.id;
+  emailAcheteurActuel=utilisateur.email||"";
 
-  if(!acheteurIdActuel||!emailAcheteurActuel){
+  if(!acheteurIdActuel){
     alert("Ta session est incomplète. Reconnecte-toi.");
     return false;
   }
@@ -607,7 +585,7 @@ function afficherCommandes(){
       html+='<p class="orange">⏳ En attente des prochaines étapes de la commande.</p>';
     }
 
-    // Bouton de paiement de test réservé à la commande Fiche.
+    // Bouton de paiement de test réservé à la commande Inauguration.
     if(id===COMMANDE_TEST&&statut==="en_attente_paiement"){
       html+='<button class="btn-small" id="btnPaiementSandbox" '+
         'onclick="lancerPaiementSandbox(\''+COMMANDE_TEST+'\')">'+
@@ -904,5 +882,5 @@ window.actualiserCommandes=actualiserCommandes;
 // Démarrage
 chargerSupabaseAcheteur();
 </script>
-</body>
+  </body>
 </html>
