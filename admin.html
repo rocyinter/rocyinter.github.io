@@ -1,1503 +1,465 @@
-
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin - Rocyinter</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js"></script>
-<style>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - ROCYINTER</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="rocy_devise.js"></script>
+    <style>
+:root{--jaune:#ffbd00;--noir:#171717;--fond:#f4f5f7;--blanc:#fff;--texte:#222;--gris:#68707a;--rouge:#c62828;--vert:#188038}
 *{box-sizing:border-box}
-body{font-family:Arial;background:#f4f4f4;margin:0;padding:0}
-.wrap{max-width:520px;margin:14px auto;padding:0 12px}
-@media(min-width:768px){.wrap{max-width:680px}}
-@media(min-width:1024px){.wrap{max-width:820px}}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
-.carte{background:#fff;padding:15px;border-radius:10px;text-align:center}
-.carte b{font-size:18px;display:block}
-.carte span{font-size:12px;color:#666}
-.box{background:#fff;padding:15px;border-radius:10px;margin:10px 0}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{border:1px solid #eee;padding:8px;text-align:left}
-th{background:#111;color:#fff}
-tr{cursor:pointer}
-tr:hover{background:#fff7e6}
-.btnVert{background:#27ae60;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer}
-.btnNoir{background:#111;color:#fff;border:none;padding:10px 15px;border-radius:8px;cursor:pointer;width:100%;margin-top:10px}
-.btnOrange{background:#ff6b00;color:#fff;border:none;padding:10px 15px;border-radius:8px;cursor:pointer;width:100%;margin-top:10px;font-weight:bold}
-.btnRouge{background:#e74c3c;color:#fff;border:none;padding:7px 10px;border-radius:6px;cursor:pointer}
-input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
-.badge{padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold;color:#fff}
-.badge-vendeur{background:#ff6b00}
-.badge-acheteur{background:#3498db}
-.badge-admin{background:#111}
-#modalProfil{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:99;padding:15px;overflow:auto}
-#modalProfil .contenu{background:#fff;max-width:480px;margin:20px auto;padding:18px;border-radius:12px}
-.ligneProfil{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
-.ligneProfil b{color:#111;flex-shrink:0}
-.ligneProfil span{text-align:right;overflow-wrap:anywhere}
-.btnBilan{background:#eee;border:none;padding:8px 12px;border-radius:20px;cursor:pointer;font-weight:bold}
-.btnBilan.actif{background:#111;color:#fff}
-.ligneBilan{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13px}
-.alerte{border:1px solid #eee;padding:10px;border-radius:10px;margin-top:8px;font-size:13px;line-height:1.6}
-.permission-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.permission-item{display:flex;align-items:center;gap:7px;font-size:12px;background:#f7f7f7;padding:8px;border-radius:7px}
+body{font-family:Arial,sans-serif;background:var(--fond);color:var(--texte);margin:0}
+.wrap{max-width:1100px;margin:16px auto;padding:0 12px}
+.box,.carte{background:var(--blanc);padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 1px 4px #0000000a}
+h1{font-size:21px;margin:0 0 8px}h2{font-size:18px;margin:0 0 12px}h3{font-size:16px;margin:0 0 10px}
+.note,small{font-size:12px;color:var(--gris);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.carte{text-align:center;margin:0}.carte b{font-size:20px;display:block;margin-bottom:5px}.carte span{font-size:12px;color:var(--gris)}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d9dce1;border-radius:8px;margin:5px 0;font:inherit;background:#fff}
+textarea{min-height:90px;resize:vertical}
+button{cursor:pointer;font:inherit}
+.btn{border:0;border-radius:8px;padding:10px 13px;font-weight:700;margin:4px 4px 4px 0}
+.primary{background:var(--noir);color:#fff}.accent{background:var(--jaune);color:#171717}.success{background:#188038;color:#fff}.danger{background:#c62828;color:#fff}.light{background:#eef0f2;color:#222}
+button:disabled{opacity:.5;cursor:not-allowed}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.tab{background:#fff;border:1px solid #ddd;border-radius:20px;padding:8px 12px;font-size:13px}
+.tab.active{background:#171717;color:#fff;border-color:#171717}
+.panel{display:none}.panel.active{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:650px}
+th,td{border-bottom:1px solid #eceef0;padding:9px;text-align:left;vertical-align:top}
+th{background:#171717;color:#fff;position:sticky;top:0}
+.table-wrap{overflow:auto}
+.tag{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;font-weight:700;background:#eef0f2}
+.ok{background:#e7f5eb;color:#176b32}.warn{background:#fff2d5;color:#8a5700}.bad{background:#fde8e7;color:#a51e18}
+.item{border:1px solid #e8eaed;border-radius:10px;padding:12px;margin:8px 0;background:#fff}
+.item p{margin:6px 0}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:180px}
+.permission-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px;margin:10px 0}
+.permission-item{display:flex;gap:8px;align-items:center;background:#f6f7f8;padding:9px;border-radius:8px;font-size:12px}
 .permission-item input{width:auto;margin:0}
-.collab-item{border:1px solid #eee;padding:12px;border-radius:10px;margin:8px 0}
-.collab-item small{color:#666;overflow-wrap:anywhere}
-.etat{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
-.etat-actif{background:#e8f5e9;color:#188038}
-.etat-inactif{background:#fce4ec;color:#b42318}
-.note{font-size:12px;color:#666;line-height:1.5}
-.hidden{display:none!important}
-.mode-collab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.mode-collab button{border:1px solid #ddd;background:#f7f7f7;border-radius:8px;padding:10px;cursor:pointer;font-weight:bold}
-.mode-collab button.actif{background:#111;color:#fff;border-color:#111}
-@media(max-width:420px){.permission-grid{grid-template-columns:1fr}.ligneProfil{font-size:12px}}
+.hidden{display:none!important}.muted{color:var(--gris)}.danger-text{color:var(--rouge)}
+.status{padding:10px;border-radius:8px;background:#f5f6f7;margin:8px 0;font-size:13px;line-height:1.5}
+hr{border:0;border-top:1px solid #eee;margin:16px 0}
+@media(max-width:600px){.wrap{padding:0 9px}.box{padding:13px}.row{display:block}.row>*{min-width:0}.grid{grid-template-columns:1fr 1fr}}
 </style>
-</head>
-<body>
-
-<div class="wrap" id="adminApp" style="display:none">
-
-<div class="box">
-  <b>Administration ROCYINTER</b>
-  <p class="note" id="adminConnecte">Vérification de la session...</p>
-</div>
-
-<!-- GESTION DES COLLABORATEURS -->
-<div class="box">
-  <h3>👥 Gestion des collaborateurs</h3>
-  <p class="note">
-    Tu peux attribuer un rôle à un compte déjà inscrit ou inviter une nouvelle personne.
-    Le rôle professionnel reste indépendant du rôle acheteur/vendeur du compte.
-  </p>
-
-  <div class="mode-collab">
-    <button type="button" id="modeExistant" class="actif" onclick="changerModeCollaborateur('existant')">Compte existant</button>
-    <button type="button" id="modeNouveau" onclick="changerModeCollaborateur('nouveau')">Nouveau compte</button>
-  </div>
-
-  <!-- PARCOURS COMPTE EXISTANT -->
-  <div id="blocCompteExistant">
-    <h4>1. Rechercher un compte</h4>
-    <input id="rechercheCollaborateur" placeholder="Nom ou adresse email (3 caractères minimum)">
-    <button class="btnNoir" onclick="rechercherComptesCollaborateurs()">Rechercher un compte</button>
-    <div id="resultatsCollaborateurs"></div>
-
-    <div id="formCollaborateur" class="hidden">
-      <hr style="border:0;border-top:1px solid #eee;margin:15px 0">
-      <h4>2. Définir les accès</h4>
-      <p id="compteSelectionne" class="note"></p>
-
-      <label for="roleCollaborateur">Rôle du collaborateur</label>
-      <select id="roleCollaborateur" onchange="afficherPermissionsPersonnalisees()">
-        <option value="admin_secondaire">Administrateur secondaire</option>
-        <option value="gestionnaire_produits">Gestionnaire des produits</option>
-        <option value="gestionnaire_commandes">Gestionnaire des commandes</option>
-        <option value="gestionnaire_financier">Gestionnaire financier</option>
-        <option value="service_client">Service client</option>
-      </select>
-
-      <div id="blocPermissions" class="hidden">
-        <p class="note"><b>Permissions personnalisées</b> — coche uniquement les actions autorisées.</p>
-        <div id="listePermissions" class="permission-grid"></div>
-      </div>
-
-      <button class="btnOrange" onclick="enregistrerCollaborateur()">Enregistrer le collaborateur</button>
-      <button class="btnNoir" style="background:#777" onclick="annulerSelectionCollaborateur()">Annuler</button>
-    </div>
-  </div>
-
-  <!-- PARCOURS NOUVEAU COMPTE -->
-  <div id="blocNouveauCompte" class="hidden">
-    <h4>Inviter un nouveau collaborateur</h4>
-    <p class="note">
-      Un compte professionnel sera créé par invitation e-mail.
-      La personne conservera le rôle de base « acheteur » sur ROCYINTER ;
-      son rôle professionnel sera enregistré séparément.
-    </p>
-
-    <label for="nouveauNomCollaborateur">Nom complet</label>
-    <input id="nouveauNomCollaborateur" type="text" maxlength="120" placeholder="Nom et prénom du collaborateur">
-
-    <label for="nouvelEmailCollaborateur">Adresse e-mail</label>
-    <input id="nouvelEmailCollaborateur" type="email" maxlength="254" placeholder="exemple@email.com" autocomplete="email">
-
-    <label for="nouveauRoleCollaborateur">Rôle professionnel</label>
-    <select id="nouveauRoleCollaborateur" onchange="afficherPermissionsNouveauCollaborateur()">
-      <option value="admin_secondaire">Administrateur secondaire</option>
-      <option value="gestionnaire_produits">Gestionnaire des produits</option>
-      <option value="gestionnaire_commandes">Gestionnaire des commandes</option>
-      <option value="gestionnaire_financier">Gestionnaire financier</option>
-      <option value="service_client">Service client</option>
-    </select>
-
-    <div id="blocPermissionsNouveau" class="hidden">
-      <p class="note"><b>Permissions personnalisées</b> — coche uniquement les actions autorisées.</p>
-      <div id="listePermissionsNouveau" class="permission-grid"></div>
-    </div>
-
-    <button class="btnOrange" id="btnInviterCollaborateur" onclick="inviterNouveauCollaborateur()">Créer et inviter le collaborateur</button>
-    <p class="note" id="messageInvitation"></p>
-  </div>
-
-  <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
-
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-    <h4 style="margin:0">Collaborateurs enregistrés</h4>
-    <button class="btnVert" onclick="chargerCollaborateurs()">Actualiser</button>
-  </div>
-  <div id="listeCollaborateurs"><p class="note">Chargement...</p></div>
-</div>
-
-<div class="grid">
-  <div class="carte"><b id="nbTotal">0</b><span data-original="Total inscrits">Total inscrits</span></div>
-  <div class="carte"><b id="nbVendeurs">0</b><span data-original="Vendeurs">Vendeurs</span></div>
-  <div class="carte"><b id="nbAcheteurs">0</b><span data-original="Acheteurs">Acheteurs</span></div>
-  <div class="carte"><b id="nbVisites">0</b><span data-original="Visites site">Visites site</span></div>
-  <div class="carte" style="background:#fff7e6"><b id="revenuTotal">0</b><span data-original="Revenu total (commissions)">Revenu total (commissions)</span></div>
-  <div class="carte" style="background:#e8f5e9"><b id="totalPaye">0</b><span data-original="Total payé par acheteurs">Total payé par acheteurs</span></div>
-  <div class="carte" style="background:#e3f2fd"><b id="totalRetire">0</b><span data-original="Montant retiré">Montant retiré</span></div>
-  <div class="carte" style="background:#fce4ec"><b id="totalBloque">0</b><span data-original="Montant bloqué (Escrow)">Montant bloqué (Escrow)</span></div>
-  <div class="carte" style="background:#f3e5f5"><b id="fraisRocy">0</b><span data-original="Frais payés par ROCYINTER (75%)">Frais payés par ROCYINTER (75%)</span></div>
-  <div class="carte" style="background:#fff3e0"><b id="fraisVendeur">0</b><span data-original="Frais payés par vendeurs (25%)">Frais payés par vendeurs (25%)</span></div>
-</div>
-
-<div class="box">
-  <h3 data-original="🚨 Alertes à traiter">🚨 Alertes à traiter</h3>
-  <p style="font-size:12px;color:#666" data-original="Numéro détecté dans le chat, problème signalé par l'acheteur, litige, commande bloquée depuis plus de 48h.">
-    Numéro détecté dans le chat, problème signalé par l'acheteur, litige, commande bloquée depuis plus de 48h.
-  </p>
-  <div id="listeAlertes"><p style="font-size:13px;color:#666">Chargement des alertes...</p></div>
-  <button onclick="chargerAlertes()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer">🔄 Actualiser les alertes</button>
-</div>
-
-<div class="box">
-  <h3 data-original="📊 Mon Bilan - Mes revenus">📊 Mon Bilan - Mes revenus</h3>
-  <div style="display:flex;gap:8px;margin-bottom:10px">
-    <button class="btnBilan actif" id="btnSemaine" onclick="afficherBilan('semaine')">📅 Semaine</button>
-    <button class="btnBilan" id="btnMois" onclick="afficherBilan('mois')">📅 Mois</button>
-    <button class="btnBilan" id="btnAnnee" onclick="afficherBilan('annee')">📅 Année</button>
-  </div>
-  <div style="display:flex;gap:10px;text-align:center">
-    <div style="flex:1;background:#fff7e6;padding:10px;border-radius:10px">
-      <b id="bilanCommission" style="font-size:18px">0</b><br>
-      <span style="font-size:11px;color:#666" id="bilanCommissionTxt">Commission cette semaine</span>
-    </div>
-    <div style="flex:1;background:#e8f5e9;padding:10px;border-radius:10px">
-      <b id="bilanVentes" style="font-size:18px">0</b><br>
-      <span style="font-size:11px;color:#666" id="bilanVentesTxt">Ventes cette semaine</span>
-    </div>
-    <div style="flex:1;background:#e3f2fd;padding:10px;border-radius:10px">
-      <b id="bilanNb" style="font-size:18px">0</b><br>
-      <span style="font-size:11px;color:#666">Commandes</span>
-    </div>
-  </div>
-  <div id="listeBilan" style="margin-top:10px"></div>
-  <canvas id="graphBilan" width="340" height="180" style="width:100%;background:#fff;border:1px solid #eee;border-radius:10px;margin-top:10px"></canvas>
-</div>
-
-<div class="box">
-  <h3>💸 Demandes de Retrait - FedaPay Mondial</h3>
-  <div id="listeRetraits">Chargement...</div>
-  <button onclick="chargerRetraits()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer">🔄 Actualiser</button>
-</div>
-
-<div class="box">
-  <h3>⭐ PRO qui n'ont pas payé</h3>
-  <p style="font-size:12px;color:#666">Ces vendeurs sont en PRO mais n'ont pas payé. Tu peux leur remettre PRO, ou les repasser GRATUIT.</p>
-  <div id="listeProImpaye"><p style="font-size:13px;color:#666">Chargement...</p></div>
-</div>
-
-<div class="box">
-  <b>🔍 Filtrer les commandes</b>
-  <input id="rechercheAdmin" placeholder="Chercher email, nom, commande..." oninput="filtrerAdmin()">
-  <select id="filtreStatut" onchange="filtrerAdmin()">
-    <option value="tous">Toutes les commandes</option>
-    <option value="argent_bloque">Argent bloqué</option>
-    <option value="Colis envoyé">Colis envoyé</option>
-    <option value="Colis reçu">Colis reçu</option>
-    <option value="litige">Litige</option>
-  </select>
-</div>
-
-<div class="box">
-  <h3>💰 Commissions par opération - Détail</h3>
-  <div style="overflow:auto">
-    <table>
-      <thead>
-        <tr>
-          <th>Date</th><th>Article</th><th>Acheteur</th><th>Vendeur</th>
-          <th>Total payé</th><th>Commission</th><th>Vendeur touche</th><th>Statut</th><th>Action</th>
-        </tr>
-      </thead>
-      <tbody id="tableCommandes"><tr><td colspan="9">Chargement...</td></tr></tbody>
-    </table>
-  </div>
-</div>
-
-<div class="box">
-  <h3>👥 Personnes inscrites - Clique sur une personne pour voir tout son profil</h3>
-  <input id="rechercheUser" placeholder="Chercher un nom, email, téléphone, ville..." oninput="filtrerUsers()">
-  <select id="filtreRole" onchange="filtrerUsers()">
-    <option value="tous">Tous les rôles</option>
-    <option value="vendeur">Vendeurs seulement</option>
-    <option value="acheteur">Acheteurs seulement</option>
-    <option value="admin">Admin seulement</option>
-  </select>
-  <div style="overflow:auto">
-    <table>
-      <thead><tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Rôle</th><th>Ville</th><th>Date</th><th>Voir</th></tr></thead>
-      <tbody id="tableUsers"><tr><td colspan="7">Chargement...</td></tr></tbody>
-    </table>
-  </div>
-</div>
-
-<div id="modalProfil">
-  <div class="contenu">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h3 style="margin:0">👤 Profil complet</h3>
-      <button onclick="fermerProfil()" style="border:none;background:#eee;padding:8px 12px;border-radius:8px;cursor:pointer">✕ Fermer</button>
-    </div>
-    <div id="detailProfil" style="margin-top:10px">Chargement...</div>
-    <div id="activiteProfil" style="margin-top:12px"></div>
-    <div id="actionsProfil"></div>
-    <button class="btnNoir" onclick="fermerProfil()">Fermer</button>
-  </div>
-</div>
-
-</div>
-
-<script>
+  </head>
+  <body>
+    <main class="wrap" id="adminApp" style="display:none">
+      <header class="box">
+        <h1>Administration ROCYINTER</h1>
+        <p class="note" id="adminConnecte">Vérification de la session…</p>
+        <p class="note">Les actions financières sensibles restent soumises aux contrôles du serveur. Une décision administrative ne vaut jamais preuve de paiement.</p>
+      </header>
+      <nav class="tabs" id="navigation">
+      </nav>
+      <section class="panel" id="panel-accueil">
+        <div class="grid">
+          <div class="carte">
+            <b id="nbTotal">—</b>
+            <span>Comptes inscrits</span>
+          </div>
+          <div class="carte">
+            <b id="nbVendeurs">—</b>
+            <span>Vendeurs</span>
+          </div>
+          <div class="carte">
+            <b id="nbAcheteurs">—</b>
+            <span>Acheteurs</span>
+          </div>
+          <div class="carte">
+            <b id="nbCommandes">—</b>
+            <span>Commandes visibles</span>
+          </div>
+        </div>
+        <div class="box">
+          <h3>Journal financier</h3>
+          <p class="note">Les montants ci-dessous proviennent du journal financier, pas d'une estimation calculée à partir de commandes non vérifiées.</p>
+          <button class="btn light" onclick="chargerJournal()">Actualiser le journal</button>
+          <div id="journalFinancier">
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="panel-collaborateurs">
+        <div class="box">
+          <h2>Gestion des collaborateurs</h2>
+          <p class="note">Réservée à l'administrateur principal. Le rôle professionnel est indépendant du rôle acheteur/vendeur du compte.</p>
+          <div class="tabs">
+            <button class="tab active" id="modeExistant" onclick="changerModeCollaborateur('existant')">Compte existant</button>
+            <button class="tab" id="modeNouveau" onclick="changerModeCollaborateur('nouveau')">Inviter un nouveau compte</button>
+          </div>
+          <div id="blocCompteExistant">
+            <h3>Rechercher un compte</h3>
+            <input id="rechercheCollaborateur" placeholder="Nom ou e-mail (3 caractères minimum)">
+            <button class="btn primary" onclick="rechercherComptesCollaborateurs()">Rechercher</button>
+            <div id="resultatsCollaborateurs">
+            </div>
+            <div id="formCollaborateur" class="hidden">
+              <hr>
+              <h3>Attribuer les accès</h3>
+              <p id="compteSelectionne" class="note">
+              </p>
+              <label>Rôle professionnel</label>
+              <select id="roleCollaborateur" onchange="afficherPermissionsPersonnalisees()">
+                <option value="admin_secondaire">Administrateur secondaire</option>
+                <option value="gestionnaire_annonces">Gestionnaire des annonces</option>
+                <option value="gestionnaire_commandes">Gestionnaire des commandes</option>
+                <option value="gestionnaire_financier">Gestionnaire financier</option>
+                <option value="service_client">Service client</option>
+              </select>
+              <div id="blocPermissions" class="hidden">
+                <p class="note">Permissions personnalisées : coche uniquement les actions autorisées.</p>
+                <div id="listePermissions" class="permission-grid">
+                </div>
+              </div>
+              <button class="btn accent" onclick="enregistrerCollaborateur()">Enregistrer le collaborateur</button>
+              <button class="btn light" onclick="annulerSelectionCollaborateur()">Annuler</button>
+            </div>
+          </div>
+          <div id="blocNouveauCompte" class="hidden">
+            <label>Nom complet</label>
+            <input id="nouveauNomCollaborateur" maxlength="120" placeholder="Nom et prénom">
+            <label>Adresse e-mail</label>
+            <input id="nouvelEmailCollaborateur" type="email" maxlength="254" placeholder="exemple@email.com">
+            <label>Rôle professionnel</label>
+            <select id="nouveauRoleCollaborateur" onchange="afficherPermissionsNouveauCollaborateur()">
+              <option value="admin_secondaire">Administrateur secondaire</option>
+              <option value="gestionnaire_annonces">Gestionnaire des annonces</option>
+              <option value="gestionnaire_commandes">Gestionnaire des commandes</option>
+              <option value="gestionnaire_financier">Gestionnaire financier</option>
+              <option value="service_client">Service client</option>
+            </select>
+            <div id="blocPermissionsNouveau" class="hidden">
+              <p class="note">Permissions personnalisées :</p>
+              <div id="listePermissionsNouveau" class="permission-grid">
+              </div>
+            </div>
+            <button class="btn accent" id="btnInviterCollaborateur" onclick="inviterNouveauCollaborateur()">Créer et inviter</button>
+            <p id="messageInvitation" class="note">
+            </p>
+          </div>
+          <hr>
+          <div class="row">
+            <h3>Collaborateurs enregistrés</h3>
+            <button class="btn light" onclick="chargerCollaborateurs()">Actualiser</button>
+          </div>
+          <div id="listeCollaborateurs">
+            <p class="note">Chargement…</p>
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="panel-annonces">
+        <div class="box">
+          <h2>Gestion des annonces</h2>
+          <p class="note">Consultation et modération selon les permissions accordées.</p>
+          <div class="row">
+            <input id="rechercheProduit" placeholder="Rechercher un produit">
+            <select id="filtreProduit">
+              <option value="">Tous les statuts</option>
+              <option value="en_attente">En attente</option>
+              <option value="valide">Validé</option>
+              <option value="refuse">Refusé</option>
+            </select>
+          </div>
+          <button class="btn light" onclick="chargerProduits()">Actualiser</button>
+          <div id="listeProduits">
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="panel-commandes">
+        <div class="box">
+          <h2>Commandes et livraisons</h2>
+          <p class="status">Le gestionnaire de livraison peut enregistrer le suivi et les preuves. Le déblocage des fonds n'est pas automatique : seul l'administrateur principal peut confirmer le crédit vendeur via la fonction sécurisée prévue à cet effet.</p>
+          <div class="row">
+            <input id="rechercheCommande" placeholder="Rechercher une commande">
+            <select id="filtreCommande">
+              <option value="">Tous les statuts</option>
+              <option value="en_attente_paiement">En attente de paiement</option>
+              <option value="litige">Litige</option>
+              <option value="colis_recu">Colis reçu</option>
+            </select>
+          </div>
+          <button class="btn light" onclick="chargerCommandes()">Actualiser</button>
+          <div id="listeCommandes">
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="panel-retraits">
+        <div class="box">
+          <h2>Retraits vendeurs</h2>
+          <p class="note">Déclarer un paiement manuel nécessite une preuve déposée dans le stockage privé. Cette déclaration attend ensuite la confirmation du vendeur ; elle ne clôture pas le retrait.</p>
+          <button class="btn light" onclick="chargerRetraits()">Actualiser</button>
+          <div id="listeRetraits">
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="panel-litiges">
+        <div class="box">
+          <h2>Litiges et réclamations</h2>
+          <p class="status">Le service client peut instruire un dossier et transmettre un rapport. La décision financière ne transfère pas l'argent. Le crédit vendeur et l'exécution d'un remboursement doivent rester des opérations séparées et vérifiées.</p>
+          <select id="filtreLitige">
+            <option value="">Tous les litiges</option>
+            <option value="ouvert">Ouvert</option>
+            <option value="en_examen">En examen</option>
+            <option value="resolu">Résolu</option>
+          </select>
+          <button class="btn light" onclick="chargerLitiges()">Actualiser</button>
+          <div id="listeLitiges">
+          </div>
+          <div id="detailLitige" class="hidden">
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="panel-messages">
+        <div class="box">
+          <h2>Service client</h2>
+          <p class="note">L'accès aux messages dépend de la permission messages.lire. La réponse doit respecter les règles de confidentialité de ROCYINTER.</p>
+          <p class="status">Le panneau ne lit pas directement la table des messages sans autorisation RLS. Le module de réponse sera activé lorsque l'interface de conversation autorisée sera reliée ici.</p>
+        </div>
+      </section>
+      <section class="panel" id="panel-utilisateurs">
+        <div class="box">
+          <h2>Utilisateurs</h2>
+          <input id="rechercheUser" placeholder="Nom, e-mail, téléphone, ville" oninput="filtrerUsers()">
+          <select id="filtreRole" onchange="filtrerUsers()">
+            <option value="tous">Tous les rôles</option>
+            <option value="vendeur">Vendeurs</option>
+            <option value="acheteur">Acheteurs</option>
+          </select>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nom</th>
+                  <th>E-mail</th>
+                  <th>Téléphone</th>
+                  <th>Rôle</th>
+                  <th>Ville</th>
+                  <th>Inscription</th>
+                </tr>
+              </thead>
+              <tbody id="tableUsers">
+                <tr>
+                  <td colspan="6">Chargement…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="panel-remboursements">
+        <div class="box">
+          <h2>Remboursements</h2>
+          <p class="status">
+            <b>Automatique :</b> si le paiement initial est FedaPay, le serveur devra appeler l'API FedaPay et vérifier son résultat. <b>Manuel :</b> pour les autres moyens, l'administrateur devra enregistrer le moyen, la référence et la preuve.</p>
+            <p class="danger-text">
+              <b>Protection active :</b> aucun bouton ne marque ici un remboursement comme effectué. Les fonctions serveur de remboursement automatique et manuel ne figurent pas encore dans l'inventaire RPC fourni. Il faut les créer avant d'activer ces opérations.</p>
+              <div id="etatRemboursements" class="status">En attente de la mise en place des fonctions serveur sécurisées. Aucune transaction ne sera simulée côté navigateur.</div>
+            </div>
+          </section>
+        </main>
+        <script>
 "use strict";
-
-/* =========================================================
-   CONFIGURATION
-========================================================= */
 const EMAIL_ADMIN="rocyinter@gmail.com";
 const ID_ADMIN_PRINCIPAL="70220846-67a5-4f26-ac18-59adf380d9a0";
+const supabaseAdmin=window.supabase.createClient("https://ahoxxzmdjxqvvpphxeow.supabase.co","sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3");
 
-const supabaseAdmin=window.supabase.createClient(
-  "https://ahoxxzmdjxqvvpphxeow.supabase.co",
-  "sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3"
-);
-
-let toutesCommandes=[];
-let tousUsers=[];
-let profilOuvert=null;
-let periodeBilan="semaine";
-let compteCollaborateurSelectionne=null;
-let rechercheEnCours=false;
-let invitationEnCours=false;
-
-/* =========================================================
-   LISTE OFFICIELLE DES 20 PERMISSIONS AUTORISÉES
-========================================================= */
 const PERMISSIONS=[
-  ["produits.lire","Voir les produits"],
-  ["produits.valider","Valider les produits"],
-  ["produits.refuser","Refuser les produits"],
-  ["produits.signaler","Signaler les produits"],
-
-  ["commandes.lire","Voir les commandes"],
-  ["commandes.modifier","Gérer les commandes"],
-
-  ["livraisons.lire","Voir les livraisons"],
-  ["livraisons.modifier","Gérer les livraisons"],
-
-  ["paiements.lire","Voir les paiements"],
-  ["commissions.lire","Voir les commissions"],
-  ["fonds.lire","Consulter les fonds et soldes"],
-
-  ["retraits.lire","Voir les retraits"],
-  ["retraits.modifier","Gérer les retraits"],
-
-  ["remboursements.traiter","Traiter les remboursements autorisés"],
-
-  ["messages.lire","Voir les messages"],
-  ["messages.repondre","Répondre aux messages"],
-
-  ["reclamations.lire","Voir les réclamations"],
-  ["reclamations.traiter","Traiter les réclamations"],
-
-  ["litiges.lire","Voir les litiges"],
-  ["litiges.traiter","Traiter les litiges"]
+["produits.lire","Voir les annonces"],["produits.valider","Valider les annonces"],["produits.refuser","Refuser les annonces"],["produits.signaler","Signaler les annonces"],
+["commandes.lire","Voir les commandes"],["commandes.modifier","Gérer les commandes"],
+["livraisons.lire","Voir les livraisons"],["livraisons.modifier","Gérer les livraisons"],
+["paiements.lire","Voir les paiements"],["commissions.lire","Voir les commissions"],["fonds.lire","Consulter les fonds"],
+["retraits.lire","Voir les retraits"],["retraits.modifier","Gérer les retraits"],["retraits.refuser","Refuser les retraits"],["retraits.declarer_paiement_manuel","Déclarer un paiement manuel"],["retraits.preuves.lire","Voir les preuves de retrait"],
+["remboursements.traiter","Traiter les remboursements"],["journal_financier.lire","Lire le journal financier"],
+["messages.lire","Voir les messages"],["messages.repondre","Répondre aux messages"],
+["reclamations.lire","Voir les réclamations"],["reclamations.traiter","Traiter les réclamations"],
+["litiges.lire","Voir les litiges"],["litiges.traiter","Décider des litiges"],["litiges.instruire","Instruire les litiges"]
 ];
+const ROLE_DEFAULTS={
+gestionnaire_annonces:["produits.lire","produits.valider","produits.refuser","produits.signaler"],
+gestionnaire_commandes:["commandes.lire","commandes.modifier","livraisons.lire","livraisons.modifier"],
+gestionnaire_financier:["paiements.lire","commissions.lire","fonds.lire","retraits.lire","retraits.modifier","retraits.refuser","retraits.declarer_paiement_manuel","retraits.preuves.lire","remboursements.traiter","journal_financier.lire","litiges.lire","litiges.traiter"],
+service_client:["messages.lire","messages.repondre","reclamations.lire","reclamations.traiter","litiges.lire","litiges.instruire"]
+};
+let currentUser=null,isPrincipal=false,permissionsActives={},tousUsers=[],toutesCommandes=[],collabSelection=null,collabSearchBusy=false,inviteBusy=false;
 
-/* =========================================================
-   OUTILS DE SÉCURITÉ ET D'AFFICHAGE
-========================================================= */
-function esc(v){
-  return String(v===null||v===undefined?"":v).replace(/[&<>"']/g,function(c){
-    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
-  });
-}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function msgErreur(e){alert(e?.message||String(e)||"Une erreur est survenue.");}
+async function rpc(nom,args={}){const r=await supabaseAdmin.rpc(nom,args);if(r.error)throw r.error;return r.data;}
+function fmt(v){const n=Number(v||0);return Number.isFinite(n)?(window.fmtMontant?fmtMontant(n):new Intl.NumberFormat("fr-FR").format(n)+" F CFA"):"—";}
+function has(p){return isPrincipal||permissionsActives[p]===true;}
+function setStatus(id,html){const el=document.getElementById(id);if(el)el.innerHTML=html;}
+function showApp(){document.getElementById("adminApp").style.display="block";}
+function tabFor(id,label){return '<button class="tab" data-panel="'+id+'" onclick="ouvrirPanel(\''+id+'\')">'+label+'</button>';}
+function ouvrirPanel(id){document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".tab[data-panel]").forEach(x=>x.classList.toggle("active",x.dataset.panel===id));document.getElementById("panel-"+id)?.classList.add("active");}
 
-function erreur(message){
-  alert(message||"Une erreur est survenue.");
-}
-
-function formatErreur(prefix,error){
-  return prefix+(error&&error.message?error.message:"Erreur inconnue");
-}
-
-function afficherApp(){
-  document.getElementById("adminApp").style.display="block";
-}
-
-function redirigerSelonProfil(role){
-  if(role==="vendeur")window.location.href="vendeur.html";
-  else if(role==="acheteur")window.location.href="acheteur.html";
-  else window.location.href="index.html";
-}
-
-/* =========================================================
-   AUTHENTIFICATION RÉELLE SUPABASE
-========================================================= */
 async function protegerPage(){
-  try{
-    const sessionResult=await supabaseAdmin.auth.getUser();
-
-    if(sessionResult.error||!sessionResult.data||!sessionResult.data.user){
-      alert("Connecte-toi d'abord.");
-      window.location.href="connexion.html";
-      return false;
-    }
-
-    const user=sessionResult.data.user;
-    const accesResult=await supabaseAdmin.rpc("rocy_mes_acces");
-
-    if(accesResult.error){
-      console.error(accesResult.error);
-      alert("Impossible de vérifier tes autorisations. Accès refusé.");
-      window.location.href="index.html";
-      return false;
-    }
-
-    let acces=accesResult.data||{};
-
-    if(typeof acces==="string"){
-      try{
-        acces=JSON.parse(acces);
-      }catch(e){
-        console.error("Réponse rocy_mes_acces invalide :",e);
-        acces={};
-      }
-    }
-
-    if(
-      user.id!==ID_ADMIN_PRINCIPAL ||
-      acces.est_admin_principal!==true ||
-      acces.connecte!==true
-    ){
-      alert("⛔ Accès réservé à l'administrateur principal ROCYINTER.");
-      redirigerSelonProfil(acces.role||"visiteur");
-      return false;
-    }
-
-    document.getElementById("adminConnecte").textContent=
-      "Connecté en tant qu'administrateur principal : "+(user.email||EMAIL_ADMIN);
-
-    if(window.RocyRestaurerDevise)window.RocyRestaurerDevise();
-
-    afficherApp();
-    return true;
-
-  }catch(e){
-    console.error(e);
-    alert("Erreur de vérification de sécurité. Accès refusé.");
-    window.location.href="connexion.html";
-    return false;
+  const s=await supabaseAdmin.auth.getUser();
+  if(s.error||!s.data?.user){location.href="connexion.html";return false;}
+  currentUser=s.data.user;
+  let a=await rpc("rocy_mes_acces");
+  if(typeof a==="string"){try{a=JSON.parse(a)}catch{a={}}}
+  isPrincipal=currentUser.id===ID_ADMIN_PRINCIPAL&&a?.est_admin_principal===true&&a?.connecte===true;
+  if(!isPrincipal){
+    if(a?.connecte!==true){alert("Session ou accès professionnel invalide.");location.href="index.html";return false;}
+    const checks=await Promise.all(PERMISSIONS.map(async p=>{try{return [p[0],await rpc("rocy_a_permission",{p_permission:p[0]})===true]}catch{return [p[0],false]}}));
+    permissionsActives=Object.fromEntries(checks);
+    if(!Object.values(permissionsActives).some(Boolean)){alert("Aucune permission active pour ce compte.");location.href="index.html";return false;}
   }
+  document.getElementById("adminConnecte").textContent=(isPrincipal?"Administrateur principal":"Collaborateur")+" connecté : "+(currentUser.email||"Compte authentifié");
+  return true;
 }
-
-/* =========================================================
-   APPELS RPC ADMIN
-========================================================= */
-async function appelerRPC(nom,args){
-  const result=await supabaseAdmin.rpc(nom,args||{});
-  if(result.error)throw result.error;
-  return result.data;
+function construireNavigation(){
+  const tabs=[];
+  tabs.push(tabFor("accueil","Accueil"));
+  if(isPrincipal)tabs.push(tabFor("collaborateurs","Collaborateurs"));
+  if(has("produits.lire"))tabs.push(tabFor("annonces","Annonces"));
+  if(has("commandes.lire")||has("livraisons.lire"))tabs.push(tabFor("commandes","Commandes / livraisons"));
+  if(has("retraits.lire"))tabs.push(tabFor("retraits","Retraits"));
+  if(has("litiges.lire")||has("litiges.instruire")||has("litiges.traiter"))tabs.push(tabFor("litiges","Litiges"));
+  if(has("messages.lire"))tabs.push(tabFor("messages","Service client"));
+  if(isPrincipal||has("journal_financier.lire"))tabs.push(tabFor("utilisateurs","Utilisateurs"));
+  if(has("remboursements.traiter")||isPrincipal)tabs.push(tabFor("remboursements","Remboursements"));
+  document.getElementById("navigation").innerHTML=tabs.join("");
+  ouvrirPanel("accueil");
 }
-
-/* =========================================================
-   GESTION DES MODES COLLABORATEURS
-========================================================= */
-function changerModeCollaborateur(mode){
-  const existant=mode==="existant";
-
-  document.getElementById("blocCompteExistant").classList.toggle("hidden",!existant);
-  document.getElementById("blocNouveauCompte").classList.toggle("hidden",existant);
-
-  document.getElementById("modeExistant").classList.toggle("actif",existant);
-  document.getElementById("modeNouveau").classList.toggle("actif",!existant);
-}
-
-function construireListePermissions(conteneurId){
-  const conteneur=document.getElementById(conteneurId);
-  if(!conteneur)return;
-
-  conteneur.innerHTML=PERMISSIONS.map(function(p){
-    return '<label class="permission-item">'+
-      '<input type="checkbox" class="permission-check" value="'+esc(p[0])+'">'+
-      '<span>'+esc(p[1])+'</span>'+
-    '</label>';
-  }).join("");
-}
-
-function recupererPermissions(conteneurId){
-  const permissions={};
-  document.querySelectorAll("#"+conteneurId+" .permission-check:checked").forEach(function(c){
-    permissions[c.value]=true;
-  });
-  return permissions;
-}
-
-function afficherListePermissions(){
-  construireListePermissions("listePermissions");
-  construireListePermissions("listePermissionsNouveau");
-}
-
-function afficherPermissionsPersonnalisees(){
-  const role=document.getElementById("roleCollaborateur").value;
-  document.getElementById("blocPermissions").classList.toggle("hidden",role!=="admin_secondaire");
-}
-
-function afficherPermissionsNouveauCollaborateur(){
-  const role=document.getElementById("nouveauRoleCollaborateur").value;
-  document.getElementById("blocPermissionsNouveau").classList.toggle("hidden",role!=="admin_secondaire");
-}
-
-/* =========================================================
-   RECHERCHE D'UN COMPTE EXISTANT
-========================================================= */
+function renderPermissions(id){const box=document.getElementById(id);box.innerHTML=PERMISSIONS.map(p=>'<label class="permission-item"><input type="checkbox" class="permcheck" value="'+esc(p[0])+'"><span>'+esc(p[1])+'</span></label>').join("");}
+function collectPermissions(id){const o={};document.querySelectorAll("#"+id+" .permcheck:checked").forEach(x=>o[x.value]=true);return o;}
+function changerModeCollaborateur(m){const ex=m==="existant";document.getElementById("blocCompteExistant").classList.toggle("hidden",!ex);document.getElementById("blocNouveauCompte").classList.toggle("hidden",ex);document.getElementById("modeExistant").classList.toggle("active",ex);document.getElementById("modeNouveau").classList.toggle("active",!ex);}
+function afficherPermissionsPersonnalisees(){document.getElementById("blocPermissions").classList.toggle("hidden",document.getElementById("roleCollaborateur").value!=="admin_secondaire");}
+function afficherPermissionsNouveauCollaborateur(){document.getElementById("blocPermissionsNouveau").classList.toggle("hidden",document.getElementById("nouveauRoleCollaborateur").value!=="admin_secondaire");}
 async function rechercherComptesCollaborateurs(){
-  if(rechercheEnCours)return;
-
-  const recherche=document.getElementById("rechercheCollaborateur").value.trim();
-  const box=document.getElementById("resultatsCollaborateurs");
-
-  if(recherche.length<3){
-    box.innerHTML='<p class="note">Saisis au moins 3 caractères.</p>';
-    return;
-  }
-
-  rechercheEnCours=true;
-  box.innerHTML='<p class="note">Recherche en cours...</p>';
-
-  try{
-    const result=await appelerRPC("rocy_rechercher_comptes_collaborateurs",{
-      p_recherche:recherche
-    });
-
-    const liste=Array.isArray(result)?result:[];
-
-    if(!liste.length){
-      box.innerHTML='<p class="note">Aucun compte disponible trouvé. Vérifie que cette personne possède déjà un compte ROCYINTER.</p>';
-      return;
-    }
-
-    box.innerHTML=liste.map(function(u,index){
-      return '<div class="collab-item">'+
-        '<b>'+esc(u.nom_complet||"Utilisateur")+'</b><br>'+
-        '<small>'+esc(u.email||"Email non renseigné")+'</small><br>'+
-        '<small>Rôle actuel : '+esc(u.role_actuel||"inconnu")+'</small>'+
-        '<button type="button" class="btnVert" style="display:block;margin-top:8px" '+
-        'data-action="selectionner-compte" data-index="'+index+'">Choisir ce compte</button>'+
-      '</div>';
-    }).join("");
-
-    box.querySelectorAll('[data-action="selectionner-compte"]').forEach(function(btn){
-      btn.addEventListener("click",function(){
-        const u=liste[Number(btn.dataset.index)];
-        if(u)selectionnerCollaborateur(u.user_id,u.nom_complet||"Utilisateur",u.email||"");
-      });
-    });
-
-  }catch(e){
-    console.error(e);
-    box.innerHTML='<p style="color:#c0392b">Erreur : '+esc(e.message)+'</p>';
-  }finally{
-    rechercheEnCours=false;
-  }
+ if(collabSearchBusy)return;const q=document.getElementById("rechercheCollaborateur").value.trim();const box=document.getElementById("resultatsCollaborateurs");
+ if(q.length<3){box.textContent="Saisis au moins 3 caractères.";return;}collabSearchBusy=true;box.textContent="Recherche…";
+ try{const list=await rpc("rocy_rechercher_comptes_collaborateurs",{p_recherche:q});if(!Array.isArray(list)||!list.length){box.textContent="Aucun compte disponible trouvé.";return;}
+ box.innerHTML=list.map((u,i)=>'<div class="item"><b>'+esc(u.nom_complet||"Utilisateur")+'</b><br><small>'+esc(u.email||"")+' — rôle de base : '+esc(u.role_actuel||"inconnu")+'</small><br><button class="btn success" data-i="'+i+'">Sélectionner</button></div>').join("");
+ box.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>{const u=list[Number(b.dataset.i)];collabSelection={id:u.user_id,nom:u.nom_complet||"Utilisateur",email:u.email||""};document.getElementById("compteSelectionne").textContent=collabSelection.nom+" — "+collabSelection.email;document.getElementById("formCollaborateur").classList.remove("hidden");document.getElementById("roleCollaborateur").value="admin_secondaire";document.querySelectorAll("#listePermissions .permcheck").forEach(x=>x.checked=false);afficherPermissionsPersonnalisees();});
+ }catch(e){box.textContent="Erreur : "+e.message;}finally{collabSearchBusy=false;}
 }
-
-function selectionnerCollaborateur(id,nom,email){
-  compteCollaborateurSelectionne={id:id,nom:nom,email:email};
-
-  document.getElementById("compteSelectionne").innerHTML=
-    "<b>Compte sélectionné :</b><br>"+esc(nom)+"<br>"+esc(email);
-
-  document.getElementById("formCollaborateur").classList.remove("hidden");
-  document.getElementById("roleCollaborateur").value="admin_secondaire";
-
-  document.querySelectorAll("#listePermissions .permission-check").forEach(function(c){
-    c.checked=false;
-  });
-
-  afficherPermissionsPersonnalisees();
-
-  document.getElementById("formCollaborateur").scrollIntoView({
-    behavior:"smooth",
-    block:"center"
-  });
-}
-
-function annulerSelectionCollaborateur(){
-  compteCollaborateurSelectionne=null;
-  document.getElementById("formCollaborateur").classList.add("hidden");
-}
-
+function annulerSelectionCollaborateur(){collabSelection=null;document.getElementById("formCollaborateur").classList.add("hidden");}
 async function enregistrerCollaborateur(){
-  if(!compteCollaborateurSelectionne){
-    erreur("Sélectionne d'abord un compte.");
-    return;
-  }
-
-  const role=document.getElementById("roleCollaborateur").value;
-  let permissions={};
-
-  if(role==="admin_secondaire"){
-    permissions=recupererPermissions("listePermissions");
-
-    if(!Object.keys(permissions).length){
-      erreur("Sélectionne au moins une permission pour cet administrateur secondaire.");
-      return;
-    }
-  }
-
-  if(!confirm("Confirmer l'attribution du rôle "+role+" à "+compteCollaborateurSelectionne.nom+" ?"))return;
-
-  try{
-    await appelerRPC("rocy_gerer_collaborateur",{
-      p_user_id:compteCollaborateurSelectionne.id,
-      p_role:role,
-      p_permissions:permissions,
-      p_actif:true
-    });
-
-    alert("✅ Collaborateur enregistré avec succès.");
-    annulerSelectionCollaborateur();
-
-    document.getElementById("rechercheCollaborateur").value="";
-    document.getElementById("resultatsCollaborateurs").innerHTML="";
-
-    await chargerCollaborateurs();
-
-  }catch(e){
-    console.error(e);
-    erreur(formatErreur("Impossible d'enregistrer le collaborateur : ",e));
-  }
+ if(!collabSelection)return alert("Sélectionne un compte.");
+ const role=document.getElementById("roleCollaborateur").value;const perms=role==="admin_secondaire"?collectPermissions("listePermissions"):Object.fromEntries((ROLE_DEFAULTS[role]||[]).map(p=>[p,true]));
+ if(role==="admin_secondaire"&&!Object.keys(perms).length)return alert("Choisis au moins une permission.");
+ if(!confirm("Attribuer le rôle "+role+" à "+collabSelection.nom+" ?"))return;
+ try{await rpc("rocy_gerer_collaborateur",{p_user_id:collabSelection.id,p_role:role,p_permissions:perms,p_actif:true});alert("Collaborateur enregistré.");annulerSelectionCollaborateur();await chargerCollaborateurs();}catch(e){msgErreur(e);}
 }
-
-/* =========================================================
-   INVITATION D'UN NOUVEAU COLLABORATEUR
-   Edge Function : rocy-inviter-collaborateur
-========================================================= */
 async function inviterNouveauCollaborateur(){
-  if(invitationEnCours)return;
-
-  const nom=document.getElementById("nouveauNomCollaborateur").value.trim();
-  const email=document.getElementById("nouvelEmailCollaborateur").value.trim().toLowerCase();
-  const role=document.getElementById("nouveauRoleCollaborateur").value;
-  const message=document.getElementById("messageInvitation");
-  const bouton=document.getElementById("btnInviterCollaborateur");
-
-  message.textContent="";
-
-  if(nom.length<2){
-    erreur("Saisis le nom complet du collaborateur.");
-    return;
-  }
-
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-    erreur("Saisis une adresse e-mail valide.");
-    return;
-  }
-
-  let permissions={};
-
-  if(role==="admin_secondaire"){
-    permissions=recupererPermissions("listePermissionsNouveau");
-
-    if(!Object.keys(permissions).length){
-      erreur("Sélectionne au moins une permission pour cet administrateur secondaire.");
-      return;
-    }
-  }
-
-  const confirmation=
-    "Confirmer l'invitation de "+nom+" ("+email+") comme "+role+" ?\n\n"+
-    "Un e-mail d'invitation sera envoyé à cette personne.";
-
-  if(!confirm(confirmation))return;
-
-  invitationEnCours=true;
-  bouton.disabled=true;
-  bouton.textContent="Invitation en cours...";
-  message.style.color="#666";
-  message.textContent="Création du compte et envoi de l'invitation...";
-
-  try{
-    const {data,error}=await supabaseAdmin.functions.invoke(
-      "rocy-inviter-collaborateur",
-      {
-        body:{
-          nom_complet:nom,
-          email:email,
-          role:role,
-          permissions:permissions
-        }
-      }
-    );
-
-    if(error){
-      let detail=error.message||"Erreur lors de l'appel à la fonction.";
-
-      if(error.context&&typeof error.context.json==="function"){
-        try{
-          const body=await error.context.json();
-          if(body&&body.message)detail=body.message;
-          else if(body&&body.error)detail=body.error;
-        }catch(e){}
-      }
-
-      throw new Error(detail);
-    }
-
-    if(!data||data.success!==true){
-      throw new Error(data&&data.message?data.message:"La fonction n'a pas confirmé la création du collaborateur.");
-    }
-
-    message.style.color="#188038";
-    message.textContent=
-      "✅ "+(data.message||"Collaborateur créé et invitation envoyée.");
-
-    document.getElementById("nouveauNomCollaborateur").value="";
-    document.getElementById("nouvelEmailCollaborateur").value="";
-    document.getElementById("nouveauRoleCollaborateur").value="admin_secondaire";
-
-    document.querySelectorAll("#listePermissionsNouveau .permission-check").forEach(function(c){
-      c.checked=false;
-    });
-
-    afficherPermissionsNouveauCollaborateur();
-
-    await chargerCollaborateurs();
-
-  }catch(e){
-    console.error("Invitation collaborateur :",e);
-    message.style.color="#c0392b";
-    message.textContent="❌ "+(e.message||"Impossible d'inviter ce collaborateur.");
-  }finally{
-    invitationEnCours=false;
-    bouton.disabled=false;
-    bouton.textContent="Créer et inviter le collaborateur";
-  }
+ if(inviteBusy)return;const nom=document.getElementById("nouveauNomCollaborateur").value.trim(),email=document.getElementById("nouvelEmailCollaborateur").value.trim().toLowerCase(),role=document.getElementById("nouveauRoleCollaborateur").value;
+ if(nom.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert("Vérifie le nom et l'adresse e-mail.");
+ const perms=role==="admin_secondaire"?collectPermissions("listePermissionsNouveau"):Object.fromEntries((ROLE_DEFAULTS[role]||[]).map(p=>[p,true]));
+ if(role==="admin_secondaire"&&!Object.keys(perms).length)return alert("Choisis au moins une permission.");
+ if(!confirm("Inviter "+nom+" ("+email+") comme "+role+" ?"))return;
+ inviteBusy=true;const b=document.getElementById("btnInviterCollaborateur");b.disabled=true;
+ try{const {data,error}=await supabaseAdmin.functions.invoke("rocy-inviter-collaborateur",{body:{nom_complet:nom,email,role,permissions:perms}});if(error)throw error;if(!data?.success)throw new Error(data?.message||"Invitation non confirmée.");document.getElementById("messageInvitation").textContent=data.message||"Invitation envoyée.";document.getElementById("nouveauNomCollaborateur").value="";document.getElementById("nouvelEmailCollaborateur").value="";await chargerCollaborateurs();}catch(e){document.getElementById("messageInvitation").textContent="Erreur : "+e.message;}finally{inviteBusy=false;b.disabled=false;}
 }
-
-/* =========================================================
-   LISTE ET ACTIVATION DES COLLABORATEURS
-========================================================= */
 async function chargerCollaborateurs(){
-  const box=document.getElementById("listeCollaborateurs");
-  if(!box)return;
-
-  box.innerHTML='<p class="note">Chargement...</p>';
-
-  try{
-    const liste=await appelerRPC("rocy_liste_collaborateurs");
-    const collaborateurs=Array.isArray(liste)?liste:[];
-
-    if(!collaborateurs.length){
-      box.innerHTML='<p class="note">Aucun collaborateur enregistré pour le moment.</p>';
-      return;
-    }
-
-    box.innerHTML=collaborateurs.map(function(c,index){
-      const actif=c.actif===true;
-      const permissions=c.permissions&&typeof c.permissions==="object"?c.permissions:{};
-      const nomsPermissions=Object.keys(permissions).filter(k=>permissions[k]===true);
-
-      return '<div class="collab-item">'+
-        '<b>'+esc(c.nom_complet||"Collaborateur")+'</b><br>'+
-        '<small>'+esc(c.email||"Email non renseigné")+'</small><br>'+
-        '<p style="margin:8px 0">Rôle : <b>'+esc(c.role)+'</b> — '+
-        '<span class="etat '+(actif?"etat-actif":"etat-inactif")+'">'+(actif?"ACTIF":"DÉSACTIVÉ")+'</span></p>'+
-        '<p class="note">Permissions : '+(nomsPermissions.length?nomsPermissions.map(esc).join(", "):"Aucune")+'</p>'+
-        '<button type="button" class="'+(actif?"btnRouge":"btnVert")+'" data-action="etat-collaborateur" data-index="'+index+'">'+
-        (actif?"Désactiver":"Réactiver")+'</button>'+
-      '</div>';
-    }).join("");
-
-    box.querySelectorAll('[data-action="etat-collaborateur"]').forEach(function(btn){
-      btn.addEventListener("click",function(){
-        const c=collaborateurs[Number(btn.dataset.index)];
-        if(c)modifierEtatCollaborateur(c.user_id,!c.actif);
-      });
-    });
-
-  }catch(e){
-    console.error(e);
-    box.innerHTML='<p style="color:#c0392b">Erreur de chargement : '+esc(e.message)+'</p>';
-  }
+ if(!isPrincipal)return;const box=document.getElementById("listeCollaborateurs");box.textContent="Chargement…";
+ try{const list=await rpc("rocy_liste_collaborateurs");if(!Array.isArray(list)||!list.length){box.textContent="Aucun collaborateur enregistré.";return;}
+ box.innerHTML=list.map((c,i)=>{const p=c.permissions&&typeof c.permissions==="object"?Object.keys(c.permissions).filter(k=>c.permissions[k]===true):[];return '<div class="item"><b>'+esc(c.nom_complet||"Collaborateur")+'</b><br><small>'+esc(c.email||"")+'</small><p>Rôle : <b>'+esc(c.role)+'</b> — <span class="tag '+(c.actif?"ok":"bad")+'">'+(c.actif?"ACTIF":"DÉSACTIVÉ")+'</span></p><p class="note">Permissions : '+esc(p.join(", ")||"Aucune")+'</p><button class="btn '+(c.actif?"danger":"success")+'" data-i="'+i+'">'+(c.actif?"Désactiver":"Réactiver")+'</button></div>'}).join("");
+ box.querySelectorAll("button[data-i]").forEach(b=>b.onclick=async()=>{const c=list[Number(b.dataset.i)];if(!confirm((c.actif?"Désactiver":"Réactiver")+" ce collaborateur ?"))return;try{await rpc("rocy_gerer_collaborateur",{p_user_id:c.user_id,p_role:c.role,p_permissions:c.permissions||{},p_actif:!c.actif});await chargerCollaborateurs()}catch(e){msgErreur(e)}});
+ }catch(e){box.textContent="Erreur : "+e.message;}
 }
 
-async function modifierEtatCollaborateur(userId,nouvelEtat){
-  const actif=nouvelEtat===true;
-  const action=actif?"réactiver":"désactiver";
+async function chargerProfils(){
+ if(!isPrincipal)return;try{const list=await rpc("rocy_admin_liste_profils");tousUsers=Array.isArray(list)?list:[];document.getElementById("nbTotal").textContent=tousUsers.length;document.getElementById("nbVendeurs").textContent=tousUsers.filter(x=>x.role==="vendeur").length;document.getElementById("nbAcheteurs").textContent=tousUsers.filter(x=>x.role==="acheteur").length;afficherUsers(tousUsers)}catch(e){console.warn(e)}
+}
+function afficherUsers(list){const box=document.getElementById("tableUsers");if(!box)return;box.innerHTML=list.length?list.map(u=>'<tr><td>'+esc(u.nom||u.nom_complet||"—")+'</td><td>'+esc(u.email||"—")+'</td><td>'+esc(u.telephone||"—")+'</td><td>'+esc(u.role||"—")+'</td><td>'+esc(u.ville||"—")+'</td><td>'+esc(u.created_at?new Date(u.created_at).toLocaleDateString("fr-FR"):"—")+'</td></tr>').join(""):'<tr><td colspan="6">Aucun compte.</td></tr>';}
+function filtrerUsers(){const q=document.getElementById("rechercheUser").value.toLowerCase(),r=document.getElementById("filtreRole").value;afficherUsers(tousUsers.filter(u=>JSON.stringify(u).toLowerCase().includes(q)&&(r==="tous"||u.role===r)));}
 
-  if(!confirm("Confirmer : "+action+" ce collaborateur ?"))return;
+async function chargerJournal(){
+ const box=document.getElementById("journalFinancier");if(!has("journal_financier.lire")){box.textContent="Permission insuffisante.";return;}box.textContent="Chargement…";
+ try{const data=await rpc("rocy_lire_journal_financier",{p_limite:100});const rows=Array.isArray(data)?data:[];if(!rows.length){box.textContent="Aucune écriture retournée.";return;}box.innerHTML='<div class="table-wrap"><table><thead><tr><th>Écriture</th><th>Données</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.type_operation||r.type||r.operation||"Écriture")+'</td><td><code>'+esc(JSON.stringify(r))+'</code></td></tr>').join("")+'</tbody></table></div>';}catch(e){box.textContent="Journal indisponible : "+e.message;}
+}
+async function chargerProduits(){
+ const box=document.getElementById("listeProduits");if(!has("produits.lire"))return;box.textContent="Chargement…";
+ const r=await supabaseAdmin.from("produits").select("*").order("created_at",{ascending:false}).limit(100);if(r.error){box.textContent="Lecture impossible : "+r.error.message;return;}
+ const q=(document.getElementById("rechercheProduit").value||"").toLowerCase(),st=document.getElementById("filtreProduit").value;
+ const rows=(r.data||[]).filter(p=>JSON.stringify(p).toLowerCase().includes(q)&&(!st||p.statut===st));
+ box.innerHTML=rows.length?rows.map(p=>'<div class="item"><b>'+esc(p.nom||p.titre||"Annonce")+'</b><p>'+esc(fmt(p.prix))+' — '+esc(p.statut||"sans statut")+'</p><small>Produit #'+esc(p.id)+'</small><br>'+(has("produits.valider")?'<button class="btn success" onclick="modererProduit('+Number(p.id)+',\'valider\')">Valider</button>':"")+(has("produits.refuser")?'<button class="btn danger" onclick="modererProduit('+Number(p.id)+',\'refuser\')">Refuser</button>':"")+(has("produits.signaler")?'<button class="btn light" onclick="modererProduit('+Number(p.id)+',\'signaler\')">Signaler</button>':"")+'</div>').join(""):"Aucune annonce correspondante.";
+}
+async function modererProduit(id,action){alert("La fonction de modération dédiée à cette action n'est pas présente dans les RPC confirmées. Aucune modification n'a été faite.");}
 
-  try{
-    const liste=await appelerRPC("rocy_liste_collaborateurs");
-    const c=(Array.isArray(liste)?liste:[]).find(x=>String(x.user_id)===String(userId));
-
-    if(!c)throw new Error("Collaborateur introuvable.");
-
-    await appelerRPC("rocy_gerer_collaborateur",{
-      p_user_id:userId,
-      p_role:c.role,
-      p_permissions:c.permissions||{},
-      p_actif:actif
-    });
-
-    alert("✅ Statut du collaborateur mis à jour.");
-    await chargerCollaborateurs();
-
-  }catch(e){
-    console.error(e);
-    erreur(formatErreur("Modification impossible : ",e));
-  }
+async function chargerCommandes(){
+ const box=document.getElementById("listeCommandes");if(!has("commandes.lire")&&!has("livraisons.lire"))return;box.textContent="Chargement…";
+ const r=await supabaseAdmin.from("commandes").select("*").order("created_at",{ascending:false}).limit(150);if(r.error){box.textContent="Commandes indisponibles : "+r.error.message;return;}
+ toutesCommandes=r.data||[];document.getElementById("nbCommandes").textContent=toutesCommandes.length;
+ const q=(document.getElementById("rechercheCommande").value||"").toLowerCase(),st=document.getElementById("filtreCommande").value;
+ const rows=toutesCommandes.filter(c=>JSON.stringify(c).toLowerCase().includes(q)&&(!st||c.statut===st));
+ box.innerHTML=rows.length?rows.map(c=>'<div class="item"><b>'+esc(c.nom||c.titre_article||c.produit_titre||"Commande")+'</b><p>'+esc(fmt(c.montant_total||c.total||c.prix))+' — '+esc(c.statut||"sans statut")+'</p><small>Commande : '+esc(c.id)+' | '+esc(c.created_at?new Date(c.created_at).toLocaleString("fr-FR"):"")+'</small><div class="row">'+(has("livraisons.modifier")?'<button class="btn light" onclick="ajouterSuiviLivraison(\''+esc(c.id)+'\')">Ajouter un suivi transporteur</button>':"")+(isPrincipal?'<button class="btn accent" onclick="confirmerCreditVendeur(\''+esc(c.id)+'\')">Confirmer le crédit vendeur</button>':"")+'</div></div>').join(""):"Aucune commande correspondante.";
+}
+async function ajouterSuiviLivraison(id){
+ const stat=prompt("Statut : pris_en_charge, en_transit, tentative_livraison, livre_transporteur ou incident");if(!stat)return;
+ const autorises=["pris_en_charge","en_transit","tentative_livraison","livre_transporteur","incident"];if(!autorises.includes(stat))return alert("Statut non autorisé.");
+ const note=prompt("Note de suivi (facultatif) :")||"",preuve=prompt("Chemin de preuve déjà téléversée (facultatif) :")||"";
+ try{await rpc("rocy_livraison_ajouter_suivi",{p_commande_id:id,p_statut_suivi:stat,p_preuve_livraison:preuve||null,p_note:note||null});alert("Suivi enregistré.");await chargerCommandes()}catch(e){msgErreur(e)}
+}
+async function confirmerCreditVendeur(id){
+ if(!isPrincipal)return alert("Action réservée à l'administrateur principal.");
+ if(!confirm("Confirmer le crédit vendeur ? Vérifie d'abord la livraison, la confirmation acheteur, le délai de contestation et l'absence de litige actif."))return;
+ try{const r=await rpc("rocy_confirmer_credit_vendeur",{p_commande_id:id});alert("Résultat serveur : "+JSON.stringify(r));await chargerCommandes()}catch(e){msgErreur(e)}
 }
 
-/* =========================================================
-   STATISTIQUES
-========================================================= */
-function afficherTotaux(){
-  let totalPaye=0,totalComm=0,totalBloque=0;
-  let totalFraisVendeur=0,totalFraisRocy=0;
-
-  toutesCommandes.forEach(function(c){
-    const calc=RocyCalculCommande(c.montant_total||c.total||c.prix||0);
-
-    totalPaye+=calc.total;
-    totalComm+=calc.commission;
-
-    const fraisTotal=calc.total*0.02;
-    totalFraisVendeur+=fraisTotal*0.25;
-    totalFraisRocy+=fraisTotal*0.75;
-
-    if(c.statut!=="Colis reçu"&&c.statut!=="colis_recu"){
-      totalBloque+=calc.vendeurTouche;
-    }
-  });
-
-  document.getElementById("totalPaye").textContent=fmtMontant(totalPaye);
-  document.getElementById("revenuTotal").textContent=fmtMontant(totalComm);
-  document.getElementById("totalBloque").textContent=fmtMontant(totalBloque);
-  document.getElementById("fraisRocy").textContent=fmtMontant(totalFraisRocy);
-  document.getElementById("fraisVendeur").textContent=fmtMontant(totalFraisVendeur);
-}
-
-/* =========================================================
-   CHARGEMENT PRINCIPAL
-========================================================= */
-async function chargerAdmin(){
-  try{
-    const [resUsers,resLogs,resCmd]=await Promise.all([
-      appelerRPC("rocy_admin_liste_profils"),
-      supabaseAdmin.from("logs").select("*"),
-      supabaseAdmin.from("commandes").select("*").order("created_at",{ascending:false})
-    ]);
-
-    tousUsers=Array.isArray(resUsers)?resUsers:[];
-
-    document.getElementById("nbTotal").textContent=tousUsers.length;
-    document.getElementById("nbVendeurs").textContent=tousUsers.filter(u=>u.role==="vendeur").length;
-    document.getElementById("nbAcheteurs").textContent=tousUsers.filter(u=>u.role==="acheteur").length;
-
-    if(resLogs.error){
-      console.warn("Lecture logs :",resLogs.error.message);
-      document.getElementById("nbVisites").textContent="—";
-    }else{
-      document.getElementById("nbVisites").textContent=(resLogs.data||[]).length;
-    }
-
-    afficherUsers(tousUsers);
-    afficherProImpaye();
-
-    if(resCmd.error){
-      console.error(resCmd.error);
-      document.getElementById("tableCommandes").innerHTML=
-        '<tr><td colspan="9">Erreur de chargement des commandes : '+esc(resCmd.error.message)+'</td></tr>';
-      toutesCommandes=[];
-    }else{
-      toutesCommandes=resCmd.data||[];
-      afficherCommandes(toutesCommandes);
-    }
-
-    afficherTotaux();
-    afficherBilan("semaine");
-
-    await Promise.allSettled([
-      chargerRetraits(),
-      chargerAlertes(),
-      chargerCollaborateurs()
-    ]);
-
-  }catch(e){
-    console.error(e);
-    erreur(formatErreur("Erreur de chargement : ",e));
-  }
-}
-
-/* =========================================================
-   UTILISATEURS
-========================================================= */
-function badgeRole(role){
-  if(role==="vendeur")return '<span class="badge badge-vendeur">VENDEUR</span>';
-  if(role==="admin")return '<span class="badge badge-admin">ADMIN</span>';
-  return '<span class="badge badge-acheteur">'+esc(role||"UTILISATEUR").toUpperCase()+'</span>';
-}
-
-function afficherUsers(liste){
-  const box=document.getElementById("tableUsers");
-
-  if(!liste.length){
-    box.innerHTML='<tr><td colspan="7">Aucun inscrit</td></tr>';
-    return;
-  }
-
-  box.innerHTML=liste.map(function(u){
-    const dateTxt=u.created_at?new Date(u.created_at).toLocaleDateString("fr-FR"):"";
-    const id=esc(u.id);
-
-    return '<tr onclick="voirProfil(\''+id+'\')">'+
-      '<td><b>'+esc(u.nom||u.nom_complet||"Sans nom")+'</b></td>'+
-      '<td>'+esc(u.email||"")+'</td>'+
-      '<td>'+esc(u.telephone||"—")+'</td>'+
-      '<td>'+badgeRole(u.role)+'</td>'+
-      '<td>'+esc(u.ville||"—")+'</td>'+
-      '<td>'+esc(dateTxt)+'</td>'+
-      '<td><button class="btnVert" onclick="event.stopPropagation();voirProfil(\''+id+'\')">Voir 👁️</button></td>'+
-    '</tr>';
-  }).join("");
-}
-
-function filtrerUsers(){
-  const txt=document.getElementById("rechercheUser").value.toLowerCase();
-  const role=document.getElementById("filtreRole").value;
-
-  const filtres=tousUsers.filter(function(u){
-    const tout=JSON.stringify(u).toLowerCase();
-    return tout.includes(txt)&&(role==="tous"||u.role===role);
-  });
-
-  afficherUsers(filtres);
-}
-
-/* =========================================================
-   COMMANDES
-========================================================= */
-function afficherCommandes(liste){
-  const box=document.getElementById("tableCommandes");
-
-  if(!liste.length){
-    box.innerHTML='<tr><td colspan="9">Aucune commande</td></tr>';
-    return;
-  }
-
-  box.innerHTML=liste.map(function(c){
-    const calc=RocyCalculCommande(c.montant_total||c.total||c.prix||0);
-    const st=String(c.statut||"").toLowerCase();
-    const dejaDebloquee=st==="colis reçu"||st==="colis_recu";
-
-    const action=dejaDebloquee
-      ?'<span style="color:#27ae60">✅ Débloqué</span>'
-      :'<button class="btnVert" onclick="debloquerCommande(\''+esc(c.id)+'\')">Débloquer</button>';
-
-    return '<tr>'+
-      '<td>'+esc(c.created_at?new Date(c.created_at).toLocaleDateString("fr-FR"):"")+'</td>'+
-      '<td>'+esc(c.nom||c.titre_article||c.produit_titre||"")+'</td>'+
-      '<td>'+esc(c.email_acheteur||c.acheteur_nom||"")+'</td>'+
-      '<td>'+esc(c.email_vendeur||c.vendeur_nom||c.nom_vendeur||"")+'</td>'+
-      '<td>'+esc(fmtMontant(calc.total))+'</td>'+
-      '<td><b>'+esc(fmtMontant(calc.commission))+'</b></td>'+
-      '<td>'+esc(fmtMontant(calc.vendeurTouche))+'</td>'+
-      '<td>'+esc(c.statut||"")+'</td>'+
-      '<td>'+action+'</td>'+
-    '</tr>';
-  }).join("");
-}
-
-function filtrerAdmin(){
-  const txt=document.getElementById("rechercheAdmin").value.toLowerCase();
-  const st=document.getElementById("filtreStatut").value;
-
-  afficherCommandes(toutesCommandes.filter(function(c){
-    return JSON.stringify(c).toLowerCase().includes(txt)&&(st==="tous"||c.statut===st);
-  }));
-}
-
-async function debloquerCommande(id){
-  if(!confirm("Débloquer manuellement cette commande ? L'argent Escrow sera libéré pour le vendeur."))return;
-
-  try{
-    await appelerRPC("rocy_admin_changer_commande",{
-      p_id:id,
-      p_action:"debloquer"
-    });
-
-    alert("✅ Commande débloquée.");
-    await chargerAdmin();
-
-  }catch(e){
-    console.error(e);
-    erreur(formatErreur("Erreur lors du déblocage : ",e));
-  }
-}
-
-async function rembourserCommande(id){
-  if(!confirm("Rembourser l'acheteur et annuler cette commande ?"))return;
-
-  try{
-    await appelerRPC("rocy_admin_changer_commande",{
-      p_id:id,
-      p_action:"rembourser"
-    });
-
-    alert("✅ Statut de remboursement enregistré.");
-    await chargerAdmin();
-
-  }catch(e){
-    console.error(e);
-    erreur(formatErreur("Erreur lors du remboursement : ",e));
-  }
-}
-
-/* =========================================================
-   ALERTES
-========================================================= */
-async function chargerAlertes(){
-  const box=document.getElementById("listeAlertes");
-  if(!box)return;
-
-  let html="";
-
-  const litiges=toutesCommandes.filter(function(c){
-    return String(c.statut||"").toLowerCase()==="litige";
-  });
-
-  litiges.forEach(function(c){
-    html+='<div class="alerte" style="background:#fce4ec">'+
-      '⚠️ <b>Litige</b> - '+esc(c.nom||"Produit")+' - '+esc(c.email_acheteur||"")+
-      '<br>Raison : '+esc(c.raison_litige||c.probleme||"Non précisée")+
-      '<br><button class="btnVert" onclick="debloquerCommande(\''+esc(c.id)+'\')">Débloquer pour le vendeur</button> '+
-      '<button class="btnRouge" onclick="rembourserCommande(\''+esc(c.id)+'\')">Rembourser l\'acheteur</button>'+
-    '</div>';
-  });
-
-  const maintenant=Date.now();
-
-  const bloquees=toutesCommandes.filter(function(c){
-    if(!c.created_at)return false;
-
-    const st=String(c.statut||"").toLowerCase();
-
-    if(st==="colis reçu"||st==="colis_recu"||st==="rembourse")return false;
-
-    return maintenant-new Date(c.created_at).getTime()>48*3600*1000;
-  });
-
-  bloquees.forEach(function(c){
-    html+='<div class="alerte" style="background:#fff3e0">'+
-      '⏰ <b>Bloquée depuis +48h</b> - '+esc(c.nom||"Produit")+' - '+esc(c.email_acheteur||"")+
-      ' - Statut : '+esc(c.statut||"")+
-      '<br><button class="btnVert" onclick="debloquerCommande(\''+esc(c.id)+'\')">Débloquer manuellement</button>'+
-    '</div>';
-  });
-
-  try{
-    const resMsg=await supabaseAdmin.from("messages").select("*").order("created_at",{ascending:false}).limit(50);
-
-    if(!resMsg.error){
-      const msgs=(resMsg.data||[]).filter(function(m){
-        return /\d{8}/.test(m.contenu||m.texte||"");
-      });
-
-      msgs.forEach(function(m){
-        const userId=m.expediteur_id||"";
-
-        html+='<div class="alerte" style="background:#fff7e6">'+
-          '📱 <b>Numéro détecté dans le chat</b> - De : '+esc(userId||m.email_expediteur||"Inconnu")+
-          '<br>Message masqué automatiquement. 1er signal = avertissement, 2ème = bannissement.'+
-          (userId?
-            '<br><button class="btnVert" onclick="avertirUser(\''+esc(userId)+'\')">1er avertissement</button> '+
-            '<button class="btnRouge" onclick="bannirUser(\''+esc(userId)+'\')">2ème = Bannir</button>'
-            :'<br><small>ID expéditeur indisponible</small>')+
-        '</div>';
-      });
-    }
-  }catch(e){
-    console.warn("Lecture messages non autorisée ou indisponible :",e);
-  }
-
-  try{
-    const resProb=await supabaseAdmin.from("commandes").select("*").eq("probleme_signale",true);
-
-    if(!resProb.error){
-      (resProb.data||[]).forEach(function(c){
-        html+='<div class="alerte">'+
-          '🆘 <b>Problème signalé par l\'acheteur</b> - '+esc(c.nom||"Produit")+
-          ' - '+esc(c.email_acheteur||"")+
-          '<br>'+esc(c.message_probleme||"")+
-        '</div>';
-      });
-    }
-  }catch(e){
-    console.warn(e);
-  }
-
-  if(!html){
-    html='<p style="font-size:13px;color:#27ae60">✅ Aucune alerte pour le moment.</p>';
-  }
-
-  box.innerHTML=html;
-
-  if(typeof window.traduireTouteLaPage==="function"){
-    window.traduireTouteLaPage();
-  }
-}
-
-/* =========================================================
-   AVERTISSEMENT ET BANNISSEMENT
-========================================================= */
-async function avertirUser(userId){
-  if(!userId){
-    erreur("ID utilisateur introuvable.");
-    return;
-  }
-
-  const motif="avertissement_numero_chat_1er_signal";
-
-  if(!confirm("Enregistrer un avertissement pour cet utilisateur ?"))return;
-
-  try{
-    await appelerRPC("rocy_admin_avertir_utilisateur",{
-      p_user_id:userId,
-      p_motif:motif
-    });
-
-    alert("⚠️ Avertissement enregistré.");
-  }catch(e){
-    console.error(e);
-    erreur(formatErreur("Impossible d'enregistrer l'avertissement : ",e));
-  }
-}
-
-async function bannirUser(userId){
-  if(!userId){
-    erreur("ID utilisateur introuvable.");
-    return;
-  }
-
-  if(!confirm("Marquer cet utilisateur comme bloqué ? Cette action sera enregistrée dans les journaux."))return;
-
-  try{
-    await appelerRPC("rocy_admin_bannir_utilisateur",{
-      p_user_id:userId,
-      p_motif:"bannissement_numero_chat_2eme_signal"
-    });
-
-    alert("⛔ Compte marqué comme bloqué et action enregistrée.");
-    await chargerAdmin();
-
-  }catch(e){
-    console.error(e);
-    erreur(formatErreur("Impossible de bloquer cet utilisateur : ",e));
-  }
-}
-
-/* =========================================================
-   ABONNEMENTS PRO
-========================================================= */
-function afficherProImpaye(){
-  const box=document.getElementById("listeProImpaye");
-  if(!box)return;
-
-  const liste=tousUsers.filter(function(u){
-    return u.role==="vendeur"&&(
-      u.statut_pro==="impaye"||
-      u.pro_impaye===true||
-      u.abonnement==="pro_impaye"
-    );
-  });
-
-  if(!liste.length){
-    box.innerHTML='<p style="font-size:13px;color:#27ae60">✅ Aucun PRO impayé.</p>';
-    return;
-  }
-
-  box.innerHTML=liste.map(function(u){
-    return '<div class="alerte">'+
-      '<b>'+esc(u.nom||u.nom_complet||"Vendeur")+'</b> - '+esc(u.email||"")+' - PRO impayé<br>'+
-      '<button class="btnVert" onclick="remettrePro(\''+esc(u.id)+'\')">Remettre PRO</button> '+
-      '<button onclick="repasserGratuit(\''+esc(u.id)+'\')" style="background:#fff;border:1px solid #ddd;padding:6px 10px;border-radius:6px;cursor:pointer">Repasser GRATUIT</button>'+
-    '</div>';
-  }).join("");
-}
-
-async function remettrePro(userId){
-  if(!confirm("Remettre cet utilisateur en abonnement PRO ?"))return;
-
-  try{
-    await appelerRPC("rocy_admin_changer_abonnement",{
-      p_user_id:userId,
-      p_action:"activer_pro"
-    });
-
-    alert("✅ PRO remis.");
-    await chargerAdmin();
-
-  }catch(e){
-    console.error(e);
-    erreur(formatErreur("Erreur abonnement PRO : ",e));
-  }
-}
-
-async function repasserGratuit(userId){
-  if(!confirm("Repasser ce vendeur en GRATUIT ? Il devra choisir 5 produits à garder."))return;
-
-  try{
-    await appelerRPC("rocy_admin_changer_abonnement",{
-      p_user_id:userId,
-      p_action:"gratuit"
-    });
-
-    alert("✅ Repassé GRATUIT.");
-    await chargerAdmin();
-
-  }catch(e){
-    console.error(e);
-    erreur(formatErreur("Erreur changement abonnement : ",e));
-  }
-}
-
-/* =========================================================
-   PROFIL ET ACTIVITÉ
-========================================================= */
-async function voirProfil(userId){
-  document.getElementById("modalProfil").style.display="block";
-  document.getElementById("detailProfil").innerHTML="Chargement...";
-  document.getElementById("activiteProfil").innerHTML="";
-  document.getElementById("actionsProfil").innerHTML="";
-
-  const u=tousUsers.find(x=>String(x.id)===String(userId));
-
-  if(!u){
-    document.getElementById("detailProfil").textContent="Profil introuvable dans la liste chargée.";
-    return;
-  }
-
-  profilOuvert=u;
-
-  const dateIns=u.created_at
-    ?new Date(u.created_at).toLocaleDateString("fr-FR",{day:"2-digit",month:"long",year:"numeric"})+
-      " à "+new Date(u.created_at).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})
-    :"—";
-
-  const aEmail=u.email&&!String(u.email).endsWith("@rocyinter.bj")
-    ?"✅ Oui"
-    :"⚠️ Non - email technique / sans vrai email";
-
-  document.getElementById("detailProfil").innerHTML=
-    '<div style="text-align:center;background:#f8f8f8;padding:12px;border-radius:10px;margin-bottom:10px">'+
-      '<div style="font-size:32px">👤</div>'+
-      '<b style="font-size:18px">'+esc(u.nom||u.nom_complet||"Sans nom")+'</b><br>'+
-      badgeRole(u.role)+
-    '</div>'+
-    '<div class="ligneProfil"><b>ID</b><span style="font-size:11px">'+esc(u.id)+'</span></div>'+
-    '<div class="ligneProfil"><b>Nom complet</b><span>'+esc(u.nom||u.nom_complet||"—")+'</span></div>'+
-    '<div class="ligneProfil"><b>Email</b><span>'+esc(u.email||"—")+'</span></div>'+
-    '<div class="ligneProfil"><b>Téléphone</b><span>'+esc(u.telephone||"—")+'</span></div>'+
-    '<div class="ligneProfil"><b>Ville</b><span>'+esc(u.ville||"—")+'</span></div>'+
-    '<div class="ligneProfil"><b>Rôle</b><span>'+esc(u.role||"—")+'</span></div>'+
-    '<div class="ligneProfil"><b>A un vrai email ?</b><span>'+aEmail+'</span></div>'+
-    '<div class="ligneProfil"><b>Inscrit le</b><span>'+esc(dateIns)+'</span></div>'+
-    (u.email_technique?'<div class="ligneProfil"><b>Compte téléphone seul</b><span>Oui</span></div>':"");
-
-  let htmlAct='<h4 style="margin:8px 0">📦 Son activité</h4>';
-
-  if(u.role==="vendeur"){
-    const resP=await supabaseAdmin.from("produits").select("*").eq("vendeur_id",userId).order("created_at",{ascending:false});
-    const prods=resP.data||[];
-
-    if(prods.length){
-      htmlAct+=prods.map(function(p){
-        return '<div style="background:#f8f8f8;padding:8px;border-radius:8px;margin-bottom:6px;font-size:13px">'+
-          '🛍️ <b>'+esc(p.nom||p.titre||"")+'</b> - '+esc(fmtMontant(p.prix||0))+' - Statut : '+esc(p.statut||"")+
-        '</div>';
-      }).join("");
-    }else{
-      htmlAct+='<p style="font-size:13px;color:#666">Ce vendeur n’a encore publié aucun produit.</p>';
-    }
-
-    const resCV=await supabaseAdmin.from("commandes").select("*").eq("vendeur_id",userId).order("created_at",{ascending:false});
-    const cmdsV=resCV.data||[];
-
-    if(cmdsV.length){
-      htmlAct+='<h4 style="margin:10px 0 6px">🧾 Commandes reçues comme vendeur</h4>';
-      htmlAct+=cmdsV.map(function(c){
-        return '<div style="background:#fff7e6;padding:8px;border-radius:8px;margin-bottom:6px;font-size:13px">'+
-          '🧾 <b>'+esc(c.nom||c.titre_article||c.produit_titre||"")+'</b> - '+esc(c.statut||"")+
-        '</div>';
-      }).join("");
-    }
-
-  }else{
-    const resC=await supabaseAdmin.from("commandes").select("*").eq("acheteur_id",userId).order("created_at",{ascending:false});
-    const cmds=resC.data||[];
-
-    if(cmds.length){
-      htmlAct+=cmds.map(function(c){
-        return '<div style="background:#f8f8f8;padding:8px;border-radius:8px;margin-bottom:6px;font-size:13px">'+
-          '🧾 <b>'+esc(c.nom||c.titre_article||c.produit_titre||"")+'</b> - '+
-          esc(fmtMontant(c.montant_total||c.total||c.prix||0))+' - '+esc(c.statut||"")+
-        '</div>';
-      }).join("");
-    }else{
-      htmlAct+='<p style="font-size:13px;color:#666">Cet acheteur n’a encore fait aucune commande.</p>';
-    }
-  }
-
-  document.getElementById("activiteProfil").innerHTML=htmlAct;
-
-  if(u.email&&!String(u.email).endsWith("@rocyinter.bj")){
-    document.getElementById("actionsProfil").innerHTML=
-      '<button class="btnOrange" onclick="envoyerLienMotDePasse()">🔑 Envoyer un lien pour changer son mot de passe</button>'+
-      '<p id="msgReset" style="font-size:12px;text-align:center;color:#666"></p>';
-  }else{
-    document.getElementById("actionsProfil").innerHTML=
-      '<p style="font-size:12px;text-align:center;color:#e74c3c;background:#fce4ec;padding:8px;border-radius:8px">⚠️ Cette personne n\'a pas de vrai email (compte téléphone seul). Tu ne peux pas lui envoyer de lien.</p>';
-  }
-}
-
-function fermerProfil(){
-  document.getElementById("modalProfil").style.display="none";
-}
-
-async function envoyerLienMotDePasse(){
-  if(!profilOuvert||!profilOuvert.email){
-    erreur("Pas d'email pour cette personne.");
-    return;
-  }
-
-  if(!confirm("Envoyer un lien de changement de mot de passe à "+profilOuvert.email+" ?"))return;
-
-  const msg=document.getElementById("msgReset");
-  if(msg)msg.textContent="Envoi en cours...";
-
-  const res=await supabaseAdmin.auth.resetPasswordForEmail(profilOuvert.email,{
-    redirectTo:window.location.origin+"/reset.html"
-  });
-
-  if(res.error){
-    if(msg)msg.textContent="Erreur : "+res.error.message;
-  }else{
-    if(msg)msg.textContent="✅ Lien envoyé à "+profilOuvert.email+". Dis à la personne de vérifier sa boîte mail et ses spams.";
-  }
-}
-
-/* =========================================================
-   BILAN ET GRAPHIQUE
-========================================================= */
-function afficherBilan(periode){
-  periodeBilan=periode;
-
-  document.getElementById("btnSemaine").classList.toggle("actif",periode==="semaine");
-  document.getElementById("btnMois").classList.toggle("actif",periode==="mois");
-  document.getElementById("btnAnnee").classList.toggle("actif",periode==="annee");
-
-  const maintenant=new Date();
-  const debut=new Date();
-
-  if(periode==="semaine")debut.setDate(maintenant.getDate()-7);
-  if(periode==="mois")debut.setMonth(maintenant.getMonth()-1);
-  if(periode==="annee")debut.setFullYear(maintenant.getFullYear()-1);
-
-  const filtres=toutesCommandes.filter(function(c){
-    const d=c.created_at?new Date(c.created_at):new Date(0);
-    return d>=debut;
-  });
-
-  let totalVentes=0,totalComm=0;
-
-  filtres.forEach(function(c){
-    const calc=RocyCalculCommande(c.montant_total||c.total||c.prix||0);
-    totalVentes+=calc.total;
-    totalComm+=calc.commission;
-  });
-
-  const label=periode==="semaine"?"semaine":periode==="mois"?"mois":"année";
-
-  document.getElementById("bilanCommission").textContent=fmtMontant(totalComm);
-  document.getElementById("bilanVentes").textContent=fmtMontant(totalVentes);
-  document.getElementById("bilanNb").textContent=filtres.length;
-  document.getElementById("bilanCommissionTxt").textContent="Commission cette "+label;
-  document.getElementById("bilanVentesTxt").textContent="Ventes cette "+label;
-
-  if(!filtres.length){
-    document.getElementById("listeBilan").innerHTML='<p style="font-size:13px;color:#666">Aucune commande sur cette période.</p>';
-  }else{
-    document.getElementById("listeBilan").innerHTML=filtres.slice(0,10).map(function(c){
-      return '<div class="ligneBilan"><span>'+esc(c.nom||c.titre_article||"Produit")+' - '+
-        esc(c.created_at?new Date(c.created_at).toLocaleDateString("fr-FR"):"")+
-        '</span><b>'+esc(fmtMontant(c.montant_total||c.total||c.prix||0))+'</b></div>';
-    }).join("");
-  }
-
-  dessinerGraph(filtres);
-}
-
-function dessinerGraph(liste){
-  const canvas=document.getElementById("graphBilan");
-  if(!canvas)return;
-
-  const ctx=canvas.getContext("2d");
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-
-  if(!liste.length){
-    ctx.fillStyle="#999";
-    ctx.font="13px Arial";
-    ctx.fillText("Aucune donnée pour ce graphique",20,90);
-    return;
-  }
-
-  const valeurs=liste.slice(0,20).map(c=>Number(c.montant_total||c.total||c.prix||0));
-  const max=Math.max.apply(null,valeurs)||1;
-  const barW=canvas.width/Math.max(valeurs.length,1);
-
-  valeurs.forEach(function(v,i){
-    const h=(v/max)*120;
-    ctx.fillStyle="#ff6b00";
-    ctx.fillRect(i*barW+4,160-h,Math.max(1,barW-8),h);
-  });
-
-  ctx.fillStyle="#666";
-  ctx.font="12px Arial";
-  ctx.fillText("Ventes - "+liste.length+" commandes",10,15);
-}
-
-/* =========================================================
-   RETRAITS
-========================================================= */
 async function chargerRetraits(){
-  const box=document.getElementById("listeRetraits");
-  if(!box)return;
-
-  const res=await supabaseAdmin.from("retraits").select("*").order("created_at",{ascending:false});
-
-  if(res.error){
-    box.innerHTML="Erreur : "+esc(res.error.message);
-    return;
-  }
-
-  const liste=res.data||[];
-
-  if(!liste.length){
-    box.innerHTML="Aucune demande de retrait.";
-    document.getElementById("totalRetire").textContent=fmtMontant(0);
-    return;
-  }
-
-  const totalPayeRetraits=liste.filter(r=>r.statut==="paye").reduce((s,r)=>s+Number(r.montant||0),0);
-  document.getElementById("totalRetire").textContent=fmtMontant(totalPayeRetraits);
-
-  box.innerHTML=liste.map(function(r){
-    const coul=r.statut==="paye"?"green":r.statut==="refuse"?"red":"orange";
-    let btns="";
-
-    if(r.statut==="en_attente"){
-      btns='<br><button class="btnVert" onclick="changerStatutRetrait(\''+esc(r.id)+'\',\'paye\')">✅ Marquer Payé</button> '+
-        '<button class="btnRouge" onclick="changerStatutRetrait(\''+esc(r.id)+'\',\'refuse\')">❌ Refuser</button>';
-    }
-
-    return '<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin-top:8px">'+
-      '<b>'+esc(fmtMontant(r.montant||0))+'</b> - '+esc(r.methode||"")+
-      '<br>Vendeur : '+esc(r.vendeur_id||"")+' - '+esc(r.pays||"")+' - '+esc(r.numero||"")+
-      '<br>Statut : <b style="color:'+coul+'">'+esc(r.statut||"")+'</b>'+btns+
-    '</div>';
-  }).join("");
+ const box=document.getElementById("listeRetraits");if(!has("retraits.lire"))return;box.textContent="Chargement…";
+ const r=await supabaseAdmin.from("retraits").select("*").order("created_at",{ascending:false}).limit(100);if(r.error){box.textContent="Retraits indisponibles : "+r.error.message;return;}
+ const rows=r.data||[];box.innerHTML=rows.length?rows.map(x=>'<div class="item"><b>'+esc(fmt(x.montant))+'</b> — '+esc(x.methode||"Moyen non précisé")+'<p>Vendeur : '+esc(x.vendeur_id||x.user_id||"—")+' | '+esc(x.pays||"")+' | '+esc(x.numero||"")+'</p><p>Statut : <span class="tag">'+esc(x.statut||"inconnu")+'</span> — confirmation vendeur : '+esc(x.confirmation_vendeur_statut||"—")+'</p><small>Retrait : '+esc(x.id)+'</small><div class="row">'+(has("retraits.declarer_paiement_manuel")&&x.statut==="en_attente"?'<button class="btn accent" onclick="declarerPaiementManuel(\''+esc(x.id)+'\',\''+esc(x.vendeur_id||x.user_id||"")+'\')">Déclarer paiement manuel</button>':"")+(has("retraits.refuser")&&x.statut==="en_attente"?'<button class="btn danger" onclick="refuserRetrait(\''+esc(x.id)+'\')">Refuser</button>':"")+(isPrincipal&&x.confirmation_vendeur_statut==="conteste"?'<button class="btn light" onclick="resoudreContestationRetrait(\''+esc(x.id)+'\')">Résoudre contestation</button>':"")+'</div></div>').join(""):"Aucune demande de retrait.";
 }
-
-async function changerStatutRetrait(id,statut){
-  if(!["paye","refuse","en_attente"].includes(statut)){
-    erreur("Statut de retrait non autorisé.");
-    return;
-  }
-
-  if(!confirm("Marquer ce retrait comme "+statut+" ?"))return;
-
-  try{
-    await appelerRPC("rocy_admin_changer_retrait",{
-      p_id:id,
-      p_statut:statut
-    });
-
-    alert("Retrait mis à jour : "+statut);
-    await chargerRetraits();
-
-  }catch(e){
-    console.error(e);
-    erreur(formatErreur("Erreur retrait : ",e));
-  }
+async function declarerPaiementManuel(retraitId,vendeurId){
+ if(!has("retraits.declarer_paiement_manuel"))return alert("Permission insuffisante.");
+ if(!vendeurId)return alert("Identifiant vendeur absent : impossible de construire le chemin sécurisé de preuve.");
+ const moyen=prompt("Moyen : virement_bancaire, mobile_money ou autre");if(!["virement_bancaire","mobile_money","autre"].includes(moyen||""))return alert("Moyen non valide.");
+ const reference=prompt("Référence du paiement (obligatoire)");if(!reference?.trim())return;
+ const input=document.createElement("input");input.type="file";input.accept="image/*,application/pdf";input.click();
+ input.onchange=async()=>{const file=input.files?.[0];if(!file)return;if(file.size>10*1024*1024)return alert("Fichier supérieur à 10 Mo.");
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=vendeurId+"/"+retraitId+"/"+Date.now()+"_"+safeName;
+ try{const up=await supabaseAdmin.storage.from("preuves_retraits").upload(path,file,{upsert:false});if(up.error)throw up.error;
+ const result=await rpc("rocy_admin_declarer_paiement_manuel",{p_retrait_id:retraitId,p_moyen:moyen,p_reference:reference.trim(),p_preuve_path:path});
+ alert("Déclaration enregistrée. Le vendeur doit encore confirmer la réception. "+JSON.stringify(result));await chargerRetraits();
+ }catch(e){msgErreur(e)}};
 }
+async function refuserRetrait(id){const motif=prompt("Motif du refus (obligatoire, précis)");if(!motif?.trim())return;try{const r=await rpc("rocy_financier_refuser_retrait",{p_id:id,p_motif:motif.trim()});alert("Demande refusée selon le résultat serveur : "+JSON.stringify(r));await chargerRetraits()}catch(e){msgErreur(e)}}
+async function resoudreContestationRetrait(id){if(!isPrincipal)return;const decision=prompt("Décision : paiement_confirme ou paiement_non_effectue");if(!["paiement_confirme","paiement_non_effectue"].includes(decision||""))return;const motif=prompt("Motif détaillé (20 caractères minimum)");if(!motif||motif.trim().length<20)return alert("Motif trop court.");try{const r=await rpc("rocy_admin_resoudre_contestation_retrait",{p_retrait_id:id,p_decision:decision,p_motif:motif.trim()});alert("Résultat serveur : "+JSON.stringify(r));await chargerRetraits()}catch(e){msgErreur(e)}}
 
-/* =========================================================
-   EXPOSITION DES FONCTIONS UTILISÉES PAR LES BOUTONS HTML
-========================================================= */
-window.changerModeCollaborateur=changerModeCollaborateur;
-window.rechercherComptesCollaborateurs=rechercherComptesCollaborateurs;
-window.selectionnerCollaborateur=selectionnerCollaborateur;
-window.afficherPermissionsPersonnalisees=afficherPermissionsPersonnalisees;
-window.afficherPermissionsNouveauCollaborateur=afficherPermissionsNouveauCollaborateur;
-window.enregistrerCollaborateur=enregistrerCollaborateur;
-window.inviterNouveauCollaborateur=inviterNouveauCollaborateur;
-window.annulerSelectionCollaborateur=annulerSelectionCollaborateur;
-window.chargerCollaborateurs=chargerCollaborateurs;
-window.modifierEtatCollaborateur=modifierEtatCollaborateur;
-
-window.voirProfil=voirProfil;
-window.fermerProfil=fermerProfil;
-window.afficherBilan=afficherBilan;
-window.chargerRetraits=chargerRetraits;
-window.changerStatutRetrait=changerStatutRetrait;
-window.filtrerAdmin=filtrerAdmin;
-window.filtrerUsers=filtrerUsers;
-window.envoyerLienMotDePasse=envoyerLienMotDePasse;
-window.debloquerCommande=debloquerCommande;
-window.chargerAlertes=chargerAlertes;
-window.rembourserCommande=rembourserCommande;
-window.avertirUser=avertirUser;
-window.bannirUser=bannirUser;
-window.remettrePro=remettrePro;
-window.repasserGratuit=repasserGratuit;
-
-/* =========================================================
-   DÉMARRAGE
-========================================================= */
-(async function demarrer(){
-  afficherListePermissions();
-  afficherPermissionsNouveauCollaborateur();
-
-  const autorise=await protegerPage();
-  if(!autorise)return;
-
-  await chargerAdmin();
-})();
+async function chargerLitiges(){
+ const box=document.getElementById("listeLitiges");if(!has("litiges.lire")&&!has("litiges.instruire")&&!has("litiges.traiter"))return;box.textContent="Chargement…";
+ try{const data=await rpc("rocy_lister_litiges",{p_statut:document.getElementById("filtreLitige").value||null,p_limite:100});const rows=Array.isArray(data)?data:(Array.isArray(data?.litiges)?data.litiges:[]);if(!rows.length){box.textContent="Aucun litige retourné.";return;}
+ box.innerHTML=rows.map((l,i)=>'<div class="item"><b>Litige '+esc(l.id||l.litige_id||"")+'</b><p>Statut : '+esc(l.statut||"—")+' | Commande : '+esc(l.commande_id||"—")+'</p><p>'+esc(l.motif||l.description||"")+'</p><button class="btn primary" data-i="'+i+'">Ouvrir le dossier</button></div>').join("");
+ box.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>ouvrirDossierLitige(rows[Number(b.dataset.i)].id||rows[Number(b.dataset.i)].litige_id));
+ }catch(e){box.textContent="Litiges indisponibles : "+e.message;}
+}
+async function ouvrirDossierLitige(id){
+ const box=document.getElementById("detailLitige");box.classList.remove("hidden");box.textContent="Chargement du dossier…";
+ try{const [d,h]=await Promise.all([rpc("rocy_lire_dossier_litige",{p_litige_id:id}),rpc("rocy_lire_historique_litige",{p_litige_id:id,p_limite:100})]);
+ box.innerHTML='<hr><h3>Dossier de litige</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f7f8;padding:10px;border-radius:8px">'+esc(JSON.stringify(d,null,2))+'</pre><h3>Historique</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f7f8;padding:10px;border-radius:8px">'+esc(JSON.stringify(h,null,2))+'</pre>'+
+ (has("litiges.instruire")?'<h3>Ajouter une instruction</h3><select id="typeInstruction"><option value="note_enquete">Note d’enquête</option><option value="demande_preuve">Demande de preuve</option><option value="preuve_examinee">Preuve examinée</option><option value="complement">Complément</option><option value="proposition_solution">Proposition de solution</option><option value="rapport_final">Rapport final</option></select><textarea id="contenuInstruction" placeholder="Contenu de l’instruction (au moins 3 caractères)"></textarea><select id="solutionInstruction"><option value="">Aucune solution proposée</option><option value="acheteur_favorise">Acheteur favorisé</option><option value="vendeur_favorise">Vendeur favorisé</option><option value="remboursement_partiel">Remboursement partiel</option><option value="accord_amiable">Accord amiable</option><option value="aucune">Aucune</option></select><button class="btn accent" onclick="ajouterInstructionLitige(\''+esc(id)+'\')">Enregistrer l’instruction</button>':"")+
+ (has("litiges.traiter")?'<h3>Décision du litige</h3><p class="note">La décision clôture le traitement du litige mais ne déclenche aucun transfert ou remboursement.</p><select id="decisionLitige"><option value="acheteur_favorise">Acheteur favorisé</option><option value="vendeur_favorise">Vendeur favorisé</option><option value="remboursement_partiel">Remboursement partiel (exécution financière séparée)</option><option value="accord_amiable">Accord amiable</option></select><textarea id="noteResolution" placeholder="Note de résolution (10 caractères minimum)"></textarea><button class="btn danger" onclick="traiterLitige(\''+esc(id)+'\')">Enregistrer la décision</button>':"");
+ box.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(e){box.textContent="Impossible de lire le dossier : "+e.message;}
+}
+async function ajouterInstructionLitige(id){
+ const type=document.getElementById("typeInstruction").value,contenu=document.getElementById("contenuInstruction").value.trim(),solution=document.getElementById("solutionInstruction").value||null;if(contenu.length<3)return alert("Contenu trop court.");
+ try{await rpc("rocy_ajouter_instruction_litige",{p_litige_id:id,p_type_action:type,p_contenu:contenu,p_solution_proposee:solution,p_references_preuves:[]});alert("Instruction ajoutée.");await ouvrirDossierLitige(id)}catch(e){msgErreur(e)}
+}
+async function traiterLitige(id){
+ const decision=document.getElementById("decisionLitige").value,note=document.getElementById("noteResolution").value.trim();if(note.length<10)return alert("La note doit contenir au moins 10 caractères.");
+ if(!confirm("Enregistrer cette décision ? Elle ne transfère pas d'argent et ne rembourse pas automatiquement."))return;
+ try{await rpc("rocy_traiter_litige",{p_litige_id:id,p_decision:decision,p_note_resolution:note});alert("Décision du litige enregistrée. Toute opération financière reste à exécuter séparément.");await chargerLitiges()}catch(e){msgErreur(e)}
+}
+function init(){
+ renderPermissions("listePermissions");renderPermissions("listePermissionsNouveau");
+}
+async function demarrer(){
+ init();try{if(!await protegerPage())return;showApp();construireNavigation();
+ if(isPrincipal){await Promise.allSettled([chargerCollaborateurs(),chargerProfils()]);}
+ if(has("journal_financier.lire"))await chargerJournal();
+ if(has("produits.lire"))await chargerProduits();
+ if(has("commandes.lire")||has("livraisons.lire"))await chargerCommandes();
+ if(has("retraits.lire"))await chargerRetraits();
+ if(has("litiges.lire")||has("litiges.instruire")||has("litiges.traiter"))await chargerLitiges();
+ }catch(e){console.error(e);alert("Erreur de démarrage : "+e.message);}
+}
+window.changerModeCollaborateur=changerModeCollaborateur;window.rechercherComptesCollaborateurs=rechercherComptesCollaborateurs;window.afficherPermissionsPersonnalisees=afficherPermissionsPersonnalisees;window.afficherPermissionsNouveauCollaborateur=afficherPermissionsNouveauCollaborateur;window.enregistrerCollaborateur=enregistrerCollaborateur;window.inviterNouveauCollaborateur=inviterNouveauCollaborateur;window.annulerSelectionCollaborateur=annulerSelectionCollaborateur;window.chargerCollaborateurs=chargerCollaborateurs;window.chargerJournal=chargerJournal;window.chargerProduits=chargerProduits;window.chargerCommandes=chargerCommandes;window.chargerRetraits=chargerRetraits;window.chargerLitiges=chargerLitiges;window.ouvrirDossierLitige=ouvrirDossierLitige;window.ajouterInstructionLitige=ajouterInstructionLitige;window.traiterLitige=traiterLitige;window.filtrerUsers=filtrerUsers;window.ajouterSuiviLivraison=ajouterSuiviLivraison;window.confirmerCreditVendeur=confirmerCreditVendeur;window.declarerPaiementManuel=declarerPaiementManuel;window.refuserRetrait=refuserRetrait;window.resoudreContestationRetrait=resoudreContestationRetrait;window.modererProduit=modererProduit;window.ouvrirPanel=ouvrirPanel;
+demarrer();
 </script>
-</body>
-</html>
+      </body>
+    </html>
