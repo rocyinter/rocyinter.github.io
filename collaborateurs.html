@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
@@ -47,17 +48,101 @@ async function rpc(name,args={}){const {data,error}=await sb.rpc(name,args);if(e
 function show(id,on=true){$(id).classList.toggle('hidden',!on);}
 function table(headers,rows){if(!rows.length)return '<div class="empty">Aucun élément à afficher.</div>';return '<div class="tablewrap"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';}
 function roleLabel(r){return ({admin_secondaire:'Administrateur secondaire',gestionnaire_annonces:'Gestionnaire des annonces',gestionnaire_produits:'Gestionnaire des annonces',gestionnaire_commandes:'Gestionnaire des commandes',gestionnaire_financier:'Gestionnaire financier',service_client:'Service client'})[r]||r||'Collaborateur';}
-async function init(){try{
- const {data:{user:u},error}=await sb.auth.getUser();if(error||!u){location.href='connexion.html';return;}user=u;
- if(user.id===ID_ADMIN_PRINCIPAL){msg('Vous êtes l’administrateur principal. Utilisez admin.html pour gérer les collaborateurs et l’administration.');$('chargement').textContent='Redirection vers l’administration…';location.href='admin.html';return;}
- let a=await rpc('rocy_mes_acces');if(typeof a==='string'){try{a=JSON.parse(a)}catch{a={}}}acces=a||{};
- if(acces.connecte===false||acces.actif===false||acces.est_collaborateur===false){throw new Error('Ce compte ne dispose pas d’un accès collaborateur actif.');}
- const checks=await Promise.all(P.map(async ([k])=>{try{return [k,await rpc('rocy_a_permission',{p_permission:k})===true]}catch{return [k,false]}}));droits=Object.fromEntries(checks);
- if(!Object.values(droits).some(Boolean)){throw new Error('Aucune permission active n’a été accordée à ce compte.');}
- $('nomUtilisateur').textContent=user.user_metadata?.nom_complet||user.user_metadata?.full_name||user.email?.split('@')[0]||'collaborateur';$('emailUtilisateur').textContent=user.email||'';
- $('roleUtilisateur').textContent=roleLabel(acces.role||acces.role_collaborateur||acces.type_collaborateur);
- $('chargement').classList.add('hidden');show('app');construireInterface();
- }catch(e){$('chargement').textContent='Accès refusé : '+(e.message||'impossible de vérifier les autorisations.');}}
+
+/* SEULE MODIFICATION : vérification de session corrigée */
+async function init(){
+ try{
+  const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+
+  if(sessionError){
+   throw new Error('Erreur de lecture de session : '+sessionError.message);
+  }
+
+  const session=sessionData?.session;
+
+  if(!session || !session.user){
+   $('chargement').innerHTML=
+    'Aucune session active détectée.<br><br>'+
+    '<a href="connexion.html" style="color:#171717;font-weight:bold">Se connecter à ROCYINTER</a>';
+   return;
+  }
+
+  const {data:{user:u},error:userError}=await sb.auth.getUser();
+
+  if(userError || !u){
+   throw new Error(
+    'La session existe, mais Supabase ne confirme pas votre utilisateur. '+
+    (userError?.message||'Utilisateur introuvable.')
+   );
+  }
+
+  user=u;
+
+  if(user.id===ID_ADMIN_PRINCIPAL){
+   msg('Vous êtes l’administrateur principal. Utilisez admin.html pour gérer les collaborateurs et l’administration.');
+   $('chargement').textContent='Redirection vers l’administration…';
+   location.href='admin.html';
+   return;
+  }
+
+  let a=await rpc('rocy_mes_acces');
+
+  if(typeof a==='string'){
+   try{a=JSON.parse(a)}catch{a={}}
+  }
+
+  acces=a||{};
+
+  if(
+   acces.connecte===false ||
+   acces.actif===false ||
+   acces.est_collaborateur===false
+  ){
+   throw new Error('Ce compte ne dispose pas d’un accès collaborateur actif.');
+  }
+
+  const checks=await Promise.all(
+   P.map(async ([k])=>{
+    try{
+     return [k,await rpc('rocy_a_permission',{p_permission:k})===true];
+    }catch(e){
+     console.error('Vérification permission '+k,e);
+     return [k,false];
+    }
+   })
+  );
+
+  droits=Object.fromEntries(checks);
+
+  if(!Object.values(droits).some(Boolean)){
+   throw new Error('Aucune permission active n’a été accordée à ce compte.');
+  }
+
+  $('nomUtilisateur').textContent=
+   user.user_metadata?.nom_complet||
+   user.user_metadata?.full_name||
+   user.email?.split('@')[0]||
+   'collaborateur';
+
+  $('emailUtilisateur').textContent=user.email||'';
+
+  $('roleUtilisateur').textContent=roleLabel(
+   acces.role||
+   acces.role_collaborateur||
+   acces.type_collaborateur
+  );
+
+  $('chargement').classList.add('hidden');
+  show('app');
+  construireInterface();
+
+ }catch(e){
+  console.error('Erreur espace collaborateur :',e);
+  $('chargement').textContent=
+   'Accès refusé : '+(e.message||'impossible de vérifier les autorisations.');
+ }
+}
+
 function construireInterface(){const modules=[];const has=k=>!!droits[k];
  const add=(title,desc,sec)=>{modules.push(`<article class="card"><h2>${title}</h2><p>${desc}</p><span class="pill">Accès autorisé</span></article>`);show(sec);};
  if(has('produits.lire'))add('Annonces','Consultation des annonces et permissions associées.','sec-produits');
