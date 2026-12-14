@@ -1,5 +1,5 @@
-```javascript
-// ===== ROCYINTER - ROCY_DEVISE.JS - V7 CORRIGE =====
+
+// ===== ROCYINTER - ROCY_DEVISE.JS - V8 CORRIGE =====
 // Langues : fr, en, es, pt, de, ar, yo - 7 langues
 // Traduction auto partout, sans dictionnaire.
 // On n'ecrit que le francais dans les pages.
@@ -17,82 +17,159 @@
 
   // ========== 1. CSS COMMUN ==========
   var css = `
-  header{position:sticky;top:0;z-index:100;background:#111;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;width:100%}
-  header a{color:#fff;text-decoration:none;font-weight:800;font-size:17px}header a .inter{color:#FFC107}
+  #rocyHeader{position:sticky;top:0;z-index:100;background:#111;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;width:100%;box-sizing:border-box}
+  #rocyHeader a{color:#fff;text-decoration:none;font-weight:800;font-size:17px}
+  #rocyHeader a .inter{color:#FFC107}
   .hr{display:flex;gap:6px;align-items:center}
   .langBtn,.menuBtn,.notifBtn{background:#fff;color:#000;border:none;height:32px;padding:0 10px;border-radius:8px;font-weight:600;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:6px}
   .menuBtn{width:32px;padding:0;justify-content:center;font-size:17px;font-weight:900}
   .popMenu{display:none;position:fixed;top:56px;right:10px;background:#fff;color:#111;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);width:240px;z-index:1000;padding:8px}
   .popMenu button{display:block;width:100%;text-align:left;padding:11px 10px;border:none;background:none;cursor:pointer;font-size:15px;color:#111;border-radius:8px}
   #menuOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000}
-  #menuBox{display:none;position:fixed;top:0;right:0;height:100%;width:85%;max-width:360px;background:#fff;color:#111;z-index:1001;flex-direction:column;padding:18px 16px 14px;overflow:auto}
+  #menuBox{display:none;position:fixed;top:0;right:0;height:100%;width:85%;max-width:360px;background:#fff;color:#111;z-index:1001;flex-direction:column;padding:18px 16px 14px;overflow:auto;box-sizing:border-box}
   #menuBox.open{display:flex}
-  .menuHead b{font-size:22px;font-weight:900}#menuBox .inter{color:#FFC107}.menuBonjour{color:#666;font-size:14px;margin:6px 0 14px}
-  #menuBox a,#menuBox .menuLink{display:block;padding:13px 4px;border-bottom:1px solid #eee;font-size:17px;color:#111;text-decoration:none;background:none;border:none;width:100%;text-align:left;cursor:pointer}#menuBox .rouge{color:#E40000;font-weight:700}
+  .menuHead b{font-size:22px;font-weight:900}
+  #menuBox .inter{color:#FFC107}
+  .menuBonjour{color:#666;font-size:14px;margin:6px 0 14px}
+  #menuBox a,#menuBox .menuLink{display:block;padding:13px 4px;border-bottom:1px solid #eee;font-size:17px;color:#111;text-decoration:none;background:none;border:none;width:100%;text-align:left;cursor:pointer}
+  #menuBox .rouge{color:#E40000;font-weight:700}
   #menuBox a.grise,#menuBox .menuLink.grise{color:#aaa;cursor:not-allowed;background:#f9f9f9}
   #menuBox a.grise::after{content:" 🔒";font-size:12px}
   #menuFermer{margin-top:auto;background:#000;color:#fff;border:none;padding:13px;border-radius:10px;font-weight:800;font-size:16px;cursor:pointer;width:100%}
-  footer{background:#111;color:#fff;text-align:center;padding:10px 12px;font-size:9px;line-height:1.4;margin-top:8px;font-weight:500}footer a{color:#FFC107;text-decoration:none;font-weight:700;font-size:9px}footer p{margin:1px 0}
-  @media(min-width:768px){header a{font-size:19px}}
+  footer{background:#111;color:#fff;text-align:center;padding:10px 12px;font-size:9px;line-height:1.4;margin-top:8px;font-weight:500}
+  footer a{color:#FFC107;text-decoration:none;font-weight:700;font-size:9px}
+  footer p{margin:1px 0}
+  @media(min-width:768px){#rocyHeader a{font-size:19px}}
   `;
 
-  var style = document.createElement('style');
-  style.textContent = css;
-  document.head.appendChild(style);
+  function installerCSS(){
+    if(document.getElementById("rocyStyle")) return;
+    var parent = document.head || document.documentElement;
+    if(!parent) return;
+
+    var style = document.createElement("style");
+    style.id = "rocyStyle";
+    style.textContent = css;
+    parent.appendChild(style);
+  }
+
+  installerCSS();
 
   // ========== 2. ENTETE + MENU + CONVERTISSEUR + PIED DE PAGE ==========
   window.RocyInjecterEntetePied = function(){
+    if(!document.body) return;
+
     var auth = estPageAuth();
 
-    if(!document.querySelector('header')){
-      var h = document.createElement('header');
+    // EN-TETE ROCYINTER : identifiant indépendant des autres headers
+    var h = document.getElementById("rocyHeader");
+
+    if(!h){
+      h = document.createElement("header");
+      h.id = "rocyHeader";
 
       if(auth){
-        // INSCRIPTION / CONNEXION : logo à gauche, SEULE la traduction à droite
-        h.innerHTML = '<a href="index.html">ROCY<span class="inter">INTER</span></a><div class="hr"><button class="langBtn" onclick="toggleLang(event)"><span id="langLabel">Français</span> ⌄</button></div>';
+        h.innerHTML =
+          '<a href="index.html">ROCY<span class="inter">INTER</span></a>' +
+          '<div class="hr">' +
+          '<button type="button" class="langBtn" onclick="toggleLang(event)">' +
+          '<span id="langLabel">Français</span> ⌄' +
+          '</button></div>';
       } else {
-        h.innerHTML = '<a href="index.html">ROCY<span class="inter">INTER</span></a><div class="hr"><button class="notifBtn" onclick="location.href=\'messages.html\'">🔔</button><button class="langBtn" onclick="toggleLang(event)"><span id="langLabel">Français</span> ⌄</button><button class="menuBtn" onclick="toggleMenu(event)">☰</button></div>';
+        h.innerHTML =
+          '<a href="index.html">ROCY<span class="inter">INTER</span></a>' +
+          '<div class="hr">' +
+          '<button type="button" class="notifBtn" onclick="location.href=\'messages.html\'">🔔</button>' +
+          '<button type="button" class="langBtn" onclick="toggleLang(event)">' +
+          '<span id="langLabel">Français</span> ⌄' +
+          '</button>' +
+          '<button type="button" class="menuBtn" onclick="toggleMenu(event)">☰</button>' +
+          '</div>';
       }
 
       document.body.insertBefore(h, document.body.firstChild);
+    }
 
+    // Sécurité : les pages connexion/inscription ne montrent
+    // ni notification ni bouton menu.
+    if(auth){
+      var notif = h.querySelector(".notifBtn");
+      if(notif) notif.remove();
+
+      var menuBtn = h.querySelector(".menuBtn");
+      if(menuBtn) menuBtn.remove();
+
+      if(!h.querySelector(".langBtn")){
+        var hr = h.querySelector(".hr") || h;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "langBtn";
+        b.setAttribute("onclick","toggleLang(event)");
+        b.innerHTML = '<span id="langLabel">Français</span> ⌄';
+        hr.appendChild(b);
+      }
     } else {
-      // Si la page avait déjà un header en dur, on nettoie pour les pages auth
-      if(auth){
-        var notif = document.querySelector('header .notifBtn');
-        if(notif) notif.remove();
+      // Si l'en-tête a été créé sur une page non-auth,
+      // on s'assure que ses trois boutons existent.
+      var zone = h.querySelector(".hr");
 
-        var menuBtn = document.querySelector('header .menuBtn');
-        if(menuBtn) menuBtn.remove();
+      if(zone && !zone.querySelector(".notifBtn")){
+        var n = document.createElement("button");
+        n.type = "button";
+        n.className = "notifBtn";
+        n.setAttribute("onclick","location.href=\'messages.html\'");
+        n.textContent = "🔔";
+        zone.insertBefore(n,zone.firstChild);
+      }
 
-        if(!document.querySelector('header .langBtn')){
-          var hr = document.querySelector('header .hr') || document.querySelector('header');
-          var b = document.createElement('button');
-          b.className = 'langBtn';
-          b.setAttribute('onclick','toggleLang(event)');
-          b.innerHTML = '<span id="langLabel">Français</span> ⌄';
-          if(hr) hr.appendChild(b);
-        }
+      if(zone && !zone.querySelector(".langBtn")){
+        var lb = document.createElement("button");
+        lb.type = "button";
+        lb.className = "langBtn";
+        lb.setAttribute("onclick","toggleLang(event)");
+        lb.innerHTML = '<span id="langLabel">Français</span> ⌄';
+        zone.appendChild(lb);
+      }
+
+      if(zone && !zone.querySelector(".menuBtn")){
+        var mb = document.createElement("button");
+        mb.type = "button";
+        mb.className = "menuBtn";
+        mb.setAttribute("onclick","toggleMenu(event)");
+        mb.textContent = "☰";
+        zone.appendChild(mb);
       }
     }
 
-    if(!document.getElementById('langBox')){
-      var langBox = document.createElement('div');
-      langBox.id = 'langBox';
-      langBox.className = 'popMenu';
-      langBox.innerHTML = '<button onclick="changerLangue(\'fr\')">Français</button><button onclick="changerLangue(\'en\')">English</button><button onclick="changerLangue(\'es\')">Español</button><button onclick="changerLangue(\'pt\')">Português</button><button onclick="changerLangue(\'de\')">Deutsch</button><button onclick="changerLangue(\'ar\')">العربية</button><button onclick="changerLangue(\'yo\')">Yoruba</button>';
+    // MENU DES LANGUES
+    if(!document.getElementById("langBox")){
+      var langBox = document.createElement("div");
+      langBox.id = "langBox";
+      langBox.className = "popMenu";
+
+      langBox.innerHTML =
+        '<button onclick="changerLangue(\'fr\')">Français</button>' +
+        '<button onclick="changerLangue(\'en\')">English</button>' +
+        '<button onclick="changerLangue(\'es\')">Español</button>' +
+        '<button onclick="changerLangue(\'pt\')">Português</button>' +
+        '<button onclick="changerLangue(\'de\')">Deutsch</button>' +
+        '<button onclick="changerLangue(\'ar\')">العربية</button>' +
+        '<button onclick="changerLangue(\'yo\')">Yoruba</button>';
+
       document.body.appendChild(langBox);
     }
 
-    // Menu + overlay : JAMAIS sur inscription / connexion
-    if(!auth && !document.getElementById('menuBox')){
-      var overlay = document.createElement('div');
-      overlay.id = 'menuOverlay';
-      overlay.onclick = function(){ window.fermerMenu(); };
+    // MENU PRINCIPAL : jamais sur inscription / connexion
+    if(!auth && !document.getElementById("menuBox")){
+      var overlay = document.createElement("div");
+      overlay.id = "menuOverlay";
+      overlay.onclick = function(){
+        window.fermerMenu();
+      };
       document.body.appendChild(overlay);
 
-      var menu = document.createElement('div');
-      menu.id = 'menuBox';
+      var menu = document.createElement("div");
+      menu.id = "menuBox";
 
       menu.innerHTML =
         '<div class="menuHead"><b>ROCY <span class="inter">INTER</span></b></div>' +
@@ -104,8 +181,8 @@
         '<a href="acheteur.html" data-acces="acheteur" data-original="Tableau Acheteur">Tableau Acheteur</a>' +
         '<a href="admin.html" data-acces="admin" data-original="Tableau Admin">Tableau Admin</a>' +
 
-        // NOUVEAU : accès au tableau collaborateur
-        // La sécurité réelle reste contrôlée dans admin.html par Supabase.
+        // Accès collaborateur.
+        // La sécurité réelle reste contrôlée par Supabase dans admin.html.
         '<a href="admin.html" data-auth="1" data-original="Espace collaborateur">Espace collaborateur</a>' +
 
         '<a href="profil.html" data-auth="1" data-original="Profil">Profil</a>' +
@@ -119,41 +196,63 @@
     }
 
     if(auth){
-      // Si un vieux menu traîne, on l'enlève sur ces 2 pages
-      var vieuxMenu = document.getElementById('menuBox');
+      var vieuxMenu = document.getElementById("menuBox");
       if(vieuxMenu) vieuxMenu.remove();
 
-      var vieuxOverlay = document.getElementById('menuOverlay');
+      var vieuxOverlay = document.getElementById("menuOverlay");
       if(vieuxOverlay) vieuxOverlay.remove();
     }
 
-    // Convertisseur : JAMAIS sur inscription / connexion
+    // CONVERTISSEUR : jamais sur inscription / connexion
     if(auth){
-      var vieuxDevise = document.getElementById('devise');
-      if(vieuxDevise && vieuxDevise.parentElement) vieuxDevise.parentElement.remove();
+      var vieuxDevise = document.getElementById("devise");
+      if(vieuxDevise && vieuxDevise.parentElement){
+        vieuxDevise.parentElement.remove();
+      }
+    } else if(!document.getElementById("devise")){
+      var conv = document.createElement("div");
 
-    } else if(!document.getElementById('devise')){
-      var conv = document.createElement('div');
-      conv.style.cssText = "max-width:520px;margin:10px auto;padding:0 12px;display:flex;gap:8px;align-items:center;justify-content:flex-end";
-      conv.innerHTML = '<div style="font-size:13px">💰 <select id="devise" onchange="convertirPrix()"><option value="XOF">FCFA</option><option value="EUR">Euro €</option><option value="USD">Dollar $</option><option value="NGN">Naira ₦</option><option value="GHS">Cedi GH₵</option><option value="GBP">Livre £</option></select><div id="tauxInfo" style="font-size:11px;color:#666;margin-top:4px">Taux en cours...</div></div>';
+      conv.id = "rocyConvertisseur";
+      conv.style.cssText =
+        "max-width:520px;margin:10px auto;padding:0 12px;" +
+        "display:flex;gap:8px;align-items:center;justify-content:flex-end";
 
-      var headerEl = document.querySelector('header');
+      conv.innerHTML =
+        '<div style="font-size:13px">💰 ' +
+        '<select id="devise" onchange="convertirPrix()">' +
+        '<option value="XOF">FCFA</option>' +
+        '<option value="EUR">Euro €</option>' +
+        '<option value="USD">Dollar $</option>' +
+        '<option value="NGN">Naira ₦</option>' +
+        '<option value="GHS">Cedi GH₵</option>' +
+        '<option value="GBP">Livre £</option>' +
+        '</select>' +
+        '<div id="tauxInfo" style="font-size:11px;color:#666;margin-top:4px">Taux en cours...</div>' +
+        '</div>';
 
-      if(headerEl && headerEl.nextSibling){
-        headerEl.parentNode.insertBefore(conv, headerEl.nextSibling);
+      if(h.nextSibling){
+        h.parentNode.insertBefore(conv,h.nextSibling);
       } else {
         document.body.appendChild(conv);
       }
     }
 
-    if(!document.querySelector('footer')){
-      var f = document.createElement('footer');
-      f.innerHTML = '<p>Email : <a href="mailto:rocyinter@gmail.com">rocyinter@gmail.com</a> &nbsp;|&nbsp; Tél : <a href="tel:+2290148270448">+229 01 48 27 04 48</a> / <a href="tel:+2290191478460">01 91 47 84 60</a> &nbsp;|&nbsp; Rocyinter@2026</p>';
+    // PIED DE PAGE
+    if(!document.querySelector("footer")){
+      var f = document.createElement("footer");
+
+      f.innerHTML =
+        '<p>Email : <a href="mailto:rocyinter@gmail.com">rocyinter@gmail.com</a> ' +
+        '&nbsp;|&nbsp; Tél : ' +
+        '<a href="tel:+2290148270448">+229 01 48 27 04 48</a> / ' +
+        '<a href="tel:+2290191478460">01 91 47 84 60</a> ' +
+        '&nbsp;|&nbsp; Rocyinter@2026</p>';
+
       document.body.appendChild(f);
     }
   };
 
-  // ========== 3. CONVERTISSEUR V4 - NE PAS MODIFIER ==========
+  // ========== 3. CONVERTISSEUR V4 - CONSERVE ==========
   window.RocyTaux = {
     XOF:1,
     EUR:0.0015,
@@ -176,6 +275,7 @@
 
   try{
     var s = JSON.parse(localStorage.getItem("rocy_taux")||"null");
+
     if(s && s.rates){
       window.RocyTaux = s.rates;
       window.RocyTauxDateTxt = s.dateTxt||"";
@@ -206,19 +306,21 @@
     var sym = window.RocySymboles[dev] || "";
 
     if(dev === "XOF"){
-      return Math.round(v).toLocaleString('fr-FR') + sym;
-    } else {
-      return v.toLocaleString('fr-FR',{
-        minimumFractionDigits:2,
-        maximumFractionDigits:2
-      }) + sym;
+      return Math.round(v).toLocaleString("fr-FR") + sym;
     }
+
+    return v.toLocaleString("fr-FR",{
+      minimumFractionDigits:2,
+      maximumFractionDigits:2
+    }) + sym;
   };
 
   window.RocyTauxCommission = function(totalFCFA){
     var total = Number(totalFCFA||0);
+
     if(total <= 500000) return 0.085;
     if(total <= 2000000) return 0.075;
+
     return 0.065;
   };
 
@@ -229,10 +331,10 @@
     var vendeurTouche = total - commission;
 
     return {
-      total: total,
-      tauxCommission: tauxComm,
-      commission: commission,
-      vendeurTouche: vendeurTouche
+      total:total,
+      tauxCommission:tauxComm,
+      commission:commission,
+      vendeurTouche:vendeurTouche
     };
   };
 
@@ -246,7 +348,10 @@
     if(sel2 && ds) sel2.value = ds;
 
     var lbl = document.getElementById("deviseLabel");
-    if(lbl) lbl.textContent = (window.RocySymboles[ds||"XOF"]||"F CFA").trim();
+
+    if(lbl){
+      lbl.textContent = (window.RocySymboles[ds||"XOF"]||"F CFA").trim();
+    }
   };
 
   window.RocyAfficherTaux = function(){
@@ -256,9 +361,12 @@
       var dev = window.RocyDevise();
 
       if(dev === "XOF"){
-        info.textContent = "Taux du " + (window.RocyTauxDateTxt || "jour") + " • Base FCFA";
+        info.textContent =
+          "Taux du " + (window.RocyTauxDateTxt || "jour") + " • Base FCFA";
       } else {
-        info.textContent = "Taux live du " + (window.RocyTauxDateTxt || "jour") + " • 1 FCFA = " + window.RocyTaux[dev] + " " + dev;
+        info.textContent =
+          "Taux live du " + (window.RocyTauxDateTxt || "jour") +
+          " • 1 FCFA = " + window.RocyTaux[dev] + " " + dev;
       }
     }
 
@@ -270,7 +378,9 @@
       if(dev2 === "XOF"){
         info2.textContent = "Devise : FCFA - pas de conversion";
       } else {
-        info2.textContent = "Taux live : 1 FCFA = " + window.RocyTaux[dev2] + " " + dev2 + " - Affichage en " + dev2;
+        info2.textContent =
+          "Taux live : 1 FCFA = " + window.RocyTaux[dev2] +
+          " " + dev2 + " - Affichage en " + dev2;
       }
     }
   };
@@ -284,7 +394,8 @@
       }
     });
 
-    if(typeof soldeFCFAActuel !== "undefined" && document.getElementById("soldeProfil")){
+    if(typeof soldeFCFAActuel !== "undefined" &&
+       document.getElementById("soldeProfil")){
       if(typeof afficherSolde === "function"){
         afficherSolde(soldeFCFAActuel);
       }
@@ -293,18 +404,25 @@
     window.RocyAfficherTaux();
 
     if(typeof window.afficherTotaux === "function"){
-      try{ window.afficherTotaux(); }catch(e){}
+      try{
+        window.afficherTotaux();
+      }catch(e){}
     }
 
-    if(typeof window.afficherBilan === "function" && typeof window.periodeBilan !== "undefined"){
-      try{ window.afficherBilan(window.periodeBilan); }catch(e){}
+    if(typeof window.afficherBilan === "function" &&
+       typeof window.periodeBilan !== "undefined"){
+      try{
+        window.afficherBilan(window.periodeBilan);
+      }catch(e){}
     }
   };
 
   window.convertirPrix = function(){
     var el = document.getElementById("devise");
 
-    if(el) localStorage.setItem("rocy_devise", el.value);
+    if(el){
+      localStorage.setItem("rocy_devise",el.value);
+    }
 
     window.RocyConvertirPrixPage();
   };
@@ -331,7 +449,10 @@
 
         window.RocyTauxDateTxt =
           d.toLocaleDateString("fr-FR") + " à " +
-          d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+          d.toLocaleTimeString("fr-FR",{
+            hour:"2-digit",
+            minute:"2-digit"
+          });
 
         localStorage.setItem("rocy_taux",JSON.stringify({
           rates:window.RocyTaux,
@@ -339,7 +460,6 @@
           ts:Date.now()
         }));
       }
-
     }catch(e){}
 
     window.RocyConvertirPrixPage();
@@ -368,29 +488,36 @@
   window.cacheTraduction = {};
 
   try{
-    window.cacheTraduction = JSON.parse(localStorage.getItem("rocy_trad_cache")||"{}");
+    window.cacheTraduction =
+      JSON.parse(localStorage.getItem("rocy_trad_cache")||"{}");
   }catch(e){
-    window.cacheTraduction={};
+    window.cacheTraduction = {};
   }
 
   window.sauverCacheTrad = function(){
     try{
-      localStorage.setItem("rocy_trad_cache",JSON.stringify(window.cacheTraduction));
+      localStorage.setItem(
+        "rocy_trad_cache",
+        JSON.stringify(window.cacheTraduction)
+      );
     }catch(e){}
   };
 
   window.traduireAuto = async function(texte,langueCible){
     if(!texte || !texte.trim()) return texte;
-    if(langueCible==='fr') return texte;
+    if(langueCible === "fr") return texte;
 
-    var cle = langueCible+'||'+texte;
+    var cle = langueCible + "||" + texte;
 
     if(window.cacheTraduction[cle]){
       return window.cacheTraduction[cle];
     }
 
     try{
-      var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl="+langueCible+"&dt=t&q="+encodeURIComponent(texte);
+      var url =
+        "https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl=" +
+        langueCible + "&dt=t&q=" + encodeURIComponent(texte);
+
       var r = await fetch(url);
       var j = await r.json();
       var trad = "";
@@ -403,44 +530,51 @@
 
       if(!trad) trad = texte;
 
-      trad = trad.replace(/Rocy Inter/gi,"ROCY INTER").replace(/Rocyinter/gi,"ROCY INTER");
+      trad = trad
+        .replace(/Rocy Inter/gi,"ROCY INTER")
+        .replace(/Rocyinter/gi,"ROCY INTER");
 
-      window.cacheTraduction[cle]=trad;
+      window.cacheTraduction[cle] = trad;
       window.sauverCacheTrad();
 
       return trad;
-
     }catch(e){
       return texte;
     }
   };
 
   window.traduireTouteLaPage = function(){
-    if(window.LANGUE_ACTUELLE==='fr'){
-      document.querySelectorAll('[data-original]').forEach(function(el){
-        el.textContent = el.getAttribute('data-original');
+    if(window.LANGUE_ACTUELLE === "fr"){
+      document.querySelectorAll("[data-original]").forEach(function(el){
+        el.textContent = el.getAttribute("data-original");
       });
 
-      document.querySelectorAll('[data-ph-original]').forEach(function(el){
-        el.placeholder = el.getAttribute('data-ph-original');
+      document.querySelectorAll("[data-ph-original]").forEach(function(el){
+        el.placeholder = el.getAttribute("data-ph-original");
       });
 
       return;
     }
 
-    var els = document.querySelectorAll('[data-original]');
+    var els = document.querySelectorAll("[data-original]");
 
     els.forEach(function(el,idx){
       setTimeout(function(){
-        window.traduireAuto(el.getAttribute('data-original'),window.LANGUE_ACTUELLE).then(function(t){
+        window.traduireAuto(
+          el.getAttribute("data-original"),
+          window.LANGUE_ACTUELLE
+        ).then(function(t){
           if(el.isConnected) el.textContent = t;
         });
       },100 + idx*100);
     });
 
-    document.querySelectorAll('[data-ph-original]').forEach(function(el,idx){
+    document.querySelectorAll("[data-ph-original]").forEach(function(el,idx){
       setTimeout(function(){
-        window.traduireAuto(el.getAttribute('data-ph-original'),window.LANGUE_ACTUELLE).then(function(t){
+        window.traduireAuto(
+          el.getAttribute("data-ph-original"),
+          window.LANGUE_ACTUELLE
+        ).then(function(t){
           if(el.isConnected) el.placeholder = t;
         });
       },100 + idx*100);
@@ -450,16 +584,18 @@
   window.traduireProduitsAffiches = window.traduireTouteLaPage;
 
   window.changerLangue = function(v){
+    if(!window.NOMS_LANG[v]) return;
+
     window.LANGUE_ACTUELLE = v;
     window.LANGUE = v;
 
     localStorage.setItem("rocy_lang",v);
 
     var box = document.getElementById("langBox");
-    if(box) box.style.display="none";
+    if(box) box.style.display = "none";
 
     var ll = document.getElementById("langLabel");
-    if(ll) ll.innerText = window.NOMS_LANG[v]||"Français";
+    if(ll) ll.innerText = window.NOMS_LANG[v] || "Français";
 
     window.fermerMenu();
     window.traduireTouteLaPage();
@@ -477,7 +613,7 @@
     window.fermerMenu();
 
     if(b){
-      b.style.display = (b.style.display==="block") ? "none" : "block";
+      b.style.display = (b.style.display === "block") ? "none" : "block";
     }
   };
 
@@ -489,14 +625,16 @@
     var o = document.getElementById("menuOverlay");
     var l = document.getElementById("langBox");
 
-    if(l) l.style.display="none";
+    if(l) l.style.display = "none";
     if(!m) return;
 
     if(m.classList.contains("open")){
       window.fermerMenu();
     } else {
       m.classList.add("open");
-      if(o) o.style.display="block";
+
+      if(o) o.style.display = "block";
+
       window.majMenu();
     }
   };
@@ -506,25 +644,33 @@
     var o = document.getElementById("menuOverlay");
 
     if(m) m.classList.remove("open");
-    if(o) o.style.display="none";
+    if(o) o.style.display = "none";
   };
 
   window.getRole = function(){
-    return localStorage.getItem("rocy_role")||localStorage.getItem("role_user")||"visiteur";
+    return localStorage.getItem("rocy_role") ||
+           localStorage.getItem("role_user") ||
+           "visiteur";
   };
 
   window.majMenu = function(){
     if(estPageAuth()) return;
 
-    var role = localStorage.getItem("role_user")||localStorage.getItem("rocy_role")||"";
-    var email = localStorage.getItem("email_user")||"";
-    var nom = localStorage.getItem("nom_user")||"Visiteur";
+    var role =
+      localStorage.getItem("role_user") ||
+      localStorage.getItem("rocy_role") ||
+      "";
+
+    var email = localStorage.getItem("email_user") || "";
+    var nom = localStorage.getItem("nom_user") || "Visiteur";
     var connecte = !!email;
 
     var bj = document.getElementById("menuBonjour");
 
     if(bj){
-      bj.innerText = "Bonjour, " + nom + " (" + (connecte?(role||"visiteur"):"visiteur") + ")";
+      bj.innerText =
+        "Bonjour, " + nom + " (" +
+        (connecte ? (role || "visiteur") : "visiteur") + ")";
     }
 
     // Liens réservés aux utilisateurs connectés
@@ -534,13 +680,12 @@
 
         a.onclick = function(ev){
           ev.preventDefault();
-          location.href="connexion.html";
+          location.href = "connexion.html";
           return false;
         };
-
       } else {
         a.classList.remove("grise");
-        a.onclick=null;
+        a.onclick = null;
       }
     });
 
@@ -549,12 +694,12 @@
       var besoin = a.getAttribute("data-acces");
       var ok = false;
 
-      if(role==="admin") ok=true;
-      else if(connecte && role===besoin) ok=true;
+      if(role === "admin") ok = true;
+      else if(connecte && role === besoin) ok = true;
 
       if(ok){
         a.classList.remove("grise");
-        a.onclick=null;
+        a.onclick = null;
       } else {
         a.classList.add("grise");
 
@@ -562,7 +707,7 @@
           ev.preventDefault();
 
           if(!connecte){
-            location.href="connexion.html";
+            location.href = "connexion.html";
           } else {
             alert("Accès réservé");
           }
@@ -588,48 +733,75 @@
       localStorage.removeItem("role_user");
       localStorage.removeItem("rocy_role");
 
-      location.href="index.html";
+      location.href = "index.html";
     } else {
-      location.href="connexion.html";
+      location.href = "connexion.html";
     }
   };
 
+  // Fermer la liste des langues en cliquant ailleurs
   document.addEventListener("click",function(e){
-    if(!e.target.closest("#langBox") && !e.target.closest(".langBtn")){
+    if(!e.target.closest("#langBox") &&
+       !e.target.closest(".langBtn")){
       var l = document.getElementById("langBox");
-      if(l) l.style.display="none";
+      if(l) l.style.display = "none";
     }
   });
 
-  document.addEventListener("DOMContentLoaded",function(){
-    window.RocyInjecterEntetePied();
-    window.RocyRestaurerDevise();
-    window.RocyAfficherTaux();
-    window.RocyChargerTauxLive();
-    window.majMenu();
+  // ========== 6. INITIALISATION ROBUSTE ==========
+  function initialiserRocy(){
+    if(!document.body) return;
 
-    var saved = localStorage.getItem("rocy_lang");
+    try{
+      installerCSS();
 
-    if(saved){
-      window.LANGUE_ACTUELLE=saved;
-      window.LANGUE=saved;
+      window.RocyInjecterEntetePied();
 
-      var ll = document.getElementById("langLabel");
-      if(ll) ll.innerText=window.NOMS_LANG[saved]||"Français";
+      window.RocyRestaurerDevise();
+      window.RocyAfficherTaux();
+      window.majMenu();
 
-      window.traduireTouteLaPage();
+      var saved = localStorage.getItem("rocy_lang");
+
+      if(saved && window.NOMS_LANG[saved]){
+        window.LANGUE_ACTUELLE = saved;
+        window.LANGUE = saved;
+
+        var ll = document.getElementById("langLabel");
+
+        if(ll){
+          ll.innerText = window.NOMS_LANG[saved] || "Français";
+        }
+
+        window.traduireTouteLaPage();
+      }
+
+      if(typeof window.RocyChargerTauxLive === "function"){
+        window.RocyChargerTauxLive();
+      }
+
+    }catch(e){
+      console.error("Erreur initialisation ROCYINTER :",e);
     }
-  });
+  }
 
+  // Si le document n'est pas encore prêt, attendre DOMContentLoaded.
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded",initialiserRocy,{once:true});
+  } else {
+    initialiserRocy();
+  }
+
+  // Deuxième vérification : utile si un autre script modifie le body.
   setTimeout(function(){
-    window.RocyInjecterEntetePied();
-    window.RocyRestaurerDevise();
-    window.RocyAfficherTaux();
-  },500);
+    if(!document.getElementById("rocyHeader")){
+      initialiserRocy();
+    }
+  },1000);
 
+  // Réagir aux changements de devise déclenchés par les autres pages.
   document.addEventListener("rocy_devise_change",function(){
     window.RocyConvertirPrixPage();
   });
 
 })();
-```
