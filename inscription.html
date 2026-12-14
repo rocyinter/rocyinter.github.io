@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -79,15 +80,255 @@ input.erreur{border-color:#e53935;background:#FFF5F5}
 let supabaseClient = null;
 try{ if(window.supabase){ supabaseClient = window.supabase.createClient('https://ahoxxzmdjxqvvpphxeow.supabase.co', 'sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3'); } }catch(e){ supabaseClient = null; }
 let roleChoisi = 'vendeur';
-function afficherErreur(msg){ var el=document.getElementById('msgErreur'); if(el){ el.style.display='block'; el.textContent=msg; } }
-function choisir(role){ roleChoisi = role; var elRole = document.getElementById('role'); var btnV = document.getElementById('btnVendeur'); var btnA = document.getElementById('btnAcheteur'); var infoV = document.getElementById('infoVendeur'); var infoA = document.getElementById('infoAcheteur'); if(!btnV || !btnA) return; if(elRole) elRole.value = role; btnV.classList.remove('active'); btnA.classList.remove('active'); if(infoV) infoV.style.display = 'none'; if(infoA) infoA.style.display = 'none'; if(role==='vendeur'){ btnV.classList.add('active'); if(infoV) infoV.style.display = 'block'; } else { btnA.classList.add('active'); if(infoA) infoA.style.display = 'block'; } }
-function changerPaysDepuisIndicatif(){ var ind = document.getElementById('indicatif').value; var pays = document.getElementById('pays'); if(!pays) return; if(ind === '+229') pays.value = 'Bénin'; if(ind === '+228') pays.value = 'Togo'; if(ind === '+234') pays.value = 'Nigeria'; if(ind === '+233') pays.value = 'Ghana'; if(ind === '+225') pays.value = 'Cote-Ivoire'; if(ind === '+221') pays.value = 'Sénégal'; if(ind === '+226') pays.value = 'Burkina'; if(ind === '+227') pays.value = 'Niger'; if(ind === '+223') pays.value = 'Mali'; if(ind === '+33') pays.value = 'France'; if(ind === '+1') pays.value = 'USA'; }
-function changerIndicatifDepuisPays(){ var pays = document.getElementById('pays').value; var ind = document.getElementById('indicatif'); if(!ind) return; if(pays === 'Bénin') ind.value = '+229'; if(pays === 'Togo') ind.value = '+228'; if(pays === 'Nigeria') ind.value = '+234'; if(pays === 'Ghana') ind.value = '+233'; if(pays === 'Cote-Ivoire') ind.value = '+225'; if(pays === 'Sénégal') ind.value = '+221'; if(pays === 'Burkina') ind.value = '+226'; if(pays === 'Niger') ind.value = '+227'; if(pays === 'Mali') ind.value = '+223'; if(pays === 'France') ind.value = '+33'; if(pays === 'USA') ind.value = '+1'; }
-function getTelephoneComplet(){ var brut = document.getElementById('tel').value.trim(); if(brut.startsWith('+')) return brut.replace(/[\s-]/g,''); var indicatif = document.getElementById('indicatif') ? document.getElementById('indicatif').value : '+229'; var numero = brut.replace(/[^0-9]/g,''); if(numero.startsWith('0')) numero = numero.substring(1); return indicatif + numero; }
-function verifierMdp(){ var mdp=document.getElementById('mdp').value; var mdp2=document.getElementById('mdp2').value; var errMdp=document.getElementById('errMdp'); var err2=document.getElementById('errMdp2'); var ok2=document.getElementById('okMdp2'); var input2=document.getElementById('mdp2'); if(errMdp) errMdp.style.display = (mdp.length>0 && mdp.length<8) ? 'block' : 'none'; if(!mdp2){ if(err2) err2.style.display='none'; if(ok2) ok2.style.display='none'; if(input2) input2.classList.remove('erreur'); return false; } if(mdp !== mdp2){ if(err2) err2.style.display='block'; if(ok2) ok2.style.display='none'; if(input2) input2.classList.add('erreur'); return false; } else { if(err2) err2.style.display='none'; if(ok2) ok2.style.display='block'; if(input2) input2.classList.remove('erreur'); return true; } }
-async function inscrire(e){ e.preventDefault(); var errBox=document.getElementById('msgErreur'); if(errBox) errBox.style.display='none'; var coche=document.getElementById('checkConditions').checked; if(!coche){ afficherErreur("Tu dois cocher : J'ai lu et j'accepte les Conditions générales d'utilisation de RocyInter."); return; } const mdp = document.getElementById('mdp').value; const mdp2 = document.getElementById('mdp2').value; if(mdp.length < 8){ verifierMdp(); document.getElementById('mdp').focus(); return; } if(mdp !== mdp2){ verifierMdp(); document.getElementById('mdp2').focus(); document.getElementById('mdp2').scrollIntoView({behavior:'smooth',block:'center'}); return; } const nom = document.getElementById('nom').value.trim(); let email = document.getElementById('email').value.trim(); const tel = getTelephoneComplet(); const pays = document.getElementById('pays').value; const ville = document.getElementById('ville').value.trim(); let emailTechnique = false; if(!email){ email = tel.replace(/[^0-9]/g,'') + '@rocyinter.bj'; emailTechnique = true; } var btn=document.getElementById('btnInscrire'); btn.disabled=true; btn.textContent='...'; if(!supabaseClient){ afficherErreur("Supabase pas chargé, réessaie."); btn.disabled=false; btn.textContent="CRÉER MON COMPTE →"; return; } try{ const { data, error } = await supabaseClient.auth.signUp({ email: email, password: mdp }); if(error){ afficherErreur('Erreur : ' + error.message); btn.disabled=false; btn.textContent="CRÉER MON COMPTE →"; return; } const userId = data.user ? data.user.id : null; if(!userId){ alert("Bienvenue ! Compte créé ! Connecte-toi maintenant."); window.location.href='connexion.html'; return; } const { error: errorProfil } = await supabaseClient.from('profils').insert([{ id: userId, nom_complet: nom, nom: nom, email: email, telephone: tel, role: roleChoisi, pays: pays, ville: ville, email_technique: emailTechnique, conditions_acceptees: true, statut: 'gratuit', type_compte: 'gratuit', abonnement: 'gratuit', statut_vendeur: 'gratuit', solde: 0 }]); if(errorProfil){ afficherErreur('Compte créé mais profil non sauvé : ' + errorProfil.message); btn.disabled=false; btn.textContent="CRÉER MON COMPTE →"; return; } localStorage.setItem('user_id', userId); localStorage.setItem('nom_user', nom); localStorage.setItem('email_user', email); localStorage.setItem('telephone_user', tel); localStorage.setItem('ville_user', ville); localStorage.setItem('role_user', roleChoisi); localStorage.setItem('statut_user','gratuit'); localStorage.setItem('type_compte','gratuit'); await supabaseClient.from('logs').insert([{ user_id: userId, action: "inscription", date: new Date().toISOString() }]).catch(function(){}); alert(emailTechnique ? "Bienvenue ! Compte créé sans email. Connecte-toi, tu compléteras ton email dans Profil. Tu commences en GRATUIT - 0 F, 5 produits max." : "Bienvenue ! Compte créé ! Connecte-toi maintenant. Tu commences en GRATUIT - 0 F, 5 produits max."); window.location.href='connexion.html'; }catch(er){ afficherErreur('Erreur : '+er.message); btn.disabled=false; btn.textContent="CRÉER MON COMPTE →"; } }
-document.addEventListener('DOMContentLoaded', function(){ choisir('vendeur'); });
-window.inscrire = inscrire; window.choisir = choisir; window.verifierMdp = verifierMdp; window.changerPaysDepuisIndicatif = changerPaysDepuisIndicatif; window.changerIndicatifDepuisPays = changerIndicatifDepuisPays;
+
+function afficherErreur(msg){
+  var el=document.getElementById('msgErreur');
+  if(el){ el.style.display='block'; el.textContent=msg; }
+}
+
+function choisir(role){
+  roleChoisi = role;
+  var elRole = document.getElementById('role');
+  var btnV = document.getElementById('btnVendeur');
+  var btnA = document.getElementById('btnAcheteur');
+  var infoV = document.getElementById('infoVendeur');
+  var infoA = document.getElementById('infoAcheteur');
+  if(!btnV || !btnA) return;
+  if(elRole) elRole.value = role;
+  btnV.classList.remove('active');
+  btnA.classList.remove('active');
+  if(infoV) infoV.style.display = 'none';
+  if(infoA) infoA.style.display = 'none';
+  if(role==='vendeur'){
+    btnV.classList.add('active');
+    if(infoV) infoV.style.display = 'block';
+  }else{
+    btnA.classList.add('active');
+    if(infoA) infoA.style.display = 'block';
+  }
+}
+
+function changerPaysDepuisIndicatif(){
+  var ind = document.getElementById('indicatif').value;
+  var pays = document.getElementById('pays');
+  if(!pays) return;
+  if(ind === '+229') pays.value = 'Bénin';
+  if(ind === '+228') pays.value = 'Togo';
+  if(ind === '+234') pays.value = 'Nigeria';
+  if(ind === '+233') pays.value = 'Ghana';
+  if(ind === '+225') pays.value = 'Cote-Ivoire';
+  if(ind === '+221') pays.value = 'Sénégal';
+  if(ind === '+226') pays.value = 'Burkina';
+  if(ind === '+227') pays.value = 'Niger';
+  if(ind === '+223') pays.value = 'Mali';
+  if(ind === '+33') pays.value = 'France';
+  if(ind === '+1') pays.value = 'USA';
+}
+
+function changerIndicatifDepuisPays(){
+  var pays = document.getElementById('pays').value;
+  var ind = document.getElementById('indicatif');
+  if(!ind) return;
+  if(pays === 'Bénin') ind.value = '+229';
+  if(pays === 'Togo') ind.value = '+228';
+  if(pays === 'Nigeria') ind.value = '+234';
+  if(pays === 'Ghana') ind.value = '+233';
+  if(pays === 'Cote-Ivoire') ind.value = '+225';
+  if(pays === 'Sénégal') ind.value = '+221';
+  if(pays === 'Burkina') ind.value = '+226';
+  if(pays === 'Niger') ind.value = '+227';
+  if(pays === 'Mali') ind.value = '+223';
+  if(pays === 'France') ind.value = '+33';
+  if(pays === 'USA') ind.value = '+1';
+}
+
+function getTelephoneComplet(){
+  var brut = document.getElementById('tel').value.trim();
+  if(brut.startsWith('+')) return brut.replace(/[\s-]/g,'');
+  var indicatif = document.getElementById('indicatif') ? document.getElementById('indicatif').value : '+229';
+  var numero = brut.replace(/[^0-9]/g,'');
+  if(numero.startsWith('0')) numero = numero.substring(1);
+  return indicatif + numero;
+}
+
+function verifierMdp(){
+  var mdp=document.getElementById('mdp').value;
+  var mdp2=document.getElementById('mdp2').value;
+  var errMdp=document.getElementById('errMdp');
+  var err2=document.getElementById('errMdp2');
+  var ok2=document.getElementById('okMdp2');
+  var input2=document.getElementById('mdp2');
+
+  if(errMdp) errMdp.style.display = (mdp.length>0 && mdp.length<8) ? 'block' : 'none';
+
+  if(!mdp2){
+    if(err2) err2.style.display='none';
+    if(ok2) ok2.style.display='none';
+    if(input2) input2.classList.remove('erreur');
+    return false;
+  }
+
+  if(mdp !== mdp2){
+    if(err2) err2.style.display='block';
+    if(ok2) ok2.style.display='none';
+    if(input2) input2.classList.add('erreur');
+    return false;
+  }else{
+    if(err2) err2.style.display='none';
+    if(ok2) ok2.style.display='block';
+    if(input2) input2.classList.remove('erreur');
+    return true;
+  }
+}
+
+async function inscrire(e){
+  e.preventDefault();
+
+  var errBox=document.getElementById('msgErreur');
+  if(errBox) errBox.style.display='none';
+
+  var coche=document.getElementById('checkConditions').checked;
+  if(!coche){
+    afficherErreur("Tu dois cocher : J'ai lu et j'accepte les Conditions générales d'utilisation de RocyInter.");
+    return;
+  }
+
+  const mdp = document.getElementById('mdp').value;
+  const mdp2 = document.getElementById('mdp2').value;
+
+  if(mdp.length < 8){
+    verifierMdp();
+    document.getElementById('mdp').focus();
+    return;
+  }
+
+  if(mdp !== mdp2){
+    verifierMdp();
+    document.getElementById('mdp2').focus();
+    document.getElementById('mdp2').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+
+  const nom = document.getElementById('nom').value.trim();
+  let email = document.getElementById('email').value.trim();
+  const tel = getTelephoneComplet();
+  const pays = document.getElementById('pays').value;
+  const ville = document.getElementById('ville').value.trim();
+
+  let emailTechnique = false;
+  if(!email){
+    email = tel.replace(/[^0-9]/g,'') + '@rocyinter.bj';
+    emailTechnique = true;
+  }
+
+  var btn=document.getElementById('btnInscrire');
+  btn.disabled=true;
+  btn.textContent='...';
+
+  if(!supabaseClient){
+    afficherErreur("Supabase pas chargé, réessaie.");
+    btn.disabled=false;
+    btn.textContent="CRÉER MON COMPTE →";
+    return;
+  }
+
+  try{
+    const { data, error } = await supabaseClient.auth.signUp({
+      email: email,
+      password: mdp
+    });
+
+    if(error){
+      afficherErreur('Erreur : ' + error.message);
+      btn.disabled=false;
+      btn.textContent="CRÉER MON COMPTE →";
+      return;
+    }
+
+    const userId = data.user ? data.user.id : null;
+
+    if(!userId){
+      alert("Bienvenue ! Compte créé ! Connecte-toi maintenant.");
+      window.location.href='connexion.html';
+      return;
+    }
+
+    const { error: errorProfil } = await supabaseClient
+      .from('profils')
+      .insert([{
+        id: userId,
+        nom_complet: nom,
+        nom: nom,
+        email: email,
+        telephone: tel,
+        role: roleChoisi,
+        pays: pays,
+        ville: ville,
+        email_technique: emailTechnique,
+        conditions_acceptees: true,
+        statut: 'gratuit',
+        type_compte: 'gratuit',
+        abonnement: 'gratuit',
+        statut_vendeur: 'gratuit',
+        solde: 0
+      }]);
+
+    if(errorProfil){
+      afficherErreur('Compte créé mais profil non sauvé : ' + errorProfil.message);
+      btn.disabled=false;
+      btn.textContent="CRÉER MON COMPTE →";
+      return;
+    }
+
+    localStorage.setItem('user_id', userId);
+    localStorage.setItem('nom_user', nom);
+    localStorage.setItem('email_user', email);
+    localStorage.setItem('telephone_user', tel);
+    localStorage.setItem('ville_user', ville);
+    localStorage.setItem('role_user', roleChoisi);
+    localStorage.setItem('statut_user','gratuit');
+    localStorage.setItem('type_compte','gratuit');
+
+    // Correction : journalisation facultative sans .catch() sur la requête Supabase.
+    try{
+      const { error: errorLog } = await supabaseClient
+        .from('logs')
+        .insert([{
+          user_id: userId,
+          action: "inscription",
+          date: new Date().toISOString()
+        }]);
+
+      if(errorLog){
+        console.warn("Journalisation non effectuée :", errorLog.message);
+      }
+    }catch(logError){
+      console.warn("Journalisation non effectuée :", logError);
+    }
+
+    alert(emailTechnique
+      ? "Bienvenue ! Compte créé sans email. Connecte-toi, tu compléteras ton email dans Profil. Tu commences en GRATUIT - 0 F, 5 produits max."
+      : "Bienvenue ! Compte créé ! Connecte-toi maintenant. Tu commences en GRATUIT - 0 F, 5 produits max."
+    );
+
+    window.location.href='connexion.html';
+
+  }catch(er){
+    afficherErreur('Erreur : '+er.message);
+    btn.disabled=false;
+    btn.textContent="CRÉER MON COMPTE →";
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  choisir('vendeur');
+});
+
+window.inscrire = inscrire;
+window.choisir = choisir;
+window.verifierMdp = verifierMdp;
+window.changerPaysDepuisIndicatif = changerPaysDepuisIndicatif;
+window.changerIndicatifDepuisPays = changerIndicatifDepuisPays;
 </script>
 </body>
 </html>
