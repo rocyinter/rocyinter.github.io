@@ -181,9 +181,9 @@
         '<a href="acheteur.html" data-acces="acheteur" data-original="Tableau Acheteur">Tableau Acheteur</a>' +
         '<a href="admin.html" data-acces="admin" data-original="Tableau Admin">Tableau Admin</a>' +
 
-        // Accès collaborateur.
-        // La sécurité réelle reste contrôlée par Supabase dans admin.html.
-        '<a href="admin.html" data-auth="1" data-original="Espace collaborateur">Espace collaborateur</a>' +
+        // Accès collaborateur : page dédiée aux rôles et permissions collaborateurs.
+        // L'administrateur principal est redirigé vers admin.html par cette page.
+        '<a href="collaborateurs.html" data-auth="1" data-original="Espace collaborateur">Espace collaborateur</a>' +
 
         '<a href="profil.html" data-auth="1" data-original="Profil">Profil</a>' +
         '<a href="conditions.html" data-original="Conditions">Conditions</a>' +
