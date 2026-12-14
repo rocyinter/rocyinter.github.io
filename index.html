@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
 <script src="rocy_devise.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;margin:0;background:#f6f6f6;color:#1a1a1a;-webkit-font-smoothing:antialiased}
@@ -32,94 +34,394 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helv
 #popupComment p{margin:8px 0;font-size:12px;line-height:1.5;color:#333}
 #popupComment .etape{background:#FFF8E1;border-radius:8px;padding:8px;margin:6px 0;font-size:11px;line-height:1.5}
 #popupComment .btn-retour{width:100%;background:#111;color:#fff;border:0;padding:10px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:8px;font-size:12px}
-@media(min-width:768px){.grid{grid-template-columns:1fr 1fr 1fr 1fr;max-width:1100px;margin:auto}.hero{max-width:900px;margin:12px auto;border-radius:12px}.hero h1{font-size:22px}}
+@media(min-width:768px){
+.grid{grid-template-columns:1fr 1fr 1fr 1fr;max-width:1100px;margin:auto}
+.hero{max-width:900px;margin:12px auto;border-radius:12px}
+.hero h1{font-size:22px}
+}
 </style>
 </head>
+
 <body>
+
 <div class="hero">
 <h1 id="titreHero" data-original="Acheter et vendre partout dans le monde, en toute confiance.">Acheter et vendre partout dans le monde, en toute confiance.</h1>
 <p id="sousHero" data-original="Paiement sécurisé - Escrow - Livraison vérifiée">Paiement sécurisé - Escrow - Livraison vérifiée</p><br>
+
 <a class="btn-jaune" href="#" onclick="allerPublier(); return false;" style="display:block;text-align:center;padding:11px;border-radius:8px;font-weight:800" data-original="Publier mes produits">Publier mes produits</a>
+
 <p style="font-size:11px;margin-top:8px" data-original="GRATUIT : 5 produits - PRO : 2 000 F / mois, illimité - Boost : 500 F / 7 jours">GRATUIT : 5 produits - PRO : 2 000 F / mois, illimité - Boost : 500 F / 7 jours</p>
+
 <input type="text" id="recherche" data-ph-original="Rechercher : iPhone, chaise, robe..." placeholder="Rechercher : iPhone, chaise, robe..." style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;margin-top:8px;font-size:12px" oninput="filtrerProduits()">
-<button class="btn-comment" onclick="ouvrirComment()"><span id="titreComment" data-original="Comment ça marche ?">Comment ça marche ?</span></button>
+
+<button class="btn-comment" onclick="ouvrirComment()">
+<span id="titreComment" data-original="Comment ça marche ?">Comment ça marche ?</span>
+</button>
 </div>
-<div class="barre-prix"><span class="compteur" id="statut" data-original="Chargement des produits...">Chargement des produits...</span></div>
+
+<div class="barre-prix">
+<span class="compteur" id="statut" data-original="Chargement des produits...">Chargement des produits...</span>
+</div>
+
 <div class="grid" id="listeProduits"></div>
-<div id="zoneRetry" style="text-align:center;padding:0 12px 16px;display:none"><span id="txtErreur" style="font-size:11px;color:#666" data-original="Erreur réseau">Erreur réseau</span><button class="btn-retry" id="btnRetry" onclick="chargerProduits(true)" data-original="Réessayer">Réessayer</button></div>
-<div id="overlayComment" onclick="fermerComment()"><div id="popupComment" onclick="event.stopPropagation()"><h3 id="titrePopupComment" data-original="Comment ça marche ?">Comment ça marche ?</h3><div class="etape"><b>1.</b> <span id="etape1" data-original="Acheteur commande → Argent bloqué (Escrow)">Acheteur commande → Argent bloqué (Escrow)</span></div><div class="etape"><b>2.</b> <span id="etape2" data-original="Vendeur envoie + met sa preuve (photo / numéro DHL / Bus / STM)">Vendeur envoie + met sa preuve (photo / numéro DHL / Bus / STM)</span></div><div class="etape"><b>3.</b> <span id="etape3" data-original="Acheteur clique COLIS REÇU → Vendeur payé (Commission déjà déduite)">Acheteur clique COLIS REÇU → Vendeur payé (Commission déjà déduite)</span></div><p style="text-align:center;font-size:11px"><span id="txtLitige" data-original="Problème ? Litige 48h, paiement bloqué.">Problème ? Litige 48h, paiement bloqué.</span></p><button class="btn-retour" onclick="fermerComment()">← <span id="txtRetour" data-original="Retour à l'accueil">Retour à l'accueil</span></button></div></div>
+
+<div id="zoneRetry" style="text-align:center;padding:0 12px 16px;display:none">
+<span id="txtErreur" style="font-size:11px;color:#666" data-original="Erreur réseau">Erreur réseau</span>
+<button class="btn-retry" id="btnRetry" onclick="chargerProduits(true)" data-original="Réessayer">Réessayer</button>
+</div>
+
+<div id="overlayComment" onclick="fermerComment()">
+<div id="popupComment" onclick="event.stopPropagation()">
+<h3 id="titrePopupComment" data-original="Comment ça marche ?">Comment ça marche ?</h3>
+
+<div class="etape">
+<b>1.</b>
+<span id="etape1" data-original="Acheteur commande → Argent bloqué (Escrow)">Acheteur commande → Argent bloqué (Escrow)</span>
+</div>
+
+<div class="etape">
+<b>2.</b>
+<span id="etape2" data-original="Vendeur envoie + met sa preuve (photo / numéro DHL / Bus / STM)">Vendeur envoie + met sa preuve (photo / numéro DHL / Bus / STM)</span>
+</div>
+
+<div class="etape">
+<b>3.</b>
+<span id="etape3" data-original="Acheteur clique COLIS REÇU → Vendeur payé (Commission déjà déduite)">Acheteur clique COLIS REÇU → Vendeur payé (Commission déjà déduite)</span>
+</div>
+
+<p style="text-align:center;font-size:11px">
+<span id="txtLitige" data-original="Problème ? Litige 48h, paiement bloqué.">Problème ? Litige 48h, paiement bloqué.</span>
+</p>
+
+<button class="btn-retour" onclick="fermerComment()">← <span id="txtRetour" data-original="Retour à l'accueil">Retour à l'accueil</span></button>
+</div>
+</div>
 
 <script>
 // ===== INDEX.HTML - CONTENU SEUL - TOUT LE RESTE VIENT DE rocy_devise.js V7 =====
-function ouvrirComment(){ document.getElementById('overlayComment').style.display='flex'; }
-function fermerComment(){ document.getElementById('overlayComment').style.display='none'; }
+
+function ouvrirComment(){
+  document.getElementById('overlayComment').style.display='flex';
+}
+
+function fermerComment(){
+  document.getElementById('overlayComment').style.display='none';
+}
+
 var SUPABASE_URL="https://ahoxxzmdjxqvvpphxeow.supabase.co";
 var SUPABASE_KEY="sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
+
 var tousProduits=[];
-function aVraiEmail(){ var e=localStorage.getItem('email_user')||''; if(!e) return false; if(e.indexOf('@rocyinter.bj')!==-1) return false; if(e.indexOf('@')===-1) return false; return true; }
-function allerPublier(){ if(aVraiEmail()){ window.location.href="publier.html"; return; } var v=confirm("Pour publier, ajoute ton vrai email avant.\n\nOK = Aller ajouter mon email\nAnnuler = Continuer à voir les produits"); if(v){ localStorage.setItem('retour_apres_connexion','publier.html'); window.location.href="connexion.html"; } }
-function voirProduit(id){ window.location.href="article.html?id="+id; }
-function afficherCacheImmediat(){
-  try{ var cache = localStorage.getItem("rocy_produits_cache"); if(cache){ var data = JSON.parse(cache); if(data && data.length){ tousProduits = data; afficher(data); return true; } } }catch(e){}
-  return false;
+
+function aVraiEmail(){
+  var e=localStorage.getItem('email_user')||'';
+  if(!e) return false;
+  if(e.indexOf('@rocyinter.bj')!==-1) return false;
+  if(e.indexOf('@')===-1) return false;
+  return true;
 }
-async function fetchAvecTimeout(url, options, ms){
-  var ctrl = new AbortController();
-  var timer = setTimeout(function(){ ctrl.abort(); }, ms);
-  try{ var r = await fetch(url, Object.assign({}, options, {signal: ctrl.signal})); clearTimeout(timer); return r; }
-  catch(e){ clearTimeout(timer); throw e; }
-}
-async function chargerProduits(force){
-  var statut=document.getElementById('statut');
-  var zone=document.getElementById('zoneRetry'); if(zone) zone.style.display='none';
-  if(!force && tousProduits.length===0) afficherCacheImmediat();
-  if(statut && tousProduits.length===0) statut.textContent="Chargement des produits...";
-  try{
-    var res=await fetchAvecTimeout(SUPABASE_URL+"/rest/v1/produits?select=*&order=created_at.desc&limit=50",{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}}, 15000);
-    if(!res.ok){ var txtErr=""; try{ txtErr=await res.text(); }catch(e){} throw new Error("HTTP "+res.status+" "+txtErr.slice(0,120)); }
-    tousProduits=await res.json();
-    try{ localStorage.setItem("rocy_produits_cache", JSON.stringify(tousProduits)); }catch(e){}
-    afficher(tousProduits);
-  }catch(err){
-    if(tousProduits.length){ if(statut) statut.textContent=tousProduits.length+" produit(s) trouvé(s)"; return; }
-    if(statut) statut.textContent="Erreur réseau ("+err.message+")";
-    if(zone){ zone.style.display='block'; var txtE=document.getElementById('txtErreur'); if(txtE) txtE.textContent="Erreur réseau - "; var btn=document.getElementById('btnRetry'); if(btn) btn.textContent="Réessayer"; }
+
+function allerPublier(){
+  if(aVraiEmail()){
+    window.location.href="publier.html";
+    return;
+  }
+
+  var v=confirm("Pour publier, ajoute ton vrai email avant.\n\nOK = Aller ajouter mon email\nAnnuler = Continuer à voir les produits");
+
+  if(v){
+    localStorage.setItem('retour_apres_connexion','publier.html');
+    window.location.href="connexion.html";
   }
 }
-function isPro(p){ return p.statut_vendeur==='pro' || p.abonnement==='pro' || p.is_pro===true || p.vendeur_pro===true || p.type_compte==='pro'; }
-function isBooste(p){ if(!p.boost && !p.booster && !p.est_booste) return false; if(p.boost_fin){ return new Date(p.boost_fin).getTime() > Date.now(); } if(p.date_boost){ return (Date.now()-new Date(p.date_boost).getTime()) < 7*24*3600*1000; } return true; }
+
+function voirProduit(id){
+  window.location.href="article.html?id="+id;
+}
+
+function afficherCacheImmediat(){
+  try{
+    var cache=localStorage.getItem("rocy_produits_cache");
+
+    if(cache){
+      var data=JSON.parse(cache);
+
+      if(data && data.length){
+        tousProduits=data;
+        afficher(data);
+        return true;
+      }
+    }
+  }catch(e){
+    console.warn("Cache produits indisponible :",e);
+  }
+
+  return false;
+}
+
+async function fetchAvecTimeout(url,options,ms){
+  var ctrl=new AbortController();
+
+  var timer=setTimeout(function(){
+    ctrl.abort();
+  },ms);
+
+  try{
+    var r=await fetch(
+      url,
+      Object.assign({},options,{signal:ctrl.signal})
+    );
+
+    clearTimeout(timer);
+    return r;
+
+  }catch(e){
+    clearTimeout(timer);
+    throw e;
+  }
+}
+
+async function chargerProduits(force){
+  var statut=document.getElementById('statut');
+  var zone=document.getElementById('zoneRetry');
+
+  if(zone) zone.style.display='none';
+
+  if(!force && tousProduits.length===0){
+    afficherCacheImmediat();
+  }
+
+  if(statut && tousProduits.length===0){
+    statut.textContent="Chargement des produits...";
+  }
+
+  try{
+    var res=await fetchAvecTimeout(
+      SUPABASE_URL+"/rest/v1/produits?select=*&order=created_at.desc&limit=50",
+      {
+        headers:{
+          "apikey":SUPABASE_KEY,
+          "Authorization":"Bearer "+SUPABASE_KEY
+        }
+      },
+      15000
+    );
+
+    if(!res.ok){
+      var txtErr="";
+
+      try{
+        txtErr=await res.text();
+      }catch(e){}
+
+      throw new Error("HTTP "+res.status+" "+txtErr.slice(0,120));
+    }
+
+    tousProduits=await res.json();
+
+    try{
+      localStorage.setItem(
+        "rocy_produits_cache",
+        JSON.stringify(tousProduits)
+      );
+    }catch(e){}
+
+    afficher(tousProduits);
+
+  }catch(err){
+    console.error("Erreur chargement produits :",err);
+
+    if(tousProduits.length){
+      if(statut){
+        statut.textContent=tousProduits.length+" produit(s) trouvé(s)";
+      }
+      return;
+    }
+
+    if(statut){
+      statut.textContent="Erreur réseau ("+err.message+")";
+    }
+
+    if(zone){
+      zone.style.display='block';
+
+      var txtE=document.getElementById('txtErreur');
+      if(txtE) txtE.textContent="Erreur réseau - ";
+
+      var btn=document.getElementById('btnRetry');
+      if(btn) btn.textContent="Réessayer";
+    }
+  }
+}
+
+function isPro(p){
+  return p.statut_vendeur==='pro' ||
+         p.abonnement==='pro' ||
+         p.is_pro===true ||
+         p.vendeur_pro===true ||
+         p.type_compte==='pro';
+}
+
+function isBooste(p){
+  if(!p.boost && !p.booster && !p.est_booste){
+    return false;
+  }
+
+  if(p.boost_fin){
+    return new Date(p.boost_fin).getTime()>Date.now();
+  }
+
+  if(p.date_boost){
+    return (Date.now()-new Date(p.date_boost).getTime())<7*24*3600*1000;
+  }
+
+  return true;
+}
+
 function afficher(produits){
-  var liste=document.getElementById('listeProduits'); var statut=document.getElementById('statut'); if(!liste) return;
-  if(!produits.length){ if(statut) statut.textContent="Aucun produit pour le moment. Sois le premier à publier !"; liste.innerHTML=""; return; }
-  if(statut) statut.textContent=produits.length+" produit(s) trouvé(s)";
+  var liste=document.getElementById('listeProduits');
+  var statut=document.getElementById('statut');
+
+  if(!liste) return;
+
+  if(!produits.length){
+    if(statut){
+      statut.textContent="Aucun produit pour le moment. Sois le premier à publier !";
+    }
+
+    liste.innerHTML="";
+    return;
+  }
+
+  if(statut){
+    statut.textContent=produits.length+" produit(s) trouvé(s)";
+  }
+
   var tries=produits.slice().sort(function(a,b){
-    var pa=isPro(a)?0:1; var pb=isPro(b)?0:1; if(pa!==pb) return pa-pb;
-    var ba=isBooste(a)?0:1; var bb=isBooste(b)?0:1; if(ba!==bb) return ba-bb;
+    var pa=isPro(a)?0:1;
+    var pb=isPro(b)?0:1;
+
+    if(pa!==pb) return pa-pb;
+
+    var ba=isBooste(a)?0:1;
+    var bb=isBooste(b)?0:1;
+
+    if(ba!==bb) return ba-bb;
+
     return new Date(b.created_at||0)-new Date(a.created_at||0);
   });
+
   liste.innerHTML=tries.map(function(p){
+
     var prixFCFA=Number(p.prix||0);
-    if(p.devise && p.devise!=='XOF' && p.taux_publication){ prixFCFA=Math.round(Number(p.prix||0)*Number(p.taux_publication)); }
-    else if(p.devise && p.devise!=='XOF'){ var tauxSecours={EUR:656,USD:590,NGN:0.39,GHS:47.6,GBP:760}; prixFCFA=Math.round(Number(p.prix||0)*(tauxSecours[p.devise]||1)); }
-    var nomSafe = (p.nom||'Sans nom').replace(/"/g,'').replace(/</g,'');
-    var descSafe = (p.description||'').replace(/"/g,'').replace(/</g,'');
-    var villeSafe = (p.ville||'').replace(/"/g,'');
-    var vendeurSafe = (p.nom_vendeur||'').replace(/"/g,'');
-    var catSafe = (p.categorie||'Autre').replace(/"/g,'');
-    var imgUrl = p.photo||'';
-    var badgePro = isPro(p) ? '<div style="background:#FFC107;color:#111;padding:3px 8px;border-radius:10px;font-weight:900;font-size:10px;display:inline-block;margin:6px 0 0 6px"><span data-original="⭐ PRO - Vendeur Vérifié">⭐ PRO - Vendeur Vérifié</span></div>' : '';
-    var badgeBoost = isBooste(p) ? '<div style="background:#FFD700;color:#000;padding:3px 8px;border-radius:10px;font-weight:bold;font-size:10px;display:inline-block;margin:6px 0 0 6px"><span data-original="BOOSTÉ">BOOSTÉ</span></div>' : '';
-    return '<div class="card" onclick="voirProduit(\''+p.id+'\')"><img loading="lazy" decoding="async" src="'+imgUrl+'" alt="'+nomSafe+'" onerror="this.src=\'https://via.placeholder.com/400x300?text=Produit\'">'+badgePro+badgeBoost+'<div><b data-original="'+nomSafe+'">'+nomSafe+'</b><br><span class="prix" data-prix="'+prixFCFA+'">'+window.fmtMontant(prixFCFA)+'</span><br><small><span data-original="'+villeSafe+'">'+villeSafe+'</span> - <span data-original="'+vendeurSafe+'">'+vendeurSafe+'</span></small><br><small><span data-original="'+catSafe+'">'+catSafe+'</span> - <span data-original="'+descSafe.slice(0,60)+'">'+descSafe.slice(0,60)+'</span></small></div></div>';
+
+    if(p.devise && p.devise!=='XOF' && p.taux_publication){
+      prixFCFA=Math.round(
+        Number(p.prix||0)*Number(p.taux_publication)
+      );
+
+    }else if(p.devise && p.devise!=='XOF'){
+
+      var tauxSecours={
+        EUR:656,
+        USD:590,
+        NGN:0.39,
+        GHS:47.6,
+        GBP:760
+      };
+
+      prixFCFA=Math.round(
+        Number(p.prix||0)*(tauxSecours[p.devise]||1)
+      );
+    }
+
+    var nomSafe=(p.nom||'Sans nom')
+      .replace(/"/g,'')
+      .replace(/</g,'');
+
+    var descSafe=(p.description||'')
+      .replace(/"/g,'')
+      .replace(/</g,'');
+
+    var villeSafe=(p.ville||'')
+      .replace(/"/g,'');
+
+    var vendeurSafe=(p.nom_vendeur||'')
+      .replace(/"/g,'');
+
+    var catSafe=(p.categorie||'Autre')
+      .replace(/"/g,'');
+
+    var imgUrl=p.photo||'';
+
+    var badgePro=isPro(p)
+      ? '<div style="background:#FFC107;color:#111;padding:3px 8px;border-radius:10px;font-weight:900;font-size:10px;display:inline-block;margin:6px 0 0 6px"><span data-original="⭐ PRO - Vendeur Vérifié">⭐ PRO - Vendeur Vérifié</span></div>'
+      : '';
+
+    var badgeBoost=isBooste(p)
+      ? '<div style="background:#FFD700;color:#000;padding:3px 8px;border-radius:10px;font-weight:bold;font-size:10px;display:inline-block;margin:6px 0 0 6px"><span data-original="BOOSTÉ">BOOSTÉ</span></div>'
+      : '';
+
+    // CORRECTION : format de secours si fmtMontant n'est pas disponible
+    var prixFormate;
+
+    if(typeof window.fmtMontant==="function"){
+      prixFormate=window.fmtMontant(prixFCFA);
+    }else{
+      prixFormate=prixFCFA.toLocaleString("fr-FR")+" F";
+    }
+
+    return '<div class="card" onclick="voirProduit(\''+p.id+'\')">'+
+      '<img loading="lazy" decoding="async" src="'+imgUrl+'" alt="'+nomSafe+'" onerror="this.src=\'https://via.placeholder.com/400x300?text=Produit\'">'+
+      badgePro+
+      badgeBoost+
+      '<div>'+
+      '<b data-original="'+nomSafe+'">'+nomSafe+'</b>'+
+      '<br>'+
+      '<span class="prix" data-prix="'+prixFCFA+'">'+prixFormate+'</span>'+
+      '<br>'+
+      '<small><span data-original="'+villeSafe+'">'+villeSafe+'</span> - <span data-original="'+vendeurSafe+'">'+vendeurSafe+'</span></small>'+
+      '<br>'+
+      '<small><span data-original="'+catSafe+'">'+catSafe+'</span> - <span data-original="'+descSafe.slice(0,60)+'">'+descSafe.slice(0,60)+'</span></small>'+
+      '</div>'+
+      '</div>';
+
   }).join('');
-  if(typeof window.RocyConvertirPrixPage==="function") window.RocyConvertirPrixPage();
-  if(typeof window.traduireTouteLaPage==="function") window.traduireTouteLaPage();
+
+  if(typeof window.RocyConvertirPrixPage==="function"){
+    window.RocyConvertirPrixPage();
+  }
+
+  if(typeof window.traduireTouteLaPage==="function"){
+    window.traduireTouteLaPage();
+  }
 }
-function filtrerProduits(){ var input=document.getElementById('recherche'); if(!input) return; var mot=input.value.toLowerCase(); afficher(tousProduits.filter(function(p){ return ((p.nom||'').toLowerCase().indexOf(mot)!==-1)||((p.description||'').toLowerCase().indexOf(mot)!==-1)||((p.ville||'').toLowerCase().indexOf(mot)!==-1); })); }
+
+function filtrerProduits(){
+  var input=document.getElementById('recherche');
+
+  if(!input) return;
+
+  var mot=input.value.toLowerCase();
+
+  afficher(
+    tousProduits.filter(function(p){
+      return (
+        ((p.nom||'').toLowerCase().indexOf(mot)!==-1) ||
+        ((p.description||'').toLowerCase().indexOf(mot)!==-1) ||
+        ((p.ville||'').toLowerCase().indexOf(mot)!==-1)
+      );
+    })
+  );
+}
+
 window.chargerProduits=chargerProduits;
+
 document.addEventListener("DOMContentLoaded",function(){
   afficherCacheImmediat();
   chargerProduits(false);
 });
 </script>
+
 </body>
 </html>
