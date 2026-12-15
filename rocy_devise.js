@@ -1,21 +1,133 @@
-
-// ===== ROCYINTER - ROCY_DEVISE.JS - V8 CORRIGE =====
-// Langues : fr, en, es, pt, de, ar, yo - 7 langues
-// Traduction auto partout, sans dictionnaire.
-// On n'ecrit que le francais dans les pages.
-// REGLES SPECIALES INSCRIPTION / CONNEXION :
-// pas de convertisseur, pas de ☰, pas de 🔔, seule la traduction.
+// ===== ROCYINTER - ROCY_DEVISE.JS - V9 =====
+// Langues : fr, en, es, pt, de, ar, yo
+// Traduction automatique sans dictionnaire.
+// Menu et accès vérifiés avec la session Supabase.
+// Les rôles et permissions du localStorage ne donnent aucun accès.
+// Les pages connexion/inscription conservent leurs règles spéciales.
 
 (function(){
   if(window.__ROCY_UNIFIE_CHARGE) return;
   window.__ROCY_UNIFIE_CHARGE = true;
 
+  // ========== 0. CONFIGURATION SUPABASE ==========
+
+  var ROCY_SUPABASE_URL =
+    "https://ahoxxzmdjxqvvpphxeow.supabase.co";
+
+  var ROCY_SUPABASE_KEY =
+    "sb_publishable_Q2oaPQMj4_HcTlZCKKh6Jg_FVIa7VE3";
+
+  var PRINCIPAL_ADMIN_ID =
+    "70220846-67a5-4f26-ac18-59adf380d9a0";
+
+  var rocySupabase = null;
+  var rocyAuthListener = null;
+  var rocyActualisationEnCours = false;
+
+  function obtenirClientSupabase(){
+    if(rocySupabase) return rocySupabase;
+
+    // Réutiliser un client déjà créé par une autre page.
+    if(window.RocySupabase){
+      rocySupabase = window.RocySupabase;
+      return rocySupabase;
+    }
+
+    if(window.supabaseClient){
+      rocySupabase = window.supabaseClient;
+      window.RocySupabase = rocySupabase;
+      return rocySupabase;
+    }
+
+    if(window.supabaseAdmin){
+      rocySupabase = window.supabaseAdmin;
+      window.RocySupabase = rocySupabase;
+      return rocySupabase;
+    }
+
+    // Créer le client commun si la bibliothèque Supabase est chargée.
+    if(window.supabase &&
+       typeof window.supabase.createClient === "function"){
+      try{
+        rocySupabase = window.supabase.createClient(
+          ROCY_SUPABASE_URL,
+          ROCY_SUPABASE_KEY
+        );
+
+        window.RocySupabase = rocySupabase;
+        return rocySupabase;
+      }catch(e){
+        console.error("ROCYINTER : création du client Supabase impossible.",e);
+      }
+    }
+
+    return null;
+  }
+
+  // État d'accès conservé uniquement en mémoire.
+  // Il n'est jamais reconstruit à partir des rôles du localStorage.
+  window.RocyAcces = {
+    charge:false,
+    connecte:false,
+    user:null,
+    user_id:null,
+    role:"visiteur",
+    actif:false,
+    est_admin_principal:false,
+    permissions:{}
+  };
+
   function estPageAuth(){
-    var p = (window.location.pathname.split("/").pop()||"").toLowerCase().split("?")[0];
+    var p = (window.location.pathname.split("/").pop()||"")
+      .toLowerCase()
+      .split("?")[0];
+
     return p === "connexion.html" || p === "inscription.html";
   }
 
+  function valeurVraie(v){
+    return v === true || v === "true";
+  }
+
+  function possedePermission(permission){
+    var acces = window.RocyAcces || {};
+
+    if(!acces.connecte || !acces.actif) return false;
+
+    if(acces.est_admin_principal) return true;
+
+    return valeurVraie(
+      acces.permissions &&
+      acces.permissions[permission]
+    );
+  }
+
+  function aAuMoinsUnePermission(){
+    var acces = window.RocyAcces || {};
+
+    if(acces.est_admin_principal) return true;
+
+    var permissions = acces.permissions || {};
+
+    return Object.keys(permissions).some(function(k){
+      return valeurVraie(permissions[k]);
+    });
+  }
+
+  function nomUtilisateurSupabase(user){
+    if(!user) return "Visiteur";
+
+    var metadata = user.user_metadata || {};
+
+    return metadata.full_name ||
+           metadata.name ||
+           metadata.nom ||
+           user.email ||
+           "Utilisateur";
+  }
+
   // ========== 1. CSS COMMUN ==========
+
   var css = `
   #rocyHeader{position:sticky;top:0;z-index:100;background:#111;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;width:100%;box-sizing:border-box}
   #rocyHeader a{color:#fff;text-decoration:none;font-weight:800;font-size:17px}
@@ -28,6 +140,7 @@
   #menuOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000}
   #menuBox{display:none;position:fixed;top:0;right:0;height:100%;width:85%;max-width:360px;background:#fff;color:#111;z-index:1001;flex-direction:column;padding:18px 16px 14px;overflow:auto;box-sizing:border-box}
   #menuBox.open{display:flex}
+  #menuBox [hidden]{display:none!important}
   .menuHead b{font-size:22px;font-weight:900}
   #menuBox .inter{color:#FFC107}
   .menuBonjour{color:#666;font-size:14px;margin:6px 0 14px}
@@ -44,6 +157,7 @@
 
   function installerCSS(){
     if(document.getElementById("rocyStyle")) return;
+
     var parent = document.head || document.documentElement;
     if(!parent) return;
 
@@ -56,12 +170,11 @@
   installerCSS();
 
   // ========== 2. ENTETE + MENU + CONVERTISSEUR + PIED DE PAGE ==========
+
   window.RocyInjecterEntetePied = function(){
     if(!document.body) return;
 
     var auth = estPageAuth();
-
-    // EN-TETE ROCYINTER : identifiant indépendant des autres headers
     var h = document.getElementById("rocyHeader");
 
     if(!h){
@@ -79,7 +192,7 @@
         h.innerHTML =
           '<a href="index.html">ROCY<span class="inter">INTER</span></a>' +
           '<div class="hr">' +
-          '<button type="button" class="notifBtn" onclick="location.href=\'messages.html\'">🔔</button>' +
+          '<button type="button" class="notifBtn" onclick="rocyOuvrirMessages()">🔔</button>' +
           '<button type="button" class="langBtn" onclick="toggleLang(event)">' +
           '<span id="langLabel">Français</span> ⌄' +
           '</button>' +
@@ -87,11 +200,10 @@
           '</div>';
       }
 
-      document.body.insertBefore(h, document.body.firstChild);
+      document.body.insertBefore(h,document.body.firstChild);
     }
 
-    // Sécurité : les pages connexion/inscription ne montrent
-    // ni notification ni bouton menu.
+    // Pages connexion et inscription : langue uniquement.
     if(auth){
       var notif = h.querySelector(".notifBtn");
       if(notif) notif.remove();
@@ -109,15 +221,13 @@
         hr.appendChild(b);
       }
     } else {
-      // Si l'en-tête a été créé sur une page non-auth,
-      // on s'assure que ses trois boutons existent.
       var zone = h.querySelector(".hr");
 
       if(zone && !zone.querySelector(".notifBtn")){
         var n = document.createElement("button");
         n.type = "button";
         n.className = "notifBtn";
-        n.setAttribute("onclick","location.href=\'messages.html\'");
+        n.setAttribute("onclick","rocyOuvrirMessages()");
         n.textContent = "🔔";
         zone.insertBefore(n,zone.firstChild);
       }
@@ -159,7 +269,7 @@
       document.body.appendChild(langBox);
     }
 
-    // MENU PRINCIPAL : jamais sur inscription / connexion
+    // MENU PRINCIPAL : absent sur connexion et inscription.
     if(!auth && !document.getElementById("menuBox")){
       var overlay = document.createElement("div");
       overlay.id = "menuOverlay";
@@ -173,23 +283,32 @@
 
       menu.innerHTML =
         '<div class="menuHead"><b>ROCY <span class="inter">INTER</span></b></div>' +
-        '<div class="menuBonjour" id="menuBonjour">Bonjour</div>' +
-        '<a href="index.html" data-original="Accueil">Accueil</a>' +
-        '<a href="messages.html" data-original="💬 Messages">💬 Messages</a>' +
-        '<a href="publier.html" data-acces="vendeur" data-original="Publier un produit">Publier un produit</a>' +
-        '<a href="vendeur.html" data-acces="vendeur" data-original="Tableau Vendeur">Tableau Vendeur</a>' +
-        '<a href="acheteur.html" data-acces="acheteur" data-original="Tableau Acheteur">Tableau Acheteur</a>' +
-        '<a href="admin.html" data-acces="admin" data-original="Tableau Admin">Tableau Admin</a>' +
+        '<div class="menuBonjour" id="menuBonjour">Vérification de la session...</div>' +
 
-        // Accès collaborateur : page dédiée aux rôles et permissions collaborateurs.
-        // L'administrateur principal est redirigé vers admin.html par cette page.
-        '<a href="collaborateurs.html" data-auth="1" data-original="Espace collaborateur">Espace collaborateur</a>' +
+        '<a href="index.html" data-original="Accueil" data-menu="accueil">Accueil</a>' +
 
-        '<a href="profil.html" data-auth="1" data-original="Profil">Profil</a>' +
-        '<a href="conditions.html" data-original="Conditions">Conditions</a>' +
-        '<a href="contact.html" data-original="Contact">Contact</a>' +
-        '<a href="apropos.html" data-original="À Propos">À Propos</a>' +
-        '<button class="menuLink rouge" id="btnAuth" onclick="gererAuth()" data-original="Déconnecter">Déconnecter</button>' +
+        '<a href="messages.html" data-original="💬 Messages" data-menu="messages">💬 Messages</a>' +
+
+        '<a href="publier.html" data-original="Publier un produit" data-menu="publier">Publier un produit</a>' +
+
+        '<a href="vendeur.html" data-original="Tableau Vendeur" data-menu="vendeur">Tableau Vendeur</a>' +
+
+        '<a href="acheteur.html" data-original="Tableau Acheteur" data-menu="acheteur">Tableau Acheteur</a>' +
+
+        '<a href="admin.html" data-original="Tableau Admin" data-menu="admin">Tableau Admin</a>' +
+
+        '<a href="collaborateurs.html" data-original="Espace collaborateur" data-menu="collaborateur">Espace collaborateur</a>' +
+
+        '<a href="profil.html" data-original="Profil" data-menu="profil">Profil</a>' +
+
+        '<a href="conditions.html" data-original="Conditions" data-menu="conditions">Conditions</a>' +
+
+        '<a href="contact.html" data-original="Contact" data-menu="contact">Contact</a>' +
+
+        '<a href="apropos.html" data-original="À Propos" data-menu="apropos">À Propos</a>' +
+
+        '<button class="menuLink rouge" id="btnAuth" onclick="gererAuth()" data-original="Connecter">Connecter</button>' +
+
         '<button id="menuFermer" onclick="fermerMenu()" data-original="Fermer ✕">Fermer ✕</button>';
 
       document.body.appendChild(menu);
@@ -203,7 +322,7 @@
       if(vieuxOverlay) vieuxOverlay.remove();
     }
 
-    // CONVERTISSEUR : jamais sur inscription / connexion
+    // CONVERTISSEUR : absent sur connexion et inscription.
     if(auth){
       var vieuxDevise = document.getElementById("devise");
       if(vieuxDevise && vieuxDevise.parentElement){
@@ -253,6 +372,7 @@
   };
 
   // ========== 3. CONVERTISSEUR V4 - CONSERVE ==========
+
   window.RocyTaux = {
     XOF:1,
     EUR:0.0015,
@@ -350,7 +470,8 @@
     var lbl = document.getElementById("deviseLabel");
 
     if(lbl){
-      lbl.textContent = (window.RocySymboles[ds||"XOF"]||"F CFA").trim();
+      lbl.textContent =
+        (window.RocySymboles[ds||"XOF"]||"F CFA").trim();
     }
   };
 
@@ -469,10 +590,14 @@
   window.chargerTaux = window.RocyChargerTauxLive;
   window.chargerTauxInstantT = window.RocyChargerTauxLive;
 
-  window.majTexteCommission = window.majTexteCommission || function(){};
+  window.majTexteCommission =
+    window.majTexteCommission || function(){};
 
   // ========== 4. TRADUCTION AUTO PARTOUT - SANS DICTIONNAIRE ==========
-  window.LANGUE_ACTUELLE = localStorage.getItem("rocy_lang") || "fr";
+
+  window.LANGUE_ACTUELLE =
+    localStorage.getItem("rocy_lang") || "fr";
+
   window.LANGUE = window.LANGUE_ACTUELLE;
 
   window.NOMS_LANG = {
@@ -605,7 +730,8 @@
     }
   };
 
-  // ========== 5. MENU / LANGUE / AUTH ==========
+  // ========== 5. MENU / LANGUE / AUTH SUPABASE ==========
+
   window.toggleLang = function(e){
     if(e) e.stopPropagation();
 
@@ -613,7 +739,8 @@
     window.fermerMenu();
 
     if(b){
-      b.style.display = (b.style.display === "block") ? "none" : "block";
+      b.style.display =
+        (b.style.display === "block") ? "none" : "block";
     }
   };
 
@@ -647,99 +774,451 @@
     if(o) o.style.display = "none";
   };
 
+  // Ce rôle est issu de Supabase, jamais du localStorage.
   window.getRole = function(){
-    return localStorage.getItem("rocy_role") ||
-           localStorage.getItem("role_user") ||
-           "visiteur";
+    return window.RocyAcces &&
+           window.RocyAcces.connecte
+      ? window.RocyAcces.role
+      : "visiteur";
   };
+
+  function afficherLienMenu(cle,visible){
+    var el = document.querySelector(
+      '#menuBox [data-menu="' + cle + '"]'
+    );
+
+    if(el) el.hidden = !visible;
+  }
 
   window.majMenu = function(){
     if(estPageAuth()) return;
 
-    var role =
-      localStorage.getItem("role_user") ||
-      localStorage.getItem("rocy_role") ||
-      "";
-
-    var email = localStorage.getItem("email_user") || "";
-    var nom = localStorage.getItem("nom_user") || "Visiteur";
-    var connecte = !!email;
+    var acces = window.RocyAcces || {};
+    var connecte = acces.connecte === true;
+    var actif = acces.actif === true;
+    var role = acces.role || "visiteur";
+    var principal = acces.est_admin_principal === true;
+    var permissions = acces.permissions || {};
 
     var bj = document.getElementById("menuBonjour");
 
     if(bj){
-      bj.innerText =
-        "Bonjour, " + nom + " (" +
-        (connecte ? (role || "visiteur") : "visiteur") + ")";
+      if(!connecte){
+        bj.innerText = acces.charge
+          ? "Bonjour, Visiteur"
+          : "Vérification de la session...";
+      } else if(!actif){
+        bj.innerText = "Compte collaborateur désactivé";
+      } else {
+        bj.innerText =
+          "Bonjour, " + nomUtilisateurSupabase(acces.user) +
+          " (" + role + ")";
+      }
     }
 
-    // Liens réservés aux utilisateurs connectés
-    document.querySelectorAll("#menuBox [data-auth]").forEach(function(a){
-      if(!connecte){
-        a.classList.add("grise");
+    // Liens publics.
+    afficherLienMenu("accueil",true);
+    afficherLienMenu("conditions",true);
+    afficherLienMenu("contact",true);
+    afficherLienMenu("apropos",true);
 
-        a.onclick = function(ev){
-          ev.preventDefault();
-          location.href = "connexion.html";
-          return false;
-        };
-      } else {
-        a.classList.remove("grise");
-        a.onclick = null;
+    // Par défaut, tous les accès privés sont masqués.
+    afficherLienMenu("messages",false);
+    afficherLienMenu("publier",false);
+    afficherLienMenu("vendeur",false);
+    afficherLienMenu("acheteur",false);
+    afficherLienMenu("admin",false);
+    afficherLienMenu("collaborateur",false);
+    afficherLienMenu("profil",false);
+
+    if(connecte && actif){
+      afficherLienMenu("profil",true);
+
+      // Comptes acheteurs et vendeurs classiques.
+      if(role === "acheteur"){
+        afficherLienMenu("messages",true);
+        afficherLienMenu("acheteur",true);
       }
-    });
 
-    // Liens réservés aux rôles classiques
-    document.querySelectorAll("#menuBox [data-acces]").forEach(function(a){
-      var besoin = a.getAttribute("data-acces");
-      var ok = false;
-
-      if(role === "admin") ok = true;
-      else if(connecte && role === besoin) ok = true;
-
-      if(ok){
-        a.classList.remove("grise");
-        a.onclick = null;
-      } else {
-        a.classList.add("grise");
-
-        a.onclick = function(ev){
-          ev.preventDefault();
-
-          if(!connecte){
-            location.href = "connexion.html";
-          } else {
-            alert("Accès réservé");
-          }
-
-          return false;
-        };
+      if(role === "vendeur"){
+        afficherLienMenu("messages",true);
+        afficherLienMenu("publier",true);
+        afficherLienMenu("vendeur",true);
       }
-    });
 
+      // Administrateur principal : accès complet.
+      if(principal || role === "admin_principal"){
+        afficherLienMenu("messages",true);
+        afficherLienMenu("admin",true);
+        afficherLienMenu("collaborateur",true);
+      }
+
+      // Collaborateurs : accès uniquement si le compte est actif
+      // et si au moins une permission leur a été accordée.
+      if(!principal &&
+         role !== "acheteur" &&
+         role !== "vendeur" &&
+         aAuMoinsUnePermission()){
+        afficherLienMenu("collaborateur",true);
+
+        if(possedePermission("messages.lire") ||
+           possedePermission("messages.repondre")){
+          afficherLienMenu("messages",true);
+        }
+      }
+    }
+
+    // Bouton connexion / déconnexion.
     var b = document.getElementById("btnAuth");
 
     if(b){
-      b.innerText = connecte ? "Déconnecter" : "Connecter";
+      b.textContent = connecte ? "Déconnecter" : "Connecter";
+      b.setAttribute(
+        "data-original",
+        connecte ? "Déconnecter" : "Connecter"
+      );
+    }
+
+    // Le bouton de notification ne doit pas ouvrir les messages
+    // d'un visiteur non connecté.
+    var notif = document.querySelector("#rocyHeader .notifBtn");
+
+    if(notif){
+      notif.onclick = window.rocyOuvrirMessages;
+    }
+
+    // Actualiser les traductions après la modification du menu.
+    if(window.LANGUE_ACTUELLE !== "fr"){
+      window.traduireTouteLaPage();
     }
   };
 
-  window.gererAuth = function(){
-    var email = localStorage.getItem("email_user");
+  window.rocyOuvrirMessages = function(){
+    var acces = window.RocyAcces || {};
 
-    if(email){
-      localStorage.removeItem("email_user");
-      localStorage.removeItem("user_id");
-      localStorage.removeItem("role_user");
-      localStorage.removeItem("rocy_role");
+    if(!acces.connecte){
+      location.href = "connexion.html";
+      return;
+    }
+
+    if(!acces.actif){
+      alert("Votre compte collaborateur est désactivé.");
+      return;
+    }
+
+    location.href = "messages.html";
+  };
+
+  // Vérification réelle de la session et des permissions Supabase.
+  window.RocyActualiserAcces = async function(){
+    if(estPageAuth()) return;
+
+    if(rocyActualisationEnCours) return;
+
+    rocyActualisationEnCours = true;
+
+    var client = obtenirClientSupabase();
+
+    if(!client || !client.auth || !client.rpc){
+      window.RocyAcces = {
+        charge:true,
+        connecte:false,
+        user:null,
+        user_id:null,
+        role:"visiteur",
+        actif:false,
+        est_admin_principal:false,
+        permissions:{}
+      };
+
+      window.majMenu();
+      rocyActualisationEnCours = false;
+      return;
+    }
+
+    try{
+      // Vérifier d'abord la session.
+      var sessionResult = await client.auth.getSession();
+
+      if(sessionResult.error) throw sessionResult.error;
+
+      var session =
+        sessionResult.data && sessionResult.data.session;
+
+      if(!session){
+        window.RocyAcces = {
+          charge:true,
+          connecte:false,
+          user:null,
+          user_id:null,
+          role:"visiteur",
+          actif:false,
+          est_admin_principal:false,
+          permissions:{}
+        };
+
+        window.majMenu();
+        return;
+      }
+
+      // getUser vérifie l'utilisateur auprès de Supabase Auth.
+      var userResult = await client.auth.getUser();
+
+      if(userResult.error) throw userResult.error;
+
+      var user = userResult.data && userResult.data.user;
+
+      if(!user){
+        window.RocyAcces = {
+          charge:true,
+          connecte:false,
+          user:null,
+          user_id:null,
+          role:"visiteur",
+          actif:false,
+          est_admin_principal:false,
+          permissions:{}
+        };
+
+        window.majMenu();
+        return;
+      }
+
+      // Récupération des accès calculés côté serveur.
+      var accesResult = await client.rpc("rocy_mes_acces");
+
+      if(accesResult.error) throw accesResult.error;
+
+      var donnees = accesResult.data || {};
+
+      if(typeof donnees === "string"){
+        try{
+          donnees = JSON.parse(donnees);
+        }catch(e){
+          donnees = {};
+        }
+      }
+
+      var estPrincipal =
+        donnees.est_admin_principal === true ||
+        user.id === PRINCIPAL_ADMIN_ID;
+
+      var estConnecte =
+        donnees.connecte === true &&
+        donnees.user_id === user.id;
+
+      // Ne jamais accorder les accès si le RPC ne confirme pas
+      // l'identité de la session actuellement authentifiée.
+      if(!estConnecte){
+        window.RocyAcces = {
+          charge:true,
+          connecte:false,
+          user:null,
+          user_id:null,
+          role:"visiteur",
+          actif:false,
+          est_admin_principal:false,
+          permissions:{}
+        };
+
+        window.majMenu();
+        return;
+      }
+
+      var compteActif =
+        estPrincipal || donnees.actif === true;
+
+      var roleServeur =
+        estPrincipal
+          ? "admin_principal"
+          : (donnees.role || "utilisateur");
+
+      var permissionsServeur =
+        donnees.permissions &&
+        typeof donnees.permissions === "object"
+          ? donnees.permissions
+          : {};
+
+      // Pour l'administrateur principal, le SQL
+      // rocy_a_permission autorise toutes les permissions
+      // de sa liste blanche. Le statut principal vient du RPC
+      // et l'identifiant Auth est également contrôlé.
+      if(estPrincipal){
+        permissionsServeur = {
+          "produits.lire":true,
+          "produits.valider":true,
+          "produits.refuser":true,
+          "produits.signaler":true,
+          "commandes.lire":true,
+          "commandes.modifier":true,
+          "livraisons.lire":true,
+          "livraisons.modifier":true,
+          "paiements.lire":true,
+          "commissions.lire":true,
+          "fonds.lire":true,
+          "retraits.lire":true,
+          "retraits.modifier":true,
+          "retraits.refuser":true,
+          "retraits.declarer_paiement_manuel":true,
+          "retraits.preuves.lire":true,
+          "remboursements.traiter":true,
+          "journal_financier.lire":true,
+          "messages.lire":true,
+          "messages.repondre":true,
+          "reclamations.lire":true,
+          "reclamations.traiter":true,
+          "litiges.lire":true,
+          "litiges.traiter":true,
+          "litiges.instruire":true
+        };
+      }
+
+      window.RocyAcces = {
+        charge:true,
+        connecte:true,
+        user:user,
+        user_id:user.id,
+        role:roleServeur,
+        actif:compteActif,
+        est_admin_principal:estPrincipal,
+        permissions:compteActif ? permissionsServeur : {}
+      };
+
+      window.majMenu();
+
+      document.dispatchEvent(
+        new CustomEvent("rocy_acces_change",{
+          detail:window.RocyAcces
+        })
+      );
+
+    }catch(e){
+      console.error(
+        "ROCYINTER : impossible de vérifier les accès Supabase.",
+        e
+      );
+
+      // En cas d'erreur, aucun accès privé n'est accordé.
+      window.RocyAcces = {
+        charge:true,
+        connecte:false,
+        user:null,
+        user_id:null,
+        role:"visiteur",
+        actif:false,
+        est_admin_principal:false,
+        permissions:{}
+      };
+
+      window.majMenu();
+
+    }finally{
+      rocyActualisationEnCours = false;
+    }
+  };
+
+  // Écouter les changements de session : connexion,
+  // déconnexion, renouvellement du jeton, etc.
+  function installerEcouteAuth(){
+    var client = obtenirClientSupabase();
+
+    if(!client || !client.auth ||
+       typeof client.auth.onAuthStateChange !== "function"){
+      return;
+    }
+
+    if(rocyAuthListener) return;
+
+    try{
+      var resultat = client.auth.onAuthStateChange(function(event){
+        if(event === "SIGNED_IN" ||
+           event === "SIGNED_OUT" ||
+           event === "TOKEN_REFRESHED" ||
+           event === "USER_UPDATED" ||
+           event === "INITIAL_SESSION"){
+          // Laisser le traitement interne du changement Auth
+          // se terminer avant de lancer les appels réseau.
+          setTimeout(function(){
+            window.RocyActualiserAcces();
+          },0);
+        }
+      });
+
+      rocyAuthListener =
+        resultat &&
+        resultat.data &&
+        resultat.data.subscription
+          ? resultat.data.subscription
+          : true;
+
+    }catch(e){
+      console.error("ROCYINTER : écoute Auth indisponible.",e);
+    }
+  }
+
+  // Compatibilité avec les anciennes pages.
+  // Le rôle retourné provient désormais de Supabase.
+  window.gererAuth = async function(){
+    var acces = window.RocyAcces || {};
+
+    if(!acces.connecte){
+      location.href = "connexion.html";
+      return;
+    }
+
+    var client = obtenirClientSupabase();
+
+    if(!client || !client.auth){
+      alert("La connexion Supabase est indisponible. Réessayez.");
+      return;
+    }
+
+    var confirmation = confirm("Voulez-vous vraiment vous déconnecter ?");
+
+    if(!confirmation) return;
+
+    try{
+      var resultat = await client.auth.signOut();
+
+      if(resultat && resultat.error){
+        throw resultat.error;
+      }
+
+      window.RocyAcces = {
+        charge:true,
+        connecte:false,
+        user:null,
+        user_id:null,
+        role:"visiteur",
+        actif:false,
+        est_admin_principal:false,
+        permissions:{}
+      };
+
+      // Nettoyage des anciennes informations d'affichage.
+      // Elles ne servent jamais à autoriser un accès.
+      [
+        "email_user",
+        "user_id",
+        "role_user",
+        "rocy_role",
+        "nom_user",
+        "telephone_user",
+        "ville_user",
+        "statut_user"
+      ].forEach(function(k){
+        localStorage.removeItem(k);
+      });
 
       location.href = "index.html";
-    } else {
-      location.href = "connexion.html";
+
+    }catch(e){
+      console.error("Erreur de déconnexion Supabase :",e);
+      alert("La déconnexion a échoué. Réessayez.");
     }
   };
 
-  // Fermer la liste des langues en cliquant ailleurs
+  // Fermer la liste des langues en cliquant ailleurs.
   document.addEventListener("click",function(e){
     if(!e.target.closest("#langBox") &&
        !e.target.closest(".langBtn")){
@@ -749,6 +1228,7 @@
   });
 
   // ========== 6. INITIALISATION ROBUSTE ==========
+
   function initialiserRocy(){
     if(!document.body) return;
 
@@ -770,7 +1250,8 @@
         var ll = document.getElementById("langLabel");
 
         if(ll){
-          ll.innerText = window.NOMS_LANG[saved] || "Français";
+          ll.innerText =
+            window.NOMS_LANG[saved] || "Français";
         }
 
         window.traduireTouteLaPage();
@@ -780,22 +1261,35 @@
         window.RocyChargerTauxLive();
       }
 
+      // Ne pas lancer le menu Supabase sur connexion/inscription.
+      if(!estPageAuth()){
+        obtenirClientSupabase();
+        installerEcouteAuth();
+        window.RocyActualiserAcces();
+      }
+
     }catch(e){
       console.error("Erreur initialisation ROCYINTER :",e);
     }
   }
 
-  // Si le document n'est pas encore prêt, attendre DOMContentLoaded.
   if(document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded",initialiserRocy,{once:true});
+    document.addEventListener(
+      "DOMContentLoaded",
+      initialiserRocy,
+      {once:true}
+    );
   } else {
     initialiserRocy();
   }
 
-  // Deuxième vérification : utile si un autre script modifie le body.
+  // Deuxième vérification si un autre script modifie le body.
   setTimeout(function(){
     if(!document.getElementById("rocyHeader")){
       initialiserRocy();
+    } else if(!estPageAuth() &&
+              !window.RocyAcces.charge){
+      window.RocyActualiserAcces();
     }
   },1000);
 
