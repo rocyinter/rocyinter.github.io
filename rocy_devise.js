@@ -24,38 +24,58 @@
 
   var rocySupabase = null;
   var rocyAuthListener = null;
-  var rocyActualisationEnCours = false;
+
+  // Une seule vérification peut tourner à la fois.
+  // Les autres appels attendent la même Promise.
+  var rocyActualisationPromise = null;
+
+  function clientCompatible(client){
+    if(!client || !client.auth || !client.rpc) return false;
+
+    // Si l'URL du client est connue, vérifier qu'elle
+    // correspond bien au projet ROCYINTER.
+    if(client.supabaseUrl &&
+       client.supabaseUrl.replace(/\/$/,"") !==
+       ROCY_SUPABASE_URL.replace(/\/$/,"")){
+      return false;
+    }
+
+    return true;
+  }
+
+  function publierClient(client){
+    rocySupabase = client;
+    window.RocySupabase = client;
+    window.supabaseClient = client;
+    return client;
+  }
 
   function obtenirClientSupabase(){
-    if(rocySupabase) return rocySupabase;
-
-    if(window.RocySupabase){
-      rocySupabase = window.RocySupabase;
+    if(clientCompatible(rocySupabase)){
       return rocySupabase;
     }
 
-    if(window.supabaseClient){
-      rocySupabase = window.supabaseClient;
-      window.RocySupabase = rocySupabase;
-      return rocySupabase;
+    // Réutiliser le client partagé de ROCYINTER.
+    if(clientCompatible(window.RocySupabase)){
+      return publierClient(window.RocySupabase);
     }
 
-    if(window.supabaseAdmin){
-      rocySupabase = window.supabaseAdmin;
-      window.RocySupabase = rocySupabase;
-      return rocySupabase;
+    if(clientCompatible(window.supabaseClient)){
+      return publierClient(window.supabaseClient);
     }
 
+    // Ne jamais utiliser supabaseAdmin dans le navigateur.
+    // Créer uniquement un client avec la clé publique.
     if(window.supabase &&
        typeof window.supabase.createClient === "function"){
       try{
-        rocySupabase = window.supabase.createClient(
+        var client = window.supabase.createClient(
           ROCY_SUPABASE_URL,
           ROCY_SUPABASE_KEY
         );
 
-        window.RocySupabase = rocySupabase;
-        return rocySupabase;
+        return publierClient(client);
+
       }catch(e){
         console.error(
           "ROCYINTER : création du client Supabase impossible.",
@@ -64,7 +84,25 @@
       }
     }
 
+    console.error(
+      "ROCYINTER : client Supabase public indisponible."
+    );
+
     return null;
+  }
+
+  function etatVisiteur(){
+    return {
+      charge:true,
+      connecte:false,
+      user:null,
+      user_id:null,
+      role:"visiteur",
+      role_profil:"visiteur",
+      actif:false,
+      est_admin_principal:false,
+      permissions:{}
+    };
   }
 
   // État d'accès conservé uniquement en mémoire.
@@ -766,6 +804,10 @@
       if(o) o.style.display = "block";
 
       window.majMenu();
+
+      // Actualiser les accès au moment de l'ouverture
+      // du menu, sans lancer une deuxième requête concurrente.
+      window.RocyActualiserAcces();
     }
   };
 
@@ -777,7 +819,6 @@
     if(o) o.style.display = "none";
   };
 
-  // Rôle collaborateur fourni par Supabase.
   window.getRole = function(){
     return window.RocyAcces &&
            window.RocyAcces.connecte
@@ -785,7 +826,6 @@
       : "visiteur";
   };
 
-  // Rôle de base du compte : acheteur ou vendeur.
   window.getRoleProfil = function(){
     return window.RocyAcces &&
            window.RocyAcces.connecte
@@ -810,8 +850,6 @@
     var connecte = acces.connecte === true;
     var actif = acces.actif === true;
 
-    // Le rôle de base et le rôle collaborateur
-    // sont volontairement séparés.
     var roleProfil = acces.role_profil || "visiteur";
     var principal = acces.est_admin_principal === true;
 
@@ -850,20 +888,17 @@
 
       afficherLienMenu("profil",true);
 
-      // Accès acheteur de base.
       if(roleProfil === "acheteur"){
         afficherLienMenu("messages",true);
         afficherLienMenu("acheteur",true);
       }
 
-      // Accès vendeur de base.
       if(roleProfil === "vendeur"){
         afficherLienMenu("messages",true);
         afficherLienMenu("publier",true);
         afficherLienMenu("vendeur",true);
       }
 
-      // Administrateur principal.
       if(principal){
         afficherLienMenu("messages",true);
         afficherLienMenu("publier",true);
@@ -874,8 +909,7 @@
         afficherLienMenu("profil",true);
       }
 
-      // Collaborateur actif avec au moins une permission.
-      // IMPORTANT : aucune exclusion selon le rôle acheteur/vendeur.
+      // Un acheteur ou vendeur peut aussi être collaborateur.
       if(!principal && aAuMoinsUnePermission()){
 
         afficherLienMenu("collaborateur",true);
@@ -887,7 +921,6 @@
       }
     }
 
-    // Bouton connexion / déconnexion.
     var b = document.getElementById("btnAuth");
 
     if(b){
@@ -899,7 +932,6 @@
       );
     }
 
-    // Notification.
     var notif = document.querySelector(
       "#rocyHeader .notifBtn"
     );
@@ -926,7 +958,6 @@
       return;
     }
 
-    // Un collaborateur doit avoir la permission messages.
     var roleProfil = acces.role_profil || "visiteur";
 
     var accesMessagesBase =
@@ -948,258 +979,259 @@
 
   // ========== 6. VÉRIFICATION SUPABASE ==========
 
-  window.RocyActualiserAcces = async function(){
-    if(estPageAuth()) return;
-    if(rocyActualisationEnCours) return;
+  window.RocyActualiserAcces = function(){
 
-    rocyActualisationEnCours = true;
-
-    var client = obtenirClientSupabase();
-
-    if(!client || !client.auth || !client.rpc){
-      window.RocyAcces = {
-        charge:true,
-        connecte:false,
-        user:null,
-        user_id:null,
-        role:"visiteur",
-        role_profil:"visiteur",
-        actif:false,
-        est_admin_principal:false,
-        permissions:{}
-      };
-
-      window.majMenu();
-      rocyActualisationEnCours = false;
-      return;
+    if(estPageAuth()){
+      return Promise.resolve();
     }
 
-    try{
-      // Vérifier la session.
-      var sessionResult = await client.auth.getSession();
+    // Si une vérification existe déjà, attendre son résultat.
+    if(rocyActualisationPromise){
+      return rocyActualisationPromise;
+    }
 
-      if(sessionResult.error) throw sessionResult.error;
+    rocyActualisationPromise = (async function(){
 
-      var session =
-        sessionResult.data && sessionResult.data.session;
-
-      if(!session){
-        window.RocyAcces = {
-          charge:true,
-          connecte:false,
-          user:null,
-          user_id:null,
-          role:"visiteur",
-          role_profil:"visiteur",
-          actif:false,
-          est_admin_principal:false,
-          permissions:{}
-        };
-
-        window.majMenu();
-        return;
-      }
-
-      // Vérifier l'identité auprès de Supabase Auth.
-      var userResult = await client.auth.getUser();
-
-      if(userResult.error) throw userResult.error;
-
-      var user = userResult.data && userResult.data.user;
-
-      if(!user){
-        window.RocyAcces = {
-          charge:true,
-          connecte:false,
-          user:null,
-          user_id:null,
-          role:"visiteur",
-          role_profil:"visiteur",
-          actif:false,
-          est_admin_principal:false,
-          permissions:{}
-        };
-
-        window.majMenu();
-        return;
-      }
-
-      // Récupérer les accès calculés côté serveur.
-      var accesResult = await client.rpc("rocy_mes_acces");
-
-      if(accesResult.error) throw accesResult.error;
-
-      var donnees = accesResult.data || {};
-
-      if(typeof donnees === "string"){
-        try{
-          donnees = JSON.parse(donnees);
-        }catch(e){
-          donnees = {};
-        }
-      }
-
-      // Le RPC doit confirmer l'identité de la session.
-      var estConnecte =
-        donnees.connecte === true &&
-        donnees.user_id === user.id;
-
-      if(!estConnecte){
-        window.RocyAcces = {
-          charge:true,
-          connecte:false,
-          user:null,
-          user_id:null,
-          role:"visiteur",
-          role_profil:"visiteur",
-          actif:false,
-          est_admin_principal:false,
-          permissions:{}
-        };
-
-        window.majMenu();
-        return;
-      }
-
-      // L'identifiant Auth ET le statut du RPC
-      // doivent confirmer l'administrateur principal.
-      var estPrincipal =
-        donnees.est_admin_principal === true &&
-        user.id === PRINCIPAL_ADMIN_ID;
-
-      var compteActif =
-        estPrincipal || donnees.actif === true;
-
-      // Rôle collaborateur renvoyé par le RPC.
-      var roleServeur = estPrincipal
-        ? "admin_principal"
-        : (donnees.role || "utilisateur");
-
-      // Récupérer le rôle de base dans la table profils.
-      // Cela permet à un acheteur/vendeur collaborateur
-      // de conserver ses accès acheteur/vendeur.
-      var roleProfil = "utilisateur";
+      var etape = "initialisation";
+      var client = obtenirClientSupabase();
 
       try{
-        var profilResult = await client
-          .from("profils")
-          .select("role")
-          .eq("id",user.id)
-          .maybeSingle();
 
-        if(!profilResult.error &&
-           profilResult.data &&
-           profilResult.data.role){
-          roleProfil = profilResult.data.role;
-        }else if(!profilResult.error && donnees.role){
-          // Pour un compte sans rôle collaborateur,
-          // le RPC renvoie normalement le rôle du profil.
-          roleProfil = donnees.role;
+        if(!client || !client.auth || !client.rpc){
+          throw new Error(
+            "Client Supabase public indisponible ou incompatible."
+          );
         }
-      }catch(e){
-        console.warn(
-          "ROCYINTER : rôle du profil non récupéré.",
-          e
-        );
 
-        if(donnees.role){
-          roleProfil = donnees.role;
+        // Étape 1 : récupérer la session.
+        etape = "session";
+
+        var sessionResult = await client.auth.getSession();
+
+        if(sessionResult.error){
+          throw sessionResult.error;
         }
-      }
 
-      // Récupération des permissions.
-      var permissionsServeur =
-        donnees.permissions &&
-        typeof donnees.permissions === "object"
-          ? donnees.permissions
-          : {};
+        var session =
+          sessionResult.data && sessionResult.data.session;
 
-      // L'administrateur principal dispose de toutes
-      // les permissions prévues dans la liste blanche SQL.
-      if(estPrincipal){
-        permissionsServeur = {
-          "produits.lire":true,
-          "produits.valider":true,
-          "produits.refuser":true,
-          "produits.signaler":true,
-          "commandes.lire":true,
-          "commandes.modifier":true,
-          "livraisons.lire":true,
-          "livraisons.modifier":true,
-          "paiements.lire":true,
-          "commissions.lire":true,
-          "fonds.lire":true,
-          "retraits.lire":true,
-          "retraits.modifier":true,
-          "retraits.refuser":true,
-          "retraits.declarer_paiement_manuel":true,
-          "retraits.preuves.lire":true,
-          "remboursements.traiter":true,
-          "journal_financier.lire":true,
-          "messages.lire":true,
-          "messages.repondre":true,
-          "reclamations.lire":true,
-          "reclamations.traiter":true,
-          "litiges.lire":true,
-          "litiges.traiter":true,
-          "litiges.instruire":true
+        if(!session){
+          window.RocyAcces = etatVisiteur();
+          window.majMenu();
+          return;
+        }
+
+        // Étape 2 : confirmer l'identité auprès de Supabase Auth.
+        etape = "getUser";
+
+        var userResult = await client.auth.getUser();
+
+        if(userResult.error){
+          throw userResult.error;
+        }
+
+        var user =
+          userResult.data && userResult.data.user;
+
+        if(!user){
+          window.RocyAcces = etatVisiteur();
+          window.majMenu();
+          return;
+        }
+
+        // Étape 3 : récupérer les droits calculés côté serveur.
+        etape = "rocy_mes_acces";
+
+        var accesResult = await client.rpc("rocy_mes_acces");
+
+        if(accesResult.error){
+          throw accesResult.error;
+        }
+
+        var donnees = accesResult.data || {};
+
+        if(typeof donnees === "string"){
+          try{
+            donnees = JSON.parse(donnees);
+          }catch(e){
+            throw new Error(
+              "La réponse de rocy_mes_acces n'est pas un JSON valide."
+            );
+          }
+        }
+
+        if(!donnees || typeof donnees !== "object"){
+          throw new Error(
+            "Réponse vide ou invalide de rocy_mes_acces."
+          );
+        }
+
+        // Comparaison des identifiants sans dépendre
+        // de la casse éventuelle de la chaîne UUID.
+        var idRPC = String(donnees.user_id || "").toLowerCase();
+        var idAuth = String(user.id || "").toLowerCase();
+
+        var estConnecte =
+          donnees.connecte === true &&
+          idRPC !== "" &&
+          idRPC === idAuth;
+
+        if(!estConnecte){
+          console.warn(
+            "ROCYINTER : la session Auth et l'identité du RPC ne correspondent pas.",
+            {
+              rpc_connecte:donnees.connecte,
+              rpc_user_id:donnees.user_id,
+              auth_user_id:user.id
+            }
+          );
+
+          window.RocyAcces = etatVisiteur();
+          window.majMenu();
+          return;
+        }
+
+        // Étape 4 : confirmer l'administrateur principal.
+        var estPrincipal =
+          donnees.est_admin_principal === true &&
+          idAuth === PRINCIPAL_ADMIN_ID.toLowerCase();
+
+        var compteActif =
+          estPrincipal || donnees.actif === true;
+
+        var roleServeur = estPrincipal
+          ? "admin_principal"
+          : (donnees.role || "utilisateur");
+
+        // Étape 5 : récupérer le rôle de base du profil.
+        // Le rôle acheteur/vendeur reste distinct du rôle
+        // de collaborateur renvoyé par le RPC.
+        var roleProfil = "utilisateur";
+
+        etape = "profils";
+
+        try{
+          var profilResult = await client
+            .from("profils")
+            .select("role")
+            .eq("id",user.id)
+            .maybeSingle();
+
+          if(profilResult.error){
+            console.warn(
+              "ROCYINTER : lecture du rôle du profil impossible.",
+              profilResult.error
+            );
+          }else if(
+            profilResult.data &&
+            profilResult.data.role
+          ){
+            roleProfil = profilResult.data.role;
+          }else if(donnees.role){
+            roleProfil = donnees.role;
+          }
+
+        }catch(e){
+          console.warn(
+            "ROCYINTER : rôle du profil non récupéré.",
+            e
+          );
+
+          if(donnees.role){
+            roleProfil = donnees.role;
+          }
+        }
+
+        // L'administrateur principal garde son rôle spécifique.
+        if(estPrincipal){
+          roleProfil = "admin_principal";
+        }
+
+        // Étape 6 : permissions renvoyées par Supabase.
+        var permissionsServeur =
+          donnees.permissions &&
+          typeof donnees.permissions === "object"
+            ? donnees.permissions
+            : {};
+
+        // Liste blanche d'affichage de l'administrateur principal.
+        // Les véritables autorisations restent contrôlées côté serveur.
+        if(estPrincipal){
+          permissionsServeur = {
+            "produits.lire":true,
+            "produits.valider":true,
+            "produits.refuser":true,
+            "produits.signaler":true,
+            "commandes.lire":true,
+            "commandes.modifier":true,
+            "livraisons.lire":true,
+            "livraisons.modifier":true,
+            "paiements.lire":true,
+            "commissions.lire":true,
+            "fonds.lire":true,
+            "retraits.lire":true,
+            "retraits.modifier":true,
+            "retraits.refuser":true,
+            "retraits.declarer_paiement_manuel":true,
+            "retraits.preuves.lire":true,
+            "remboursements.traiter":true,
+            "journal_financier.lire":true,
+            "messages.lire":true,
+            "messages.repondre":true,
+            "reclamations.lire":true,
+            "reclamations.traiter":true,
+            "litiges.lire":true,
+            "litiges.traiter":true,
+            "litiges.instruire":true
+          };
+        }
+
+        // Enregistrer les accès confirmés.
+        window.RocyAcces = {
+          charge:true,
+          connecte:true,
+          user:user,
+          user_id:user.id,
+          role:roleServeur,
+          role_profil:roleProfil,
+          actif:compteActif,
+          est_admin_principal:estPrincipal,
+          permissions:compteActif
+            ? permissionsServeur
+            : {}
         };
 
-        roleProfil = "admin_principal";
+        // Mettre immédiatement à jour le menu.
+        window.majMenu();
+
+        document.dispatchEvent(
+          new CustomEvent("rocy_acces_change",{
+            detail:window.RocyAcces
+          })
+        );
+
+      }catch(e){
+
+        console.error(
+          "ROCYINTER : échec de vérification des accès.",
+          {
+            etape:etape,
+            erreur:e
+          }
+        );
+
+        // En cas d'erreur, aucun accès privé n'est accordé.
+        window.RocyAcces = etatVisiteur();
+        window.majMenu();
+
       }
 
-      window.RocyAcces = {
-        charge:true,
-        connecte:true,
-        user:user,
-        user_id:user.id,
+    })().finally(function(){
+      // Libérer la vérification pour les prochains appels.
+      rocyActualisationPromise = null;
+    });
 
-        // Rôle collaborateur ou rôle serveur.
-        role:roleServeur,
-
-        // Rôle de base du compte : acheteur/vendeur.
-        role_profil:roleProfil,
-
-        actif:compteActif,
-        est_admin_principal:estPrincipal,
-
-        permissions:compteActif
-          ? permissionsServeur
-          : {}
-      };
-
-      window.majMenu();
-
-      document.dispatchEvent(
-        new CustomEvent("rocy_acces_change",{
-          detail:window.RocyAcces
-        })
-      );
-
-    }catch(e){
-      console.error(
-        "ROCYINTER : impossible de vérifier les accès Supabase.",
-        e
-      );
-
-      // En cas d'erreur, aucun accès privé n'est accordé.
-      window.RocyAcces = {
-        charge:true,
-        connecte:false,
-        user:null,
-        user_id:null,
-        role:"visiteur",
-        role_profil:"visiteur",
-        actif:false,
-        est_admin_principal:false,
-        permissions:{}
-      };
-
-      window.majMenu();
-
-    }finally{
-      rocyActualisationEnCours = false;
-    }
+    return rocyActualisationPromise;
   };
 
   // ========== 7. ÉCOUTE DES CHANGEMENTS AUTH ==========
@@ -1216,12 +1248,15 @@
 
     try{
       var resultat = client.auth.onAuthStateChange(function(event){
+
         if(event === "SIGNED_IN" ||
            event === "SIGNED_OUT" ||
            event === "TOKEN_REFRESHED" ||
            event === "USER_UPDATED" ||
            event === "INITIAL_SESSION"){
 
+          // Laisser Supabase terminer son traitement Auth
+          // avant de relire la session et le RPC.
           setTimeout(function(){
             window.RocyActualiserAcces();
           },0);
@@ -1273,17 +1308,8 @@
         throw resultat.error;
       }
 
-      window.RocyAcces = {
-        charge:true,
-        connecte:false,
-        user:null,
-        user_id:null,
-        role:"visiteur",
-        role_profil:"visiteur",
-        actif:false,
-        est_admin_principal:false,
-        permissions:{}
-      };
+      window.RocyAcces = etatVisiteur();
+      window.majMenu();
 
       [
         "email_user",
