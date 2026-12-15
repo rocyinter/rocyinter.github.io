@@ -17,7 +17,7 @@
     "https://ahoxxzmdjxqvvpphxeow.supabase.co";
 
   var ROCY_SUPABASE_KEY =
-    "sb_publishable_Q2oaPQMj4_HcTlZCKKh6Jg_FVIa7VE3";
+    "sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
 
   var PRINCIPAL_ADMIN_ID =
     "70220846-67a5-4f26-ac18-59adf380d9a0";
