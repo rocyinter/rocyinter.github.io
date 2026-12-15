@@ -516,18 +516,37 @@ async function connecter(e){
 
     if(resultatConnexion.error){
 
-      afficherErreur(
-        "Mauvais email ou mauvais mot de passe. Essaie encore."
-      );
+  var erreurAuth = resultatConnexion.error;
 
-      if(btn){
-        btn.disabled = false;
-        btn.textContent = "SE CONNECTER →";
-      }
+  console.error("ERREUR AUTHENTIFICATION SUPABASE :", {
+    message: erreurAuth.message,
+    status: erreurAuth.status,
+    code: erreurAuth.code,
+    name: erreurAuth.name
+  });
 
-      return;
+  var messageErreur = erreurAuth.message || "";
 
-    }
+  if (
+    messageErreur.toLowerCase().includes("invalid login credentials")
+  ) {
+    afficherErreur(
+      "Email ou mot de passe incorrect. Vérifie tes identifiants."
+    );
+  } else {
+    afficherErreur(
+      "Erreur Supabase : " + messageErreur +
+      (erreurAuth.status ? " (HTTP " + erreurAuth.status + ")" : "")
+    );
+  }
+
+  if(btn){
+    btn.disabled = false;
+    btn.textContent = "SE CONNECTER →";
+  }
+
+  return;
+}
 
     var user = resultatConnexion.data?.user;
 
