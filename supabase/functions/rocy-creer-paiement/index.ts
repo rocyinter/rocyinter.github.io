@@ -1,0 +1,291 @@
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function response(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+function extractObject(data: any) {
+  return data?.["v1/transaction"] ?? data?.transaction ?? data;
+}
+
+// FedaPay API attend un numéro national numérique sans indicatif +229.
+// Le Bénin utilise désormais 10 chiffres. Les anciens numéros à 8 chiffres
+// reçoivent le préfixe officiel "01".
+function normaliserTelephoneBenin(value: unknown) {
+  const brut = String(value ?? "").trim();
+  if (!brut) return null;
+  let chiffres = brut.replace(/\D/g, "");
+  if (chiffres.startsWith("00229")) {
+    chiffres = chiffres.slice(5);
+  } else if (chiffres.startsWith("229")) {
+    chiffres = chiffres.slice(3);
+  }
+  if (chiffres.length === 8) {
+    chiffres = "01" + chiffres;
+  }
+  if (!/^01\d{8}$/.test(chiffres) || chiffres.length !== 10) {
+    throw new Error(
+      "Pour le Bénin, enregistrer un numéro à 10 chiffres, avec ou sans +229."
+    );
+  }
+  return {
+    number: Number(chiffres),
+    country: "bj",
+  };
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+  if (req.method !== "POST") {
+    return response({ error: "Méthode non autorisée." }, 405);
+  }
+  try {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return response({ error: "Authentification obligatoire." }, 401);
+    }
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const fedapaySecret = Deno.env.get("FEDAPAY_SECRET_KEY");
+    if (!supabaseUrl || !anonKey || !serviceKey || !fedapaySecret) {
+      return response({ error: "Configuration serveur incomplète." }, 500);
+    }
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false },
+    });
+    const admin = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false },
+    });
+    const { data: userData, error: authError } =
+      await userClient.auth.getUser();
+    if (authError || !userData.user) {
+      return response({ error: "Session utilisateur invalide." }, 401);
+    }
+    const userId = userData.user.id;
+    const body = await req.json();
+    const commandeId = body?.commande_id;
+    if (
+      typeof commandeId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        commandeId
+      )
+    ) {
+      return response({ error: "Identifiant de commande invalide." }, 400);
+    }
+
+    // Relire la commande depuis la base, jamais depuis le navigateur.
+    const { data: commande, error: commandeError } = await admin
+      .from("commandes")
+      .select("acheteur_id, vendeur_id, total, commission, statut, nom_produit")
+      .eq("id", commandeId)
+      .maybeSingle();
+    if (commandeError) throw commandeError;
+    if (!commande) {
+      return response({ error: "Commande introuvable." }, 404);
+    }
+    if (commande.acheteur_id !== userId) {
+      return response({ error: "Cette commande ne vous appartient pas." }, 403);
+    }
+    if (commande.statut !== "en_attente_paiement") {
+      return response({ error: "Cette commande n'est plus payable." }, 409);
+    }
+
+    const montant = Number(commande.total);
+    const commission = Number(commande.commission);
+    if (
+      !Number.isSafeInteger(montant) ||
+      !Number.isFinite(commission) ||
+      commission < 0 ||
+      commission > montant
+    ) {
+      return response({ error: "Montant de commande invalide." }, 400);
+    }
+    const taux = montant <= 500000 ? 8.5 : montant <= 2000000 ? 7.5 : 6.5;
+
+    // Informations du client récupérées depuis son profil.
+    const { data: profil, error: profilError } = await admin
+      .from("profils")
+      .select("nom_complet, nom, email, telephone")
+      .eq("id", userId)
+      .maybeSingle();
+    if (profilError) throw profilError;
+
+    // Vérifier le téléphone du profil lorsqu'il est renseigné.
+    // Le champ reste facultatif pour la création de la transaction.
+    const telephoneFedaPay = profil?.telephone
+      ? normaliserTelephoneBenin(profil.telephone)
+      : null;
+
+    const nomClient = profil?.nom_complet || profil?.nom || "Acheteur";
+    const morceauxNom = nomClient.trim().split(/\s+/);
+    const firstname = morceauxNom.shift() || "Acheteur";
+    const lastname = morceauxNom.join(" ") || firstname;
+
+    // La RPC de création de commande crée déjà cette transaction locale.
+    // La recherche par commande_id réutilise donc la transaction existante.
+    const { data: existante, error: existanteError } = await admin
+      .from("transactions")
+      .select("id, fedapay_transaction_id, fedapay_checkout_url, montant_total")
+      .eq("commande_id", commandeId)
+      .maybeSingle();
+    if (existanteError) throw existanteError;
+
+    let transactionLocale = existante;
+    if (transactionLocale) {
+      if (Number(transactionLocale.montant_total) !== montant) {
+        return response({
+          error: "Le montant de la transaction ne correspond plus à la commande.",
+        }, 400);
+      }
+      if (transactionLocale.fedapay_checkout_url) {
+        return response({
+          success: true,
+          checkout_url: transactionLocale.fedapay_checkout_url,
+          reused: true,
+        });
+      }
+    } else {
+      // Secours pour les anciennes commandes sans transaction locale.
+      // La colonne correcte du schéma est statut_escrow (pas statut).
+      const { data: nouvelle, error: insertError } = await admin
+        .from("transactions")
+        .insert({
+          commande_id: commandeId,
+          acheteur_id: userId,
+          vendeur_id: commande.vendeur_id,
+          montant_total: montant,
+          commission_taux: taux,
+          commission_montant: Math.round(commission),
+          vendeur_recoit: montant - Math.round(commission),
+          statut_escrow: "en_attente_paiement",
+        })
+        .select("id, fedapay_transaction_id, fedapay_checkout_url, montant_total")
+        .single();
+      if (insertError) {
+        // Une autre requête a simultanément réservé cette commande.
+        if (insertError.code === "23505") {
+          return response({
+            error: "Un paiement est déjà en cours pour cette commande. Réessayez dans quelques instants.",
+          }, 409);
+        }
+        throw insertError;
+      }
+      transactionLocale = nouvelle;
+    }
+
+    let fedapayId = transactionLocale.fedapay_transaction_id;
+
+    // Créer la transaction chez FedaPay si elle n'existe pas encore.
+    if (!fedapayId) {
+      const createResponse = await fetch(
+        "https://sandbox-api.fedapay.com/v1/transactions",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${fedapaySecret}`,
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            description: `ROCYINTER - Commande ${commandeId}`,
+            amount: montant,
+            currency: { iso: "XOF" },
+            custom_metadata: {
+              commande_id: commandeId,
+              transaction_locale_id: transactionLocale.id,
+            },
+            customer: {
+              email: profil?.email || userData.user.email,
+              firstname,
+              lastname,
+            },
+          }),
+        }
+      );
+      const fedapayData = await createResponse.json();
+      if (!createResponse.ok) {
+        console.error("Erreur création FedaPay:", fedapayData);
+        return response({
+          error: "FedaPay n'a pas pu créer la transaction.",
+          details:
+            fedapayData?.message ||
+            fedapayData?.data?.message ||
+            "Erreur du prestataire.",
+        }, 502);
+      }
+
+      const fedapayTransaction = extractObject(fedapayData);
+      fedapayId = String(fedapayTransaction?.id || "");
+      if (!fedapayId) {
+        console.error("Réponse FedaPay sans identifiant", fedapayData);
+        return response({
+          error: "FedaPay n'a pas retourné d'identifiant de transaction.",
+        }, 502);
+      }
+
+      // Enregistrer immédiatement l'identifiant reçu.
+      const { error: updateIdError } = await admin
+        .from("transactions")
+        .update({ fedapay_transaction_id: fedapayId })
+        .eq("id", transactionLocale.id);
+      if (updateIdError) throw updateIdError;
+    }
+
+    // Générer le lien de paiement.
+    const tokenResponse = await fetch(
+      `https://sandbox-api.fedapay.com/v1/transactions/${encodeURIComponent(fedapayId)}/token`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${fedapaySecret}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      }
+    );
+    const tokenData = await tokenResponse.json();
+    if (!tokenResponse.ok) {
+      console.error("Erreur génération lien FedaPay:", tokenData);
+      return response({ error: "Impossible de générer le lien de paiement." }, 502);
+    }
+
+    const tokenObject = extractObject(tokenData);
+    const checkoutUrl = tokenObject?.url;
+    if (typeof checkoutUrl !== "string" || !checkoutUrl.startsWith("https://")) {
+      return response({
+        error: "FedaPay n'a pas retourné un lien de paiement valide.",
+      }, 502);
+    }
+
+    const { error: saveError } = await admin
+      .from("transactions")
+      .update({ fedapay_checkout_url: checkoutUrl })
+      .eq("id", transactionLocale.id);
+    if (saveError) throw saveError;
+
+    return response({
+      success: true,
+      checkout_url: checkoutUrl,
+      fedapay_transaction_id: fedapayId,
+    });
+  } catch (error) {
+    console.error("Erreur rocy-creer-paiement:", error);
+    return response({
+      error: "Une erreur interne est survenue lors de la préparation du paiement.",
+    }, 500);
+  }
+});
