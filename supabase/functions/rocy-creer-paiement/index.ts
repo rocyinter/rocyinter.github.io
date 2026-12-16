@@ -187,9 +187,34 @@ serve(async (req) => {
       transactionLocale = nouvelle;
     }
 
-    let fedapayId = transactionLocale.fedapay_transaction_id;
+    // Réserver atomiquement la création chez FedaPay pour éviter
+    // que deux requêtes simultanées créent deux paiements.
+    const creationToken = crypto.randomUUID();
+    const { data: reservation, error: reservationError } = await admin.rpc(
+      "rocy_reserver_creation_fedapay",
+      {
+        p_transaction_id: transactionLocale.id,
+        p_token: creationToken,
+      }
+    );
+    if (reservationError) throw reservationError;
+    if (!reservation?.success) {
+      return response({
+        error: reservation?.message || "Impossible de réserver la création du paiement.",
+      }, reservation?.status === "occupe" ? 409 : 400);
+    }
+    if (reservation.status === "occupe") {
+      return response({
+        error: reservation.message || "Une création de paiement est déjà en cours.",
+      }, 409);
+    }
 
-    // Créer la transaction chez FedaPay si elle n'existe pas encore.
+    let fedapayId = reservation.status === "existant"
+      ? String(reservation.fedapay_id || "")
+      : transactionLocale.fedapay_transaction_id;
+
+    // Créer la transaction chez FedaPay uniquement si aucun identifiant
+    // n'a déjà été enregistré.
     if (!fedapayId) {
       const createResponse = await fetch(
         "https://sandbox-api.fedapay.com/v1/transactions",
@@ -219,6 +244,14 @@ serve(async (req) => {
       const fedapayData = await createResponse.json();
       if (!createResponse.ok) {
         console.error("Erreur création FedaPay:", fedapayData);
+        await admin
+          .from("transactions")
+          .update({
+            fedapay_creation_token: null,
+            fedapay_creation_started_at: null,
+          })
+          .eq("id", transactionLocale.id)
+          .eq("fedapay_creation_token", creationToken);
         return response({
           error: "FedaPay n'a pas pu créer la transaction.",
           details:
@@ -232,17 +265,43 @@ serve(async (req) => {
       fedapayId = String(fedapayTransaction?.id || "");
       if (!fedapayId) {
         console.error("Réponse FedaPay sans identifiant", fedapayData);
+        await admin
+          .from("transactions")
+          .update({
+            fedapay_creation_token: null,
+            fedapay_creation_started_at: null,
+          })
+          .eq("id", transactionLocale.id)
+          .eq("fedapay_creation_token", creationToken);
         return response({
           error: "FedaPay n'a pas retourné d'identifiant de transaction.",
         }, 502);
       }
 
-      // Enregistrer immédiatement l'identifiant reçu.
-      const { error: updateIdError } = await admin
+      // Enregistrer l'identifiant seulement si cette requête détient encore
+      // le verrou. Le verrou est libéré dans la même mise à jour.
+      const { data: savedId, error: updateIdError } = await admin
         .from("transactions")
-        .update({ fedapay_transaction_id: fedapayId })
-        .eq("id", transactionLocale.id);
+        .update({
+          fedapay_transaction_id: fedapayId,
+          fedapay_creation_token: null,
+          fedapay_creation_started_at: null,
+        })
+        .eq("id", transactionLocale.id)
+        .eq("fedapay_creation_token", creationToken)
+        .is("fedapay_transaction_id", null)
+        .select("id")
+        .maybeSingle();
       if (updateIdError) throw updateIdError;
+      if (!savedId) {
+        console.error("Verrou FedaPay perdu après création distante", {
+          transactionLocaleId: transactionLocale.id,
+          fedapayId,
+        });
+        return response({
+          error: "Le paiement a été créé chez FedaPay, mais son enregistrement local doit être vérifié par l'administration.",
+        }, 409);
+      }
     }
 
     // Générer le lien de paiement.
