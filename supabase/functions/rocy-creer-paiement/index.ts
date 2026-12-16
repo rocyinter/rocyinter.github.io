@@ -243,38 +243,35 @@ serve(async (req) => {
       );
       const fedapayData = await createResponse.json();
       if (!createResponse.ok) {
-        console.error("Erreur création FedaPay:", fedapayData);
-        await admin
-          .from("transactions")
-          .update({
-            fedapay_creation_token: null,
-            fedapay_creation_started_at: null,
-          })
-          .eq("id", transactionLocale.id)
-          .eq("fedapay_creation_token", creationToken);
+        // Une erreur HTTP ne prouve pas toujours que FedaPay n'a rien créé
+        // (notamment en cas de délai ou d'erreur serveur). Garder le verrou
+        // évite une deuxième création tant qu'une vérification n'a pas eu lieu.
+        console.error("Erreur création FedaPay; verrou conservé:", {
+          status: createResponse.status,
+          data: fedapayData,
+          transactionLocaleId: transactionLocale.id,
+        });
         return response({
-          error: "FedaPay n'a pas pu créer la transaction.",
+          error: "FedaPay n'a pas confirmé la création. Le verrou est conservé pour éviter un paiement en double; une vérification est nécessaire avant toute nouvelle tentative.",
           details:
             fedapayData?.message ||
             fedapayData?.data?.message ||
-            "Erreur du prestataire.",
+            "Réponse incertaine du prestataire.",
         }, 502);
       }
 
       const fedapayTransaction = extractObject(fedapayData);
       fedapayId = String(fedapayTransaction?.id || "");
       if (!fedapayId) {
-        console.error("Réponse FedaPay sans identifiant", fedapayData);
-        await admin
-          .from("transactions")
-          .update({
-            fedapay_creation_token: null,
-            fedapay_creation_started_at: null,
-          })
-          .eq("id", transactionLocale.id)
-          .eq("fedapay_creation_token", creationToken);
+        // FedaPay a répondu, mais sans identifiant exploitable: impossible
+        // d'affirmer qu'aucune transaction distante n'a été créée.
+        // Ne jamais libérer le verrou automatiquement dans ce cas.
+        console.error("Réponse FedaPay sans identifiant; verrou conservé:", {
+          data: fedapayData,
+          transactionLocaleId: transactionLocale.id,
+        });
         return response({
-          error: "FedaPay n'a pas retourné d'identifiant de transaction.",
+          error: "FedaPay n'a pas retourné d'identifiant exploitable. Le verrou est conservé pour éviter un paiement en double; une vérification est nécessaire.",
         }, 502);
       }
 
