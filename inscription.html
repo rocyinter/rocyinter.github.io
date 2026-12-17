@@ -291,13 +291,10 @@ async function inscrire(e){
 
     // Correction : journalisation facultative sans .catch() sur la requête Supabase.
     try{
-      const { error: errorLog } = await supabaseClient
-        .from('logs')
-        .insert([{
-          user_id: userId,
-          action: "inscription",
-          date: new Date().toISOString()
-        }]);
+      const { error: errorLog } = await supabaseClient.rpc("rocy_enregistrer_log", {
+        p_action: "inscription",
+        p_page: window.location.pathname || "/inscription.html"
+      });
 
       if(errorLog){
         console.warn("Journalisation non effectuée :", errorLog.message);
