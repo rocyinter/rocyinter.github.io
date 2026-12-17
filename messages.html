@@ -608,7 +608,7 @@ async function ouvrirDepuisProduit(){
     // Aucun vendeur_id reçu dans l'URL n'est utilisé.
     const {data:produit,error} = await supa
       .from("produits")
-      .select("*")
+      .select("id,nom,titre,prix,prix_produit,categorie,ville,pays,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id")
       .eq("id",produitId)
       .single();
 
