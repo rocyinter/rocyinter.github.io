@@ -27,17 +27,18 @@ function chargerTauxLive(){
 window.chargerTauxLive = chargerTauxLive;
 
 // --- LOGS LEGAUX Benin / APDP ---
-async function enregistrerLog(action, email){
+async function enregistrerLog(action){
   try{
-    var client = window.rocyClient || window.supabaseClient;
-    if(!client) return;
-    await client.from('logs').insert([{
-      action: action,
-      email: email || localStorage.getItem("email_user") || localStorage.getItem("rocy_user") || "visiteur",
-      page: window.location.pathname + window.location.search,
-      created_at: new Date().toISOString()
-    }]);
-  }catch(e){ console.log("log non enregistre", e); }
+    var client = window.rocyClient || window.supabaseClient || window.RocySupabase;
+    if(!client || !client.rpc || !client.auth) return;
+    var sessionResult = await client.auth.getSession();
+    if(sessionResult.error || !sessionResult.data || !sessionResult.data.session) return;
+    var result = await client.rpc("rocy_enregistrer_log", {
+      p_action: action,
+      p_page: window.location.pathname || "/"
+    });
+    if(result && result.error) console.warn("Journal ROCYINTER non enregistré :", result.error.message);
+  }catch(e){ console.warn("Journal ROCYINTER non enregistré :", e && e.message ? e.message : e); }
 }
 window.enregistrerLog = enregistrerLog;
 document.addEventListener("DOMContentLoaded", function(){ setTimeout(function(){ enregistrerLog('visite_page'); }, 1000); });
