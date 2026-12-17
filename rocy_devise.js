@@ -1300,6 +1300,16 @@
     if(!confirmation) return;
 
     try{
+      if(client.rpc){
+        try{
+          await client.rpc("rocy_enregistrer_log",{
+            p_action:"deconnexion",
+            p_page:window.location.pathname || "/"
+          });
+        }catch(logError){
+          console.warn("Journal de déconnexion non enregistré :",logError);
+        }
+      }
       var resultat = await client.auth.signOut();
 
       if(resultat && resultat.error){
@@ -1342,6 +1352,49 @@
       if(l) l.style.display = "none";
     }
   });
+
+  // ========== TRACES TECHNIQUES ROCYINTER ==========
+  function installerTracesTechniques(){
+    if(window.__rocyTraceHandlersInstalled) return;
+    window.__rocyTraceHandlersInstalled = true;
+
+    window.RocyEnregistrerTrace = async function(niveau,type,message,details){
+      try{
+        var client = obtenirClientSupabase();
+        if(!client || !client.rpc || !client.auth) return;
+        var sessionResult = await client.auth.getSession();
+        if(sessionResult.error || !sessionResult.data || !sessionResult.data.session) return;
+        var result = await client.rpc("rocy_enregistrer_trace",{
+          p_niveau: niveau || "error",
+          p_type_evenement: type || "diagnostic",
+          p_source: window.location.pathname || "/",
+          p_message: String(message || "Erreur technique").slice(0,1200),
+          p_details: details && typeof details === "object" ? details : {},
+          p_request_id: null
+        });
+        if(result && result.error) console.warn("Trace technique non enregistrée :",result.error.message);
+      }catch(e){
+        console.warn("Trace technique indisponible :",e && e.message ? e.message : e);
+      }
+    };
+
+    window.addEventListener("error",function(event){
+      if(!event || !event.message) return;
+      window.RocyEnregistrerTrace("error","js_error",event.message,{
+        fichier:String(event.filename || "").slice(0,300),
+        ligne:Number(event.lineno || 0),
+        colonne:Number(event.colno || 0)
+      });
+    });
+
+    window.addEventListener("unhandledrejection",function(event){
+      var reason = event && event.reason;
+      var message = reason && reason.message ? reason.message : String(reason || "Promesse rejetée sans détail");
+      window.RocyEnregistrerTrace("error","unhandled_rejection",message,{});
+    });
+  }
+
+  installerTracesTechniques();
 
   // ========== 9. INITIALISATION ROBUSTE ==========
 
