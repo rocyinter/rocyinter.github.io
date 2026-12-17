@@ -220,7 +220,7 @@ let taille = null;
 
 let nomProduitActuel = "";
 let vendeurId = "";
-let vendeurEmail = "";
+
 let vendeurNom = "";
 let vendeurPhoto = "";
 let produitPhoto = "";
@@ -507,7 +507,7 @@ async function chargerProduit(){
 
     const {data,error} = await supabaseClient
       .from("produits")
-      .select("*")
+      .select("id,nom,titre,prix,prix_produit,categorie,ville,pays,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id")
       .eq("id",produitId)
       .maybeSingle();
 
@@ -546,7 +546,7 @@ function afficherProduit(p){
   prixProduit = Number(p.prix) || 0;
 
   vendeurId = String(p.vendeur_id || "");
-  vendeurEmail = p.email_vendeur || p.email || "";
+
   vendeurNom = p.nom_entreprise || p.nom_vendeur || "Vendeur";
   vendeurPhoto = p.photo_vendeur || p.avatar_vendeur || p.photo_profil || "";
   produitPhoto = p.photo || p.image || "";
@@ -1353,7 +1353,6 @@ async function envoyerMsg(){
       vendeur_id:vendeurId,
 
       destinataire_id:vendeurId,
-      destinataire_email:vendeurEmail || null,
       destinataire_nom:vendeurNom || "Vendeur",
 
       lu:false,
