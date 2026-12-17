@@ -148,6 +148,7 @@ let sessionAcheteurActuelle=null;
 let commandesAcheteur=[];
 let suivisCommandes={};
 let confirmationsCommandes={};
+let litigesSignalesSession={};
 let chargementEnCours=false;
 
 // =====================================================
@@ -596,10 +597,24 @@ function afficherCommandes(){
         'La confirmation dépend du serveur.</small>';
     }
 
-    if(!confirmation&&statut!=="rembourse"){
+    const confirmationDate=confirmation?.created_at
+      ?new Date(confirmation.created_at).getTime()
+      :NaN;
+    const delaiLitigeActif=Number.isFinite(confirmationDate)&&
+      Date.now()-confirmationDate<=48*60*60*1000&&
+      Date.now()>=confirmationDate;
+
+    if(litigesSignalesSession[id]||statut==="litige"){
+      html+='<p class="orange">⚠️ Un litige est déjà signalé pour cette commande ou en cours de traitement.</p>';
+    }else if(confirmation&&delaiLitigeActif&&statut!=="rembourse"){
       html+='<button class="btn-small" style="background:#fff;border:1px solid #d00;color:#d00" '+
         'onclick="signalerLitige(\''+echapperHTML(id)+'\')">'+
         '⚠️ SIGNALER UN PROBLÈME</button>';
+      html+='<small style="display:block;color:#666;margin-top:6px">Tu disposes de 48 heures après ta confirmation de réception pour ouvrir un litige.</small>';
+    }else if(!confirmation&&statut!=="rembourse"&&statut!=="litige"){
+      html+='<small style="display:block;color:#666;margin-top:6px">Pour ouvrir un litige, confirme d’abord la réception réelle du colis. Le délai de signalement est ensuite de 48 heures.</small>';
+    }else if(confirmation&&statut!=="rembourse"&&statut!=="litige"){
+      html+='<small style="display:block;color:#666;margin-top:6px">Le délai de 48 heures après ta confirmation de réception est dépassé. Le serveur reste seul juge de l’éligibilité.</small>';
     }
 
     html+='</div></div>';
@@ -706,6 +721,11 @@ async function colisRecu(commandeId){
 // =====================================================
 
 async function signalerLitige(commandeId){
+  if(!supabaseClient||!acheteurIdActuel){
+    alert("Connecte-toi à ton compte acheteur pour signaler un problème.");
+    return;
+  }
+
   const commande=commandesAcheteur.find(
     c=>String(c.id)===String(commandeId)
   );
@@ -715,24 +735,77 @@ async function signalerLitige(commandeId){
     return;
   }
 
-  const raison=prompt(
-    "Décris le problème rencontré :\n\n"+
-    "Exemples : colis non reçu, produit cassé, produit différent..."
-  );
+  const confirmation=confirmationsCommandes[commandeId];
+  if(!confirmation||!confirmation.created_at){
+    alert("Tu dois d’abord confirmer personnellement la réception réelle du colis. Le délai de signalement est de 48 heures après cette confirmation.");
+    return;
+  }
 
-  if(!raison||!raison.trim())return;
+  const dateConfirmation=new Date(confirmation.created_at).getTime();
+  if(!Number.isFinite(dateConfirmation)||
+     Date.now()<dateConfirmation||
+     Date.now()-dateConfirmation>48*60*60*1000){
+    alert("Le délai de 48 heures après ta confirmation de réception est dépassé ou la date de confirmation est invalide. Le serveur vérifiera toujours l’éligibilité.");
+    return;
+  }
 
-  alert(
-    "Ton problème a été saisi, mais le signalement n'a pas encore été enregistré sur le serveur.\n\n"+
-    "La fonction sécurisée de gestion des litiges doit être mise en place avant de pouvoir enregistrer ce signalement.\n\n"+
-    "Ne considère donc pas ce litige comme officiellement ouvert."
+  const motif=prompt(
+    "Quel est le motif du litige ?\n\n"+
+    "Exemples : produit endommagé, produit non conforme, problème de livraison..."
   );
+  if(motif===null)return;
+  if(!motif.trim()){
+    alert("Le motif du litige est obligatoire.");
+    return;
+  }
 
-  console.warn(
-    "Signalement à traiter après création du backend litiges :",
-    commandeId,
-    raison
+  const description=prompt(
+    "Décris précisément le problème rencontré (10 à 5 000 caractères)."
   );
+  if(description===null)return;
+  if(description.trim().length<10||description.trim().length>5000){
+    alert("La description doit contenir entre 10 et 5 000 caractères.");
+    return;
+  }
+
+  const confirmationFinale=confirm(
+    "Confirmer l’ouverture du litige pour la commande #"+
+    String(commandeId).slice(0,8)+" ?\n\n"+
+    "Le dossier sera transmis au service compétent. Les fonds resteront bloqués pendant le traitement."
+  );
+  if(!confirmationFinale)return;
+
+  try{
+    const {data,error}=await supabaseClient.rpc(
+      "rocy_ouvrir_litige",
+      {
+        p_commande_id:commandeId,
+        p_motif:motif.trim(),
+        p_description:description.trim()
+      }
+    );
+
+    if(error)throw error;
+    if(!data)throw new Error("Le serveur n’a retourné aucun identifiant de litige.");
+
+    litigesSignalesSession[commandeId]=true;
+
+    alert(
+      "✅ Ton litige a été enregistré avec succès.\n\n"+
+      "Référence du dossier : "+String(data)+"\n\n"+
+      "Les fonds restent bloqués. Aucun transfert ni déblocage automatique n’est déclenché."
+    );
+
+    afficherCommandes();
+    mettreAJourStatistiques();
+
+  }catch(e){
+    console.error("Ouverture du litige :",e);
+    alert(
+      "Impossible d’ouvrir le litige.\n\n"+
+      (e.message||"Une erreur est survenue. Le serveur a refusé ou n’a pas pu traiter la demande.")
+    );
+  }
 }
 
 // =====================================================
