@@ -1147,7 +1147,6 @@ el('btnSauverProfil').addEventListener('click',async function(){
 
     if(email){
       update.email=email;
-      update.email_technique=false;
     }
 
     const {error}=await supabaseClient
