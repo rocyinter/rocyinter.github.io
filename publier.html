@@ -347,7 +347,7 @@ async function chargerProduitAModifier(){
 
     var resultat = await sb
         .from('produits')
-        .select('*')
+        .select('id,nom,titre,prix,prix_produit,categorie,ville,pays,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id')
         .eq('id',id)
         .maybeSingle();
 
@@ -461,22 +461,6 @@ async function chargerCompteur(){
     (resultat.data || []).forEach(function(p){
         ids[p.id] = true;
     });
-
-    /* Compatibilité avec les anciennes annonces */
-    var email = utilisateurActuel.email;
-
-    if(email){
-        var anciennes = await sb
-            .from('produits')
-            .select('id')
-            .eq('email_vendeur',email);
-
-        if(!anciennes.error){
-            (anciennes.data || []).forEach(function(p){
-                ids[p.id] = true;
-            });
-        }
-    }
 
     nombreProduits = Object.keys(ids).length;
 
