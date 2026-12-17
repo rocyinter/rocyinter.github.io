@@ -98,7 +98,7 @@ serve(async (req) => {
     // Relire la commande depuis la base, jamais depuis le navigateur.
     const { data: commande, error: commandeError } = await admin
       .from("commandes")
-      .select("acheteur_id, vendeur_id, total, commission, statut, nom_produit")
+      .select("acheteur_id, vendeur_id, total, montant_articles, frais_service_acheteur, commission, statut, nom_produit")
       .eq("id", commandeId)
       .maybeSingle();
     if (commandeError) throw commandeError;
@@ -113,16 +113,25 @@ serve(async (req) => {
     }
 
     const montant = Number(commande.total);
+    const fraisService = Number(commande.frais_service_acheteur || 0);
+    const montantArticles = commande.montant_articles == null
+      ? montant - fraisService
+      : Number(commande.montant_articles);
     const commission = Number(commande.commission);
     if (
       !Number.isSafeInteger(montant) ||
+      !Number.isSafeInteger(montantArticles) ||
+      !Number.isSafeInteger(fraisService) ||
+      montantArticles <= 0 ||
+      fraisService < 0 ||
+      montantArticles + fraisService !== montant ||
       !Number.isFinite(commission) ||
       commission < 0 ||
-      commission > montant
+      commission > montantArticles
     ) {
       return response({ error: "Montant de commande invalide." }, 400);
     }
-    const taux = montant <= 500000 ? 8.5 : montant <= 2000000 ? 7.5 : 6.5;
+    const taux = montantArticles <= 500000 ? 8.5 : montantArticles <= 2000000 ? 7.5 : 6.5;
 
     // Informations du client récupérées depuis son profil.
     const { data: profil, error: profilError } = await admin
@@ -176,9 +185,11 @@ serve(async (req) => {
           acheteur_id: userId,
           vendeur_id: commande.vendeur_id,
           montant_total: montant,
+          montant_articles: montantArticles,
+          frais_service_acheteur: fraisService,
           commission_taux: taux,
           commission_montant: Math.round(commission),
-          vendeur_recoit: montant - Math.round(commission),
+          vendeur_recoit: montantArticles - Math.round(commission),
           statut_escrow: "en_attente_paiement",
         })
         .select("id, fedapay_transaction_id, fedapay_checkout_url, montant_total")
