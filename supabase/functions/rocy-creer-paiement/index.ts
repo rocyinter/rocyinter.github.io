@@ -60,9 +60,17 @@ serve(async (req) => {
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const fedapaySecret = Deno.env.get("FEDAPAY_SECRET_KEY");
+    const fedapayEnvironment = (Deno.env.get("FEDAPAY_ENVIRONMENT") || "sandbox").toLowerCase();
     if (!supabaseUrl || !anonKey || !serviceKey || !fedapaySecret) {
       return response({ error: "Configuration serveur incomplète." }, 500);
     }
+    if (fedapayEnvironment !== "sandbox" && fedapayEnvironment !== "live") {
+      return response({ error: "FEDAPAY_ENVIRONMENT doit être sandbox ou live." }, 500);
+    }
+    // L'hôte est choisi côté serveur : aucune URL arbitraire ne peut être injectée.
+    const fedapayBaseUrl = fedapayEnvironment === "live"
+      ? "https://api.fedapay.com"
+      : "https://sandbox-api.fedapay.com";
     const userClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader } },
       auth: { persistSession: false },
@@ -217,7 +225,7 @@ serve(async (req) => {
     // n'a déjà été enregistré.
     if (!fedapayId) {
       const createResponse = await fetch(
-        "https://sandbox-api.fedapay.com/v1/transactions",
+        `${fedapayBaseUrl}/v1/transactions`,
         {
           method: "POST",
           headers: {
@@ -303,7 +311,7 @@ serve(async (req) => {
 
     // Générer le lien de paiement.
     const tokenResponse = await fetch(
-      `https://sandbox-api.fedapay.com/v1/transactions/${encodeURIComponent(fedapayId)}/token`,
+      `${fedapayBaseUrl}/v1/transactions/${encodeURIComponent(fedapayId)}/token`,
       {
         method: "POST",
         headers: {
