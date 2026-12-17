@@ -267,11 +267,7 @@ async function inscrire(e){
         ville: ville,
         email_technique: emailTechnique,
         conditions_acceptees: true,
-        statut: 'gratuit',
-        type_compte: 'gratuit',
-        abonnement: 'gratuit',
-        statut_vendeur: 'gratuit',
-        solde: 0
+        // Les statuts, soldes et avantages sont définis exclusivement par Supabase.
       }]);
 
     if(errorProfil){
