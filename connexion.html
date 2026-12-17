@@ -625,17 +625,10 @@ async function connecter(e){
 
     try{
 
-      await sb
-        .from("logs")
-        .insert([{
-
-          user_id: user.id,
-
-          action: "connexion",
-
-          date: new Date().toISOString()
-
-        }]);
+      await sb.rpc("rocy_enregistrer_log", {
+        p_action: "connexion",
+        p_page: window.location.pathname || "/connexion.html"
+      });
 
     }catch(erreurLog){
 
