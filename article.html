@@ -507,7 +507,7 @@ async function chargerProduit(){
 
     const {data,error} = await supabaseClient
       .from("produits")
-      .select("id,nom,titre,prix,prix_produit,categorie,ville,pays,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id")
+      .select("id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id")
       .eq("id",produitId)
       .maybeSingle();
 
