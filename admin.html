@@ -178,6 +178,14 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
             <button onclick="chargerAlertes()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer">🔄 Actualiser les alertes</button>
           </div>
           <div class="box">
+            <h3 data-original="🗄️ Archives des messages">🗄️ Archives des messages</h3>
+            <p style="font-size:12px;color:#666">Consultation réservée à l’administrateur principal. Les messages archivés restent conservés même après leur suppression de la messagerie.</p>
+            <div id="listeMessagesArchives">
+              <p style="font-size:13px;color:#666">Chargement des archives...</p>
+            </div>
+            <button onclick="chargerArchivesMessages()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer">🔄 Actualiser les archives</button>
+          </div>
+          <div class="box">
             <h3 data-original="📊 Activité financière - Journal">📊 Activité financière - Journal</h3>
             <div style="display:flex;gap:8px;margin-bottom:10px">
               <button class="btnBilan actif" id="btnSemaine" onclick="afficherBilan('semaine')">📅 Semaine</button>
@@ -888,7 +896,7 @@ async function chargerAdmin(){
     toutesCommandes=Array.isArray(resCmd)?resCmd:[];
     afficherCommandes(toutesCommandes);
     await Promise.allSettled([
-      chargerRetraits(),chargerAlertes(),chargerCollaborateurs(),
+      chargerRetraits(),chargerAlertes(),chargerArchivesMessages(),chargerCollaborateurs(),
       chargerLitiges(),chargerJournalFinancier()
     ]);
     afficherTotaux();
@@ -1132,14 +1140,56 @@ async function chargerAlertes(){
     });
   }catch(e){console.warn("Messages non consultables :",e);}
   try{
-    const res=await supabaseAdmin.from("alertes_admin").select("*").order("created_at",{ascending:false}).limit(100);
-    if(!res.error)(res.data||[]).forEach(function(a){
+    const {data,error}=await supabaseAdmin.rpc("rocy_admin_lister_alertes_admin",{p_limite:100});
+    if(error)throw error;
+    (Array.isArray(data)?data:[]).forEach(function(a){
       html+='<div class="alerte"><b>'+esc(a.type||"Signalement")+'</b> — '+esc(a.statut||"à vérifier")+
         '<br>'+esc(a.message_masque||"")+
-        '<br><small>Signalements : '+esc(a.nombre_signal||0)+' · '+esc(a.auteur_email||a.email||"")+'</small></div>';
+        '<br><small>Signalements : '+esc(a.nombre_signal||0)+' · '+esc(a.auteur_email||a.email||"")+
+        (a.produit_id?' · Produit : '+esc(a.produit_id):"")+'</small></div>';
     });
-  }catch(e){console.warn("Alertes admin non consultables :",e);}
+  }catch(e){
+    console.warn("Alertes admin non consultables :",e);
+    html+='<p class="note">Impossible de charger les signalements enregistrés : '+esc(e.message||"erreur de consultation")+'</p>';
+  }
   box.innerHTML=html||'<p class="note">Aucune alerte enregistrée.</p>';
+  if(typeof window.traduireTouteLaPage==="function")window.traduireTouteLaPage();
+}
+
+async function chargerArchivesMessages(){
+  const box=document.getElementById("listeMessagesArchives");
+  if(!box)return;
+  box.innerHTML='<p class="note">Chargement des archives...</p>';
+  try{
+    const {data,error}=await supabaseAdmin.rpc("rocy_admin_lister_messages_archive",{p_limite:100});
+    if(error)throw error;
+    const archives=Array.isArray(data)?data:[];
+    if(!archives.length){
+      box.innerHTML='<p class="note">Aucun message archivé pour le moment.</p>';
+      return;
+    }
+    box.innerHTML=archives.map(function(a){
+      const date=a.date_originale||a.date_suppression_tentative||a.created_at;
+      const dateTexte=date?new Date(date).toLocaleString("fr-FR"):"Date inconnue";
+      const medias=[];
+      [a.audio_url,a.media_url].forEach(function(url){
+        const u=String(url||"").trim();
+        if(/^https:\/\//i.test(u))medias.push('<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Ouvrir le média</a>');
+      });
+      return '<article class="alerte" style="margin-bottom:10px;overflow-wrap:anywhere">'+
+        '<b>Message archivé</b> · '+esc(dateTexte)+
+        '<br><small>Expéditeur : '+esc(a.auteur_email||"Non renseigné")+
+        ' · Destinataire : '+esc(a.destinataire_email||"Non renseigné")+'</small>'+
+        (a.produit_id?'<br><small>Produit : '+esc(a.produit_id)+'</small>':"")+
+        '<p style="white-space:pre-wrap;margin:8px 0">'+esc(a.contenu||"Contenu textuel absent")+'</p>'+
+        (medias.length?'<div>'+medias.join(" · ")+'</div>':"")+
+        '<small>Suppression tentée par : '+esc(a.supprime_par||"Non renseigné")+
+        ' · ID archive : '+esc(a.id||"")+'</small></article>';
+    }).join("");
+  }catch(e){
+    console.error("Archives des messages non consultables :",e);
+    box.innerHTML='<p class="note">Impossible de charger les archives : '+esc(e.message||"erreur de consultation")+'</p>';
+  }
   if(typeof window.traduireTouteLaPage==="function")window.traduireTouteLaPage();
 }
 
@@ -1563,6 +1613,7 @@ window.filtrerUsers=filtrerUsers;
 window.envoyerLienMotDePasse=envoyerLienMotDePasse;
 window.debloquerCommande=debloquerCommande;
 window.chargerAlertes=chargerAlertes;
+window.chargerArchivesMessages=chargerArchivesMessages;
 window.rembourserCommande=rembourserCommande;
 window.avertirUser=avertirUser;
 window.bannirUser=bannirUser;
