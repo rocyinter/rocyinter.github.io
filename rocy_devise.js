@@ -29,6 +29,9 @@
   // Les autres appels attendent la même Promise.
   var rocyActualisationPromise = null;
 
+  // Une seule visite connectée est journalisée par chargement de page.
+  var rocyVisiteJournalisee = false;
+
   function clientCompatible(client){
     if(!client || !client.auth || !client.rpc) return false;
 
@@ -1198,6 +1201,23 @@
             ? permissionsServeur
             : {}
         };
+
+        // Journaliser une visite uniquement après confirmation de la session
+        // par Supabase. Le compteur admin mesure ainsi les visites connectées.
+        if(!rocyVisiteJournalisee){
+          rocyVisiteJournalisee = true;
+          try{
+            var logVisite = await client.rpc("rocy_enregistrer_log",{
+              p_action:"visite_page",
+              p_page:window.location.pathname || "/"
+            });
+            if(logVisite && logVisite.error){
+              console.warn("Journalisation de la visite impossible :",logVisite.error.message);
+            }
+          }catch(erreurVisite){
+            console.warn("Journalisation de la visite impossible :",erreurVisite);
+          }
+        }
 
         // Mettre immédiatement à jour le menu.
         window.majMenu();
