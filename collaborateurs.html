@@ -38,6 +38,7 @@ const P=[
 ['produits.lire','Voir les annonces'],['produits.valider','Valider les annonces'],['produits.refuser','Refuser les annonces'],['produits.signaler','Signaler les annonces'],['commandes.lire','Voir les commandes'],['commandes.modifier','Gérer les commandes'],['livraisons.lire','Voir les livraisons'],['livraisons.modifier','Gérer les livraisons'],['paiements.lire','Voir les paiements'],['commissions.lire','Voir les commissions'],['fonds.lire','Consulter les fonds et soldes'],['retraits.lire','Voir les retraits'],['retraits.modifier','Gérer les retraits'],['retraits.refuser','Refuser les retraits'],['retraits.declarer_paiement_manuel','Déclarer un paiement manuel'],['retraits.preuves.lire','Consulter les preuves de retrait'],['journal_financier.lire','Consulter le journal financier'],['remboursements.traiter','Traiter les remboursements autorisés'],['messages.lire','Voir les messages'],['messages.repondre','Répondre aux messages'],['reclamations.lire','Voir les réclamations'],['reclamations.traiter','Traiter les réclamations'],['litiges.lire','Voir les litiges'],['litiges.traiter','Traiter les litiges'],['litiges.instruire','Instruire les litiges']
 ];
 let user=null, acces={}, droits={}, litigeActuel=null;
+let financeOffset=0, financeTotal=0;
 const $=id=>document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function msg(t,type=''){const e=$('alerte');e.textContent=t;e.className='status '+type;e.classList.remove('hidden');}
@@ -184,17 +185,25 @@ async function chargerFinance(){
  let out='';
  if(droits['commissions.lire']||droits['paiements.lire']){
   try{
-   const transactions=arr(await rpc('rocy_financier_lister_transactions',{p_limite:100}));
-   const commissionsPrevues=transactions.reduce((s,t)=>s+Number(t.commission_montant||0),0);
-   const commissionsPayees=transactions.filter(t=>!!t.date_paiement).reduce((s,t)=>s+Number(t.commission_montant||0),0);
+   const transactions=arr(await rpc('rocy_financier_lister_transactions_v2',{p_limite:50,p_offset:financeOffset}));
+   if(transactions.length) financeTotal=Number(transactions[0].total_transactions||0);
+   else if(financeOffset===0) financeTotal=0;
+   const commissionsPage=transactions.reduce((s,t)=>s+Number(t.commission_montant||0),0);
+   const commissionsAvecPaiement=transactions.filter(t=>!!t.date_paiement).reduce((s,t)=>s+Number(t.commission_montant||0),0);
+   const commissionsEnAttente=transactions.filter(t=>!t.date_paiement).reduce((s,t)=>s+Number(t.commission_montant||0),0);
+   const debut=financeTotal?financeOffset+1:0;
+   const fin=Math.min(financeOffset+transactions.length,financeTotal);
    out+='<h3>Transactions et commissions</h3>';
+   out+='<div class="danger-note">Ces montants représentent les commissions calculées sur les transactions de la page affichée. Ils ne représentent ni le solde bancaire, ni la trésorerie disponible de ROCYINTER.</div>';
    out+='<div class="grid">'+
-    '<article class="card"><h2>Commissions enregistrées</h2><p>Sur les transactions affichées, payées ou en attente.</p><strong>'+money(commissionsPrevues)+'</strong></article>'+
-    '<article class="card"><h2>Commissions associées à un paiement</h2><p>Uniquement les transactions avec une date de paiement.</p><strong>'+money(commissionsPayees)+'</strong></article>'+
-    '<article class="card"><h2>Transactions affichées</h2><p>Maximum 100 transactions récentes.</p><strong>'+transactions.length+'</strong></article>'+
+    '<article class="card"><h2>Commissions prévues</h2><p>Total des commissions sur cette page, paiements en attente et avec date de paiement inclus.</p><strong>'+money(commissionsPage)+'</strong></article>'+
+    '<article class="card"><h2>Avec date de paiement</h2><p>Commissions des transactions dont la date de paiement est renseignée.</p><strong>'+money(commissionsAvecPaiement)+'</strong></article>'+
+    '<article class="card"><h2>En attente de paiement</h2><p>Commissions des transactions sans date de paiement.</p><strong>'+money(commissionsEnAttente)+'</strong></article>'+
    '</div>';
-   out+=table(['Transaction','Commande','Montant total','Commission prévue','Montant vendeur','Statut','Paiement FedaPay','Date paiement','Créée le'],transactions.map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.commande_id||'—')+'</td><td>'+money(t.montant_total)+'</td><td>'+money(t.commission_montant)+(t.date_paiement?' <span class="pill">paiement daté</span>':' <span class="pill">non encaissée</span>')+'</td><td>'+money(t.vendeur_recoit)+'</td><td>'+esc(t.statut_escrow||'—')+'</td><td>'+esc(t.fedapay_transaction_id||'—')+'</td><td>'+date(t.date_paiement)+'</td><td>'+date(t.created_at)+'</td></tr>'));
-   out+='<p class="small">La commission est comptée comme associée à un paiement confirmé uniquement si date_paiement est renseignée. Les transactions en attente ne sont pas incluses dans ce montant.</p>';
+   out+='<p><strong>Historique :</strong> '+debut+'–'+fin+' sur '+financeTotal+' transactions.</p>';
+   out+=table(['Transaction','Commande','Acheteur','Vendeur','Montant total','Commission','Montant vendeur','Statut','Référence FedaPay','Date paiement'],transactions.map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.commande_id||'—')+'</td><td>'+esc(t.acheteur_nom||'Nom indisponible')+'</td><td>'+esc(t.vendeur_nom||'Nom indisponible')+'</td><td>'+money(t.montant_total)+'</td><td><strong>'+money(t.commission_montant)+'</strong><br><span class="pill">'+(t.date_paiement?'date de paiement renseignée':'en attente de paiement')+'</span></td><td>'+money(t.vendeur_recoit)+'</td><td>'+esc(t.statut_escrow||'—')+'</td><td>'+esc(t.fedapay_transaction_id||'—')+'</td><td>'+date(t.date_paiement)+'</td></tr>'));
+   out+='<div class="actions" style="align-items:center;justify-content:space-between"><button class="light" '+(financeOffset<=0?'disabled':'')+' onclick="changerPageFinance(-1)">Page précédente</button><span class="small">Page '+(Math.floor(financeOffset/50)+1)+' / '+Math.max(1,Math.ceil(financeTotal/50))+'</span><button class="light" '+(financeOffset+50>=financeTotal?'disabled':'')+' onclick="changerPageFinance(1)">Page suivante</button></div>';
+   out+='<p class="small">Les commissions sont détaillées transaction par transaction. Une commission sans date de paiement est présentée comme en attente. Cette page ne calcule pas le solde disponible de ROCYINTER.</p>';
   }catch(e){out+='<div class="status error">Impossible de charger les transactions : '+esc(e.message)+'</div>';}
  }else{
   out+='<div class="status">Votre compte ne possède pas la permission de consulter les transactions ou les commissions.</div>';
@@ -207,6 +216,10 @@ async function chargerFinance(){
  }
  out+='<div class="danger-note" style="margin-top:12px">Les décisions de remboursement enregistrées dans les litiges ne constituent pas un remboursement exécuté. Aucun outil de remboursement réel n’est activé ici. La déclaration d’un paiement manuel exige une preuve privée déjà déposée dans le dossier du vendeur et du retrait. Cette page ne marque jamais seule un retrait comme payé.</div>';
  c.innerHTML=out;
+}
+async function changerPageFinance(delta){
+ financeOffset=Math.max(0,financeOffset+(delta*50));
+ await chargerFinance();
 }
 async function chargerJournal(){const c=$('journalContenu');c.textContent='Chargement…';try{const d=arr(await rpc('rocy_lire_journal_financier',{p_limite:100}));c.innerHTML=table(['Action','Montant','Résultat','Date'],d.map(x=>`<tr><td>${esc(x.action||'—')}</td><td>${money(x.montant)}</td><td>${esc(x.resultat||'—')}</td><td>${date(x.created_at)}</td></tr>`));}catch(e){c.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}}
 async function chargerMessages(){const c=$('messagesContenu');c.textContent='Chargement…';try{const d=arr(await rpc('rocy_admin_lister_messages_autorises'));c.innerHTML=table(['Auteur','Destinataire','Contenu','Type','Date'],d.map(m=>`<tr><td>${esc(m.auteur_nom||m.auteur_email||m.email_user||'—')}</td><td>${esc(m.destinataire_nom||m.destinataire_email||'—')}</td><td>${esc(m.contenu||'[Média]')}</td><td>${esc(m.type||m.media_type||'—')}</td><td>${date(m.created_at)}</td></tr>`));}catch(e){c.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}}
