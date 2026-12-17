@@ -6,6 +6,10 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const FEDAPAY_SECRET_KEY = Deno.env.get("FEDAPAY_SECRET_KEY")!;
 const FEDAPAY_WEBHOOK_SECRET = Deno.env.get("FEDAPAY_WEBHOOK_SECRET")!;
+const FEDAPAY_ENVIRONMENT = (Deno.env.get("FEDAPAY_ENVIRONMENT") || "sandbox").toLowerCase();
+const FEDAPAY_BASE_URL = FEDAPAY_ENVIRONMENT === "live"
+  ? "https://api.fedapay.com"
+  : "https://sandbox-api.fedapay.com";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
@@ -23,6 +27,10 @@ Deno.serve(async (req: Request) => {
     if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !FEDAPAY_SECRET_KEY || !FEDAPAY_WEBHOOK_SECRET) {
       console.error("Configuration secrète incomplète");
       return response({ error: "Configuration serveur incomplète" }, 500);
+    }
+    if (FEDAPAY_ENVIRONMENT !== "sandbox" && FEDAPAY_ENVIRONMENT !== "live") {
+      console.error("FEDAPAY_ENVIRONMENT invalide");
+      return response({ error: "Configuration FedaPay invalide" }, 500);
     }
 
     const rawBody = await req.text();
@@ -58,7 +66,7 @@ Deno.serve(async (req: Request) => {
     if (!transaction) return response({ error: "Transaction ROCYINTER introuvable" }, 404);
 
     const fedapayResponse = await fetch(
-      `https://sandbox-api.fedapay.com/v1/transactions/${encodeURIComponent(fedapayId)}`,
+      `${FEDAPAY_BASE_URL}/v1/transactions/${encodeURIComponent(fedapayId)}`,
       {
         method: "GET",
         headers: {
@@ -86,12 +94,14 @@ Deno.serve(async (req: Request) => {
       return response({ error: "Montant du paiement incorrect" }, 400);
     }
 
-    const devise = fedapayTransaction.currency?.iso ??
-      fedapayTransaction.currency?.name ??
-      fedapayTransaction.currency;
+    const deviseBrute = fedapayTransaction.currency;
+    const devise = typeof deviseBrute === "string"
+      ? deviseBrute
+      : deviseBrute?.iso ?? deviseBrute?.code ?? deviseBrute?.name ?? null;
 
-    if (devise && String(devise).toUpperCase() !== "XOF") {
-      return response({ error: "Devise incorrecte" }, 400);
+    if (typeof devise !== "string" || devise.trim().toUpperCase() !== "XOF") {
+      console.error("Devise absente ou incorrecte:", deviseBrute);
+      return response({ error: "Devise absente ou incorrecte" }, 400);
     }
 
     const { data: confirmation, error: confirmationError } = await supabase.rpc(
