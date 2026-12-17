@@ -179,8 +179,35 @@ async function enregistrerSuiviLivraison(id){
   await ouvrirSuiviLivraison(id);await chargerCommandes();
  }catch(e){msg(e.message,'error');}
 }
-async function chargerFinance(){const c=$('financeContenu');c.textContent='Chargement…';try{let out='';if(droits['retraits.lire']){const d=arr(await rpc('rocy_admin_lister_retraits_autorises'));out+=table(['Montant','Vendeur','Moyen demandé','Statut','Confirmation vendeur','Date'],d.map(r=>`<tr><td>${money(r.montant)}</td><td>${esc(r.vendeur_id||r.user_id||'—')}</td><td>${esc(r.methode||'—')}</td><td>${esc(r.statut||'—')}</td><td>${esc(r.confirmation_vendeur_statut||'—')}</td><td>${date(r.created_at)}</td></tr>`));}else{out+='<div class="status">Vous disposez de permissions financières, mais pas de la permission retraits.lire pour afficher la liste des retraits.</div>';}
- out+='<div class="danger-note" style="margin-top:12px">La déclaration d’un paiement manuel exige une preuve privée déjà déposée dans le dossier du vendeur et du retrait. Cette page ne marque jamais seule un retrait comme payé.</div>';$('financeContenu').innerHTML=out;}catch(e){c.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}}
+async function chargerFinance(){
+ const c=$('financeContenu');c.textContent='Chargement…';
+ let out='';
+ if(droits['commissions.lire']||droits['paiements.lire']){
+  try{
+   const transactions=arr(await rpc('rocy_financier_lister_transactions',{p_limite:100}));
+   const commissionsPrevues=transactions.reduce((s,t)=>s+Number(t.commission_montant||0),0);
+   const commissionsPayees=transactions.filter(t=>!!t.date_paiement).reduce((s,t)=>s+Number(t.commission_montant||0),0);
+   out+='<h3>Transactions et commissions</h3>';
+   out+='<div class="grid">'+
+    '<article class="card"><h2>Commissions enregistrées</h2><p>Sur les transactions affichées, payées ou en attente.</p><strong>'+money(commissionsPrevues)+'</strong></article>'+
+    '<article class="card"><h2>Commissions associées à un paiement</h2><p>Uniquement les transactions avec une date de paiement.</p><strong>'+money(commissionsPayees)+'</strong></article>'+
+    '<article class="card"><h2>Transactions affichées</h2><p>Maximum 100 transactions récentes.</p><strong>'+transactions.length+'</strong></article>'+
+   '</div>';
+   out+=table(['Transaction','Commande','Montant total','Commission prévue','Montant vendeur','Statut','Paiement FedaPay','Date paiement','Créée le'],transactions.map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.commande_id||'—')+'</td><td>'+money(t.montant_total)+'</td><td>'+money(t.commission_montant)+(t.date_paiement?' <span class="pill">paiement daté</span>':' <span class="pill">non encaissée</span>')+'</td><td>'+money(t.vendeur_recoit)+'</td><td>'+esc(t.statut_escrow||'—')+'</td><td>'+esc(t.fedapay_transaction_id||'—')+'</td><td>'+date(t.date_paiement)+'</td><td>'+date(t.created_at)+'</td></tr>'));
+   out+='<p class="small">La commission est comptée comme associée à un paiement confirmé uniquement si date_paiement est renseignée. Les transactions en attente ne sont pas incluses dans ce montant.</p>';
+  }catch(e){out+='<div class="status error">Impossible de charger les transactions : '+esc(e.message)+'</div>';}
+ }else{
+  out+='<div class="status">Votre compte ne possède pas la permission de consulter les transactions ou les commissions.</div>';
+ }
+ if(droits['retraits.lire']){
+  try{
+   const d=arr(await rpc('rocy_admin_lister_retraits_autorises'));
+   out+='<h3>Retraits</h3>'+table(['Montant','Vendeur','Moyen demandé','Statut','Confirmation vendeur','Date'],d.map(r=>'<tr><td>'+money(r.montant)+'</td><td>'+esc(r.vendeur_id||r.user_id||'—')+'</td><td>'+esc(r.methode||'—')+'</td><td>'+esc(r.statut||'—')+'</td><td>'+esc(r.confirmation_vendeur_statut||'—')+'</td><td>'+date(r.created_at)+'</td></tr>'));
+  }catch(e){out+='<div class="status error">Impossible de charger les retraits : '+esc(e.message)+'</div>';}
+ }
+ out+='<div class="danger-note" style="margin-top:12px">Les décisions de remboursement enregistrées dans les litiges ne constituent pas un remboursement exécuté. Aucun outil de remboursement réel n’est activé ici. La déclaration d’un paiement manuel exige une preuve privée déjà déposée dans le dossier du vendeur et du retrait. Cette page ne marque jamais seule un retrait comme payé.</div>';
+ c.innerHTML=out;
+}
 async function chargerJournal(){const c=$('journalContenu');c.textContent='Chargement…';try{const d=arr(await rpc('rocy_lire_journal_financier',{p_limite:100}));c.innerHTML=table(['Action','Montant','Résultat','Date'],d.map(x=>`<tr><td>${esc(x.action||'—')}</td><td>${money(x.montant)}</td><td>${esc(x.resultat||'—')}</td><td>${date(x.created_at)}</td></tr>`));}catch(e){c.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}}
 async function chargerMessages(){const c=$('messagesContenu');c.textContent='Chargement…';try{const d=arr(await rpc('rocy_admin_lister_messages_autorises'));c.innerHTML=table(['Auteur','Destinataire','Contenu','Type','Date'],d.map(m=>`<tr><td>${esc(m.auteur_nom||m.auteur_email||m.email_user||'—')}</td><td>${esc(m.destinataire_nom||m.destinataire_email||'—')}</td><td>${esc(m.contenu||'[Média]')}</td><td>${esc(m.type||m.media_type||'—')}</td><td>${date(m.created_at)}</td></tr>`));}catch(e){c.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}}
 async function chargerLitiges(){const c=$('litigesContenu');c.textContent='Chargement…';try{const d=await rpc('rocy_lister_litiges',{p_statut:null,p_limite:100});const list=Array.isArray(d)?d:(d?.litiges||d?.data||[]);c.innerHTML=table(['Litige','Motif','Statut','Décision','Ouvert le','Dossier'],list.map(x=>{const l=x.litige||x;return `<tr><td>${esc(l.id)}</td><td>${esc(l.motif||'—')}</td><td>${esc(l.statut||'—')}</td><td>${esc(l.decision||'—')}</td><td>${date(l.created_at)}</td><td><button class="yellow" onclick="ouvrirLitige('${esc(l.id)}')">Ouvrir</button></td></tr>`;}));}catch(e){c.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}}
