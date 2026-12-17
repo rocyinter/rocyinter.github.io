@@ -100,6 +100,7 @@
       role:"visiteur",
       role_profil:"visiteur",
       actif:false,
+      compte_bloque:false,
       est_admin_principal:false,
       permissions:{}
     };
@@ -114,6 +115,7 @@
     role:"visiteur",
     role_profil:"visiteur",
     actif:false,
+    compte_bloque:false,
     est_admin_principal:false,
     permissions:{}
   };
@@ -860,6 +862,8 @@
         bj.innerText = acces.charge
           ? "Bonjour, Visiteur"
           : "Vérification de la session...";
+      }else if(acces.compte_bloque === true){
+        bj.innerText = "Compte bloqué — accès limité";
       }else if(!actif){
         bj.innerText = "Compte collaborateur désactivé";
       }else{
@@ -884,22 +888,18 @@
     afficherLienMenu("collaborateur",false);
     afficherLienMenu("profil",false);
 
-    if(connecte && actif){
-
+    if(connecte){
       afficherLienMenu("profil",true);
-
       if(roleProfil === "acheteur"){
-        afficherLienMenu("messages",true);
         afficherLienMenu("acheteur",true);
-      }
-
-      if(roleProfil === "vendeur"){
         afficherLienMenu("messages",true);
-        afficherLienMenu("publier",true);
-        afficherLienMenu("vendeur",true);
       }
-
-      if(principal){
+      if(roleProfil === "vendeur"){
+        afficherLienMenu("vendeur",true);
+        afficherLienMenu("messages",true);
+        if(actif) afficherLienMenu("publier",true);
+      }
+      if(actif && principal){
         afficherLienMenu("messages",true);
         afficherLienMenu("publier",true);
         afficherLienMenu("vendeur",true);
@@ -908,19 +908,13 @@
         afficherLienMenu("collaborateur",true);
         afficherLienMenu("profil",true);
       }
-
-      // Un acheteur ou vendeur peut aussi être collaborateur.
-      if(!principal && aAuMoinsUnePermission()){
-
+      if(actif && !principal && aAuMoinsUnePermission()){
         afficherLienMenu("collaborateur",true);
-
-        if(possedePermission("messages.lire") ||
-           possedePermission("messages.repondre")){
+        if(possedePermission("messages.lire") || possedePermission("messages.repondre")){
           afficherLienMenu("messages",true);
         }
       }
     }
-
     var b = document.getElementById("btnAuth");
 
     if(b){
@@ -953,7 +947,7 @@
       return;
     }
 
-    if(!acces.actif){
+    if(!acces.actif && acces.compte_bloque !== true){
       alert("Votre compte n'a pas accès aux messages.");
       return;
     }
@@ -1096,8 +1090,11 @@
           donnees.est_admin_principal === true &&
           idAuth === PRINCIPAL_ADMIN_ID.toLowerCase();
 
+        var compteBloque =
+          !estPrincipal && donnees.compte_bloque === true;
+
         var compteActif =
-          estPrincipal || donnees.actif === true;
+          estPrincipal || (donnees.actif === true && !compteBloque);
 
         var roleServeur = estPrincipal
           ? "admin_principal"
@@ -1195,6 +1192,7 @@
           role:roleServeur,
           role_profil:roleProfil,
           actif:compteActif,
+          compte_bloque:compteBloque,
           est_admin_principal:estPrincipal,
           permissions:compteActif
             ? permissionsServeur
