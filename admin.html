@@ -518,7 +518,19 @@ async function protegerPage(){
 ========================================================= */
 async function appelerRPC(nom,args){
   const result=await supabaseAdmin.rpc(nom,args||{});
-  if(result.error)throw result.error;
+  if(result.error){
+    try{
+      if(typeof window.RocyEnregistrerTrace==="function"){
+        await window.RocyEnregistrerTrace(
+          "error",
+          "rpc_error",
+          "Échec RPC "+String(nom)+": "+String(result.error.message||"erreur inconnue"),
+          {rpc:String(nom),code:String(result.error.code||"")}
+        );
+      }
+    }catch(traceError){}
+    throw result.error;
+  }
   return result.data;
 }
 
