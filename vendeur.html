@@ -436,7 +436,7 @@ async function chargerProduits() {
   var zone = document.getElementById("listeProduits");
   zone.innerHTML = "<p style='font-size:10px;color:#666'>Chargement...</p>";
 
-  var res = await supabaseClient.from("produits").select("*").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
+  var res = await supabaseClient.from("produits").select("id,nom,titre,prix,prix_produit,categorie,ville,pays,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
 
   if (res.error) {
     console.error("Erreur produits :", res.error.message);
