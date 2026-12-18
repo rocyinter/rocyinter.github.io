@@ -396,8 +396,38 @@ function fermerPaiement() {
   _paiementEnCours = null;
 }
 
+var _paiementAvantageEnCours = false;
+
+async function lancerPaiementAvantage(type, produitId) {
+  if (_paiementAvantageEnCours) return;
+  _paiementAvantageEnCours = true;
+  try {
+    const body = { type_avantage: type };
+    if (type === "boost") body.produit_id = Number(produitId);
+
+    const { data, error } = await supabaseClient.functions.invoke(
+      "rocy-creer-paiement-avantage",
+      { body }
+    );
+    if (error || !data?.success || !data?.checkout_url) {
+      throw new Error("Le paiement n'a pas pu être préparé. Vérifie la configuration FedaPay ou réessaie plus tard.");
+    }
+
+    const lien = new URL(data.checkout_url);
+    if (lien.protocol !== "https:" || lien.hostname.toLowerCase() !== "process.fedapay.com") {
+      throw new Error("Lien de paiement non autorisé.");
+    }
+    window.location.assign(lien.toString());
+  } catch (e) {
+    console.error("Paiement avantage:", e);
+    alert(e.message || "Impossible de préparer le paiement.");
+  } finally {
+    _paiementAvantageEnCours = false;
+  }
+}
+
 function passerPro() {
-  ouvrirPaiement("pro", null, 2000, "Passer PRO - 2 000 F / mois");
+  return lancerPaiementAvantage("pro");
 }
 
 function boosterProduit(id) {
@@ -406,22 +436,22 @@ function boosterProduit(id) {
     alert("Produit introuvable.");
     return;
   }
-  alert("Le BOOST n'est pas activable pour le moment. Il sera activé uniquement après vérification sécurisée du paiement.");
+  return lancerPaiementAvantage("boost", p.id);
 }
 
 async function confirmerPaiement() {
-  alert("Paiement temporairement indisponible. Aucun changement n'a été effectué.");
-  fermerPaiement();
+  if (!_paiementEnCours) return false;
+  return _paiementEnCours.type === "boost"
+    ? lancerPaiementAvantage("boost", _paiementEnCours.produitId)
+    : lancerPaiementAvantage("pro");
 }
 
-async function activerBoost() {
-  alert("Activation BOOST désactivée en attendant le paiement sécurisé.");
-  return false;
+async function activerBoost(id) {
+  return boosterProduit(id);
 }
 
 async function activerPro() {
-  alert("Activation PRO désactivée en attendant le paiement sécurisé.");
-  return false;
+  return passerPro();
 }
 
 async function chargerProduits() {
@@ -472,8 +502,8 @@ async function chargerProduits() {
     var boost = document.createElement("button");
     boost.className = "btn-boost";
     boost.textContent = boutonTxt;
-    boost.disabled = true;
-    boost.title = "Le paiement BOOST sécurisé n'est pas encore disponible.";
+    boost.disabled = false;
+    boost.title = "Payer 500 F pour BOOSTER ce produit pendant 7 jours.";
     boost.onclick = function(e) {
       e.stopPropagation();
       boosterProduit(p.id);
