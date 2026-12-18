@@ -1153,7 +1153,7 @@ async function ouvrirDossierLitige(id){
       '<h4>Suivi livraison</h4>'+
       (suivis.length?suivis.map(x=>'<p class="note">'+esc(x.statut_suivi||"")+' · '+esc(x.created_at?new Date(x.created_at).toLocaleString("fr-FR"):"")+'<br>'+esc(x.note||"")+'</p>').join(""):'<p class="note">Aucun suivi.</p>')+
       '<h4>Instructions et preuves</h4>'+
-      (inst.length?inst.map(x=>'<div class="alerte"><b>'+esc(x.type_action||"")+'</b> — '+esc(x.created_at?new Date(x.created_at).toLocaleString("fr-FR"):"")+'<br>'+esc(x.contenu||"")+(x.solution_proposee?'<br>Solution proposée : '+esc(x.solution_proposee):"")+'<br><small>Références : '+esc(JSON.stringify(x.references_preuves||[]))+'</small></div>').join(""):'<p class="note">Aucune instruction.</p>')+
+      (inst.length?inst.map(x=>'<div class="alerte"><b>'+esc(x.type_action||"")+'</b> — '+esc(x.created_at?new Date(x.created_at).toLocaleString("fr-FR"):"")+'<br><b>Transmission :</b> '+esc(x.etat_transmission||"note interne / non soumis")+'<br>'+esc(x.contenu||"")+(x.solution_proposee?'<br>Solution proposée : '+esc(x.solution_proposee):"")+'<br><small>Références : '+esc(JSON.stringify(x.references_preuves||[]))+'</small></div>').join(""):'<p class="note">Aucune instruction.</p>')+
       '<h4>Historique administratif du litige</h4>'+
       (Array.isArray(hist)&&hist.length?hist.map(x=>'<p class="note">'+esc(x.action||"")+' · '+esc(x.resultat||"")+' · '+esc(x.created_at?new Date(x.created_at).toLocaleString("fr-FR"):"")+'</p>').join(""):'<p class="note">Aucune entrée liée au litige.</p>')+
       (["ouvert","en_examen"].includes(l.statut)?
@@ -1187,8 +1187,17 @@ async function ajouterInstructionLitige(id){
     catch(e){erreur("Références invalides : fournis un tableau JSON, par exemple [\"preuve-1\"]");return;}
   }
   try{
-    await appelerRPC("rocy_ajouter_instruction_litige",{p_litige_id:id,p_type_action:type,p_contenu:contenu.trim(),p_solution_proposee:solution,p_references_preuves:references});
-    alert("Instruction enregistrée.");await ouvrirDossierLitige(id);
+    if(type==="rapport_final"){
+      if(contenu.trim().length<20||contenu.trim().length>10000){erreur("Le rapport final doit contenir entre 20 et 10000 caractères.");return;}
+      if(!solution){erreur("Une proposition de solution est obligatoire pour le rapport final.");return;}
+      if(!confirm("Soumettre officiellement ce rapport pour décision ?"))return;
+      await appelerRPC("rocy_soumettre_rapport_litige",{p_litige_id:id,p_contenu:contenu.trim(),p_solution_proposee:solution,p_references_preuves:references});
+      alert("Rapport final transmis pour décision.");
+    }else{
+      await appelerRPC("rocy_ajouter_instruction_litige",{p_litige_id:id,p_type_action:type,p_contenu:contenu.trim(),p_solution_proposee:solution,p_references_preuves:references});
+      alert("Instruction enregistrée.");
+    }
+    await ouvrirDossierLitige(id);
   }catch(e){erreur(formatErreur("Ajout impossible : ",e));}
 }
 async function traiterLitige(id){
