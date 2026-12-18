@@ -996,7 +996,9 @@ async function demarrerAudio(){
   }
 
   try{
+    const pointerIdEnCours = audioPointerId;
     annulerMedia();
+    audioPointerId = pointerIdEnCours;
     audioMaintenu = true;
     audioDemandeAnnulation = false;
     audioAnnule = false;
