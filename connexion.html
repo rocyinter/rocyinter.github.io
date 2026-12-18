@@ -59,7 +59,8 @@ html[data-rocy-theme="dark"] #recoveryPanel p{color:#d1d5db}
 
 <body>
 
-<main class="container auth-card">\n<div class="auth-brand" aria-label="ROCYINTER"><span class="auth-brand-mark" aria-hidden="true">R</span><span class="auth-brand-name">ROCYINTER</span></div>
+<main class="container auth-card">
+<div class="auth-brand" aria-label="ROCYINTER"><span class="auth-brand-mark" aria-hidden="true">R</span><span class="auth-brand-name">ROCYINTER</span></div>
 
   <h2 class="auth-title" data-original="Connecte-toi">Connecte-toi</h2>
 
@@ -77,7 +78,10 @@ html[data-rocy-theme="dark"] #recoveryPanel p{color:#d1d5db}
 
     <input
       type="text"
-      id="login"\n      autocomplete="username"\n      autocapitalize="none"\n      spellcheck="false"
+      id="login"
+      autocomplete="username"
+      autocapitalize="none"
+      spellcheck="false"
       data-ph-original="Ex: toi@gmail.com ou +229..."
       placeholder="Ex: toi@gmail.com ou +229..."
       required
@@ -91,7 +95,8 @@ html[data-rocy-theme="dark"] #recoveryPanel p{color:#d1d5db}
 
       <input
         type="password"
-        id="mdp"\n        autocomplete="current-password"
+        id="mdp"
+        autocomplete="current-password"
         data-ph-original="Ton mot de passe"
         placeholder="Ton mot de passe"
         required
@@ -220,7 +225,9 @@ function voirMdp(){
   var c = document.getElementById("mdp");
 
   if(c){
-    c.type = c.type === "password" ? "text" : "password";\n    var toggle = document.querySelector(".password-toggle");\n    if(toggle) toggle.setAttribute("aria-pressed", c.type === "text" ? "true" : "false");
+    c.type = c.type === "password" ? "text" : "password";
+    var toggle = document.querySelector(".password-toggle");
+    if(toggle) toggle.setAttribute("aria-pressed", c.type === "text" ? "true" : "false");
   }
 
 }
