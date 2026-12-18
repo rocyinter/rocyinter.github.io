@@ -1115,7 +1115,7 @@ function verifierPrerequisRetrait() {
   var manquants = [];
   if (p.kyc_verifie !== true || p.kyc_statut !== "verifie") manquants.push("KYC validé");
   if (p.email_verifie !== true || p.email_technique === true) manquants.push("email réel confirmé");
-  if (p.tel_verifie !== true) manquants.push("téléphone vérifié");
+  if (p.tel_verifie !== true) manquants.push("téléphone validé manuellement");
 
   var message = document.getElementById("prerequisRetrait");
   if (manquants.length) {
@@ -1123,7 +1123,7 @@ function verifierPrerequisRetrait() {
     if (message) message.textContent = texte;
     return false;
   }
-  if (message) message.textContent = "KYC, email et téléphone vérifiés. Le serveur contrôlera encore le solde disponible.";
+  if (message) message.textContent = "KYC, email réel et téléphone validés. Le serveur contrôlera encore le solde disponible.";
   return true;
 }
 
