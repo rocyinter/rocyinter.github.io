@@ -115,6 +115,7 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
   <button class="btn" id="btnPublier" onclick="allerPublier()">+ PUBLIER UN PRODUIT</button>
 
   <h3>Mes produits - Clique pour voir le détail</h3>
+  <div id="selectionQuotaBox" style="display:none;background:#FFF8E1;border:1px solid #F0D98A;border-radius:10px;padding:12px;margin:10px 0"></div>
   <div id="listeProduits">
     <p style="font-size:10px;color:#666">Chargement de tes produits...</p>
   </div>
@@ -502,6 +503,113 @@ async function activerPro() {
   return passerPro();
 }
 
+
+function afficherSelectionQuota() {
+  var box = document.getElementById("selectionQuotaBox");
+  if (!box) return;
+  box.innerHTML = "";
+  var eligibles = _produitsVendeur.filter(function(p) {
+    return p.statut === "en_ligne" || p.statut === "en_pause_quota";
+  });
+  var enLigne = eligibles.filter(function(p) { return p.statut === "en_ligne"; }).length;
+  var enPause = eligibles.filter(function(p) { return p.statut === "en_pause_quota"; }).length;
+  if (_isPro || (eligibles.length <= 5 && enPause === 0 && enLigne <= 5)) {
+    box.style.display = "none";
+    return;
+  }
+  box.style.display = "block";
+  var titre = document.createElement("b");
+  titre.textContent = "Choisir les articles visibles avec le compte GRATUIT";
+  titre.style.display = "block";
+  titre.style.marginBottom = "6px";
+  var explication = document.createElement("p");
+  explication.textContent = "Tu peux conserver jusqu'à 5 articles en ligne. Les autres seront mis en pause, sans suppression. Leurs photos, descriptions et BOOST déjà attribués sont conservés.";
+  explication.style.cssText = "font-size:11px;line-height:1.5;margin:4px 0 8px;color:#5f4b16";
+  var compteur = document.createElement("div");
+  compteur.style.cssText = "font-size:11px;font-weight:700;margin:6px 0";
+  var liste = document.createElement("div");
+  liste.style.cssText = "display:grid;gap:7px;margin:8px 0";
+  eligibles.forEach(function(p) {
+    var ligne = document.createElement("label");
+    ligne.style.cssText = "display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #eadcae;border-radius:8px;padding:8px;font-size:11px";
+    var choix = document.createElement("input");
+    choix.type = "checkbox";
+    choix.name = "rocyQuotaProduit";
+    choix.value = String(p.id);
+    choix.checked = p.statut === "en_ligne";
+    choix.style.cssText = "width:18px;height:18px;flex:0 0 auto";
+    var libelle = document.createElement("span");
+    libelle.textContent = (p.nom || p.titre || "Article") + " — " +
+      fmt(p.prix || p.prix_produit || 0) + " — " +
+      (p.statut === "en_ligne" ? "Actuellement en ligne" : "Actuellement en pause");
+    choix.addEventListener("change", function() {
+      var selection = box.querySelectorAll('input[name="rocyQuotaProduit"]:checked').length;
+      if (selection > 5) {
+        choix.checked = false;
+        alert("Le compte GRATUIT est limité à 5 articles en ligne.");
+        selection = box.querySelectorAll('input[name="rocyQuotaProduit"]:checked').length;
+      }
+      compteur.textContent = selection + " / 5 article(s) sélectionné(s)";
+    });
+    ligne.appendChild(choix);
+    ligne.appendChild(libelle);
+    liste.appendChild(ligne);
+  });
+  compteur.textContent = enLigne + " / 5 article(s) actuellement en ligne";
+  var bouton = document.createElement("button");
+  bouton.type = "button";
+  bouton.textContent = "Enregistrer ma sélection";
+  bouton.style.cssText = "width:100%;padding:11px;background:#FFC107;color:#171717;border:0;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer";
+  bouton.addEventListener("click", appliquerSelectionQuota);
+  var note = document.createElement("p");
+  note.textContent = enPause
+    ? enPause + " article(s) sont actuellement en pause."
+    : "Plus de 5 articles sont actuellement en ligne : choisis ceux que tu souhaites garder visibles.";
+  note.style.cssText = "font-size:10px;color:#6b5b2b;line-height:1.4;margin:6px 0";
+  box.appendChild(titre);
+  box.appendChild(explication);
+  box.appendChild(compteur);
+  box.appendChild(liste);
+  box.appendChild(note);
+  box.appendChild(bouton);
+}
+
+async function appliquerSelectionQuota() {
+  var box = document.getElementById("selectionQuotaBox");
+  if (!box || !supabaseClient) return;
+  var ids = Array.from(box.querySelectorAll('input[name="rocyQuotaProduit"]:checked'))
+    .map(function(el) { return Number(el.value); })
+    .filter(function(id) { return Number.isSafeInteger(id) && id > 0; });
+  if (ids.length > 5) {
+    alert("Le compte GRATUIT est limité à 5 articles en ligne.");
+    return;
+  }
+  if (!confirm("Mettre en ligne les " + ids.length + " article(s) sélectionné(s) et mettre les autres en pause, sans les supprimer ?")) return;
+  var bouton = box.querySelector("button");
+  if (bouton) {
+    bouton.disabled = true;
+    bouton.textContent = "Enregistrement...";
+  }
+  try {
+    var resultat = await supabaseClient.rpc("rocy_vendeur_choisir_produits_gratuits", {
+      p_produit_ids: ids
+    });
+    if (resultat.error) throw resultat.error;
+    var data = resultat.data || {};
+    alert("✅ Sélection enregistrée : " + Number(data.en_ligne || 0) +
+      " article(s) en ligne et " + Number(data.en_pause_quota || 0) +
+      " en pause. Aucun article n'a été supprimé.");
+    await chargerProduits();
+  } catch (e) {
+    console.error("Sélection du quota gratuit :", e);
+    alert(e.message || "Impossible d'enregistrer la sélection.");
+    if (bouton) {
+      bouton.disabled = false;
+      bouton.textContent = "Enregistrer ma sélection";
+    }
+  }
+}
+
 async function chargerProduits() {
   var zone = document.getElementById("listeProduits");
   var infoBoostPro = document.getElementById("boostProMensuelInfo");
@@ -540,6 +648,7 @@ async function chargerProduits() {
   }
 
   _produitsVendeur = res.data || [];
+  afficherSelectionQuota();
   document.getElementById("statProduits").textContent = _produitsVendeur.length;
 
   if (!_produitsVendeur.length) {
@@ -572,14 +681,16 @@ async function chargerProduits() {
     titre.textContent = (p.nom || "Produit") + " - " + fmt(p.prix || 0);
 
     var infos = document.createElement("span");
-    infos.textContent = "En ligne - " + (p.vues || 0) + " vues - Clique pour voir le détail 👁️ " + boostTxt;
+    var estEnPauseQuota = p.statut === "en_pause_quota";
+    var statutProduitTxt = estEnPauseQuota ? "⏸ En pause - quota GRATUIT" : (p.statut === "en_ligne" ? "En ligne" : "Statut : " + (p.statut || "non renseigné"));
+    infos.textContent = statutProduitTxt + " - " + (p.vues || 0) + " vues - Clique pour voir le détail 👁️ " + boostTxt;
 
     var saut = document.createElement("br");
     var boost = document.createElement("button");
     boost.className = "btn-boost";
-    boost.textContent = boutonTxt;
-    boost.disabled = false;
-    boost.title = "Payer 500 F pour BOOSTER ce produit pendant 7 jours.";
+    boost.textContent = estEnPauseQuota ? "BOOST indisponible - article en pause" : boutonTxt;
+    boost.disabled = estEnPauseQuota;
+    boost.title = estEnPauseQuota ? "Remets cet article en ligne pour pouvoir le BOOSTER." : "Payer 500 F pour BOOSTER ce produit pendant 7 jours.";
     boost.onclick = function(e) {
       e.stopPropagation();
       boosterProduit(p.id);
@@ -608,7 +719,7 @@ async function chargerProduits() {
     contenu.appendChild(saut);
     contenu.appendChild(boost);
 
-    if (_isPro) {
+    if (_isPro && !estEnPauseQuota) {
       var boostPro = document.createElement("button");
       boostPro.className = "btn-boost";
       var boostMensuelUtilise = !!(_boostProMensuelStatut && _boostProMensuelStatut.utilise);
