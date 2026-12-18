@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.rocy_securiser_creation_profil() FROM PUBLIC, anon, authenticated;
