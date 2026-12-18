@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const BUCKET = "rocy-kyc-documents";
-const MAX_SIZE = 10 * 1024 * 1024;
+const MAX_SIZE = 6 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["cni", "passeport", "permis"]);
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
 
