@@ -1115,14 +1115,15 @@ function verifierPrerequisRetrait() {
   var manquants = [];
   if (p.kyc_verifie !== true || p.kyc_statut !== "verifie") manquants.push("KYC validé");
   if (p.email_verifie !== true || p.email_technique === true) manquants.push("email réel confirmé");
+  if (p.tel_verifie !== true) manquants.push("téléphone vérifié manuellement");
 
   var message = document.getElementById("prerequisRetrait");
   if (manquants.length) {
-    var texte = "Retrait verrouillé : " + manquants.join(", ") + " requis avant toute demande.";
+    var texte = "Retrait verrouillé : " + manquants.join(", ") + " requis avant toute demande. Termine la vérification dans ton profil.";
     if (message) message.textContent = texte;
     return false;
   }
-  if (message) message.textContent = "KYC et email réel confirmés. Le serveur contrôlera encore le solde disponible.";
+  if (message) message.textContent = "KYC, email réel et téléphone vérifiés. Le serveur contrôlera encore le solde disponible.";
   return true;
 }
 
@@ -1130,7 +1131,7 @@ function retirerArgent() {
   var form = document.getElementById("formRetrait");
   if (!form) return;
   if (!verifierPrerequisRetrait()) {
-    alert("Avant de demander un retrait, termine la vérification KYC et confirme une adresse email réelle dans ton profil.");
+    alert("Avant de demander un retrait, valide ton KYC, confirme une adresse email réelle et fais vérifier manuellement ton téléphone dans ton profil.");
     return;
   }
   form.style.display = "block";
@@ -1157,7 +1158,7 @@ async function demanderRetrait() {
     return false;
   }
   if (!verifierPrerequisRetrait()) {
-    alert("Retrait impossible : le KYC et l'email réel doivent être vérifiés.");
+    alert("Retrait impossible : le KYC, l'email réel et le téléphone doivent être vérifiés manuellement.");
     return false;
   }
   if (!Number.isSafeInteger(montant) || montant <= 0) {
