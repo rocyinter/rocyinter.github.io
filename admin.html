@@ -282,6 +282,12 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
             </div>
           </div>
           <div class="box">
+            <h3>🧾 Historique des avantages PRO et BOOST</h3>
+            <p class="note">Attributions payées, manuelles et promotionnelles, avec leur durée, leur motif et leur statut. Les anciennes lignes restent conservées après un passage en GRATUIT.</p>
+            <div id="tableHistoriqueAvantages"><p class="note">Chargement de l’historique des avantages...</p></div>
+            <button onclick="chargerHistoriqueAvantages()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer">🔄 Actualiser l’historique</button>
+          </div>
+          <div class="box">
             <b>🔍 Filtrer les commandes</b>
             <input id="rechercheAdmin" placeholder="Chercher email, nom, commande..." oninput="filtrerAdmin()">
             <select id="filtreStatut" onchange="filtrerAdmin()">
@@ -956,7 +962,7 @@ async function chargerAdmin(){
     afficherCommandes(toutesCommandes);
     await Promise.allSettled([
       chargerRetraits(),chargerAlertes(),chargerArchivesMessages(),chargerCollaborateurs(),
-      chargerLitiges(),chargerJournalFinancier(),chargerHistoriqueAdministratif(),chargerTracesTechniques()
+      chargerLitiges(),chargerJournalFinancier(),chargerHistoriqueAdministratif(),chargerHistoriqueAvantages(),chargerTracesTechniques()
     ]);
     afficherTotaux();
     afficherBilan(periodeBilan||"semaine");
@@ -1172,6 +1178,53 @@ async function traiterLitige(id){
     alert("Décision enregistrée. Aucun transfert automatique n'a été effectué.");
     await chargerLitiges();await ouvrirDossierLitige(id);await chargerJournalFinancier();
   }catch(e){erreur(formatErreur("Traitement impossible : ",e));}
+}
+
+async function chargerHistoriqueAvantages(){
+  const box=document.getElementById("tableHistoriqueAvantages");
+  if(!box)return;
+  box.innerHTML='<p class="note">Chargement de l’historique des avantages...</p>';
+  try{
+    const result=await supabaseAdmin
+      .from("rocy_avantages_commerciaux")
+      .select("id,vendeur_id,type_avantage,produit_id,paiement_id,quantite,duree_mois,duree_jours,montant_attribue,origine,motif,statut,date_debut,date_fin,attribue_par,created_at")
+      .order("created_at",{ascending:false})
+      .limit(100);
+    if(result.error)throw result.error;
+    const liste=Array.isArray(result.data)?result.data:[];
+    if(!liste.length){
+      box.innerHTML='<p class="note">Aucune attribution PRO ou BOOST enregistrée.</p>';
+      return;
+    }
+    const statutLibelle={actif:"Actif",programme:"Programmé",expire:"Expiré",annule:"Annulé",annulee:"Annulée"};
+    const origineLibelle={paiement:"Paiement vérifié",manuel:"Manuel",promotion:"Promotion",lancement:"Lancement"};
+    box.innerHTML='<div style="overflow:auto"><table><thead><tr><th>Date</th><th>Vendeur</th><th>Avantage</th><th>Origine</th><th>Montant attribué</th><th>Période</th><th>Statut</th><th>Motif</th></tr></thead><tbody>'+
+      liste.map(function(a){
+        const vendeur=tousUsers.find(function(u){return String(u.id)===String(a.vendeur_id);});
+        const nom=vendeur?(vendeur.nom||vendeur.nom_complet||vendeur.email||a.vendeur_id):a.vendeur_id;
+        const type=a.type_avantage==="pro"?"PRO":"BOOST";
+        const duree=a.type_avantage==="pro"
+          ?(a.duree_mois||"—")+" mois"
+          :(a.duree_jours||"—")+" jours × "+(a.quantite||1);
+        const debut=a.date_debut?new Date(a.date_debut).toLocaleDateString("fr-FR"):"—";
+        const fin=a.date_fin?new Date(a.date_fin).toLocaleDateString("fr-FR"):"—";
+        const date=a.created_at?new Date(a.created_at).toLocaleString("fr-FR"):"—";
+        return '<tr>'+
+          '<td>'+esc(date)+'</td>'+
+          '<td>'+esc(nom)+'<br><small>'+esc(a.vendeur_id||"")+'</small></td>'+
+          '<td><b>'+type+'</b>'+(a.produit_id?' · Article #'+esc(a.produit_id):"")+'</td>'+
+          '<td>'+esc(origineLibelle[a.origine]||a.origine||"—")+'</td>'+
+          '<td>'+esc(fmtSafe(a.montant_attribue||0))+' FCFA</td>'+
+          '<td>'+esc(duree)+'<br><small>'+esc(debut)+' → '+esc(fin)+'</small></td>'+
+          '<td>'+esc(statutLibelle[a.statut]||a.statut||"—")+'</td>'+
+          '<td><details><summary>Voir motif</summary><p>'+esc(a.motif||"—")+'</p><small>ID attribution : '+esc(a.id)+'<br>Attribué par : '+esc(a.attribue_par||"—")+'<br>Paiement : '+esc(a.paiement_id||"—")+'</small></details></td>'+
+        '</tr>';
+      }).join("")+
+      '</tbody></table></div>';
+  }catch(e){
+    console.error(e);
+    box.innerHTML='<p class="note">Lecture de l’historique des avantages impossible : '+esc(e.message||"erreur")+'</p>';
+  }
 }
 
 async function chargerHistoriqueAdministratif(){
