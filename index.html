@@ -288,15 +288,15 @@ function afficher(produits){
   }
 
   var tries=produits.slice().sort(function(a,b){
-    var pa=isPro(a)?0:1;
-    var pb=isPro(b)?0:1;
-
-    if(pa!==pb) return pa-pb;
-
     var ba=isBooste(a)?0:1;
     var bb=isBooste(b)?0:1;
 
     if(ba!==bb) return ba-bb;
+
+    var pa=isPro(a)?0:1;
+    var pb=isPro(b)?0:1;
+
+    if(pa!==pb) return pa-pb;
 
     return new Date(b.created_at||0)-new Date(a.created_at||0);
   });
