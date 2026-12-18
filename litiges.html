@@ -85,7 +85,7 @@ async function ouvrirDossier(id){
    if(r.retour_statut==='a_retourner'&&has('litiges.traiter'))html+='<button class="yellow" onclick="enregistrerRetour(\''+esc(id)+'\')">Confirmer la réception du retour</button>';
   }else html+='<p class="note">Aucun règlement financier enregistré.</p>';
   html+='<h3>Suivi de livraison</h3>'+(suivis.length?suivis.map(x=>'<div class="note">'+esc(x.statut_suivi||'')+' · '+esc(date(x.created_at))+'<br>'+esc(x.note||'')+'</div>').join(''):'<p class="muted">Aucun suivi.</p>');
-  html+='<h3>Instructions</h3>'+(inst.length?inst.map(x=>'<div class="note"><b>'+esc(x.type_action||'')+'</b> · '+esc(date(x.created_at))+'<br>'+esc(x.contenu||'')+(x.solution_proposee?'<br>Solution proposée : '+esc(x.solution_proposee):'')+'<br><span class="small">Références : '+esc(JSON.stringify(x.references_preuves||[]))+'</span></div>').join(''):'<p class="muted">Aucune instruction.</p>');
+  html+='<h3>Instructions</h3>'+(inst.length?inst.map(x=>'<div class="note"><b>'+esc(x.type_action||'')+'</b> · '+esc(date(x.created_at))+(x.etat_transmission?'<br><span class="pill">Transmission : '+esc(x.etat_transmission)+'</span>':'')+'<br>'+esc(x.contenu||'')+(x.solution_proposee?'<br>Solution proposée : '+esc(x.solution_proposee):'')+'<br><span class="small">Références : '+esc(JSON.stringify(x.references_preuves||[]))+'</span></div>').join(''):'<p class="muted">Aucune instruction.</p>');
   html+='<h3>Historique administratif</h3>'+(Array.isArray(hist)&&hist.length?hist.map(x=>'<div class="note">'+esc(x.action||'')+' · '+esc(x.resultat||'')+' · '+esc(date(x.created_at))+'</div>').join(''):'<p class="muted">Aucune entrée.</p>');
   if(['ouvert','en_examen'].includes(l.statut)){
    if(l.statut==='ouvert'&&has('litiges.instruire'))html+='<button onclick="demarrerInstruction(\''+esc(id)+'\')">Démarrer l’instruction</button>';
@@ -97,12 +97,28 @@ async function ouvrirDossier(id){
 }
 async function demarrerInstruction(id){if(!confirm('Passer ce litige au statut en_examen ?'))return;try{await rpc('rocy_demarrer_instruction_litige',{p_litige_id:id});await chargerLitiges();await ouvrirDossier(id);}catch(e){msg('Instruction impossible : '+e.message,'error');}}
 async function ajouterInstruction(id){
- const contenu=prompt('Contenu de la note (3 caractères minimum) :');if(!contenu||contenu.trim().length<3)return;
  const type=prompt('Type : note_enquete, demande_preuve, reponse_partie, preuve_examinee, rapport_final, proposition_solution ou complement','note_enquete');
  const types=['note_enquete','demande_preuve','reponse_partie','preuve_examinee','rapport_final','proposition_solution','complement'];if(!types.includes(type)){msg('Type d’instruction invalide.','error');return;}
- let solution=null;if(type==='proposition_solution'||type==='rapport_final'){solution=prompt('Solution proposée : acheteur_favorise, vendeur_favorise, accord_amiable ou aucune','aucune');if(solution&& !['acheteur_favorise','vendeur_favorise','accord_amiable','aucune'].includes(solution)){msg('Solution invalide.','error');return;}}
+ if(type==='rapport_final'&&(!dossier||String(dossier.litige?.id)!==String(id)||dossier.litige?.statut!=='en_examen')){msg('Un rapport final ne peut être soumis que lorsque le dossier est en examen.','error');return;}
+ const rapport=type==='rapport_final';
+ const contenu=prompt(rapport?'Contenu du rapport final (20 à 10000 caractères) :':'Contenu de la note (3 caractères minimum) :');
+ if(!contenu||contenu.trim().length<(rapport?20:3)|| (rapport&&contenu.trim().length>10000)){msg(rapport?'Le rapport doit contenir entre 20 et 10000 caractères.':'La note doit contenir au moins 3 caractères.','error');return;}
+ let solution=null;
+ if(type==='proposition_solution'||rapport){
+  solution=prompt('Solution proposée : acheteur_favorise, vendeur_favorise, accord_amiable ou aucune',rapport?'acheteur_favorise':'aucune');
+  if(!['acheteur_favorise','vendeur_favorise','accord_amiable','aucune'].includes(solution)){msg('Une solution valide est obligatoire.','error');return;}
+ }
  let refs=[];const raw=prompt('Références des preuves en JSON (tableau), ou vide :','[]');if(raw){try{refs=JSON.parse(raw);if(!Array.isArray(refs))throw Error();}catch(_){msg('Références invalides : tableau JSON attendu.','error');return;}}
- try{await rpc('rocy_ajouter_instruction_litige',{p_litige_id:id,p_type_action:type,p_contenu:contenu.trim(),p_solution_proposee:solution,p_references_preuves:refs});await ouvrirDossier(id);}catch(e){msg('Ajout impossible : '+e.message,'error');}
+ try{
+  if(rapport){
+   if(!confirm('Soumettre officiellement ce rapport final pour décision ? Il sera marqué « soumis_pour_decision » et un second rapport soumis sera refusé.'))return;
+   await rpc('rocy_soumettre_rapport_litige',{p_litige_id:id,p_contenu:contenu.trim(),p_solution_proposee:solution,p_references_preuves:refs});
+   msg('Rapport final transmis pour décision.','ok');
+  }else{
+   await rpc('rocy_ajouter_instruction_litige',{p_litige_id:id,p_type_action:type,p_contenu:contenu.trim(),p_solution_proposee:solution,p_references_preuves:refs});
+  }
+  await ouvrirDossier(id);
+ }catch(e){msg('Ajout impossible : '+e.message,'error');}
 }
 async function traiterLitige(id){
  const decision=prompt('Décision : acheteur_favorise, vendeur_favorise ou accord_amiable');
