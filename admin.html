@@ -160,14 +160,6 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
               <b id="nbVisites">0</b>
               <span>Visites connectées parmi les 500 journaux récents</span>
             </div>
-            <div class="carte" style="background:#fff7e6">
-              <b id="revenuTotal">0</b>
-              <span>Opérations au journal financier</span>
-            </div>
-            <div class="carte" style="background:#e8f5e9">
-              <b id="totalRetire">0</b>
-              <span>Montant des retraits payés</span>
-            </div>
           </div>
           <p class="note">Les montants sont affichés à partir des données enregistrées. Les décisions de litige ne déclenchent pas automatiquement de transfert de fonds.</p>
           <div class="box" id="blocTracesTechniques">
@@ -192,35 +184,6 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
             </div>
             <button onclick="chargerArchivesMessages()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer">🔄 Actualiser les archives</button>
           </div>
-          <div class="box">
-            <h3 data-original="📊 Activité financière - Journal">📊 Activité financière - Journal</h3>
-            <div style="display:flex;gap:8px;margin-bottom:10px">
-              <button class="btnBilan actif" id="btnSemaine" onclick="afficherBilan('semaine')">📅 Semaine</button>
-              <button class="btnBilan" id="btnMois" onclick="afficherBilan('mois')">📅 Mois</button>
-              <button class="btnBilan" id="btnAnnee" onclick="afficherBilan('annee')">📅 Année</button>
-            </div>
-            <div style="display:flex;gap:10px;text-align:center">
-              <div style="flex:1;background:#fff7e6;padding:10px;border-radius:10px">
-                <b id="bilanCommission" style="font-size:18px">0</b>
-                <br>
-                <span style="font-size:11px;color:#666" id="bilanCommissionTxt">Opérations cette semaine</span>
-              </div>
-              <div style="flex:1;background:#e8f5e9;padding:10px;border-radius:10px">
-                <b id="bilanVentes" style="font-size:18px">0</b>
-                <br>
-                <span style="font-size:11px;color:#666" id="bilanVentesTxt">Lignes avec montant cette semaine</span>
-              </div>
-              <div style="flex:1;background:#e3f2fd;padding:10px;border-radius:10px">
-                <b id="bilanNb" style="font-size:18px">0</b>
-                <br>
-                <span style="font-size:11px;color:#666">Commandes</span>
-              </div>
-            </div>
-            <div id="listeBilan" style="margin-top:10px">
-            </div>
-            <canvas id="graphBilan" width="340" height="180" style="width:100%;background:#fff;border:1px solid #eee;border-radius:10px;margin-top:10px">
-            </canvas>
-          </div>
           <div class="box" id="blocLitiges">
             <h3>⚖️ Gestion des litiges</h3>
             <p class="note">Les décisions favorables à l’acheteur ou amiables exigent une répartition financière explicite. Le remboursement reste manuel via le prestataire : sa référence et sa preuve doivent être enregistrées avant de rendre disponible le crédit vendeur. Les fonds restent en séquestre.</p>
@@ -237,29 +200,6 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
             <div id="detailLitige" class="alerte hidden">
             </div>
           </div>
-          <div class="box" id="blocJournal">
-            <h3>📒 Journal financier ROCYINTER</h3>
-            <p class="note">Lecture via rocy_lire_journal_financier. Les opérations sont présentées individuellement, sans additionner artificiellement des mouvements de nature différente.</p>
-            <button class="btnVert" onclick="chargerJournalFinancier()">Actualiser le journal</button>
-            <div style="overflow:auto;margin-top:10px">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Action</th>
-                    <th>Montant</th>
-                    <th>Résultat</th>
-                    <th>Détails</th>
-                  </tr>
-                </thead>
-                <tbody id="tableJournal">
-                  <tr>
-                    <td colspan="5">Chargement...</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
           <div class="box" id="blocHistoriqueAdministratif">
             <h3>🗂️ Historique administratif</h3>
             <p class="note">Créations, modifications et désactivations de collaborateurs. Ces événements sont conservés séparément du journal financier et des traces techniques.</p>
@@ -267,12 +207,6 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
             <div id="tableHistoriqueAdministratif" style="margin-top:10px">
               <p class="note">Chargement...</p>
             </div>
-          </div>
-          <div class="box">
-            <h3>💸 Demandes de retrait — suivi et confirmation</h3>
-            <p class="note">Un paiement manuel exige une référence et une preuve stockée dans le bucket privé preuves_retraits. La déclaration ne marque pas le retrait comme payé : le vendeur doit confirmer, sauf procédure d'escalade prévue après 72 h.</p>
-            <div id="listeRetraits">Chargement...</div>
-            <button onclick="chargerRetraits()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer">🔄 Actualiser</button>
           </div>
           <div class="box">
             <h3>⭐ Suivi PRO des vendeurs</h3>
@@ -387,11 +321,8 @@ const supabaseAdmin=window.supabase.createClient(
 let toutesCommandes=[];
 let tousLitiges=[];
 let dossierLitigeActuel=null;
-let journalFinancier=[];
-let tousRetraits=[];
 let tousUsers=[];
 let profilOuvert=null;
-let periodeBilan="semaine";
 let compteCollaborateurSelectionne=null;
 let rechercheEnCours=false;
 let invitationEnCours=false;
@@ -936,12 +867,6 @@ async function chargerTracesTechniques(){
 /* =========================================================
    STATISTIQUES
 ========================================================= */
-function afficherTotaux(){
-  document.getElementById("revenuTotal").textContent=journalFinancier.length;
-  const payes=tousRetraits.filter(r=>r.statut==="paye").reduce((s,r)=>s+Number(r.montant||0),0);
-  document.getElementById("totalRetire").textContent=fmtSafe(payes);
-}
-
 /* =========================================================
    CHARGEMENT PRINCIPAL
 ========================================================= */
@@ -962,8 +887,8 @@ async function chargerAdmin(){
     toutesCommandes=Array.isArray(resCmd)?resCmd:[];
     afficherCommandes(toutesCommandes);
     await Promise.allSettled([
-      chargerRetraits(),chargerAlertes(),chargerArchivesMessages(),chargerCollaborateurs(),
-      chargerLitiges(),chargerJournalFinancier(),chargerHistoriqueAdministratif(),chargerHistoriqueAvantages(),chargerTracesTechniques()
+      chargerAlertes(),chargerArchivesMessages(),chargerCollaborateurs(),
+      chargerLitiges(),chargerHistoriqueAdministratif(),chargerHistoriqueAvantages(),chargerTracesTechniques()
     ]);
     afficherTotaux();
     afficherBilan(periodeBilan||"semaine");
@@ -1405,23 +1330,6 @@ async function chargerHistoriqueAdministratif(){
   }
 }
 
-async function chargerJournalFinancier(){
-  const box=document.getElementById("tableJournal");if(box)box.innerHTML='<tr><td colspan="5">Chargement...</td></tr>';
-  try{
-    const data=await appelerRPC("rocy_lire_journal_financier",{p_limite:200});
-    journalFinancier=Array.isArray(data)?data:[];
-    if(box)box.innerHTML=journalFinancier.length?journalFinancier.map(j=>
-      '<tr><td>'+esc(j.created_at?new Date(j.created_at).toLocaleString("fr-FR"):"—")+'</td>'+
-      '<td>'+esc(j.action||"—")+'</td>'+
-      '<td>'+esc(j.montant===null||j.montant===undefined?"—":fmtSafe(j.montant))+'</td>'+
-      '<td>'+esc(j.resultat||"—")+'</td>'+
-      '<td><details><summary>Voir</summary><pre style="white-space:pre-wrap;max-width:260px;overflow-wrap:anywhere">'+esc(JSON.stringify(j.details||{},null,2))+'</pre><small>Commande : '+esc(j.commande_id||"—")+' · Retrait : '+esc(j.retrait_id||"—")+'</small></details></td></tr>'
-    ).join(""):'<tr><td colspan="5">Aucune entrée.</td></tr>';
-    document.getElementById("revenuTotal").textContent=journalFinancier.length;
-    afficherBilan(periodeBilan||"semaine");
-  }catch(e){if(box)box.innerHTML='<tr><td colspan="5">Erreur : '+esc(e.message)+'</td></tr>';console.error(e);}
-}
-
 /* =========================================================
    SUIVI LIVRAISON COMMANDE
 ========================================================= */
@@ -1783,145 +1691,6 @@ async function envoyerLienMotDePasse(){
 }
 
 /* =========================================================
-   BILAN ET GRAPHIQUE
-========================================================= */
-function afficherBilan(periode){
-  periodeBilan=periode;
-  ["semaine","mois","annee"].forEach(p=>{
-    const id=p==="semaine"?"btnSemaine":p==="mois"?"btnMois":"btnAnnee";
-    document.getElementById(id).classList.toggle("actif",periode===p);
-  });
-  const maintenant=new Date(),debut=new Date();
-  if(periode==="semaine")debut.setDate(maintenant.getDate()-7);
-  if(periode==="mois")debut.setMonth(maintenant.getMonth()-1);
-  if(periode==="annee")debut.setFullYear(maintenant.getFullYear()-1);
-  const liste=journalFinancier.filter(j=>j.created_at&&new Date(j.created_at)>=debut);
-  const avecMontant=liste.filter(j=>j.montant!==null&&j.montant!==undefined);
-  document.getElementById("bilanCommission").textContent=liste.length;
-  document.getElementById("bilanVentes").textContent=avecMontant.length;
-  document.getElementById("bilanNb").textContent=liste.length;
-  const label=periode==="semaine"?"semaine":periode==="mois"?"mois":"année";
-  document.getElementById("bilanCommissionTxt").textContent="Opérations cette "+label;
-  document.getElementById("bilanVentesTxt").textContent="Lignes avec montant cette "+label;
-  document.getElementById("listeBilan").innerHTML=liste.length?
-    liste.slice(0,10).map(j=>'<div class="ligneBilan"><span>'+esc(j.action||"Opération")+' · '+esc(j.created_at?new Date(j.created_at).toLocaleDateString("fr-FR"):"")+'</span><b>'+esc(j.montant===null||j.montant===undefined?"—":fmtSafe(j.montant))+'</b></div>').join("") :
-    '<p class="note">Aucune opération au journal sur cette période.</p>';
-  dessinerGraph(liste);
-}
-
-function dessinerGraph(liste){
-  const canvas=document.getElementById("graphBilan");if(!canvas)return;
-  const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
-  const valeurs=liste.slice(0,20).map(j=>Math.abs(Number(j.montant)||0));
-  if(!valeurs.length){ctx.fillStyle="#999";ctx.font="13px Arial";ctx.fillText("Aucune donnée de montant",20,90);return;}
-  const max=Math.max(...valeurs)||1,barW=canvas.width/valeurs.length;
-  valeurs.forEach((v,i)=>{const h=v/max*120;ctx.fillStyle="#ff6b00";ctx.fillRect(i*barW+4,160-h,Math.max(1,barW-8),h);});
-  ctx.fillStyle="#666";ctx.font="12px Arial";ctx.fillText("Montants individuels du journal · "+valeurs.length+" lignes",10,15);
-}
-
-/* =========================================================
-   RETRAITS
-========================================================= */
-async function chargerRetraits(){
-  const box=document.getElementById("listeRetraits");if(!box)return;
-  box.innerHTML="Chargement des retraits...";
-  try{
-    const liste=await appelerRPC("rocy_admin_lister_retraits_autorises");
-    tousRetraits=Array.isArray(liste)?liste:[];
-    const totalPaye=tousRetraits.filter(r=>r.statut==="paye").reduce((s,r)=>s+Number(r.montant||0),0);
-    document.getElementById("totalRetire").textContent=fmtSafe(totalPaye);
-    if(!tousRetraits.length){box.innerHTML="Aucune demande de retrait.";return;}
-    box.innerHTML=tousRetraits.map(function(r){
-      const vendeur=tousUsers.find(u=>String(u.id)===String(r.vendeur_id||r.user_id));
-      const nom=vendeur?(vendeur.nom_complet||vendeur.nom||vendeur.email):(r.vendeur_id||r.user_id||"—");
-      const conf=r.confirmation_vendeur_statut||"non renseigné";
-      let actions="";
-      if(r.statut==="en_attente"&&!r.paiement_declare_at){
-        actions+='<div style="margin-top:8px;padding:8px;background:#fff7e6;border-radius:8px"><b>Déclarer un paiement manuel — preuve obligatoire</b>'+
-          '<select id="moyenRetrait_'+esc(r.id)+'"><option value="virement_bancaire">Virement bancaire</option><option value="mobile_money">Mobile Money</option><option value="autre">Autre</option></select>'+
-          '<input id="referenceRetrait_'+esc(r.id)+'" placeholder="Référence du transfert">'+
-          '<input id="preuveRetrait_'+esc(r.id)+'" type="file" accept="image/*,application/pdf">'+
-          '<button class="btnVert" onclick="declarerPaiementManuel(\''+esc(r.id)+'\')">Téléverser la preuve et déclarer</button>'+
-          '<button class="btnRouge" onclick="refuserRetrait(\''+esc(r.id)+'\')">Refuser la demande</button></div>';
-      }
-      if(r.statut==="en_attente"&&r.paiement_verifie_prestataire===true&&r.reference_prestataire){
-        actions+='<br><button class="btnVert" onclick="confirmerRetraitFedaPay(\''+esc(r.id)+'\')">Confirmer le retrait vérifié par FedaPay</button>';
-      }
-      if(r.statut==="en_attente"&&conf==="conteste"){
-        actions+='<div style="margin-top:8px"><b>Contestation :</b> '+esc(r.contestation_vendeur_note||"")+
-          '<br><button class="btnVert" onclick="resoudreContestationRetrait(\''+esc(r.id)+'\',\'paiement_confirme\')">Paiement confirmé après vérification</button> '+
-          '<button class="btnRouge" onclick="resoudreContestationRetrait(\''+esc(r.id)+'\',\'paiement_non_effectue\')">Paiement non effectué</button></div>';
-      }
-      if(r.statut==="en_attente"&&conf==="en_attente"&&r.paiement_declare_at){
-        actions+='<br><button class="btnNoir" onclick="cloturerRetraitSansConfirmation(\''+esc(r.id)+'\')">Clôture après délai de 72 h (si échu)</button>';
-      }
-      const couleur=r.statut==="paye"?"#188038":r.statut==="refuse"?"#b42318":"#b66a00";
-      return '<div class="collab-item"><b>'+esc(fmtSafe(r.montant||0))+'</b> — '+esc(r.methode||r.moyen_paiement_effectif||"Moyen non précisé")+
-        '<br>Vendeur : '+esc(nom)+' · '+esc(r.pays||"")+' · '+esc(r.numero||"")+
-        '<br>Statut retrait : <b style="color:'+couleur+'">'+esc(r.statut||"—")+'</b>'+
-        '<br>Confirmation vendeur : <b>'+esc(conf)+'</b>'+
-        (r.reference_paiement_manuel?'<br>Référence : '+esc(r.reference_paiement_manuel):"")+
-        (r.preuve_paiement_path?'<br>Preuve : '+esc(r.preuve_paiement_path):"")+
-        (r.date_limite_confirmation?'<br>Limite de confirmation : '+esc(new Date(r.date_limite_confirmation).toLocaleString("fr-FR")):"")+
-        actions+'</div>';
-    }).join("");
-    afficherTotaux();
-  }catch(e){box.innerHTML='<p style="color:#b42318">Erreur : '+esc(e.message)+'</p>';}
-}
-
-async function changerStatutRetrait(){
-  erreur("La modification directe du statut est désactivée. Utilise la procédure de paiement, de confirmation vendeur ou de contestation.");
-}
-
-async function declarerPaiementManuel(id){
-  const moyen=document.getElementById("moyenRetrait_"+id)?.value;
-  const reference=document.getElementById("referenceRetrait_"+id)?.value.trim();
-  const file=document.getElementById("preuveRetrait_"+id)?.files?.[0];
-  const r=tousRetraits.find(x=>String(x.id)===String(id));
-  const vendeurId=r&&(r.vendeur_id||r.user_id);
-  if(!r||!vendeurId||!file){erreur("Sélectionne une preuve et vérifie le vendeur du retrait.");return;}
-  if(!reference){erreur("La référence du transfert est obligatoire.");return;}
-  if(!confirm("Téléverser la preuve dans le stockage privé puis déclarer le paiement au vendeur ?"))return;
-  try{
-    const nom=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    const path=vendeurId+"/"+id+"/"+Date.now()+"_"+nom;
-    const up=await supabaseAdmin.storage.from("preuves_retraits").upload(path,file,{upsert:false,contentType:file.type});
-    if(up.error)throw up.error;
-    await appelerRPC("rocy_admin_declarer_paiement_manuel",{p_retrait_id:id,p_moyen:moyen,p_reference:reference,p_preuve_path:path});
-    alert("Paiement déclaré. Le vendeur doit maintenant confirmer la réception.");
-    await chargerRetraits();await chargerJournalFinancier();
-  }catch(e){console.error(e);erreur(formatErreur("Déclaration impossible : ",e));}
-}
-async function refuserRetrait(id){
-  const motif=prompt("Motif du refus (10 caractères minimum) :");
-  if(!motif||motif.trim().length<10){erreur("Motif trop court.");return;}
-  if(!confirm("Confirmer le refus de cette demande ?"))return;
-  try{await appelerRPC("rocy_financier_refuser_retrait",{p_id:id,p_motif:motif.trim()});alert("Demande refusée selon la procédure.");await chargerRetraits();await chargerJournalFinancier();}
-  catch(e){erreur(formatErreur("Refus impossible : ",e));}
-}
-async function confirmerRetraitFedaPay(id){
-  const r=tousRetraits.find(x=>String(x.id)===String(id));
-  if(!r||r.paiement_verifie_prestataire!==true||!r.reference_prestataire){erreur("La vérification du prestataire n'est pas présente.");return;}
-  if(!confirm("Confirmer le retrait vérifié par FedaPay ?"))return;
-  try{await appelerRPC("rocy_admin_confirmer_retrait_paye",{p_id:id,p_reference:r.reference_prestataire});alert("Retrait confirmé par la vérification prestataire.");await chargerRetraits();await chargerJournalFinancier();}
-  catch(e){erreur(formatErreur("Confirmation impossible : ",e));}
-}
-async function resoudreContestationRetrait(id,decision){
-  const motif=prompt("Motif détaillé (20 caractères minimum) :");
-  if(!motif||motif.trim().length<20){erreur("Le motif doit contenir au moins 20 caractères.");return;}
-  if(!confirm("Confirmer cette décision après vérification de la preuve ?"))return;
-  try{await appelerRPC("rocy_admin_resoudre_contestation_retrait",{p_retrait_id:id,p_decision:decision,p_motif:motif.trim()});alert("Contestation traitée.");await chargerRetraits();await chargerJournalFinancier();}
-  catch(e){erreur(formatErreur("Décision impossible : ",e));}
-}
-async function cloturerRetraitSansConfirmation(id){
-  const motif=prompt("Motif de clôture administrative (20 caractères minimum) :");
-  if(!motif||motif.trim().length<20){erreur("Motif trop court.");return;}
-  if(!confirm("La fonction vérifiera elle-même l'expiration des 72 h et la présence de la preuve. Continuer ?"))return;
-  try{await appelerRPC("rocy_admin_cloturer_retrait_sans_confirmation",{p_retrait_id:id,p_motif:motif.trim()});alert("Clôture administrative enregistrée.");await chargerRetraits();await chargerJournalFinancier();}
-  catch(e){erreur(formatErreur("Clôture impossible : ",e));}
-}
-
-/* =========================================================
    EXPOSITION DES FONCTIONS UTILISÉES PAR LES BOUTONS HTML
 ========================================================= */
 window.changerModeCollaborateur=changerModeCollaborateur;
@@ -1937,20 +1706,11 @@ window.modifierEtatCollaborateur=modifierEtatCollaborateur;
 
 window.voirProfil=voirProfil;
 window.fermerProfil=fermerProfil;
-window.afficherBilan=afficherBilan;
-window.chargerRetraits=chargerRetraits;
-window.changerStatutRetrait=changerStatutRetrait;
-window.declarerPaiementManuel=declarerPaiementManuel;
-window.refuserRetrait=refuserRetrait;
-window.confirmerRetraitFedaPay=confirmerRetraitFedaPay;
-window.resoudreContestationRetrait=resoudreContestationRetrait;
-window.cloturerRetraitSansConfirmation=cloturerRetraitSansConfirmation;
 window.chargerLitiges=chargerLitiges;
 window.ouvrirDossierLitige=ouvrirDossierLitige;
 window.demarrerInstructionLitige=demarrerInstructionLitige;
 window.ajouterInstructionLitige=ajouterInstructionLitige;
 window.traiterLitige=traiterLitige;
-window.chargerJournalFinancier=chargerJournalFinancier;
 window.chargerHistoriqueAdministratif=chargerHistoriqueAdministratif;
 window.voirSuiviCommande=voirSuiviCommande;
 window.filtrerAdmin=filtrerAdmin;
