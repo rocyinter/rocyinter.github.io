@@ -684,35 +684,15 @@ async function motDePasseOublie(){
 
   try{
 
-    var email = login;
-
     if(!login.includes("@")){
-
-      var resultatProfil = await sb
-        .from("profils")
-        .select("email")
-        .eq("telephone",login)
-        .maybeSingle();
-
-      if(resultatProfil.error){
-
-        throw resultatProfil.error;
-
-      }
-
-      var profil = resultatProfil.data;
-
-      if(!profil || !profil.email){
-
-        alert("Aucun compte avec ce téléphone.");
-
-        return;
-
-      }
-
-      email = profil.email;
-
+      alert(
+        "La réinitialisation par téléphone nécessite un service SMS sécurisé. " +
+        "La connexion par numéro et mot de passe est disponible, mais le SMS de récupération doit encore être configuré."
+      );
+      return;
     }
+
+    var email = login;
 
     var resultat = await sb.auth.resetPasswordForEmail(
 
@@ -733,7 +713,7 @@ async function motDePasseOublie(){
     }
 
     alert(
-      "Lien envoyé à " + email + ". Vérifie aussi dans Spam."
+      "Lien de réinitialisation envoyé à ton adresse email. Vérifie aussi dans Spam."
     );
 
   }catch(err){
