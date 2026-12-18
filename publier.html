@@ -102,15 +102,7 @@ Booster : 500 F / 7 jours
 <b id="totalPublier">Total à payer : 0 F</b><br>
 </div>
 
-<label>Choisir le paiement du Booster (si coché) *</label>
-<select id="paiementProduit">
-<option>MTN MoMo</option>
-<option>Moov Money</option>
-<option>Wave</option>
-<option>Carte Visa / Mastercard</option>
-<option>PayPal</option>
-<option>Stripe</option>
-</select>
+<p class="secure">Le BOOST est payé sur la page officielle de FedaPay. Il n'est activé qu'après confirmation du paiement.</p>
 
 <button class="btn" id="btnPublier" type="button" onclick="publierProduit()">
 Publier gratuitement - Paiement sécurisé
@@ -579,15 +571,6 @@ async function publierProduit(e){
         return;
     }
 
-    if(document.getElementById('boostProduit').checked){
-        afficherErreur(
-            "Le paiement sécurisé du BOOST n'est pas encore connecté. " +
-            "Décoche le BOOST pour publier gratuitement. " +
-            "Aucun paiement ne sera déclaré comme effectué sans confirmation."
-        );
-        return;
-    }
-
     if(
         !isPro &&
         profilActuel.role !== 'admin' &&
@@ -671,22 +654,46 @@ async function publierProduit(e){
             throw new Error(resultat.error.message);
         }
 
-        var nouveauId = resultat.data;
+        var nouveauId = _idEnModification
+            ? Number(_idEnModification)
+            : Number(resultat.data);
 
-        if(_idEnModification){
-            alert("✅ Modifications enregistrées !");
-        }else{
+        if(!Number.isSafeInteger(nouveauId) || nouveauId <= 0){
+            throw new Error("La référence du produit enregistré est invalide.");
+        }
+
+        if(!_idEnModification){
             localStorage.setItem(
                 "dernier_produit",
-                JSON.stringify({
-                    id:nouveauId,
-                    nom:nom,
-                    prix:prix
-                })
+                JSON.stringify({id:nouveauId,nom:nom,prix:prix})
+            );
+        }
+
+        if(document.getElementById('boostProduit').checked){
+            const {data:paiement,error:paiementError} = await sb.functions.invoke(
+                "rocy-creer-paiement-avantage",
+                {body:{type_avantage:"boost",produit_id:nouveauId}}
             );
 
-            alert("✅ Produit publié gratuitement !");
+            if(paiementError || !paiement?.success || !paiement?.checkout_url){
+                alert("Le produit est enregistré, mais le paiement du BOOST n'a pas pu être préparé. Tu pourras relancer le BOOST depuis ton tableau vendeur.");
+                window.location.href = "vendeur.html?id=" + encodeURIComponent(nouveauId);
+                return;
+            }
+
+            const lien = new URL(paiement.checkout_url);
+            if(lien.protocol !== "https:" || lien.hostname.toLowerCase() !== "process.fedapay.com"){
+                throw new Error("Lien de paiement BOOST non autorisé.");
+            }
+
+            alert("Produit enregistré. Redirection vers FedaPay pour payer le BOOST.");
+            window.location.assign(lien.toString());
+            return;
         }
+
+        alert(_idEnModification
+            ? "✅ Modifications enregistrées !"
+            : "✅ Produit publié gratuitement !");
 
         window.location.href =
             "vendeur.html?id=" + encodeURIComponent(nouveauId);
