@@ -1135,9 +1135,11 @@ async function ouvrirDossierLitige(id){
       '<div class="ligneBilan"><span>Part vendeur</span><b>'+esc(fmtSafe(r.montant_vendeur))+'</b></div>'+
       '<div class="ligneBilan"><span>Retour marchandise</span><b>'+(r.retour_marchandise?"Oui":"Non")+'</b></div>'+
       '<div class="ligneBilan"><span>État du retour</span><b>'+esc(r.retour_statut||"non_requis")+'</b></div>'+
-      (r.retour_reference?'<p class="note">Référence retour : '+esc(r.retour_reference)+'<br>Preuve de réception : '+esc(r.retour_preuve||"—")+'<br>Confirmé le : '+esc(r.retour_confirme_at?new Date(r.retour_confirme_at).toLocaleString("fr-FR"):"—")+'</p>':"")+
+      (r.retour_reference?'<p class="note">Référence retour : '+esc(r.retour_reference)+'<br>Note : '+esc(r.retour_preuve||"—")+'<br>Confirmé le : '+esc(r.retour_confirme_at?new Date(r.retour_confirme_at).toLocaleString("fr-FR"):"—")+'</p>':"")+
+      (r.retour_preuve_path?'<button class="btnNoir" onclick="ouvrirPreuveLitige(\''+esc(r.retour_preuve_path)+'\')">Ouvrir le justificatif privé du retour</button>':"")+
       (r.retour_statut==="a_retourner"?'<button class="btnOrange" onclick="enregistrerRetourMarchandiseLitige(\''+esc(id)+'\')">Confirmer la réception de la marchandise retournée</button>':"")+
-      (r.reference_remboursement?'<p class="note">Référence remboursement : '+esc(r.reference_remboursement)+'<br>Preuve / note : '+esc(r.preuve_remboursement||"—")+'<br>Déclaré le : '+esc(r.remboursement_declare_at?new Date(r.remboursement_declare_at).toLocaleString("fr-FR"):"—")+'</p>':"")+
+      (r.reference_remboursement?'<p class="note">Référence remboursement : '+esc(r.reference_remboursement)+'<br>Note : '+esc(r.preuve_remboursement||"—")+'<br>Déclaré le : '+esc(r.remboursement_declare_at?new Date(r.remboursement_declare_at).toLocaleString("fr-FR"):"—")+'</p>':"")+
+      (r.preuve_remboursement_path?'<button class="btnNoir" onclick="ouvrirPreuveLitige(\''+esc(r.preuve_remboursement_path)+'\')">Ouvrir le justificatif privé du remboursement</button>':"")+
       (r.remboursement_statut==="a_effectuer"?'<button class="btnOrange" onclick="enregistrerRemboursementLitige(\''+esc(id)+'\')">Enregistrer le remboursement réellement effectué</button>':"")
       :'<p class="note">Aucun règlement financier enregistré.</p>';
     box.innerHTML='<b>Dossier de litige</b>'+
@@ -1245,17 +1247,53 @@ async function traiterLitige(id){
     await chargerLitiges();await ouvrirDossierLitige(id);
   }catch(e){erreur(formatErreur("Traitement impossible : ",e));}
 }
+async function demanderFichierPreuveLitige(){
+  return new Promise(resolve=>{
+    const input=document.createElement("input");
+    input.type="file";
+    input.accept="image/jpeg,image/png,image/webp,application/pdf";
+    input.style.display="none";
+    input.onchange=()=>{const file=input.files&&input.files[0]||null;input.remove();resolve(file);};
+    document.body.appendChild(input);
+    input.click();
+  });
+}
+async function televerserPreuveLitige(id,type,file){
+  const types=["image/jpeg","image/png","image/webp","application/pdf"];
+  if(!file||!types.includes(file.type))throw new Error("Choisis un fichier JPEG, PNG, WebP ou PDF.");
+  if(file.size<=0||file.size>10*1024*1024)throw new Error("Le fichier doit peser entre 1 octet et 10 Mo.");
+  const {data,error}=await supabaseAdmin.auth.getUser();
+  if(error||!data||!data.user)throw error||new Error("Session utilisateur introuvable.");
+  const nom=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||"preuve";
+  const identifiant=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+"_"+Math.random().toString(16).slice(2);
+  const chemin=id+"/"+type+"/"+data.user.id+"/"+identifiant+"_"+nom;
+  const {error:uploadError}=await supabaseAdmin.storage.from("preuves_litiges").upload(chemin,file,{upsert:false,contentType:file.type});
+  if(uploadError)throw uploadError;
+  return chemin;
+}
+async function ouvrirPreuveLitige(chemin){
+  try{
+    const {data,error}=await supabaseAdmin.storage.from("preuves_litiges").createSignedUrl(chemin,60);
+    if(error)throw error;
+    if(!data||!data.signedUrl)throw new Error("Lien temporaire indisponible.");
+    window.location.assign(data.signedUrl);
+  }catch(e){erreur(formatErreur("Ouverture de la preuve impossible : ",e));}
+}
 async function enregistrerRemboursementLitige(id){
   const reference=prompt("Référence réelle du remboursement exécuté chez le prestataire :");
   if(!reference||reference.trim().length<3)return;
-  const preuve=prompt("Preuve vérifiable ou description précise du paiement (10 caractères minimum) :");
-  if(!preuve||preuve.trim().length<10){erreur("Preuve insuffisante.");return;}
-  if(!confirm("Confirmer que le remboursement de la somme prévue a réellement été exécuté chez le prestataire ?\n\nCette déclaration sera enregistrée avec la référence et la preuve. Elle n'est pas vérifiée automatiquement par FedaPay."))return;
+  const preuve=prompt("Description vérifiable du paiement (10 caractères minimum) :");
+  if(!preuve||preuve.trim().length<10){erreur("Description de preuve insuffisante.");return;}
+  const fichier=await demanderFichierPreuveLitige();
+  if(!fichier){erreur("Le fichier de preuve est obligatoire.");return;}
+  if(!confirm("Téléverser le justificatif privé et confirmer que le remboursement a réellement été exécuté chez le prestataire ?\n\nLa vérification FedaPay reste manuelle."))return;
   try{
+    const chemin=await televerserPreuveLitige(id,"remboursement",fichier);
     const result=await appelerRPC("rocy_enregistrer_remboursement_litige",{
-      p_litige_id:id,p_reference_remboursement:reference.trim(),p_preuve_remboursement:preuve.trim()
+      p_litige_id:id,p_reference_remboursement:reference.trim(),
+      p_preuve_remboursement:preuve.trim(),p_preuve_path:chemin
     });
-    alert("Déclaration du remboursement enregistrée pour "+fmtSafe(result&&result.montant||0)+". La vérification du prestataire reste manuelle.");
+    alert("Déclaration enregistrée pour "+fmtSafe(result&&result.montant||0)+". Le fichier est conservé dans le stockage privé; la vérification du prestataire reste manuelle.");
     await ouvrirDossierLitige(id);
   }catch(e){erreur(formatErreur("Enregistrement du remboursement impossible : ",e));}
 }
@@ -1263,14 +1301,18 @@ async function enregistrerRemboursementLitige(id){
 async function enregistrerRetourMarchandiseLitige(id){
   const reference=prompt("Référence de retour ou de livraison de la marchandise au vendeur :");
   if(!reference||reference.trim().length<3)return;
-  const preuve=prompt("Preuve vérifiable confirmant que le vendeur a bien récupéré la marchandise (10 caractères minimum) :");
-  if(!preuve||preuve.trim().length<10){erreur("Preuve de réception insuffisante.");return;}
-  if(!confirm("Confirmer que le vendeur a réellement récupéré la marchandise retournée ?\n\nCette confirmation sera enregistrée avec sa référence et sa preuve."))return;
+  const preuve=prompt("Description vérifiable confirmant que le vendeur a récupéré la marchandise (10 caractères minimum) :");
+  if(!preuve||preuve.trim().length<10){erreur("Description de preuve insuffisante.");return;}
+  const fichier=await demanderFichierPreuveLitige();
+  if(!fichier){erreur("Le fichier prouvant la réception du retour est obligatoire.");return;}
+  if(!confirm("Téléverser le justificatif privé et confirmer que le vendeur a réellement récupéré la marchandise retournée ?"))return;
   try{
+    const chemin=await televerserPreuveLitige(id,"retour",fichier);
     await appelerRPC("rocy_enregistrer_retour_marchandise_litige",{
-      p_litige_id:id,p_reference_retour:reference.trim(),p_preuve_retour:preuve.trim()
+      p_litige_id:id,p_reference_retour:reference.trim(),
+      p_preuve_retour:preuve.trim(),p_preuve_path:chemin
     });
-    alert("Réception du retour enregistrée. Le crédit vendeur final pourra être traité après les autres contrôles.");
+    alert("Réception du retour enregistrée avec son justificatif privé. Le crédit vendeur final reste soumis aux autres contrôles.");
     await ouvrirDossierLitige(id);
   }catch(e){erreur(formatErreur("Confirmation du retour impossible : ",e));}
 }
