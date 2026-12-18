@@ -42,8 +42,11 @@ Deno.serve(async (req: Request) => {
     const action = body?.action;
     if (action === "dechiffrer_numero" && user.id !== "70220846-67a5-4f26-ac18-59adf380d9a0") {
       const deniedId = String(body?.dossier_id || "");
+      const { data: deniedDossier } = /^[0-9a-fA-F-]{36}$/.test(deniedId)
+        ? await admin.from("rocy_dossiers_kyc").select("id").eq("id", deniedId).maybeSingle()
+        : { data: null };
       await admin.from("rocy_kyc_acces_identite_audit").insert({
-        dossier_id: /^[0-9a-fA-F-]{36}$/.test(deniedId) ? deniedId : null,
+        dossier_id: deniedDossier?.id || null,
         acteur_id: user.id,
         legal_reference: typeof body?.legal_reference === "string" ? body.legal_reference.trim().slice(0, 300) : null,
         justification: typeof body?.justification === "string" ? body.justification.trim().slice(0, 1000) : null,
@@ -55,8 +58,11 @@ Deno.serve(async (req: Request) => {
     if (accessError || canManageKyc !== true) {
       if (action === "dechiffrer_numero") {
         const deniedId = String(body?.dossier_id || "");
+        const { data: deniedDossier } = /^[0-9a-fA-F-]{36}$/.test(deniedId)
+          ? await admin.from("rocy_dossiers_kyc").select("id").eq("id", deniedId).maybeSingle()
+          : { data: null };
         await admin.from("rocy_kyc_acces_identite_audit").insert({
-          dossier_id: /^[0-9a-fA-F-]{36}$/.test(deniedId) ? deniedId : null,
+          dossier_id: deniedDossier?.id || null,
           acteur_id: user.id,
           resultat: "refuse",
         });
@@ -68,8 +74,11 @@ Deno.serve(async (req: Request) => {
       const dossierId = String(body?.dossier_id || "");
       const legalReference = typeof body?.legal_reference === "string" ? body.legal_reference.trim() : "";
       const justification = typeof body?.justification === "string" ? body.justification.trim() : "";
+      const { data: targetDossier } = /^[0-9a-fA-F-]{36}$/.test(dossierId)
+        ? await admin.from("rocy_dossiers_kyc").select("id").eq("id", dossierId).maybeSingle()
+        : { data: null };
       const auditBase = {
-        dossier_id: /^[0-9a-fA-F-]{36}$/.test(dossierId) ? dossierId : null,
+        dossier_id: targetDossier?.id || null,
         acteur_id: user.id,
         legal_reference: legalReference.slice(0, 300) || null,
         justification: justification.slice(0, 1000) || null,
