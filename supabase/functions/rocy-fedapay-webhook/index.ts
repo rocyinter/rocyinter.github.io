@@ -136,8 +136,20 @@ Deno.serve(async (req: Request) => {
       const durationDays = type === "boost" ? Number(details.rocy_duree_jours) : null;
 
       if (
-        (type === "pro" && (durationMonths !== 1 || details.rocy_produit_id !== null || details.rocy_duree_jours !== null)) ||
-        (type === "boost" && (!Number.isSafeInteger(productId) || productId <= 0 || durationDays !== 7 || details.rocy_duree_mois !== null))
+        (type === "pro" && (
+          !Number.isInteger(durationMonths) ||
+          durationMonths < 1 ||
+          durationMonths > 120 ||
+          amount !== 2000 * durationMonths ||
+          details.rocy_produit_id !== null ||
+          details.rocy_duree_jours !== null
+        )) ||
+        (type === "boost" && (
+          !Number.isSafeInteger(productId) ||
+          productId <= 0 ||
+          durationDays !== 7 ||
+          details.rocy_duree_mois !== null
+        ))
       ) {
         return response({ error: "Paramètres du paiement avantage invalides." }, 400);
       }
