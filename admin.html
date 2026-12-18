@@ -1560,8 +1560,13 @@ function afficherProImpaye(){
   }).join("");
 }
 
+var rocyAttributionManuelleEnAttente=null;
+
 function obtenirCleIdempotenceAvantageManuel(signature){
   const storageKey="rocy_avantage_manuel_v3_en_attente";
+  if(rocyAttributionManuelleEnAttente&&rocyAttributionManuelleEnAttente.signature===signature){
+    return rocyAttributionManuelleEnAttente.cle;
+  }
   try{
     const pending=JSON.parse(sessionStorage.getItem(storageKey)||"null");
     if(pending&&pending.signature===signature&&pending.cle){
@@ -1572,6 +1577,7 @@ function obtenirCleIdempotenceAvantageManuel(signature){
   }
 
   const cle="rocyinter-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)+"-"+Math.random().toString(36).slice(2);
+  rocyAttributionManuelleEnAttente={signature:signature,cle:cle};
   try{
     sessionStorage.setItem(storageKey,JSON.stringify({signature:signature,cle:cle}));
   }catch(e){
@@ -1582,6 +1588,9 @@ function obtenirCleIdempotenceAvantageManuel(signature){
 
 function terminerAttributionAvantageManuel(cle){
   const storageKey="rocy_avantage_manuel_v3_en_attente";
+  if(rocyAttributionManuelleEnAttente&&rocyAttributionManuelleEnAttente.cle===cle){
+    rocyAttributionManuelleEnAttente=null;
+  }
   try{
     const pending=JSON.parse(sessionStorage.getItem(storageKey)||"null");
     if(pending&&pending.cle===cle){
@@ -1629,9 +1638,9 @@ async function remettrePro(userId){
       p_motif:motifFinal
     });
 
+    await chargerAdmin();
     terminerAttributionAvantageManuel(cleIdempotence);
     alert("✅ Attribution manuelle PRO enregistrée pour "+mois+" mois.");
-    await chargerAdmin();
 
   }catch(e){
     console.error(e);
