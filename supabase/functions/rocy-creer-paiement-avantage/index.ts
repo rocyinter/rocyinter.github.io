@@ -131,8 +131,13 @@ Deno.serve(async (req: Request) => {
       productName = String(product.nom || "Produit");
     }
 
-    const amount = type === "pro" ? 2000 : 500;
-    const durationMonths = type === "pro" ? 1 : null;
+    const requestedMonths = type === "pro" ? Number(body?.duree_mois) : null;
+    if (type === "pro" && (!Number.isInteger(requestedMonths) || requestedMonths < 1 || requestedMonths > 120)) {
+      return response({ error: "Choisis une durée PRO comprise entre 1 et 120 mois." }, 400);
+    }
+
+    const durationMonths = type === "pro" ? requestedMonths : null;
+    const amount = type === "pro" ? 2000 * durationMonths : 500;
     const durationDays = type === "boost" ? 7 : null;
 
     // Une seule création non terminée par vendeur et avantage.
@@ -158,6 +163,15 @@ Deno.serve(async (req: Request) => {
 
     if (pending) {
       const details = pending.details || {};
+      const pendingMonths = Number(details.rocy_duree_mois);
+      if (
+        type === "pro" &&
+        (pendingMonths !== durationMonths || Number(pending.montant) !== amount)
+      ) {
+        return response({
+          error: "Un paiement PRO d'une autre durée est déjà en attente. Termine-le ou demande sa vérification à l'administration avant d'en créer un nouveau.",
+        }, 409);
+      }
       const existingId = String(details.fedapay_transaction_id || "");
       const existingUrl = checkoutUrl(details.fedapay_checkout_url);
       if (existingId && existingUrl) {
@@ -231,7 +245,7 @@ Deno.serve(async (req: Request) => {
       },
       body: JSON.stringify({
         description: type === "pro"
-          ? "ROCYINTER - Abonnement PRO 1 mois"
+          ? `ROCYINTER - Abonnement PRO ${durationMonths} mois`
           : `ROCYINTER - BOOST 7 jours - ${productName}`,
         amount,
         currency: { iso: "XOF" },
