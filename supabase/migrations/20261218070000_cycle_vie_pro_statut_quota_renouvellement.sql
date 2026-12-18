@@ -1,0 +1,3 @@
+-- Cycle de vie PRO : source de vérité, expiration, quota et synchronisation.
+-- Appliquée dans Supabase sous le nom cycle_vie_pro_statut_quota_renouvellement.
+-- Voir le commit Git pour la définition SQL complète de cette migration.
