@@ -1127,7 +1127,7 @@ async function ouvrirDossierLitige(id){
       (suivis.length?suivis.map(x=>'<p class="note">'+esc(x.statut_suivi||"")+' · '+esc(x.created_at?new Date(x.created_at).toLocaleString("fr-FR"):"")+'<br>'+esc(x.note||"")+'</p>').join(""):'<p class="note">Aucun suivi.</p>')+
       '<h4>Instructions et preuves</h4>'+
       (inst.length?inst.map(x=>'<div class="alerte"><b>'+esc(x.type_action||"")+'</b> — '+esc(x.created_at?new Date(x.created_at).toLocaleString("fr-FR"):"")+'<br>'+esc(x.contenu||"")+(x.solution_proposee?'<br>Solution proposée : '+esc(x.solution_proposee):"")+'<br><small>Références : '+esc(JSON.stringify(x.references_preuves||[]))+'</small></div>').join(""):'<p class="note">Aucune instruction.</p>')+
-      '<h4>Historique financier lié</h4>'+
+      '<h4>Historique administratif du litige</h4>'+
       (Array.isArray(hist)&&hist.length?hist.map(x=>'<p class="note">'+esc(x.action||"")+' · '+esc(x.resultat||"")+' · '+esc(x.created_at?new Date(x.created_at).toLocaleString("fr-FR"):"")+'</p>').join(""):'<p class="note">Aucune entrée liée au litige.</p>')+
       (["ouvert","en_examen"].includes(l.statut)?
         '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">'+
@@ -1172,7 +1172,7 @@ async function traiterLitige(id){
   try{
     await appelerRPC("rocy_traiter_litige",{p_litige_id:id,p_decision:decision,p_note_resolution:note.trim()});
     alert("Décision enregistrée. Aucun transfert automatique n'a été effectué.");
-    await chargerLitiges();await ouvrirDossierLitige(id);await chargerJournalFinancier();
+    await chargerLitiges();await ouvrirDossierLitige(id);
   }catch(e){erreur(formatErreur("Traitement impossible : ",e));}
 }
 
