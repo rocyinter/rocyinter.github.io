@@ -20,8 +20,13 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-body *:not(svg):not(path):not(code):not(pre):not(kbd):not(samp) {
-  font-family: var(--rocy-font-ui) !important;
+/* Les éléments héritent d'Inter sans écraser les polices des titres ni les fontes d'icônes. */
+body :where(*:not(svg):not(path):not(code):not(pre):not(kbd):not(samp):not(.fa):not(.fas):not(.far):not(.fab):not(.material-icons)) {
+  font-family: inherit !important;
+}
+body h1, body h2, body h3, body h4, body h5, body h6,
+body .page-title, body .hero-title, body .section-title {
+  font-family: var(--rocy-font-display) !important;
 }
 h1, h2, h3, h4, h5, h6,
 .page-title, .hero-title, .section-title {
@@ -74,7 +79,7 @@ footer, footer * {
   font-family: var(--rocy-font-ui) !important;
 }
 html[lang="ar"] body,
-html[lang="ar"] body *:not(svg):not(path):not(code):not(pre):not(kbd):not(samp) {
+html[lang="ar"] body :where(*:not(svg):not(path):not(code):not(pre):not(kbd):not(samp)) {
   font-family: var(--rocy-font-arabic) !important;
   letter-spacing: normal !important;
 }
@@ -92,4 +97,56 @@ html[dir="rtl"] .popMenu {
 @media (max-width: 600px) {
   body { font-size: 15.5px !important; }
   h1, .page-title, .hero-title { line-height: 1.18 !important; }
+}
+
+
+/* Thème sombre commun : activé par le menu ROCYINTER, préférence locale au navigateur. */
+html[data-rocy-theme="dark"] body {
+  background: #111827 !important;
+  color: #f3f4f6 !important;
+  color-scheme: dark;
+}
+html[data-rocy-theme="dark"] body :where(.container,.conteneur,.page-container,.content,.card,.section,.panel,.box,.form-card,.dashboard-card,.faq-item,.faq-a,.modal,.modal-content,.table-wrap,.table-responsive) {
+  background-color: #1f2937 !important;
+  color: #f3f4f6 !important;
+  border-color: #374151 !important;
+}
+html[data-rocy-theme="dark"] body :where(p,li,dd,dt,label,legend,small,.subtitle,.muted,.description,.text-muted) {
+  color: #d1d5db;
+}
+html[data-rocy-theme="dark"] body :where(input,select,textarea) {
+  background: #111827 !important;
+  color: #f9fafb !important;
+  border-color: #4b5563 !important;
+}
+html[data-rocy-theme="dark"] body :where(table,th,td) {
+  color: #f3f4f6 !important;
+  border-color: #374151 !important;
+}
+html[data-rocy-theme="dark"] body :where(a:not(.btn-jaune):not(.btn):not([class*="btn-"])) {
+  color: #fcd34d;
+}
+html[data-rocy-theme="dark"] #menuBox,
+html[data-rocy-theme="dark"] .popMenu {
+  background: #1f2937 !important;
+  color: #f9fafb !important;
+}
+html[data-rocy-theme="dark"] #menuBox a,
+html[data-rocy-theme="dark"] .popMenu button {
+  color: #f9fafb !important;
+  border-color: #374151 !important;
+}
+html[data-rocy-theme="dark"] footer,
+html[data-rocy-theme="dark"] #rocyHeader {
+  background: #030712 !important;
+}
+@media (min-width: 768px) {
+  body :where(.container,.conteneur,.page-container,.content) {
+    max-width: min(1200px, calc(100% - 48px));
+  }
+}
+@media (max-width: 600px) {
+  body { font-size: 15.5px !important; }
+  body :where(input,select,textarea,button) { max-width: 100%; }
+  body :where(.container,.conteneur,.page-container) { width: 100%; }
 }
