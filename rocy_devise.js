@@ -234,10 +234,24 @@
       var design = document.createElement("link");
       design.id = "rocyDesignSystem";
       design.rel = "stylesheet";
-      design.href = "rocy_design_system.css?v=1";
+      design.href = "rocy_design_system.css?v=2";
       document.head.appendChild(design);
     }
   }
+
+  function appliquerThemeRocy(theme){
+    var choix = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-rocy-theme",choix);
+    try{ localStorage.setItem("rocy_theme",choix); }catch(e){}
+    var bouton = document.getElementById("rocyThemeToggle");
+    if(bouton){
+      bouton.textContent = choix === "dark" ? "☀️ Activer le mode clair" : "🌙 Activer le mode sombre";
+    }
+  }
+  window.RocyBasculerTheme = function(){
+    var actuel = document.documentElement.getAttribute("data-rocy-theme") || "light";
+    appliquerThemeRocy(actuel === "dark" ? "light" : "dark");
+  };
 
   // ========== 2. ENTETE + MENU + CONVERTISSEUR + PIED DE PAGE ==========
 
@@ -354,6 +368,7 @@
       menu.innerHTML =
         '<div class="menuHead"><b>ROCY <span class="inter">INTER</span></b></div>' +
         '<div class="menuBonjour" id="menuBonjour">Vérification de la session...</div>' +
+        '<button type="button" class="menuLink" id="rocyThemeToggle" onclick="window.RocyBasculerTheme()">🌙 Activer le mode sombre</button>' +
 
         '<a href="index.html" data-original="Accueil" data-menu="accueil">Accueil</a>' +
 
@@ -1494,6 +1509,9 @@
       installerCSS();
       installerDesignSystem();
       appliquerLangueDocument(window.LANGUE_ACTUELLE);
+      var themeEnregistre = "light";
+      try{ themeEnregistre = localStorage.getItem("rocy_theme") || "light"; }catch(e){}
+      appliquerThemeRocy(themeEnregistre);
 
       window.RocyInjecterEntetePied();
 
