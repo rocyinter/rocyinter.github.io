@@ -1440,8 +1440,8 @@ function afficherProImpaye(){
     const etat=impaye?"PRO à régulariser":"PRO déclaré actif";
     return '<div class="alerte">'+
       '<b>'+esc(u.nom||u.nom_complet||"Vendeur")+'</b> - '+esc(u.email||"")+' - '+etat+'<br>'+
-      '<button class="btnVert" onclick="remettrePro(\\''+esc(u.id)+'\\')">'+(impaye?"Attribuer PRO manuellement":"Prolonger PRO manuellement")+'</button> '+
-      '<button onclick="repasserGratuit(\\''+esc(u.id)+'\\')" style="background:#fff;border:1px solid #ddd;padding:6px 10px;border-radius:6px;cursor:pointer">Repasser GRATUIT</button>'+
+      '<button class="btnVert" onclick="remettrePro(\''+esc(u.id)+'\')">'+(impaye?"Attribuer PRO manuellement":"Prolonger PRO manuellement")+'</button> '+
+      '<button onclick="repasserGratuit(\''+esc(u.id)+'\')" style="background:#fff;border:1px solid #ddd;padding:6px 10px;border-radius:6px;cursor:pointer">Repasser GRATUIT</button>'+
     '</div>';
   }).join("");
 }
