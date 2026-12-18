@@ -239,149 +239,15 @@ async function changerPageFinance(delta){
 }
 async function chargerJournal(){const c=$('journalContenu');c.textContent='Chargement…';try{const d=arr(await rpc('rocy_lire_journal_financier',{p_limite:100}));c.innerHTML=table(['Action','Montant','Résultat','Date'],d.map(x=>`<tr><td>${esc(x.action||'—')}</td><td>${money(x.montant)}</td><td>${esc(x.resultat||'—')}</td><td>${date(x.created_at)}</td></tr>`));}catch(e){c.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}}
 async function chargerMessages(){const c=$('messagesContenu');c.textContent='Chargement…';try{const d=arr(await rpc('rocy_admin_lister_messages_autorises'));c.innerHTML=table(['Auteur','Destinataire','Contenu','Type','Date'],d.map(m=>`<tr><td>${esc(m.auteur_nom||m.auteur_email||m.email_user||'—')}</td><td>${esc(m.destinataire_nom||m.destinataire_email||'—')}</td><td>${esc(m.contenu||'[Média]')}</td><td>${esc(m.type||m.media_type||'—')}</td><td>${date(m.created_at)}</td></tr>`));}catch(e){c.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}}
-async function chargerLitiges(){
- const c=$('litigesContenu');c.textContent='Chargement…';
- try{
-  const d=await rpc('rocy_lister_litiges',{p_statut:null,p_limite:100});
-  const list=Array.isArray(d)?d:(d?.litiges||d?.data||[]);
-  c.innerHTML=table(['Litige','Motif','Statut','Décision','Ouvert le','Dossier'],list.map(x=>{
-   const l=x.litige||x;
-   return '<tr><td>'+esc(String(l.id||'').slice(0,8))+'</td><td>'+esc(l.motif||'—')+'</td><td>'+esc(l.statut||'—')+'</td><td>'+esc(l.decision||'—')+'</td><td>'+date(l.created_at)+'</td><td><button class="yellow" onclick="ouvrirLitige(&quot;'+esc(l.id)+'&quot;)">Ouvrir</button></td></tr>';
-  }));
- }catch(e){c.innerHTML='<div class="status error">Chargement impossible : '+esc(e.message)+'</div>';}
-}
-function parseLitigeData(v){if(typeof v==='string'){try{return JSON.parse(v)}catch{return {}}}return v||{};}
-async function ouvrirLitige(id){
- litigeActuel=id;const box=$('dossierLitige');show('dossierLitige');box.innerHTML='Chargement du dossier…';
- try{
-  const d=parseLitigeData(await rpc('rocy_lire_dossier_litige',{p_litige_id:id}));
-  const l=d.litige||{},cmd=d.commande||{},t=d.transaction||{},r=d.reglement||null;
-  const ins=Array.isArray(d.instructions)?d.instructions:[],suivis=Array.isArray(d.suivis_livraison)?d.suivis_livraison:[];
-  let hist=[];try{hist=parseLitigeData(await rpc('rocy_lire_historique_litige',{p_litige_id:id,p_limite:100}));}catch(e){console.warn(e);}
-  if(!Array.isArray(hist))hist=[];
-  const prix=Number(t.montant_articles??cmd.montant_articles??(Number(cmd.prix)*Number(cmd.qty||1)));
-  const taux=Number(t.commission_taux||0),commission=Number(t.commission_montant||0),frais=Math.ceil(prix*taux/200);
-  let html='<hr><h3>Dossier de litige</h3><p><b>Statut :</b> '+esc(l.statut||'—')+'<br><b>Décision :</b> '+esc(l.decision||'En attente')+'<br><b>Motif :</b> '+esc(l.motif||'—')+'<br><b>Description :</b> '+esc(l.description||'—')+'<br><b>Commande :</b> '+esc(cmd.nom_produit||cmd.nom||l.commande_id||'—')+'<br><b>Acheteur :</b> '+esc(l.acheteur_id||'—')+'<br><b>Vendeur :</b> '+esc(l.vendeur_id||'—')+'</p>';
-  if(t.id)html+='<h4>Base financière</h4><p>Prix articles : <b>'+money(prix)+'</b><br>Commission initiale ('+esc(taux)+' %) : <b>'+money(commission)+'</b><br>Frais de gestion possibles ('+esc(taux/2)+' %) : <b>'+money(frais)+'</b></p>';
-  if(r){
-   html+='<h4>Règlement financier</h4><p>Mode de retenue : <b>'+esc(r.mode_retenue)+'</b><br>Retenue ROCYINTER : <b>'+money(r.montant_retenu)+'</b><br>Remboursement acheteur : <b>'+money(r.remboursement_acheteur)+'</b> · '+esc(r.remboursement_statut||'—')+'<br>Part vendeur : <b>'+money(r.montant_vendeur)+'</b><br>Retour marchandise : <b>'+(r.retour_marchandise?'Oui':'Non')+'</b><br>État du retour : <b>'+esc(r.retour_statut||'non_requis')+'</b></p>';
-   if(r.reference_remboursement)html+='<p class="small">Référence remboursement : '+esc(r.reference_remboursement)+'<br>Justificatif : '+esc(r.preuve_remboursement||'—')+'<br>Déclaré le : '+date(r.remboursement_declare_at)+'</p>';
-   if(r.preuve_remboursement_path&&droits['remboursements.traiter'])html+='<button class="light" onclick="ouvrirPreuveLitige(&quot;'+esc(r.preuve_remboursement_path)+'&quot;,&quot;remboursement&quot;)">Ouvrir la preuve du remboursement</button>';
-   if(r.remboursement_statut==='a_effectuer'&&droits['remboursements.traiter'])html+='<button class="yellow" onclick="enregistrerRemboursementLitige(&quot;'+esc(id)+'&quot;)">Enregistrer le remboursement réellement effectué</button>';
-   if(r.reference_remboursement===null&&r.remboursement_statut==='a_effectuer')html+='<p class="small">Le remboursement doit être effectué auprès du prestataire avant sa déclaration ici.</p>';
-   if(r.retour_reference)html+='<p class="small">Référence retour : '+esc(r.retour_reference)+'<br>Justificatif : '+esc(r.retour_preuve||'—')+'<br>Confirmé le : '+date(r.retour_confirme_at)+'</p>';
-   if(r.retour_preuve_path&&(droits['litiges.lire']||droits['litiges.instruire']||droits['litiges.traiter']))html+='<button class="light" onclick="ouvrirPreuveLitige(&quot;'+esc(r.retour_preuve_path)+'&quot;,&quot;retour&quot;)">Ouvrir la preuve du retour</button>';
-   if(r.retour_statut==='a_retourner'&&droits['litiges.traiter'])html+='<button class="yellow" onclick="enregistrerRetourMarchandiseLitige(&quot;'+esc(id)+'&quot;)">Confirmer la réception du retour</button>';
-  }else html+='<p class="small">Aucun règlement financier enregistré.</p>';
-  html+='<h4>Suivi de livraison</h4>'+table(['Étape','Note','Date'],suivis.map(x=>'<tr><td>'+esc(x.statut_suivi||'—')+'</td><td>'+esc(x.note||'—')+'</td><td>'+date(x.created_at)+'</td></tr>'));
-  html+='<h4>Instructions</h4>'+table(['Type','Contenu','Solution','Date'],ins.map(x=>'<tr><td>'+esc(x.type_action||'—')+'</td><td>'+esc(x.contenu||'—')+'</td><td>'+esc(x.solution_proposee||'—')+'</td><td>'+date(x.created_at)+'</td></tr>'));
-  html+='<h4>Historique administratif</h4>'+table(['Action','Résultat','Date'],hist.map(x=>'<tr><td>'+esc(x.action||'—')+'</td><td>'+esc(x.resultat||'—')+'</td><td>'+date(x.created_at)+'</td></tr>'));
-  if(['ouvert','en_examen'].includes(l.statut)){
-   if(l.statut==='ouvert'&&droits['litiges.instruire'])html+='<button class="light" onclick="demarrerInstructionLitige(&quot;'+esc(id)+'&quot;)">Démarrer instruction</button>';
-   if(droits['litiges.instruire'])html+='<h4>Ajouter une instruction</h4><div class="field"><label>Type</label><select id="typeInstruction"><option value="note_enquete">Note enquête</option><option value="demande_preuve">Demande de preuve</option><option value="reponse_partie">Réponse partie</option><option value="preuve_examinee">Preuve examinée</option><option value="rapport_final">Rapport final</option><option value="proposition_solution">Proposition solution</option><option value="complement">Complément</option></select></div><div class="field"><label>Contenu</label><textarea id="contenuInstruction" maxlength="10000"></textarea></div><div class="field"><label>Solution proposée</label><select id="solutionInstruction"><option value="">Aucune</option><option value="acheteur_favorise">Acheteur favorisé</option><option value="vendeur_favorise">Vendeur favorisé</option><option value="accord_amiable">Accord amiable</option><option value="aucune">Aucune</option></select></div><button class="yellow" onclick="ajouterInstructionLitige()">Enregistrer instruction</button>';
-   if(droits['litiges.traiter'])html+='<h4>Décision du litige</h4><div class="field"><label>Décision</label><select id="decisionLitige"><option value="acheteur_favorise">Acheteur favorisé</option><option value="vendeur_favorise">Vendeur favorisé</option><option value="accord_amiable">Accord amiable</option></select></div><div class="field"><label>Justification (10 à 5 000 caractères)</label><textarea id="noteResolution" maxlength="5000"></textarea></div><button class="danger" onclick="traiterLitigeCollaborateur(&quot;'+esc(id)+'&quot;)">Enregistrer la décision</button>';
-  }else html+='<p class="small">Dossier résolu ou fermé. Les preuves restent consultables selon vos permissions.</p>';
-  box.innerHTML=html+'<button class="light" onclick="show(&quot;dossierLitige&quot;,false)">Fermer le dossier</button>';
- }catch(e){box.innerHTML='<div class="status error">Lecture impossible : '+esc(e.message)+'</div>';}
-}
-async function demarrerInstructionLitige(id){
- if(!droits['litiges.instruire'])return msg('Permission d’instruction absente.','error');
- if(!confirm('Passer ce litige au statut en examen ?'))return;
- try{await rpc('rocy_demarrer_instruction_litige',{p_litige_id:id});msg('Instruction démarrée.','ok');await chargerLitiges();await ouvrirLitige(id);}catch(e){msg(e.message,'error');}
-}
-async function ajouterInstructionLitige(){
- if(!droits['litiges.instruire'])return msg('Permission d’instruction absente.','error');
- const contenu=$('contenuInstruction')?.value.trim()||'',type=$('typeInstruction')?.value||'',solution=$('solutionInstruction')?.value||null;
- if(contenu.length<3)return msg('Le contenu doit comporter au moins 3 caractères.','error');
- try{await rpc('rocy_ajouter_instruction_litige',{p_litige_id:litigeActuel,p_type_action:type,p_contenu:contenu,p_solution_proposee:solution,p_references_preuves:[]});msg('Instruction enregistrée.','ok');await ouvrirLitige(litigeActuel);}catch(e){msg(e.message,'error');}
-}
-async function traiterLitigeCollaborateur(id){
- if(!droits['litiges.traiter'])return msg('Permission de traitement absente.','error');
- const decision=$('decisionLitige')?.value,note=$('noteResolution')?.value.trim()||'';
- if(note.length<10)return msg('La justification doit contenir au moins 10 caractères.','error');
- try{
-  if(decision==='vendeur_favorise'){
-   if(!confirm('Le vendeur est favorisé. Le circuit habituel continue et la commission initiale reste applicable. Aucun transfert automatique ne sera effectué.'))return;
-   await rpc('rocy_traiter_litige',{p_litige_id:id,p_decision:decision,p_note_resolution:note});
-  }else{
-   if(!droits['remboursements.traiter'])return msg('Cette décision exige aussi la permission remboursements.traiter.','error');
-   const d=parseLitigeData(await rpc('rocy_lire_dossier_litige',{p_litige_id:id}));
-   const c=d.commande||{},t=d.transaction||{},prix=Number(t.montant_articles??c.montant_articles??(Number(c.prix)*Number(c.qty||1)));
-   const taux=Number(t.commission_taux||0),commission=Number(t.commission_montant||0);
-   if(!Number.isSafeInteger(prix)||prix<=0||!Number.isFinite(taux)||taux<=0)throw Error('Prix articles ou taux de commission absent.');
-   const mode=prompt('Retenue ROCYINTER : commission ou frais_gestion','frais_gestion');
-   if(!['commission','frais_gestion'].includes(mode))throw Error('Mode de retenue invalide.');
-   const retenue=mode==='commission'?commission:Math.ceil(prix*taux/200);
-   const retourTexte=prompt('La marchandise doit-elle retourner au vendeur ? Répondre oui ou non.','non');
-   if(!['oui','non'].includes(String(retourTexte||'').toLowerCase()))throw Error('Réponse sur le retour invalide.');
-   const retour=String(retourTexte).toLowerCase()==='oui';let remboursement=0,vendeur=0;
-   if(retour)remboursement=prix-retenue;
-   else{
-    const brut=prompt('Montant à rembourser à l’acheteur en FCFA (maximum '+(prix-retenue)+') :','0');
-    if(brut===null||!/^\d+$/.test(brut.trim()))throw Error('Montant de remboursement invalide.');
-    remboursement=Number(brut);
-    if(!Number.isSafeInteger(remboursement)||remboursement<0||remboursement>prix-retenue)throw Error('Le remboursement dépasse le montant restant.');
-    vendeur=prix-retenue-remboursement;
-   }
-   if(retenue+remboursement+vendeur!==prix)throw Error('La répartition ne totalise pas le prix des articles.');
-   const resume='Décision : '+decision+'\nPrix articles : '+money(prix)+'\nRetenue ('+mode+') : '+money(retenue)+'\nRemboursement acheteur : '+money(remboursement)+'\nPart vendeur : '+money(vendeur)+'\nRetour marchandise : '+(retour?'Oui':'Non');
-   if(!confirm(resume+'\n\nLe remboursement ne sera pas exécuté par cette décision. Confirmer ?'))return;
-   await rpc('rocy_traiter_litige_avec_reglement',{p_litige_id:id,p_decision:decision,p_note_resolution:note,p_mode_retenue:mode,p_remboursement_acheteur:remboursement,p_montant_vendeur:vendeur,p_retour_marchandise:retour});
-  }
-  msg('Décision enregistrée. Aucun remboursement ni transfert automatique exécuté.','ok');await chargerLitiges();await ouvrirLitige(id);
- }catch(e){msg('Traitement impossible : '+e.message,'error');}
-}
-async function choisirFichierPreuveLitige(){
- return new Promise(resolve=>{
-  const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp,application/pdf';input.style.display='none';
-  input.onchange=()=>{const file=input.files?.[0]||null;input.remove();resolve(file);};
-  document.body.appendChild(input);input.click();
- });
-}
-async function televerserPreuveLitige(id,type,file){
- const allowed=['image/jpeg','image/png','image/webp','application/pdf'];
- if(!file||!allowed.includes(file.type))throw Error('Choisissez un fichier JPEG, PNG, WebP ou PDF.');
- if(file.size<=0||file.size>10*1024*1024)throw Error('Le fichier doit peser entre 1 octet et 10 Mo.');
- const {data,error}=await sb.auth.getUser();if(error||!data?.user)throw error||Error('Session utilisateur introuvable.');
- const name=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'preuve';
- const token=window.crypto?.randomUUID?window.crypto.randomUUID():Date.now()+'_'+Math.random().toString(16).slice(2);
- const path=id+'/'+type+'/'+data.user.id+'/'+token+'_'+name;
- const up=await sb.storage.from('preuves_litiges').upload(path,file,{upsert:false,contentType:file.type});
- if(up.error)throw up.error;return path;
-}
-async function ouvrirPreuveLitige(path,type){
- const allowed=type==='remboursement'?droits['remboursements.traiter']:(droits['litiges.lire']||droits['litiges.instruire']||droits['litiges.traiter']);
- if(!allowed)return msg('Permission de lecture du justificatif absente.','error');
- try{const {data,error}=await sb.storage.from('preuves_litiges').createSignedUrl(path,60);if(error)throw error;if(!data?.signedUrl)throw Error('Lien temporaire indisponible.');window.location.assign(data.signedUrl);}catch(e){msg('Ouverture impossible : '+e.message,'error');}
-}
-async function enregistrerRemboursementLitige(id){
- if(!droits['remboursements.traiter'])return msg('Permission de remboursement absente.','error');
- const reference=prompt('Référence réelle du remboursement effectué chez le prestataire :');
- if(!reference||reference.trim().length<3)return msg('Référence obligatoire (3 caractères minimum).','error');
- const preuve=prompt('Description vérifiable du paiement (10 caractères minimum) :');
- if(!preuve||preuve.trim().length<10)return msg('Description de preuve insuffisante.','error');
- const file=await choisirFichierPreuveLitige();if(!file)return msg('Le justificatif privé est obligatoire.','error');
- if(!confirm('Téléverser le justificatif privé et confirmer que le remboursement a réellement été exécuté chez le prestataire ? La vérification du prestataire reste manuelle.'))return;
- try{
-  const path=await televerserPreuveLitige(id,'remboursement',file);
-  const result=await rpc('rocy_enregistrer_remboursement_litige',{p_litige_id:id,p_reference_remboursement:reference.trim(),p_preuve_remboursement:preuve.trim(),p_preuve_path:path});
-  msg('Déclaration enregistrée pour '+money(result?.montant||0)+'. Vérification du prestataire toujours manuelle.','ok');await ouvrirLitige(id);
- }catch(e){msg('Enregistrement impossible : '+e.message,'error');}
-}
-async function enregistrerRetourMarchandiseLitige(id){
- if(!droits['litiges.traiter'])return msg('Permission de traitement absente.','error');
- const reference=prompt('Référence de retour ou de livraison de la marchandise au vendeur :');
- if(!reference||reference.trim().length<3)return msg('Référence obligatoire (3 caractères minimum).','error');
- const preuve=prompt('Description vérifiable confirmant que le vendeur a récupéré la marchandise (10 caractères minimum) :');
- if(!preuve||preuve.trim().length<10)return msg('Description de preuve insuffisante.','error');
- const file=await choisirFichierPreuveLitige();if(!file)return msg('Le justificatif privé est obligatoire.','error');
- if(!confirm('Téléverser le justificatif privé et confirmer que le vendeur a réellement récupéré la marchandise retournée ?'))return;
- try{
-  const path=await televerserPreuveLitige(id,'retour',file);
-  await rpc('rocy_enregistrer_retour_marchandise_litige',{p_litige_id:id,p_reference_retour:reference.trim(),p_preuve_retour:preuve.trim(),p_preuve_path:path});
-  msg('Réception du retour enregistrée avec son justificatif privé.','ok');await ouvrirLitige(id);
- }catch(e){msg('Confirmation impossible : '+e.message,'error');}
-}
+async function chargerLitiges(){const c=$('litigesContenu');c.textContent='Chargement…';try{const d=await rpc('rocy_lister_litiges',{p_statut:null,p_limite:100});const list=Array.isArray(d)?d:(d?.litiges||d?.data||[]);c.innerHTML=table(['Litige','Motif','Statut','Décision','Ouvert le','Dossier'],list.map(x=>{const l=x.litige||x;return `<tr><td>${esc(l.id)}</td><td>${esc(l.motif||'—')}</td><td>${esc(l.statut||'—')}</td><td>${esc(l.decision||'—')}</td><td>${date(l.created_at)}</td><td><button class="yellow" onclick="ouvrirLitige('${esc(l.id)}')">Ouvrir</button></td></tr>`;}));}catch(e){c.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}}
+async function ouvrirLitige(id){litigeActuel=id;const box=$('dossierLitige');show('dossierLitige');box.innerHTML='Chargement du dossier…';try{const d=await rpc('rocy_lire_dossier_litige',{p_litige_id:id});const l=d.litige||{},cmd=d.commande||{},ins=d.instructions||[],suivis=d.suivis_livraison||[];let html=`<hr><h3>Dossier ${esc(id)}</h3><p><b>Motif :</b> ${esc(l.motif)}<br><b>Description :</b> ${esc(l.description)}<br><b>Statut :</b> ${esc(l.statut)}<br><b>Commande :</b> ${esc(cmd.nom_produit||cmd.id||l.commande_id||'—')}</p><h4>Suivi de livraison</h4>${table(['Statut','Note','Date'],suivis.map(s=>`<tr><td>${esc(s.statut_suivi)}</td><td>${esc(s.note||'—')}</td><td>${date(s.created_at)}</td></tr>`))}<h4>Historique d’instruction</h4>${table(['Type','Contenu','Date'],ins.map(i=>`<tr><td>${esc(i.type_action)}</td><td>${esc(i.contenu)}</td><td>${date(i.created_at)}</td></tr>`))}`;
+ if(droits['litiges.instruire']&&['ouvert','en_examen'].includes(l.statut)){html+=`<div class="field"><label>Type d’intervention</label><select id="typeInstruction"><option value="note_enquete">Note d’enquête</option><option value="demande_preuve">Demande de preuve</option><option value="preuve_examinee">Preuve examinée</option><option value="reponse_partie">Réponse d’une partie</option><option value="proposition_solution">Proposition de solution</option><option value="complement">Complément</option><option value="rapport_final">Rapport final</option></select></div><div class="field"><label>Contenu (3 à 10 000 caractères)</label><textarea id="contenuInstruction"></textarea></div><div class="field"><label>Solution proposée (facultatif)</label><select id="solutionInstruction"><option value="">Aucune</option><option value="acheteur_favorise">Acheteur favorisé</option><option value="vendeur_favorise">Vendeur favorisé</option><option value="remboursement_partiel">Remboursement partiel</option><option value="accord_amiable">Accord amiable</option><option value="aucune">Aucune solution proposée</option></select></div><button class="yellow" onclick="ajouterInstruction()">Enregistrer l’instruction</button>`;}
+ if(droits['litiges.instruire']&&l.statut==='ouvert')html+='<button class="light" onclick="demarrerInstruction()">Démarrer l’examen</button>';
+ if(droits['litiges.traiter']&&['ouvert','en_examen'].includes(l.statut))html+=`<h4>Décision du litige</h4><div class="field"><label>Décision</label><select id="decisionLitige"><option value="acheteur_favorise">Acheteur favorisé</option><option value="vendeur_favorise">Vendeur favorisé</option><option value="remboursement_partiel">Remboursement partiel</option><option value="accord_amiable">Accord amiable</option></select></div><div class="field"><label>Justification (10 à 5 000 caractères)</label><textarea id="noteResolution"></textarea></div><button class="danger" onclick="traiterLitige()">Enregistrer la décision</button><p class="small">Cette décision est enregistrée sans transfert ni déblocage automatique des fonds.</p>`;
+ box.innerHTML=html;}catch(e){box.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}}
+async function ajouterInstruction(){try{const contenu=$('contenuInstruction').value.trim();if(contenu.length<3)throw Error('Le contenu doit comporter au moins 3 caractères.');const sol=$('solutionInstruction').value||null;await rpc('rocy_ajouter_instruction_litige',{p_litige_id:litigeActuel,p_type_action:$('typeInstruction').value,p_contenu:contenu,p_solution_proposee:sol,p_references_preuves:[]});msg('Instruction enregistrée.','ok');await ouvrirLitige(litigeActuel);}catch(e){msg(e.message,'error');}}
+async function demarrerInstruction(){try{await rpc('rocy_demarrer_instruction_litige',{p_litige_id:litigeActuel});msg('Instruction démarrée.','ok');await ouvrirLitige(litigeActuel);await chargerLitiges();}catch(e){msg(e.message,'error');}}
+async function traiterLitige(){try{const note=$('noteResolution').value.trim();if(note.length<10)throw Error('La justification doit contenir au moins 10 caractères.');if(!confirm('Confirmer cette décision ? Aucun fonds ne sera automatiquement débloqué.'))return;await rpc('rocy_traiter_litige',{p_litige_id:litigeActuel,p_decision:$('decisionLitige').value,p_note_resolution:note});msg('Décision enregistrée. Aucun transfert automatique effectué.','ok');await ouvrirLitige(litigeActuel);await chargerLitiges();}catch(e){msg(e.message,'error');}}
 async function deconnexion(){await sb.auth.signOut();location.href='connexion.html';}
 document.addEventListener('DOMContentLoaded',init);
 </script></body></html>
