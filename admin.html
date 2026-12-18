@@ -1134,6 +1134,9 @@ async function ouvrirDossierLitige(id){
       '<div class="ligneBilan"><span>Remboursement acheteur</span><b>'+esc(fmtSafe(r.remboursement_acheteur))+' · '+esc(r.remboursement_statut)+'</b></div>'+
       '<div class="ligneBilan"><span>Part vendeur</span><b>'+esc(fmtSafe(r.montant_vendeur))+'</b></div>'+
       '<div class="ligneBilan"><span>Retour marchandise</span><b>'+(r.retour_marchandise?"Oui":"Non")+'</b></div>'+
+      '<div class="ligneBilan"><span>État du retour</span><b>'+esc(r.retour_statut||"non_requis")+'</b></div>'+
+      (r.retour_reference?'<p class="note">Référence retour : '+esc(r.retour_reference)+'<br>Preuve de réception : '+esc(r.retour_preuve||"—")+'<br>Confirmé le : '+esc(r.retour_confirme_at?new Date(r.retour_confirme_at).toLocaleString("fr-FR"):"—")+'</p>':"")+
+      (r.retour_statut==="a_retourner"?'<button class="btnOrange" onclick="enregistrerRetourMarchandiseLitige(\\''+esc(id)+'\\')">Confirmer la réception de la marchandise retournée</button>':"")+
       (r.reference_remboursement?'<p class="note">Référence remboursement : '+esc(r.reference_remboursement)+'<br>Preuve / note : '+esc(r.preuve_remboursement||"—")+'<br>Déclaré le : '+esc(r.remboursement_declare_at?new Date(r.remboursement_declare_at).toLocaleString("fr-FR"):"—")+'</p>':"")+
       (r.remboursement_statut==="a_effectuer"?'<button class="btnOrange" onclick="enregistrerRemboursementLitige(\''+esc(id)+'\')">Enregistrer le remboursement réellement effectué</button>':"")
       :'<p class="note">Aucun règlement financier enregistré.</p>';
@@ -1255,6 +1258,21 @@ async function enregistrerRemboursementLitige(id){
     alert("Déclaration du remboursement enregistrée pour "+fmtSafe(result&&result.montant||0)+". La vérification du prestataire reste manuelle.");
     await ouvrirDossierLitige(id);
   }catch(e){erreur(formatErreur("Enregistrement du remboursement impossible : ",e));}
+}
+
+async function enregistrerRetourMarchandiseLitige(id){
+  const reference=prompt("Référence de retour ou de livraison de la marchandise au vendeur :");
+  if(!reference||reference.trim().length<3)return;
+  const preuve=prompt("Preuve vérifiable confirmant que le vendeur a bien récupéré la marchandise (10 caractères minimum) :");
+  if(!preuve||preuve.trim().length<10){erreur("Preuve de réception insuffisante.");return;}
+  if(!confirm("Confirmer que le vendeur a réellement récupéré la marchandise retournée ?\n\nCette confirmation sera enregistrée avec sa référence et sa preuve."))return;
+  try{
+    await appelerRPC("rocy_enregistrer_retour_marchandise_litige",{
+      p_litige_id:id,p_reference_retour:reference.trim(),p_preuve_retour:preuve.trim()
+    });
+    alert("Réception du retour enregistrée. Le crédit vendeur final pourra être traité après les autres contrôles.");
+    await ouvrirDossierLitige(id);
+  }catch(e){erreur(formatErreur("Confirmation du retour impossible : ",e));}
 }
 
 async function chargerHistoriqueAvantages(){
