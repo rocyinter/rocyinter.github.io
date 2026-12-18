@@ -65,7 +65,7 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
       </div>
       <div class="box">
         <h3>🪪 Vérification d’identité (KYC)</h3>
-        <p class="note">Consulte les dossiers d’identité et prends les décisions depuis l’espace sécurisé réservé à l’administrateur principal.</p>
+        <p class="note">Consulte les dossiers d’identité. Les collaborateurs autorisés peuvent gérer les dossiers, mais seul l’administrateur principal peut déchiffrer un numéro de pièce avec une référence légale et une justification.</p>
         <a class="btnNoir" href="kyc.html" style="display:block;text-align:center;text-decoration:none">Ouvrir la gestion KYC</a>
       </div>
       <!-- GESTION DES COLLABORATEURS -->
@@ -332,7 +332,7 @@ let rechercheEnCours=false;
 let invitationEnCours=false;
 
 /* =========================================================
-   LISTE OFFICIELLE DES 28 PERMISSIONS AUTORISÉES
+   LISTE OFFICIELLE DES PERMISSIONS AUTORISÉES
 ========================================================= */
 const PERMISSIONS=[
   ["produits.lire","Voir les annonces"],
@@ -362,7 +362,9 @@ const PERMISSIONS=[
   ["litiges.instruire","Instruire les litiges"],
   ["avantages.lire","Consulter les avantages"],
   ["avantages.attribuer","Attribuer les avantages"],
-  ["paiements.verifier","Vérifier les paiements"]
+  ["paiements.verifier","Vérifier les paiements"],
+  ["kyc.gerer","Gérer les dossiers KYC"],
+  ["telephones.verifier","Vérifier les téléphones"]
 ];
 
 /* =========================================================
