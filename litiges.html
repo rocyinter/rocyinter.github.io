@@ -85,7 +85,7 @@ async function ouvrirDossier(id){
    if(r.retour_statut==='a_retourner'&&has('litiges.traiter'))html+='<button class="yellow" onclick="enregistrerRetour(\''+esc(id)+'\')">Confirmer la réception du retour</button>';
   }else html+='<p class="note">Aucun règlement financier enregistré.</p>';
   html+='<h3>Suivi de livraison</h3>'+(suivis.length?suivis.map(x=>'<div class="note">'+esc(x.statut_suivi||'')+' · '+esc(date(x.created_at))+'<br>'+esc(x.note||'')+'</div>').join(''):'<p class="muted">Aucun suivi.</p>');
-  html+='<h3>Instructions</h3>'+(inst.length?inst.map(x=>'<div class="note"><b>'+esc(x.type_action||'')+'</b> · '+esc(date(x.created_at))+'<br>'+esc(x.contenu||'')+(x.solution_proposee?'<br>Solution proposée : '+esc(x.solution_proposee):'')+'</div>').join(''):'<p class="muted">Aucune instruction.</p>');
+  html+='<h3>Instructions</h3>'+(inst.length?inst.map(x=>'<div class="note"><b>'+esc(x.type_action||'')+'</b> · '+esc(date(x.created_at))+'<br>'+esc(x.contenu||'')+(x.solution_proposee?'<br>Solution proposée : '+esc(x.solution_proposee):'')+'<br><span class="small">Références : '+esc(JSON.stringify(x.references_preuves||[]))+'</span></div>').join(''):'<p class="muted">Aucune instruction.</p>');
   html+='<h3>Historique administratif</h3>'+(Array.isArray(hist)&&hist.length?hist.map(x=>'<div class="note">'+esc(x.action||'')+' · '+esc(x.resultat||'')+' · '+esc(date(x.created_at))+'</div>').join(''):'<p class="muted">Aucune entrée.</p>');
   if(['ouvert','en_examen'].includes(l.statut)){
    if(l.statut==='ouvert'&&has('litiges.instruire'))html+='<button onclick="demarrerInstruction(\''+esc(id)+'\')">Démarrer l’instruction</button>';
