@@ -227,9 +227,6 @@ var _finPro = null;
 var _proImpaye = false;
 var _paiementEnCours = null;
 
-var SUPABASE_URL = "https://ahoxxzmdjxqvvpphxeow.supabase.co";
-var SUPABASE_KEY = "sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
-
 function fmt(v) {
   if (window.fmtMontant) return window.fmtMontant(v);
   return Math.round(Number(v || 0)).toLocaleString("fr-FR") + " F";
@@ -249,17 +246,12 @@ function dateFr(v) {
 }
 
 function initialiserSupabase() {
-  if (!window.supabase) {
-    alert("La bibliothèque Supabase n'a pas pu être chargée.");
+  supabaseClient = window.RocySupabase || window.supabaseClient || null;
+  if (!supabaseClient) {
+    alert("Le client Supabase central n'est pas initialisé.");
     return;
   }
-  try {
-    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    chargerVendeur();
-  } catch(e) {
-    console.error(e);
-    alert("Impossible d'initialiser la connexion.");
-  }
+  chargerVendeur();
 }
 
 async function verifierVendeur() {
