@@ -242,7 +242,7 @@
         h.innerHTML =
           '<a href="index.html">ROCY<span class="inter">INTER</span></a>' +
           '<div class="hr">' +
-          '<button type="button" class="notifBtn" onclick="rocyOuvrirMessages()">🔔</button>' +
+          '<button type="button" class="notifBtn" onclick="rocyOuvrirNotifications()">🔔</button>' +
           '<button type="button" class="langBtn" onclick="toggleLang(event)">' +
           '<span id="langLabel">Français</span> ⌄' +
           '</button>' +
@@ -338,6 +338,8 @@
         '<a href="index.html" data-original="Accueil" data-menu="accueil">Accueil</a>' +
 
         '<a href="messages.html" data-original="💬 Messages" data-menu="messages">💬 Messages</a>' +
+
+        '<a href="notifications.html" data-original="🔔 Notifications" data-menu="notifications">🔔 Notifications</a>' +
 
         '<a href="publier.html" data-original="Publier un produit" data-menu="publier">Publier un produit</a>' +
 
@@ -892,6 +894,7 @@
 
     // Masquer tous les liens privés par défaut.
     afficherLienMenu("messages",false);
+    afficherLienMenu("notifications",false);
     afficherLienMenu("publier",false);
     afficherLienMenu("vendeur",false);
     afficherLienMenu("acheteur",false);
@@ -903,6 +906,7 @@
 
     if(connecte){
       afficherLienMenu("profil",true);
+      afficherLienMenu("notifications",true);
       if(roleProfil === "acheteur"){
         afficherLienMenu("acheteur",true);
         afficherLienMenu("messages",true);
@@ -961,12 +965,21 @@
     );
 
     if(notif){
-      notif.onclick = window.rocyOuvrirMessages;
+      notif.onclick = window.rocyOuvrirNotifications;
     }
 
     if(window.LANGUE_ACTUELLE !== "fr"){
       window.traduireTouteLaPage();
     }
+  };
+
+  window.rocyOuvrirNotifications = function(){
+    var acces = window.RocyAcces || {};
+    if(!acces.connecte){
+      location.href = "connexion.html";
+      return;
+    }
+    location.href = "notifications.html";
   };
 
   window.rocyOuvrirMessages = function(){
