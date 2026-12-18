@@ -890,8 +890,6 @@ async function chargerAdmin(){
       chargerAlertes(),chargerArchivesMessages(),chargerCollaborateurs(),
       chargerLitiges(),chargerHistoriqueAdministratif(),chargerHistoriqueAvantages(),chargerTracesTechniques()
     ]);
-    afficherTotaux();
-    afficherBilan(periodeBilan||"semaine");
   }catch(e){
     console.error(e);
     erreur(formatErreur("Erreur de chargement de l'administration : ",e));
