@@ -99,7 +99,7 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
 
   <div id="alerteProImpaye" style="display:none;background:#FCE4EC;border:1px solid #E40000;padding:12px;border-radius:10px;margin-top:14px">
     <b>⚠️ Abonnement PRO à vérifier</b><br>
-    <span>Le renouvellement sécurisé n'est pas encore disponible.</span><br>
+    <span>Choisis le nombre de mois PRO à régler en une seule fois.</span><br>
     <button class="btn-pro" onclick="passerPro()">Voir les informations PRO</button>
   </div>
 
@@ -452,7 +452,7 @@ async function confirmerPaiement() {
   if (!_paiementEnCours) return false;
   return _paiementEnCours.type === "boost"
     ? lancerPaiementAvantage("boost", _paiementEnCours.produitId)
-    : lancerPaiementAvantage("pro");
+    : passerPro();
 }
 
 async function activerBoost(id) {
