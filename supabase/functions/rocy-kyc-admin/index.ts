@@ -35,16 +35,34 @@ Deno.serve(async (req: Request) => {
     const user = userData?.user;
     if (userError || !user) return reply({ error: "Session invalide." }, 401);
 
-    const { data: canManageKyc, error: accessError } = await caller.rpc("rocy_a_permission", { p_permission: "kyc.gerer" });
-    if (accessError || canManageKyc !== true) {
-      return reply({ error: "Permission de gestion KYC requise." }, 403);
-    }
-
     const admin = createClient(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const body = await req.json();
     const action = body?.action;
+    if (action === "dechiffrer_numero" && user.id !== "70220846-67a5-4f26-ac18-59adf380d9a0") {
+      const deniedId = String(body?.dossier_id || "");
+      await admin.from("rocy_kyc_acces_identite_audit").insert({
+        dossier_id: /^[0-9a-fA-F-]{36}$/.test(deniedId) ? deniedId : null,
+        acteur_id: user.id,
+        legal_reference: typeof body?.legal_reference === "string" ? body.legal_reference.trim().slice(0, 300) : null,
+        justification: typeof body?.justification === "string" ? body.justification.trim().slice(0, 1000) : null,
+        resultat: "refuse",
+      });
+      return reply({ error: "Le déchiffrement est réservé à l'administrateur principal." }, 403);
+    }
+    const { data: canManageKyc, error: accessError } = await caller.rpc("rocy_a_permission", { p_permission: "kyc.gerer" });
+    if (accessError || canManageKyc !== true) {
+      if (action === "dechiffrer_numero") {
+        const deniedId = String(body?.dossier_id || "");
+        await admin.from("rocy_kyc_acces_identite_audit").insert({
+          dossier_id: /^[0-9a-fA-F-]{36}$/.test(deniedId) ? deniedId : null,
+          acteur_id: user.id,
+          resultat: "refuse",
+        });
+      }
+      return reply({ error: "Permission de gestion KYC requise." }, 403);
+    }
 
     if (action === "dechiffrer_numero") {
       const dossierId = String(body?.dossier_id || "");
