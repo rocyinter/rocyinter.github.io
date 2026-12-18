@@ -5,7 +5,7 @@ CREATE OR REPLACE FUNCTION public.rocy_actualiser_abonnements_pro()
  RETURNS integer
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
 DECLARE
     v_nombre integer := 0;
@@ -44,7 +44,7 @@ CREATE OR REPLACE FUNCTION public.rocy_actualiser_boosts()
  RETURNS integer
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
 DECLARE
     v_nombre integer := 0;
@@ -139,7 +139,7 @@ CREATE OR REPLACE FUNCTION public.rocy_notification_creer_interne(p_destinataire
  RETURNS uuid
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
 DECLARE
     v_notification_id uuid;
@@ -199,7 +199,7 @@ CREATE OR REPLACE FUNCTION public.rocy_retrait_notifier_changement()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
 DECLARE
     v_vendeur_id uuid;
@@ -279,7 +279,7 @@ CREATE OR REPLACE FUNCTION public.rocy_retraits_alerter_admin_72h()
  RETURNS integer
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
 DECLARE
     r record;
@@ -329,7 +329,7 @@ CREATE OR REPLACE FUNCTION public.rocy_retraits_envoyer_relances()
  RETURNS integer
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
 DECLARE
     r record;
