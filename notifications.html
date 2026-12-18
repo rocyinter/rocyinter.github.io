@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notifications - ROCYINTER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="rocy_devise.js?v=11"></script>
+<script src="commun.js?v=8"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;color:#171717;font-family:Arial,sans-serif}
+.wrap{max-width:760px;margin:18px auto;padding:0 12px 30px}
+.panel{background:#fff;border-radius:14px;padding:18px;box-shadow:0 3px 16px rgba(0,0,0,.06)}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:23px;margin:0}
+.sub{color:#666;font-size:13px;line-height:1.5}
+button{border:0;border-radius:9px;padding:10px 13px;background:#111;color:#fff;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+#status{margin:12px 0;font-size:13px}
+.item{padding:14px 2px;border-bottom:1px solid #eee;display:flex;gap:12px;align-items:flex-start}
+.item:last-child{border-bottom:0}
+.dot{width:9px;height:9px;border-radius:50%;background:#d6d6d6;margin-top:6px;flex-shrink:0}
+.item.unread .dot{background:#e0a900}
+.content{min-width:0;flex:1}
+.content h3{font-size:15px;margin:0 0 5px}
+.content p{font-size:14px;line-height:1.5;margin:0 0 7px;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{font-size:11px;color:#777}
+.mark{background:#fff;color:#111;border:1px solid #ddd;padding:7px 9px;font-size:12px;white-space:nowrap}
+.empty{padding:28px 8px;text-align:center;color:#666;font-size:14px}
+.error{color:#a40000;background:#fff0f0;padding:10px;border-radius:9px}
+@media(max-width:480px){.item{gap:8px}.mark{padding:7px;font-size:11px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="panel">
+    <div class="head">
+      <div>
+        <h1>🔔 Mes notifications</h1>
+        <p class="sub">Les informations importantes concernant ton compte et tes opérations ROCYINTER.</p>
+      </div>
+      <button id="refresh" type="button">Actualiser</button>
+    </div>
+    <div id="status" role="status">Chargement des notifications…</div>
+    <div id="list"></div>
+  </section>
+</main>
+<script>
+(function(){
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const esc=value=>String(value===null||value===undefined?"":value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const dateText=value=>{
+    if(!value)return "";
+    const d=new Date(value);
+    return Number.isNaN(d.getTime())?"":d.toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"});
+  };
+  let client=null;
+  async function charger(){
+    $("status").textContent="Chargement des notifications…";
+    $("list").replaceChildren();
+    try{
+      if(window.RocyActualiserAcces) await window.RocyActualiserAcces();
+      client=window.RocySupabase||window.supabaseClient;
+      if(!client)throw new Error("Connexion sécurisée à Supabase indisponible.");
+      const session=await client.auth.getUser();
+      if(session.error||!session.data||!session.data.user){
+        location.href="connexion.html";
+        return;
+      }
+      const result=await client.rpc("rocy_lister_mes_notifications",{p_limite:50});
+      if(result.error)throw result.error;
+      const data=result.data||{};
+      const rows=Array.isArray(data.notifications)?data.notifications:[];
+      $("status").textContent=Number(data.non_lues||0)+" notification(s) non lue(s) · "+rows.length+" affichée(s)";
+      if(!rows.length){
+        $("list").innerHTML='<div class="empty">Tu n’as aucune notification pour le moment.</div>';
+        return;
+      }
+      $("list").innerHTML=rows.map(n=>{
+        const unread=!n.lu_at;
+        return '<article class="item '+(unread?"unread":"")+'">'+
+          '<span class="dot" aria-hidden="true"></span>'+
+          '<div class="content"><h3>'+esc(n.titre||"Notification ROCYINTER")+'</h3>'+
+          '<p>'+esc(n.message||"")+'</p>'+
+          '<div class="meta">'+esc(dateText(n.created_at))+'</div></div>'+
+          (unread?'<button class="mark" type="button" data-mark="'+esc(n.id)+'">Marquer comme lue</button>':'')+
+          '</article>';
+      }).join("");
+      $("list").querySelectorAll("[data-mark]").forEach(button=>{
+        button.addEventListener("click",()=>marquerLue(button.dataset.mark,button));
+      });
+    }catch(error){
+      $("status").innerHTML='<span class="error">'+esc(error&&error.message||"Impossible de charger les notifications.")+'</span>';
+    }
+  }
+  async function marquerLue(id,button){
+    if(!client||!id)return;
+    button.disabled=true;
+    try{
+      const result=await client.rpc("rocy_notification_marquer_lue",{p_notification_id:id});
+      if(result.error)throw result.error;
+      await charger();
+    }catch(error){
+      button.disabled=false;
+      $("status").innerHTML='<span class="error">'+esc(error&&error.message||"Impossible de mettre à jour la notification.")+'</span>';
+    }
+  }
+  $("refresh").addEventListener("click",charger);
+  charger();
+})();
+</script>
+</body>
+</html>
