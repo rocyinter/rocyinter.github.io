@@ -41,7 +41,7 @@ button{border:0;border-radius:9px;padding:10px 14px;background:var(--noir);color
 <script>
 'use strict';
 const ADMIN_PRINCIPAL='70220846-67a5-4f26-ac18-59adf380d9a0';
-let sb=null,user=null,acces={},droits={},retraits=[],financeOffset=0,financeTotal=0;
+let sb=null,user=null,acces={},droits={},retraits=[],financeOffset=0,financeTotal=0,adminPrincipal=false;
 const $=id=>document.getElementById(id);
 const P=[
  'retraits.lire','retraits.refuser','retraits.declarer_paiement_manuel',
@@ -65,8 +65,9 @@ async function verifierAcces(){
  user=u;
  acces=await rpc('rocy_mes_acces')||{};
  if(acces.connecte!==true||acces.actif!==true)throw Error('Votre compte est inactif ou ne possède pas une session autorisée.');
+ adminPrincipal=acces.est_admin_principal===true;
  for(const p of P){
-  try{droits[p]=user.id===ADMIN_PRINCIPAL||await rpc('rocy_a_permission',{p_permission:p})===true;}
+  try{droits[p]=adminPrincipal||await rpc('rocy_a_permission',{p_permission:p})===true;}
   catch(e){droits[p]=false;console.warn('Permission non confirmée : '+p,e);}
  }
  if(!P.some(p=>droits[p]))throw Error('Aucune permission financière active n’est accordée à ce compte.');
@@ -114,6 +115,16 @@ async function chargerRetraits(){
    }
    if(r.statut==='en_attente'&&!r.paiement_declare_at&&droits['retraits.refuser']){
     actions+='<button class="danger" onclick="refuserRetrait(\''+esc(id)+'\')">Refuser le retrait</button>';
+   }
+   if(adminPrincipal&&r.statut==='en_attente'&&r.paiement_verifie_prestataire===true&&r.reference_prestataire){
+    actions+='<button class="yellow" onclick="confirmerRetraitFedaPay(\''+esc(id)+'\')">Confirmer le retrait vérifié par FedaPay</button>';
+   }
+   if(adminPrincipal&&r.statut==='en_attente'&&r.confirmation_vendeur_statut==='conteste'){
+    actions+='<div class="separator"></div><b>Contestation du vendeur :</b> '+esc(r.contestation_vendeur_note||'')+
+     '<div class="actions"><button class="yellow" onclick="resoudreContestationRetrait(\''+esc(id)+'\',\'paiement_confirme\')">Paiement confirmé</button><button class="danger" onclick="resoudreContestationRetrait(\''+esc(id)+'\',\'paiement_non_effectue\')">Paiement non effectué</button></div>';
+   }
+   if(adminPrincipal&&r.statut==='en_attente'&&r.confirmation_vendeur_statut==='en_attente'&&r.paiement_declare_at){
+    actions+='<button class="light" onclick="cloturerRetraitSansConfirmation(\''+esc(id)+'\')">Clôture administrative après 72 h</button>';
    }
    const statut=r.statut==='paye'?'#16834a':r.statut==='refuse'?'#b42318':'#9a6500';
    return '<article class="retrait"><h3>'+money(r.montant)+' <span class="pill" style="color:'+statut+'">'+esc(r.statut||'—')+'</span></h3>'+
@@ -169,6 +180,30 @@ async function refuserRetrait(id){
   message('Demande de retrait refusée et réservation financière libérée selon la procédure serveur.','ok');
   await chargerRetraits();if(droits['journal_financier.lire'])await chargerJournal();
  }catch(e){message('Refus impossible : '+e.message,'error');}
+}
+async function confirmerRetraitFedaPay(id){
+ if(!adminPrincipal)return message('Action réservée à l’administrateur principal.','error');
+ const r=retraits.find(x=>String(x.id)===String(id));
+ if(!r||r.paiement_verifie_prestataire!==true||!r.reference_prestataire)return message('La vérification du prestataire est absente.','error');
+ if(!confirm('Confirmer ce retrait uniquement après vérification effective du paiement FedaPay ?'))return;
+ try{await rpc('rocy_admin_confirmer_retrait_paye',{p_id:id,p_reference:r.reference_prestataire});message('Retrait confirmé après vérification prestataire.','ok');await chargerRetraits();if(droits['journal_financier.lire'])await chargerJournal();}
+ catch(e){message('Confirmation impossible : '+e.message,'error');}
+}
+async function resoudreContestationRetrait(id,decision){
+ if(!adminPrincipal)return message('Action réservée à l’administrateur principal.','error');
+ const motif=prompt('Motif détaillé de la décision (20 à 2 000 caractères) :');
+ if(!motif||motif.trim().length<20||motif.trim().length>2000)return message('Le motif doit contenir entre 20 et 2 000 caractères.','error');
+ if(!confirm('Confirmer cette décision après examen de la preuve et de la contestation du vendeur ?'))return;
+ try{await rpc('rocy_admin_resoudre_contestation_retrait',{p_retrait_id:id,p_decision:decision,p_motif:motif.trim()});message('Contestation résolue.','ok');await chargerRetraits();if(droits['journal_financier.lire'])await chargerJournal();}
+ catch(e){message('Décision impossible : '+e.message,'error');}
+}
+async function cloturerRetraitSansConfirmation(id){
+ if(!adminPrincipal)return message('Action réservée à l’administrateur principal.','error');
+ const motif=prompt('Motif de clôture administrative (20 à 2 000 caractères) :');
+ if(!motif||motif.trim().length<20||motif.trim().length>2000)return message('Le motif doit contenir entre 20 et 2 000 caractères.','error');
+ if(!confirm('La procédure serveur vérifiera elle-même le délai de 72 heures, la preuve et la réservation financière. Continuer ?'))return;
+ try{await rpc('rocy_admin_cloturer_retrait_sans_confirmation',{p_retrait_id:id,p_motif:motif.trim()});message('Clôture administrative enregistrée.','ok');await chargerRetraits();if(droits['journal_financier.lire'])await chargerJournal();}
+ catch(e){message('Clôture impossible : '+e.message,'error');}
 }
 async function chargerJournal(){
  const box=$('listeJournal');box.textContent='Chargement du journal…';
