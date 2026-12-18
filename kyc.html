@@ -41,7 +41,7 @@ a{color:#b27b00}
 <main class="wrap">
   <header class="head">
     <h1>Vérification d’identité ROCYINTER</h1>
-    <p class="muted">Dossiers KYC · Accès réservé à l’administrateur principal</p>
+    <p class="muted">Dossiers KYC · Accès réservé aux rôles autorisés</p>
     <a href="admin.html" style="color:#ffd45b">← Retour à l’administration</a>
   </header>
   <section class="panel">
@@ -70,6 +70,7 @@ function statutLabel(s){
 function statutClass(s){
   return s==='en_attente'?'pending':s==='verifie'?'verified':s==='refuse'?'refused':'';
 }
+let estAdminPrincipal=false;
 async function appeler(body){
   const {data,error}=await sb.functions.invoke('rocy-kyc-admin',{body});
   if(error)throw new Error(data?.error||error.message||'Erreur du service KYC.');
@@ -103,16 +104,33 @@ async function chargerDossiers(){
         <div class="actions">
           <button class="btn dark" data-open="${esc(d.id)}">Ouvrir le document privé</button>
           ${d.statut==='en_attente'?'<button class="btn primary" data-approve="'+esc(d.id)+'">Valider</button><button class="btn danger" data-refuse="'+esc(d.id)+'">Refuser</button>':''}
+          ${estAdminPrincipal?'<button class="btn dark" data-decrypt="'+esc(d.id)+'">Accès légal au numéro</button>':''}
         </div>
+        <div class="meta" data-numero="${esc(d.id)}"></div>
       </article>`;
     }).join('');
     $('dossiers').querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>ouvrirDocument(b.dataset.open,b)));
     $('dossiers').querySelectorAll('[data-approve]').forEach(b=>b.addEventListener('click',()=>decider(b.dataset.approve,'verifie',b)));
     $('dossiers').querySelectorAll('[data-refuse]').forEach(b=>b.addEventListener('click',()=>decider(b.dataset.refuse,'refuse',b)));
+    $('dossiers').querySelectorAll('[data-decrypt]').forEach(b=>b.addEventListener('click',()=>dechiffrerNumero(b.dataset.decrypt,b)));
   }catch(e){
     $('message').textContent='Impossible de charger les dossiers.';
     $('error').textContent=e.message||'Erreur inconnue.';
   }
+}
+async function dechiffrerNumero(id,bouton){
+  const legal_reference=prompt('Référence légale officielle justifiant cet accès :');
+  if(legal_reference===null)return;
+  const justification=prompt('Justification détaillée (10 caractères minimum) :');
+  if(justification===null)return;
+  if(bouton)bouton.disabled=true;
+  try{
+    const data=await appeler({action:'dechiffrer_numero',dossier_id:id,legal_reference,justification});
+    const cible=$('dossiers').querySelector('[data-numero="'+CSS.escape(id)+'"]');
+    if(cible)cible.textContent='Numéro de pièce (accès journalisé) : '+data.numero_piece;
+  }catch(e){
+    $('error').textContent=e.message||'Déchiffrement refusé.';
+  }finally{if(bouton)bouton.disabled=false;}
 }
 async function ouvrirDocument(id,bouton){
   const fenetre=window.open('about:blank','_blank');
@@ -164,10 +182,12 @@ async function demarrer(){
       return;
     }
     const {data:access,error:accessError}=await sb.rpc('rocy_mes_acces');
-    if(accessError||access?.connecte!==true||access?.actif!==true||access?.est_admin_principal!==true){
-      $('message').textContent='Accès refusé : cette page est réservée à l’administrateur principal.';
+    const {data:canManage,error:permissionError}=await sb.rpc('rocy_a_permission',{p_permission:'kyc.gerer'});
+    if(accessError||permissionError||access?.connecte!==true||access?.actif!==true||canManage!==true){
+      $('message').textContent='Accès refusé : permission de gestion KYC requise.';
       return;
     }
+    estAdminPrincipal=access.est_admin_principal===true;
     await chargerDossiers();
   }catch(e){
     $('message').textContent='Vérification de sécurité impossible.';
