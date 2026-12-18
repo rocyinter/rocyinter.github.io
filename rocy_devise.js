@@ -246,6 +246,7 @@
     var bouton = document.getElementById("rocyThemeToggle");
     if(bouton){
       bouton.textContent = choix === "dark" ? "☀️ Activer le mode clair" : "🌙 Activer le mode sombre";
+      bouton.setAttribute("data-original",choix === "dark" ? "Activer le mode clair" : "Activer le mode sombre");
     }
   }
   window.RocyBasculerTheme = function(){
@@ -368,7 +369,7 @@
       menu.innerHTML =
         '<div class="menuHead"><b>ROCY <span class="inter">INTER</span></b></div>' +
         '<div class="menuBonjour" id="menuBonjour">Vérification de la session...</div>' +
-        '<button type="button" class="menuLink" id="rocyThemeToggle" onclick="window.RocyBasculerTheme()">🌙 Activer le mode sombre</button>' +
+        '<button type="button" class="menuLink" id="rocyThemeToggle" onclick="window.RocyBasculerTheme()" data-original="Activer le mode sombre">🌙 Activer le mode sombre</button>' +
 
         '<a href="index.html" data-original="Accueil" data-menu="accueil">Accueil</a>' +
 
@@ -1509,11 +1510,11 @@
       installerCSS();
       installerDesignSystem();
       appliquerLangueDocument(window.LANGUE_ACTUELLE);
+      window.RocyInjecterEntetePied();
+
       var themeEnregistre = "light";
       try{ themeEnregistre = localStorage.getItem("rocy_theme") || "light"; }catch(e){}
       appliquerThemeRocy(themeEnregistre);
-
-      window.RocyInjecterEntetePied();
 
       window.RocyRestaurerDevise();
       window.RocyAfficherTaux();
