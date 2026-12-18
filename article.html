@@ -774,7 +774,7 @@ async function enregistrerCommande(){
       throw new Error("Commande enregistrée (#"+String(commandeId)+"), mais FedaPay n'a pas retourné de lien de paiement.");
     }
     const urlPaiement=new URL(paiement.checkout_url);
-    if(urlPaiement.protocol!=="https:"||!/(^|\\.)fedapay\.com$/i.test(urlPaiement.hostname)){
+    if(urlPaiement.protocol!=="https:"||urlPaiement.hostname.toLowerCase()!=="process.fedapay.com"){
       throw new Error("Commande enregistrée (#"+String(commandeId)+"), mais le lien reçu n'est pas un lien FedaPay sécurisé.");
     }
     window.location.assign(urlPaiement.href);
