@@ -116,7 +116,7 @@ BEGIN
     );
 END;
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.rocy_admin_cloturer_retrait_sans_confirmation(p_retrait_id uuid, p_motif text)
  RETURNS jsonb
@@ -282,7 +282,7 @@ BEGIN
     );
 END;
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.rocy_admin_confirmer_retrait_paye(p_id uuid, p_reference text)
  RETURNS void
@@ -403,7 +403,7 @@ BEGIN
   );
 END;
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.rocy_admin_declarer_paiement_manuel(p_retrait_id uuid, p_moyen text, p_reference text, p_preuve_path text)
  RETURNS jsonb
@@ -577,7 +577,7 @@ BEGIN
     );
 END;
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.rocy_admin_resoudre_contestation_retrait(p_retrait_id uuid, p_decision text, p_motif text)
  RETURNS jsonb
@@ -797,7 +797,7 @@ BEGIN
     );
 END;
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.rocy_financier_refuser_retrait(p_id uuid, p_motif text)
  RETURNS jsonb
@@ -916,4 +916,4 @@ BEGIN
     );
 END;
 $function$
- 
+;
