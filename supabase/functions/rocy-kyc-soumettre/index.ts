@@ -5,6 +5,29 @@ const MAX_SIZE = 6 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["cni", "passeport", "permis"]);
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
 
+function toBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+async function chiffrerNumeroPiece(value: string): Promise<{ ciphertext: string; iv: string }> {
+  const encodedKey = Deno.env.get("KYC_ENCRYPTION_KEY") || "";
+  let rawKey: Uint8Array;
+  try {
+    const binary = atob(encodedKey);
+    rawKey = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
+  } catch {
+    throw new Error("Clé de chiffrement KYC invalide.");
+  }
+  if (rawKey.length !== 32) throw new Error("Clé de chiffrement KYC invalide.");
+  const key = await crypto.subtle.importKey("raw", rawKey, { name: "AES-GCM" }, false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const plaintext = new TextEncoder().encode(value);
+  const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
+  return { ciphertext: toBase64(new Uint8Array(encrypted)), iv: toBase64(iv) };
+}
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -119,7 +142,7 @@ Deno.serve(async (req: Request) => {
         return reply({ error: "Le contenu du fichier ne correspond pas à un format autorisé." }, 400);
       }
 
-      const { data: saved, error: saveError } = await admin.rpc("rocy_kyc_enregistrer_soumission", {
+      const { data: saved, error: saveError } = await admin.rpc("rocy_kyc_enregistrer_soumission_chiffree", {
         p_user_id: user.id,
         p_document_type: documentType,
         p_document_path: path,
