@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espace financier — ROCYINTER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="rocy_devise.js?v=10"></script>
+<script src="commun.js?v=8"></script>
+<style>
+:root{--jaune:#f4c400;--noir:#171717;--fond:#f5f6f8;--blanc:#fff;--texte:#242424;--gris:#68707b;--ligne:#e7e8eb;--vert:#16834a;--rouge:#b42318;--ombre:0 8px 28px #1111}
+*{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--texte);font:15px/1.5 Arial,Helvetica,sans-serif}
+.wrap{max-width:1150px;margin:24px auto;padding:0 16px}.hero{background:var(--noir);color:#fff;border-bottom:4px solid var(--jaune);border-radius:14px;padding:19px 20px}.hero h1{margin:0 0 5px;font-size:23px}.hero p{margin:0;color:#ddd;font-size:13px}
+.section{background:#fff;border:1px solid var(--ligne);border-radius:15px;padding:18px;margin:16px 0;box-shadow:0 3px 14px #11108}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.section h2{font-size:19px;margin:0 0 12px}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--noir);color:white;font-weight:700;cursor:pointer}button.yellow{background:var(--jaune);color:#171717}button.danger{background:var(--rouge)}button.light{background:#f0f1f3;color:#222}button:disabled{opacity:.45;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:5px;margin:8px 0}.field label{font-size:13px;font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid #d8dbe0;border-radius:9px;padding:10px;font:inherit;background:white}.field textarea{min-height:90px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:13px}.card{border:1px solid var(--ligne);border-radius:12px;padding:14px;background:#fff}.card h3{font-size:16px;margin:0 0 8px}.muted,.small{color:var(--gris);font-size:13px}.status{padding:11px 13px;border-radius:10px;background:#f0f1f3;color:#444;margin:12px 0}.status.error{background:#fff0ee;color:var(--rouge)}.status.ok{background:#eaf7ef;color:var(--vert)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--ligne);font-size:13px;vertical-align:top}th{background:#fafafa;color:#555}.pill{display:inline-block;padding:3px 8px;border-radius:99px;background:#f0f1f3;font-size:12px}.empty{padding:20px;text-align:center;color:var(--gris)}.retrait{border:1px solid var(--ligne);border-radius:13px;padding:14px;margin:12px 0;background:#fff}.retrait h3{margin:0 0 6px;font-size:17px}.retrait .meta{font-size:13px;color:#555;line-height:1.7}.retrait .meta b{color:#222}.separator{height:1px;background:var(--ligne);margin:12px 0}.notice{background:#fff9df;border-left:4px solid var(--jaune);padding:11px 13px;border-radius:8px;font-size:13px}
+.hidden{display:none!important}.loading{padding:38px;text-align:center}
+@media(max-width:600px){.wrap{margin:14px auto}.section{padding:13px}.hero h1{font-size:20px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <div id="chargement" class="loading">Vérification sécurisée de votre session…</div>
+ <div id="app" class="hidden">
+  <section class="hero"><h1>Espace financier</h1><p>Gestion des retraits, preuves de paiement et journal financier selon les permissions confirmées par Supabase.</p></section>
+  <div id="alerte" class="status hidden" role="status"></div>
+  <section id="blocRetraits" class="section hidden">
+   <div class="bar"><h2>Demandes de retrait</h2><button class="light" onclick="chargerRetraits()">Actualiser</button></div>
+   <p class="small">Les actions disponibles dépendent de vos permissions. Un paiement manuel déclaré reste en attente de confirmation du vendeur pendant 72 heures.</p>
+   <div id="listeRetraits">Chargement…</div>
+  </section>
+  <section id="blocJournal" class="section hidden">
+   <div class="bar"><h2>Journal financier</h2><button class="light" onclick="chargerJournal()">Actualiser</button></div>
+   <div id="listeJournal">Chargement…</div>
+  </section>
+ </div>
+</main>
+<script>
+'use strict';
+const ADMIN_PRINCIPAL='70220846-67a5-4f26-ac18-59adf380d9a0';
+let sb=null,user=null,acces={},droits={},retraits=[];
+const $=id=>document.getElementById(id);
+const P=[
+ 'retraits.lire','retraits.refuser','retraits.declarer_paiement_manuel',
+ 'retraits.preuves.lire','journal_financier.lire',
+ 'paiements.lire','commissions.lire','fonds.lire'
+];
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function money(v){const n=Number(v);return (Number.isFinite(n)?new Intl.NumberFormat('fr-FR').format(n):'—')+' FCFA';}
+function date(v){if(!v)return '—';const d=new Date(v);return isNaN(d)?'—':d.toLocaleString('fr-FR');}
+function show(id,on=true){$(id).classList.toggle('hidden',!on);}
+function message(t,type=''){const e=$('alerte');e.textContent=t;e.className='status '+type;e.classList.remove('hidden');}
+async function rpc(name,args={}){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data;}
+async function verifierAcces(){
+ sb=window.RocySupabase||window.supabaseClient;
+ if(!sb)throw Error('Le client Supabase central est indisponible.');
+ const {data:sd,error:se}=await sb.auth.getSession();
+ if(se)throw se;
+ if(!sd.session?.user){$('chargement').innerHTML='Session absente. <a href="connexion.html">Se connecter</a>';return false;}
+ const {data:{user:u},error:ue}=await sb.auth.getUser();
+ if(ue||!u)throw ue||Error('Utilisateur non confirmé par Supabase.');
+ user=u;
+ acces=await rpc('rocy_mes_acces')||{};
+ if(acces.connecte!==true||acces.actif!==true)throw Error('Votre compte est inactif ou ne possède pas une session autorisée.');
+ for(const p of P){
+  try{droits[p]=user.id===ADMIN_PRINCIPAL||await rpc('rocy_a_permission',{p_permission:p})===true;}
+  catch(e){droits[p]=false;console.warn('Permission non confirmée : '+p,e);}
+ }
+ if(!P.some(p=>droits[p]))throw Error('Aucune permission financière active n’est accordée à ce compte.');
+ $('chargement').classList.add('hidden');show('app');
+ if(droits['retraits.lire']){show('blocRetraits');await chargerRetraits();}
+ else $('listeRetraits')?.remove();
+ if(droits['journal_financier.lire']){show('blocJournal');await chargerJournal();}
+ return true;
+}
+async function chargerRetraits(){
+ const box=$('listeRetraits');box.textContent='Chargement des demandes…';
+ try{
+  const data=await rpc('rocy_admin_lister_retraits_autorises');
+  retraits=Array.isArray(data)?data:[];
+  if(!retraits.length){box.innerHTML='<div class="empty">Aucune demande de retrait.</div>';return;}
+  box.innerHTML=retraits.map(r=>{
+   const id=String(r.id||'');let actions='';
+   if(droits['retraits.preuves.lire']&&r.preuve_paiement_path){
+    actions+='<button class="light" onclick="ouvrirPreuve(\''+esc(r.preuve_paiement_path)+'\')">Voir la preuve privée</button>';
+   }
+   if(r.statut==='en_attente'&&!r.paiement_declare_at&&droits['retraits.declarer_paiement_manuel']){
+    actions+='<div class="separator"></div><div class="field"><label>Moyen de paiement manuel</label><select id="moyen_'+esc(id)+'"><option value="virement_bancaire">Virement bancaire</option><option value="mobile_money">Mobile Money</option><option value="autre">Autre</option></select></div>'+
+     '<div class="field"><label>Référence du transfert</label><input id="reference_'+esc(id)+'" maxlength="200" placeholder="Référence obligatoire"></div>'+
+     '<div class="field"><label>Preuve de paiement (JPEG, PNG, WebP ou PDF — 10 Mo maximum)</label><input id="fichier_'+esc(id)+'" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>'+
+     '<button class="yellow" onclick="declarerPaiementManuel(\''+esc(id)+'\')">Téléverser la preuve et déclarer</button>';
+   }
+   if(r.statut==='en_attente'&&!r.paiement_declare_at&&droits['retraits.refuser']){
+    actions+='<button class="danger" onclick="refuserRetrait(\''+esc(id)+'\')">Refuser le retrait</button>';
+   }
+   const statut=r.statut==='paye'?'#16834a':r.statut==='refuse'?'#b42318':'#9a6500';
+   return '<article class="retrait"><h3>'+money(r.montant)+' <span class="pill" style="color:'+statut+'">'+esc(r.statut||'—')+'</span></h3>'+
+    '<div class="meta"><b>Vendeur :</b> '+esc(r.vendeur_id||r.user_id||'—')+
+    '<br><b>Moyen demandé :</b> '+esc(r.methode||'—')+
+    '<br><b>Pays / numéro :</b> '+esc([r.pays,r.numero].filter(Boolean).join(' · ')||'—')+
+    '<br><b>Confirmation vendeur :</b> '+esc(r.confirmation_vendeur_statut||'—')+
+    '<br><b>Référence manuelle :</b> '+esc(r.reference_paiement_manuel||'—')+
+    '<br><b>Date de demande :</b> '+date(r.created_at)+
+    (r.date_limite_confirmation?'<br><b>Limite de confirmation :</b> '+date(r.date_limite_confirmation):'')+
+    '</div>'+(actions?'<div class="actions">'+actions+'</div>':'')+'</article>';
+  }).join('');
+ }catch(e){box.innerHTML='<div class="status error">Chargement impossible : '+esc(e.message)+'</div>';}
+}
+async function ouvrirPreuve(path){
+ if(!droits['retraits.preuves.lire']){message('Permission de lecture des preuves absente.','error');return;}
+ try{
+  const {data,error}=await sb.storage.from('preuves_retraits').createSignedUrl(path,60);
+  if(error)throw error;
+  if(!data?.signedUrl)throw Error('Lien temporaire indisponible.');
+  window.open(data.signedUrl,'_blank','noopener,noreferrer');
+ }catch(e){message('Impossible d’ouvrir la preuve : '+e.message,'error');}
+}
+async function declarerPaiementManuel(id){
+ if(!droits['retraits.declarer_paiement_manuel'])return message('Permission de déclaration absente.','error');
+ const r=retraits.find(x=>String(x.id)===String(id));
+ const moyen=$('moyen_'+id)?.value,reference=$('reference_'+id)?.value.trim(),file=$('fichier_'+id)?.files?.[0];
+ if(!r||!file)return message('Choisissez une preuve de paiement.','error');
+ if(!reference)return message('La référence du transfert est obligatoire.','error');
+ const types=['image/jpeg','image/png','image/webp','application/pdf'];
+ if(!types.includes(file.type))return message('Format de fichier non autorisé.','error');
+ if(file.size>10*1024*1024)return message('Le fichier dépasse la limite de 10 Mo.','error');
+ if(!confirm('Téléverser cette preuve dans le stockage privé et déclarer le paiement au vendeur ?'))return;
+ try{
+  const vendeur=r.vendeur_id||r.user_id;
+  if(!vendeur)throw Error('Identifiant du vendeur absent du retrait.');
+  const nom=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-120);
+  const path=vendeur+'/'+id+'/'+Date.now()+'_'+nom;
+  const up=await sb.storage.from('preuves_retraits').upload(path,file,{upsert:false,contentType:file.type});
+  if(up.error)throw up.error;
+  await rpc('rocy_admin_declarer_paiement_manuel',{p_retrait_id:id,p_moyen:moyen,p_reference:reference,p_preuve_path:path});
+  message('Paiement déclaré. Le vendeur doit confirmer la réception ou ouvrir une contestation sous 72 heures.','ok');
+  await chargerRetraits();if(droits['journal_financier.lire'])await chargerJournal();
+ }catch(e){message('Déclaration impossible : '+e.message,'error');}
+}
+async function refuserRetrait(id){
+ if(!droits['retraits.refuser'])return message('Permission de refus absente.','error');
+ const motif=prompt('Motif du refus (10 caractères minimum) :');
+ if(!motif||motif.trim().length<10)return message('Motif trop court.','error');
+ if(!confirm('Confirmer le refus de cette demande de retrait ?'))return;
+ try{
+  await rpc('rocy_financier_refuser_retrait',{p_id:id,p_motif:motif.trim()});
+  message('Demande de retrait refusée et réservation financière libérée selon la procédure serveur.','ok');
+  await chargerRetraits();if(droits['journal_financier.lire'])await chargerJournal();
+ }catch(e){message('Refus impossible : '+e.message,'error');}
+}
+async function chargerJournal(){
+ const box=$('listeJournal');box.textContent='Chargement du journal…';
+ try{
+  const rows=await rpc('rocy_lire_journal_financier',{p_limite:100});
+  const data=Array.isArray(rows)?rows:[];
+  if(!data.length){box.innerHTML='<div class="empty">Aucune opération financière enregistrée.</div>';return;}
+  box.innerHTML='<div class="tablewrap"><table><thead><tr><th>Action</th><th>Montant</th><th>Résultat</th><th>Date</th></tr></thead><tbody>'+
+   data.map(x=>'<tr><td>'+esc(x.action||'—')+'</td><td>'+money(x.montant)+'</td><td>'+esc(x.resultat||'—')+'</td><td>'+date(x.created_at)+'</td></tr>').join('')+
+   '</tbody></table></div>';
+ }catch(e){box.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}
+}
+document.addEventListener('DOMContentLoaded',async()=>{
+ try{await verifierAcces();}
+ catch(e){console.error(e);$('chargement').textContent='Accès refusé : '+(e.message||'vérification impossible.');}
+});
+</script>
+</body>
+</html>
