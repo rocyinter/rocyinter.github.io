@@ -560,7 +560,7 @@ function afficherCommandes(){
 
     if(statut==="en_attente_paiement"){
       html+='<button class="btn-small" id="btnPaiement_'+echapperHTML(id)+'" '+
-        'onclick="lancerPaiement(\\''+echapperHTML(id)+'\\')">'+
+        'onclick="lancerPaiement(\''+echapperHTML(id)+'\')">'+
         '💳 PAYER MAINTENANT — FedaPay</button>';
       html+='<small style="display:block;color:#666;margin-top:6px">'+
         'Le paiement sera confirmé uniquement après vérification sécurisée par FedaPay.</small>';
@@ -827,7 +827,7 @@ async function lancerPaiement(commandeId){
     }
     if(!data||data.success!==true||typeof data.checkout_url!=="string")throw new Error(data?.error||"FedaPay n'a pas retourné de lien de paiement.");
     const url=new URL(data.checkout_url);
-    if(url.protocol!=="https:"||!/(^|\\.)fedapay\\.com$/i.test(url.hostname))throw new Error("Le lien reçu n'appartient pas à FedaPay.");
+    if(url.protocol!=="https:"||!/(^|\\.)fedapay\.com$/i.test(url.hostname))throw new Error("Le lien reçu n'appartient pas à FedaPay.");
     window.location.assign(url.href);
   }catch(e){
     console.error("Préparation paiement FedaPay :",e);
