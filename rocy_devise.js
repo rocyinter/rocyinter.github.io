@@ -898,6 +898,7 @@
     afficherLienMenu("admin",false);
     afficherLienMenu("collaborateur",false);
     afficherLienMenu("finances",false);
+    afficherLienMenu("litiges",false);
     afficherLienMenu("profil",false);
 
     if(connecte){
@@ -933,6 +934,7 @@
           "fonds.lire"
         ].some(possedePermission)){
           afficherLienMenu("finances",true);
+        afficherLienMenu("litiges",true);
         }
         if(possedePermission("messages.lire") || possedePermission("messages.repondre")){
           afficherLienMenu("messages",true);
