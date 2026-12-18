@@ -6,3 +6,9 @@ verify_jwt = false
 
 [functions.rocy-creer-paiement-avantage]
 verify_jwt = true
+
+[functions.rocy-kyc-soumettre]
+verify_jwt = true
+
+[functions.rocy-kyc-admin]
+verify_jwt = true
