@@ -99,18 +99,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <b>Récapitulatif de la commande</b>
       <p style="font-size:14px">Montant du produit : <b id="totalAPayer"></b></p>
       <p style="font-size:13px">
-        Le paiement en ligne n'est pas encore activé sur ROCYINTER.
-        Cette étape permet uniquement d'enregistrer la commande.
+        Le paiement sécurisé est effectué sur la page officielle de FedaPay.
+        La commande ne sera confirmée qu'après vérification du prestataire.
       </p>
       <button id="btnEnregistrerCommande" class="btnCmd" onclick="enregistrerCommande()">
-        Confirmer et enregistrer la commande
+        💳 CONFIRMER ET PAYER EN LIGNE
       </button>
       <button class="payBtn" onclick="fermerPaiement()" style="background:#fff;border:1px solid #ddd">
         Annuler
       </button>
-      <p style="font-size:11px;color:#8a4b00;line-height:1.5">
-        Aucun paiement ne sera effectué. Aucun fonds ne sera bloqué,
-        débité ou transféré.
+      <p style="font-size:11px;color:#555;line-height:1.5">
+        Les fonds restent bloqués après confirmation du paiement. La réception du colis
+        et le traitement financier suivent des étapes distinctes.
       </p>
     </div>
   </div>
@@ -132,12 +132,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <b>🛡️ Informations sur la commande</b><br>
       <span>Livraison : à discuter avec le vendeur</span><br>
       <span>Délai : selon le pays et la ville</span><br>
-      <span>Paiement : intégration du prestataire en attente</span><br>
+      <span>Paiement : sécurisé par FedaPay</span><br>
       <span id="detailPrix"></span><br>
       <small id="commLigne"></small><br><br>
       <b>Comment ça marche ?</b><br>
       1. Tu enregistres ta commande.<br>
-      2. Le paiement sera disponible après intégration d'un prestataire.<br>
+      2. Tu règles ta commande sur la page sécurisée FedaPay.<br>
       3. Le vendeur prépare et expédie le colis lorsque les conditions le permettent.<br>
       4. Tu suis ton colis et tu confirmes personnellement sa réception.<br><br>
       <b>Important :</b> confirmer la réception ne déclenche pas automatiquement
@@ -198,9 +198,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
 /* =====================================================
    CONFIGURATION
 ===================================================== */
-
-const SUPABASE_URL = "https://ahoxxzmdjxqvvpphxeow.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
 
 const BUCKET_MESSAGES = "messages";
 const LIMITE_FICHIER = 15 * 1024 * 1024;
@@ -449,32 +446,12 @@ async function ouvrirChat(){
 ===================================================== */
 
 function chargerSupabase(){
-  if(!window.supabase || typeof window.supabase.createClient !== "function"){
+  supabaseClient=window.RocySupabase||null;
+  if(!supabaseClient||!supabaseClient.auth||!supabaseClient.from||!supabaseClient.functions){
     el("nomProduit").textContent = "Service Supabase indisponible.";
-    afficherErreurProduit("La bibliothèque Supabase n'a pas pu être chargée.",null);
+    afficherErreurProduit("Le client Supabase central ROCYINTER n'est pas initialisé.",null);
     return;
   }
-
-  try{
-    supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY,
-      {
-        auth:{
-          persistSession:true,
-          autoRefreshToken:true,
-          detectSessionInUrl:true
-        }
-      }
-    );
-  }catch(e){
-    console.error("Initialisation Supabase :",e);
-    supabaseClient = null;
-    el("nomProduit").textContent = "Connexion au service impossible.";
-    afficherErreurProduit("Échec de l'initialisation Supabase.",e);
-    return;
-  }
-
   chargerProduit();
 }
 
@@ -781,14 +758,26 @@ async function enregistrerCommande(){
 
     localStorage.removeItem("commande_en_cours");
 
-    alert(
-      "Commande enregistrée avec succès !\n\n" +
-      "Référence : " + String(commandeId) +
-      "\n\nAucun paiement réel n'a été effectué." +
-      "\nAucun argent n'a été débité, bloqué ou transféré."
+    bouton.textContent = "⏳ Préparation du paiement sécurisé...";
+    const {data:paiement,error:paiementError}=await supabaseClient.functions.invoke(
+      "rocy-creer-paiement",
+      {body:{commande_id:String(commandeId)}}
     );
-
-    window.location.href = "acheteur.html";
+    if(paiementError){
+      let message=paiementError.message||"Erreur de préparation du paiement.";
+      if(paiementError.context&&typeof paiementError.context.json==="function"){
+        try{const detail=await paiementError.context.json();if(detail&&detail.error)message=detail.error;}catch(_){}
+      }
+      throw new Error("Commande enregistrée (#"+String(commandeId)+"), mais paiement non préparé : "+message);
+    }
+    if(!paiement||paiement.success!==true||typeof paiement.checkout_url!=="string"){
+      throw new Error("Commande enregistrée (#"+String(commandeId)+"), mais FedaPay n'a pas retourné de lien de paiement.");
+    }
+    const urlPaiement=new URL(paiement.checkout_url);
+    if(urlPaiement.protocol!=="https:"||!/(^|\\.)fedapay\\.com$/i.test(urlPaiement.hostname)){
+      throw new Error("Commande enregistrée (#"+String(commandeId)+"), mais le lien reçu n'est pas un lien FedaPay sécurisé.");
+    }
+    window.location.assign(urlPaiement.href);
 
   }catch(e){
     console.error("Erreur création commande :",e);
