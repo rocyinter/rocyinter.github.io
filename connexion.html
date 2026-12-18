@@ -13,8 +13,8 @@
 <style>
 :root{--auth-yellow:#f4c900;--auth-ink:#172033;--auth-muted:#657084;--auth-border:#e5e9f0;--auth-surface:#fff;--auth-shadow:0 24px 70px rgba(24,35,55,.10)}
 *{box-sizing:border-box}html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{min-height:100vh;min-height:100svh;margin:0;padding:clamp(16px,3vw,36px);display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 12% 8%,rgba(244,201,0,.18),transparent 28%),linear-gradient(145deg,#fff 0%,#f7f8fb 58%,#fff9db 100%);color:var(--auth-ink);font-family:var(--rocy-font-ui,Inter,Arial,sans-serif)}
-.container{position:relative;isolation:isolate;width:min(100%,560px);margin:0 auto;padding:clamp(22px,4vw,42px);background:var(--auth-surface);border:1px solid rgba(224,229,237,.95);border-radius:26px;box-shadow:var(--auth-shadow);flex:0 1 auto;overflow:hidden}
+body{min-height:100vh;min-height:100svh;width:100%;min-width:0;margin:0;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow-x:hidden;background:radial-gradient(circle at 12% 8%,rgba(244,201,0,.18),transparent 28%),linear-gradient(145deg,#fff 0%,#f7f8fb 58%,#fff9db 100%);color:var(--auth-ink);font-family:var(--rocy-font-ui,Inter,Arial,sans-serif)}
+.container{position:relative;isolation:isolate;display:block;box-sizing:border-box;width:min(calc(100% - 48px),680px);max-width:680px;min-width:0;margin:clamp(22px,4vh,42px) auto 28px;padding:clamp(26px,4vw,44px);background:var(--auth-surface);border:1px solid rgba(224,229,237,.95);border-radius:26px;box-shadow:var(--auth-shadow);flex:0 0 auto;overflow:hidden}
 .container:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#e8b900,#ffe56a,#f4c900)}
 .auth-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 22px;color:var(--auth-ink);font-weight:800;letter-spacing:.12em;font-size:13px}
 .auth-brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--auth-yellow);color:#191919;font-size:17px;letter-spacing:0;box-shadow:0 5px 14px rgba(244,201,0,.28)}
@@ -39,8 +39,8 @@ input[type=checkbox]{width:18px;min-height:18px;height:18px;accent-color:#d6ad00
 #recoveryPanel{margin-top:20px!important;padding:18px!important;border:1px solid #eadb9b!important;border-radius:16px!important;background:#fffdf3!important}
 #recoveryPanel h3{margin:0 0 8px;color:var(--auth-ink);font-family:var(--rocy-font-display,Manrope,sans-serif);font-size:19px}
 #recoveryPanel p{color:var(--auth-muted);font-size:13px;line-height:1.6}#recoveryPanel [role=status]{min-height:20px}
-@media(min-width:900px){.container{width:min(100%,590px)}}
-@media(max-width:560px){body{padding:12px}.container{width:100%;padding:23px 18px;border-radius:20px}.auth-brand{margin-bottom:18px}p.sub{margin-bottom:20px}.row{align-items:flex-start;flex-wrap:wrap}.note{margin-top:18px}}
+@media(min-width:900px){.container{width:min(calc(100% - 64px),720px);max-width:720px;padding:44px 52px}}
+@media(max-width:560px){body{padding:0}.container{width:calc(100% - 24px);max-width:none;margin:16px auto 22px;padding:24px 18px;border-radius:20px}.auth-brand{margin-bottom:18px}p.sub{margin-bottom:20px}.row{align-items:flex-start;flex-wrap:wrap}.note{margin-top:18px}}
 @media(max-width:360px){.row{font-size:12px}.check{font-size:12px}}
 html[data-rocy-theme="dark"] body{background:radial-gradient(circle at 12% 8%,rgba(244,201,0,.12),transparent 28%),linear-gradient(145deg,#111827,#0b1220 60%,#191a16);color:#f3f4f6}
 html[data-rocy-theme="dark"] .container{background:#1f2937;border-color:#374151;box-shadow:0 24px 70px rgba(0,0,0,.35)}
@@ -54,6 +54,12 @@ html[data-rocy-theme="dark"] .oubli,html[data-rocy-theme="dark"] .note a,html[da
 html[data-rocy-theme="dark"] #recoveryPanel{background:#292b24!important;border-color:#65551c!important}
 html[data-rocy-theme="dark"] #recoveryPanel h3{color:#f9fafb}
 html[data-rocy-theme="dark"] #recoveryPanel p{color:#d1d5db}
+body > footer{position:static!important;inset:auto!important;z-index:auto!important;display:block;box-sizing:border-box;width:100%;max-width:100%;flex:0 0 auto;margin:auto 0 0!important;padding:14px 16px!important;font-size:12px!important;line-height:1.55!important;overflow-wrap:anywhere}body > footer p,body > footer a{font-size:12px!important;line-height:1.55!important}
+
+/* Mise en page auth : header, formulaire et footer en flux vertical. */
+html,body{width:100%;max-width:100%;overflow-x:hidden}body>#rocyHeader{position:relative!important;top:auto!important;left:auto!important;right:auto!important;z-index:2;flex:0 0 auto}body>.container{align-self:center}body>footer{order:3}
+.container form,.container input,.container select,.container button,.container .choice,.container .phone-fields{min-width:0;max-width:100%}
+@media(max-width:440px){.choice{grid-template-columns:repeat(2,minmax(0,1fr))}.choice button{min-width:0;overflow-wrap:anywhere}.phone-fields{grid-template-columns:minmax(0,.38fr) minmax(0,1fr)}}
 </style>
 </head>
 
