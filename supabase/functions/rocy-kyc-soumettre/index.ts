@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
       const mime = String(body?.document_mime || "");
       const size = Number(body?.document_size);
       if (!ALLOWED_MIME.has(mime) || !Number.isInteger(size) || size < 1 || size > MAX_SIZE) {
-        return reply({ error: "Fichier invalide : JPG, PNG, WEBP ou PDF, 10 Mo maximum." }, 400);
+        return reply({ error: "Fichier invalide : JPG, PNG, WEBP ou PDF, 6 Mo maximum." }, 400);
       }
 
       const { data: dossier, error: dossierError } = await admin
@@ -107,7 +107,7 @@ Deno.serve(async (req: Request) => {
       if (downloadError || !file) return reply({ error: "Document introuvable dans le dépôt privé." }, 400);
       if (file.size < 1 || file.size > MAX_SIZE) {
         await admin.storage.from(BUCKET).remove([path]);
-        return reply({ error: "Le document dépasse la limite de 10 Mo ou est vide." }, 400);
+        return reply({ error: "Le document dépasse la limite de 6 Mo ou est vide." }, 400);
       }
 
       const header = new Uint8Array(await file.slice(0, 16).arrayBuffer());
