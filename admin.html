@@ -276,7 +276,7 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
           </div>
           <div class="box">
             <h3>⭐ PRO qui n'ont pas payé</h3>
-            <p style="font-size:12px;color:#666">Ces vendeurs sont en PRO mais n'ont pas payé. Tu peux leur remettre PRO, ou les repasser GRATUIT.</p>
+            <p style="font-size:12px;color:#666">Pour une attribution manuelle, choisis la durée PRO (1 à 120 mois) et indique obligatoirement le motif. Chaque attribution est enregistrée dans l’historique des avantages. Tu peux aussi repasser le vendeur en GRATUIT.</p>
             <div id="listeProImpaye">
               <p style="font-size:13px;color:#666">Chargement...</p>
             </div>
@@ -1383,27 +1383,50 @@ function afficherProImpaye(){
   box.innerHTML=liste.map(function(u){
     return '<div class="alerte">'+
       '<b>'+esc(u.nom||u.nom_complet||"Vendeur")+'</b> - '+esc(u.email||"")+' - PRO impayé<br>'+
-      '<button class="btnVert" onclick="remettrePro(\''+esc(u.id)+'\')">Remettre PRO</button> '+
+      '<button class="btnVert" onclick="remettrePro(\''+esc(u.id)+'\')">Attribuer PRO manuellement</button> '+
       '<button onclick="repasserGratuit(\''+esc(u.id)+'\')" style="background:#fff;border:1px solid #ddd;padding:6px 10px;border-radius:6px;cursor:pointer">Repasser GRATUIT</button>'+
     '</div>';
   }).join("");
 }
 
 async function remettrePro(userId){
-  if(!confirm("Remettre cet utilisateur en abonnement PRO ?"))return;
+  const saisie=prompt("Combien de mois PRO souhaites-tu attribuer manuellement ? (1 à 120)","1");
+  if(saisie===null)return;
+
+  const mois=Number(saisie);
+  if(!Number.isInteger(mois)||mois<1||mois>120){
+    alert("Choisis un nombre entier de mois entre 1 et 120.");
+    return;
+  }
+
+  const motif=prompt("Motif obligatoire de l'attribution manuelle PRO :","Attribution manuelle PRO par administration");
+  if(motif===null)return;
+  if(motif.trim().length<3){
+    alert("Le motif doit contenir au moins 3 caractères.");
+    return;
+  }
+
+  const total=mois*2000;
+  if(!confirm("Attribuer manuellement "+mois+" mois PRO (valeur indicative : "+total.toLocaleString("fr-FR")+" FCFA) à ce vendeur ? Cette attribution sera enregistrée comme manuelle, sans paiement FedaPay."))return;
 
   try{
-    await appelerRPC("rocy_admin_changer_abonnement",{
-      p_user_id:userId,
-      p_action:"activer_pro"
+    await appelerRPC("rocy_attribuer_avantage_manuel_v2",{
+      p_vendeur_id:userId,
+      p_type_avantage:"pro",
+      p_quantite:1,
+      p_produit_id:null,
+      p_duree_mois:mois,
+      p_duree_jours:null,
+      p_origine:"manuel",
+      p_motif:motif.trim()
     });
 
-    alert("✅ PRO remis.");
+    alert("✅ Attribution manuelle PRO enregistrée pour "+mois+" mois.");
     await chargerAdmin();
 
   }catch(e){
     console.error(e);
-    erreur(formatErreur("Erreur abonnement PRO : ",e));
+    erreur(formatErreur("Erreur attribution manuelle PRO : ",e));
   }
 }
 
