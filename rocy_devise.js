@@ -351,6 +351,8 @@
 
         '<a href="finances.html" data-original="Espace financier" data-menu="finances">Espace financier</a>' +
 
+        '<a href="litiges.html" data-original="Espace litiges" data-menu="litiges">Espace litiges</a>' +
+
         '<a href="profil.html" data-original="Profil" data-menu="profil">Profil</a>' +
 
         '<a href="conditions.html" data-original="Conditions" data-menu="conditions">Conditions</a>' +
@@ -934,6 +936,9 @@
         }
         if(possedePermission("messages.lire") || possedePermission("messages.repondre")){
           afficherLienMenu("messages",true);
+        }
+        if(["litiges.lire","litiges.instruire","litiges.traiter"].some(possedePermission)){
+          afficherLienMenu("litiges",true);
         }
       }
     }
