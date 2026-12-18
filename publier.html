@@ -436,11 +436,7 @@ async function chargerCompteur(){
             resultat.error.message);
     }
 
-    (resultat.data || []).forEach(function(p){
-        ids[p.id] = true;
-    });
-
-    nombreProduits = Object.keys(ids).length;
+    nombreProduits = (resultat.data || []).length;
 
     majCompteurUI();
 }
