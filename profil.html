@@ -202,7 +202,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <input type="file" id="photoPiece" accept="image/jpeg,image/png,image/webp,application/pdf">
     <button class="btn" id="btnEnvoyerKYC">Déposer mon document en toute sécurité</button>
     <p id="msgKYC" role="status"></p>
-    <p class="info-attente">Formats acceptés : JPG, PNG, WEBP ou PDF. Taille maximale : 10 Mo. Le document est conservé dans un espace privé, accessible uniquement à toi et à l'administrateur principal. Aucun numéro de pièce n'est demandé.</p>
+    <p class="info-attente">Formats acceptés : JPG, PNG, WEBP ou PDF. Taille maximale : 6 Mo. Le document est conservé dans un espace privé, accessible uniquement à toi et à l'administrateur principal. Aucun numéro de pièce n'est demandé.</p>
   </div>
 </div>
 
@@ -1102,7 +1102,7 @@ el('btnEnvoyerKYC').addEventListener('click',async function(){
     texte('msgKYC','Format refusé. Utilise JPG, PNG, WEBP ou PDF.');
     return;
   }
-  if(file.size<1 || file.size>10*1024*1024){
+  if(file.size<1 || file.size>6*1024*1024){
     texte('msgKYC','Le fichier doit être inférieur ou égal à 10 Mo.');
     return;
   }
