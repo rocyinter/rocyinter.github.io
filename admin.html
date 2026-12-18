@@ -1136,7 +1136,7 @@ async function ouvrirDossierLitige(id){
       '<div class="ligneBilan"><span>Retour marchandise</span><b>'+(r.retour_marchandise?"Oui":"Non")+'</b></div>'+
       '<div class="ligneBilan"><span>État du retour</span><b>'+esc(r.retour_statut||"non_requis")+'</b></div>'+
       (r.retour_reference?'<p class="note">Référence retour : '+esc(r.retour_reference)+'<br>Preuve de réception : '+esc(r.retour_preuve||"—")+'<br>Confirmé le : '+esc(r.retour_confirme_at?new Date(r.retour_confirme_at).toLocaleString("fr-FR"):"—")+'</p>':"")+
-      (r.retour_statut==="a_retourner"?'<button class="btnOrange" onclick="enregistrerRetourMarchandiseLitige(\\''+esc(id)+'\\')">Confirmer la réception de la marchandise retournée</button>':"")+
+      (r.retour_statut==="a_retourner"?'<button class="btnOrange" onclick="enregistrerRetourMarchandiseLitige(\''+esc(id)+'\')">Confirmer la réception de la marchandise retournée</button>':"")+
       (r.reference_remboursement?'<p class="note">Référence remboursement : '+esc(r.reference_remboursement)+'<br>Preuve / note : '+esc(r.preuve_remboursement||"—")+'<br>Déclaré le : '+esc(r.remboursement_declare_at?new Date(r.remboursement_declare_at).toLocaleString("fr-FR"):"—")+'</p>':"")+
       (r.remboursement_statut==="a_effectuer"?'<button class="btnOrange" onclick="enregistrerRemboursementLitige(\''+esc(id)+'\')">Enregistrer le remboursement réellement effectué</button>':"")
       :'<p class="note">Aucun règlement financier enregistré.</p>';
