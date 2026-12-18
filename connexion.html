@@ -224,52 +224,8 @@ var supabaseClient = null;
 // --------------------------------
 
 function getSupabase(){
-
-  if(supabaseClient){
-    return supabaseClient;
-  }
-
-  // Réutiliser en priorité le client déjà créé
-  // par rocy_devise.js.
-
-  if(window.RocySupabase){
-    supabaseClient = window.RocySupabase;
-    return supabaseClient;
-  }
-
-  if(window.supabaseClient){
-    supabaseClient = window.supabaseClient;
-    return supabaseClient;
-  }
-
-  // Créer un client uniquement si aucun client
-  // central n'est disponible.
-
-  if(window.supabase && typeof window.supabase.createClient === "function"){
-
-    try{
-
-      supabaseClient = window.supabase.createClient(
-        "https://ahoxxzmdjxqvvpphxeow.supabase.co",
-        "sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3"
-      );
-
-      // Le rendre accessible aux autres scripts.
-
-      window.RocySupabase = supabaseClient;
-      window.supabaseClient = supabaseClient;
-
-    }catch(e){
-
-      console.error("Erreur création client Supabase :",e);
-      supabaseClient = null;
-
-    }
-
-  }
-
-  return supabaseClient;
-
+  // Le client est initialisé une seule fois par rocy_devise.js.
+  return window.RocySupabase || window.supabaseClient || null;
 }
 
 
