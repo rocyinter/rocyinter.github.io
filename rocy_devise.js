@@ -219,6 +219,26 @@
 
   installerCSS();
 
+  // Charger les polices et la feuille typographique après les styles propres
+  // aux pages, afin d'appliquer une identité cohérente à tout le site.
+  function installerDesignSystem(){
+    if(!document.head) return;
+    if(!document.getElementById("rocyFonts")){
+      var fonts = document.createElement("link");
+      fonts.id = "rocyFonts";
+      fonts.rel = "stylesheet";
+      fonts.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap";
+      document.head.appendChild(fonts);
+    }
+    if(!document.getElementById("rocyDesignSystem")){
+      var design = document.createElement("link");
+      design.id = "rocyDesignSystem";
+      design.rel = "stylesheet";
+      design.href = "rocy_design_system.css?v=1";
+      document.head.appendChild(design);
+    }
+  }
+
   // ========== 2. ENTETE + MENU + CONVERTISSEUR + PIED DE PAGE ==========
 
   window.RocyInjecterEntetePied = function(){
@@ -666,6 +686,14 @@
     yo:"Yoruba"
   };
 
+  // Synchroniser la langue et le sens de lecture du document.
+  function appliquerLangueDocument(langue){
+    var code = window.NOMS_LANG && window.NOMS_LANG[langue] ? langue : "fr";
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+    document.documentElement.setAttribute("data-rocy-lang",code);
+  }
+
   window.cacheTraduction = {};
 
   try{
@@ -769,6 +797,7 @@
 
     window.LANGUE_ACTUELLE = v;
     window.LANGUE = v;
+    appliquerLangueDocument(v);
 
     localStorage.setItem("rocy_lang",v);
 
@@ -1463,6 +1492,8 @@
 
     try{
       installerCSS();
+      installerDesignSystem();
+      appliquerLangueDocument(window.LANGUE_ACTUELLE);
 
       window.RocyInjecterEntetePied();
 
