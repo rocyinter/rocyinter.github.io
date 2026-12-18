@@ -1217,7 +1217,7 @@ async function chargerMesRetraits() {
   try {
     var res = await supabaseClient
       .from("retraits")
-      .select("id,montant,methode,statut,created_at,confirmation_vendeur_statut,paiement_declare_at")
+      .select("id,montant,methode,statut,created_at,confirmation_vendeur_statut,paiement_declare_at,moyen_paiement_effectif,reference_paiement_manuel,preuve_paiement_path")
       .eq("vendeur_id", vendeurIdActuel)
       .order("created_at", { ascending: false })
       .limit(20);
@@ -1241,6 +1241,37 @@ async function chargerMesRetraits() {
         var confirmation = document.createElement("div");
         confirmation.textContent = "Paiement déclaré par l'équipe financière — confirmation vendeur : " + String(r.confirmation_vendeur_statut || "en attente").replace(/_/g, " ");
         item.appendChild(confirmation);
+
+        if (String(r.statut) === "en_attente" && String(r.confirmation_vendeur_statut) === "en_attente") {
+          var actions = document.createElement("div");
+          actions.style.cssText = "display:flex;flex-wrap:wrap;gap:7px;margin-top:8px";
+
+          if (
+            r.moyen_paiement_effectif &&
+            String(r.moyen_paiement_effectif) !== "FedaPay" &&
+            r.reference_paiement_manuel &&
+            r.preuve_paiement_path
+          ) {
+            var confirmer = document.createElement("button");
+            confirmer.type = "button";
+            confirmer.textContent = "Confirmer la réception du paiement";
+            confirmer.style.cssText = "flex:1;min-width:180px;background:#2e7d32;color:#fff;border:0;border-radius:7px;padding:9px;font-weight:bold;cursor:pointer";
+            confirmer.addEventListener("click", function() {
+              confirmerReceptionRetrait(r.id, confirmer);
+            });
+            actions.appendChild(confirmer);
+          }
+
+          var contester = document.createElement("button");
+          contester.type = "button";
+          contester.textContent = "Contester le paiement";
+          contester.style.cssText = "flex:1;min-width:150px;background:#fff;color:#b71c1c;border:1px solid #b71c1c;border-radius:7px;padding:9px;font-weight:bold;cursor:pointer";
+          contester.addEventListener("click", function() {
+            contesterPaiementRetrait(r.id, contester);
+          });
+          actions.appendChild(contester);
+          item.appendChild(actions);
+        }
       }
       box.appendChild(item);
     });
@@ -1249,6 +1280,76 @@ async function chargerMesRetraits() {
     box.textContent = "Impossible de charger les demandes pour le moment.";
   }
 }
+async function confirmerReceptionRetrait(retraitId, bouton) {
+  if (!retraitId || !supabaseClient) {
+    alert("Connexion ou demande de retrait indisponible.");
+    return;
+  }
+  if (!confirm("Confirmer que tu as réellement reçu le paiement manuel indiqué par l'équipe financière ? Cette confirmation clôturera le retrait comme payé.")) return;
+
+  if (bouton) {
+    bouton.disabled = true;
+    bouton.textContent = "Confirmation…";
+  }
+  try {
+    var res = await supabaseClient.rpc("rocy_vendeur_confirmer_retrait_recu", {
+      p_retrait_id: retraitId
+    });
+    if (res.error) throw res.error;
+    if (!res.data || res.data.success !== true) {
+      throw new Error((res.data && res.data.message) || "La confirmation n'a pas été validée.");
+    }
+    alert("Réception du paiement confirmée. Le retrait est clôturé comme payé.");
+    await chargerMesRetraits();
+  } catch (error) {
+    console.error("Confirmation du retrait :", error);
+    alert(error && error.message ? error.message : "Impossible de confirmer ce paiement.");
+    if (bouton) {
+      bouton.disabled = false;
+      bouton.textContent = "Confirmer la réception du paiement";
+    }
+  }
+}
+
+async function contesterPaiementRetrait(retraitId, bouton) {
+  if (!retraitId || !supabaseClient) {
+    alert("Connexion ou demande de retrait indisponible.");
+    return;
+  }
+  var motif = prompt("Explique pourquoi tu contestes le paiement (10 à 2 000 caractères) :");
+  if (motif === null) return;
+  motif = motif.trim();
+  if (motif.length < 10 || motif.length > 2000) {
+    alert("Le motif doit contenir entre 10 et 2 000 caractères.");
+    return;
+  }
+  if (!confirm("Enregistrer cette contestation ? L'équipe administrative devra examiner le dossier.")) return;
+
+  if (bouton) {
+    bouton.disabled = true;
+    bouton.textContent = "Enregistrement…";
+  }
+  try {
+    var res = await supabaseClient.rpc("rocy_vendeur_contester_retrait", {
+      p_retrait_id: retraitId,
+      p_motif: motif
+    });
+    if (res.error) throw res.error;
+    if (!res.data || res.data.success !== true) {
+      throw new Error("La contestation n'a pas été confirmée par le serveur.");
+    }
+    alert("Contestation enregistrée. Le dossier sera examiné par l'équipe administrative.");
+    await chargerMesRetraits();
+  } catch (error) {
+    console.error("Contestation du retrait :", error);
+    alert(error && error.message ? error.message : "Impossible de contester ce paiement.");
+    if (bouton) {
+      bouton.disabled = false;
+      bouton.textContent = "Contester le paiement";
+    }
+  }
+}
+
 function allerPublier() {
   window.location.href = "publier.html";
 }
