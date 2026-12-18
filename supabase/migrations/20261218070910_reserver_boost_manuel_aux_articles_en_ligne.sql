@@ -1,8 +1,17 @@
-CREATE OR REPLACE FUNCTION public.rocy_attribuer_avantage_manuel_v2(p_vendeur_id uuid, p_type_avantage text, p_quantite integer, p_produit_id bigint DEFAULT NULL::bigint, p_duree_mois integer DEFAULT NULL::integer, p_duree_jours integer DEFAULT NULL::integer, p_origine text DEFAULT 'manuel'::text, p_motif text DEFAULT NULL::text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+CREATE OR REPLACE FUNCTION public.rocy_attribuer_avantage_manuel_v2(
+    p_vendeur_id uuid,
+    p_type_avantage text,
+    p_quantite integer,
+    p_produit_id bigint DEFAULT NULL::bigint,
+    p_duree_mois integer DEFAULT NULL::integer,
+    p_duree_jours integer DEFAULT NULL::integer,
+    p_origine text DEFAULT 'manuel'::text,
+    p_motif text DEFAULT NULL::text
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
 DECLARE
     v_admin_id uuid := auth.uid();
