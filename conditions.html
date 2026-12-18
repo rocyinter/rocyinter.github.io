@@ -54,25 +54,63 @@ table td{border:1px solid #eee;padding:8px}
 </div>
 
 <script>
-// ===== CONDITIONS.HTML - CONTENU SEUL - TOUT LE RESTE VIENT DE rocy_devise.js V7 =====
-var supabaseClient = window.supabase.createClient('https://ahoxxzmdjxqvvpphxeow.supabase.co', 'sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3');
+'use strict';
+const supabaseClient = window.RocySupabase || window.supabaseClient;
+
 function retourApresAcceptation(){
   var retour = localStorage.getItem("retour_apres_connexion") || localStorage.getItem("retour_apres_conditions") || "";
-  localStorage.removeItem("retour_apres_connexion"); localStorage.removeItem("retour_apres_conditions");
-  if(retour && retour!=="conditions.html" && !retour.includes("conditions.html") && !retour.includes("connexion.html") && !retour.includes("inscription.html")){ window.location.href = retour; return; }
-  if(document.referrer && document.referrer.includes("rocyinter.github.io") && !document.referrer.includes("conditions.html") && !document.referrer.includes("connexion.html")){ window.location.href = document.referrer; return; }
+  localStorage.removeItem("retour_apres_connexion");
+  localStorage.removeItem("retour_apres_conditions");
+  if(retour && retour!=="conditions.html" && !retour.includes("conditions.html") && !retour.includes("connexion.html") && !retour.includes("inscription.html")){
+    window.location.href = retour;
+    return;
+  }
+  if(document.referrer && document.referrer.includes("rocyinter.github.io") && !document.referrer.includes("conditions.html") && !document.referrer.includes("connexion.html")){
+    window.location.href = document.referrer;
+    return;
+  }
   window.location.href = "index.html";
 }
+
 document.getElementById('btnAccepter').addEventListener('click', async function(){
-  var coche = document.getElementById('checkConditions').checked;
-  if(!coche){ alert('Tu dois cocher la case pour accepter ❌'); return; }
-  var sess = await supabaseClient.auth.getSession();
-  if(!sess || !sess.data || !sess.data.session){ alert("Connecte-toi d'abord"); localStorage.setItem('retour_apres_connexion','conditions.html'); window.location.href = 'connexion.html'; return; }
-  var res = await supabaseClient.from('profils').update({ conditions_acceptees: true }).eq('id', sess.data.session.user.id);
-  if(res.error) console.log('Conditions non sauvées en base, on continue quand même :', res.error.message);
-  localStorage.setItem('conditions_acceptees','oui');
-  alert('Merci, conditions acceptées ✅');
-  retourApresAcceptation();
+  var bouton=this;
+  var message=document.getElementById('msgAccept');
+  if(!document.getElementById('checkConditions').checked){
+    message.textContent="Tu dois cocher la case pour accepter les conditions.";
+    return;
+  }
+  if(!supabaseClient){
+    message.textContent="Le service de connexion est indisponible. Réessaie.";
+    return;
+  }
+
+  bouton.disabled=true;
+  message.textContent="Enregistrement de ton acceptation…";
+  try{
+    const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+    if(userError || !user){
+      localStorage.setItem('retour_apres_connexion','conditions.html');
+      window.location.href='connexion.html';
+      return;
+    }
+
+    const {data,error}=await supabaseClient
+      .from('profils')
+      .update({conditions_acceptees:true})
+      .eq('id',user.id)
+      .select('id')
+      .maybeSingle();
+
+    if(error) throw error;
+    if(!data) throw new Error("Ton acceptation n'a pas été confirmée par la base de données.");
+
+    message.textContent="Conditions acceptées et enregistrées dans ton compte.";
+    retourApresAcceptation();
+  }catch(error){
+    console.error("Enregistrement des conditions :",error);
+    message.textContent=error.message || "Impossible d'enregistrer ton acceptation. Réessaie.";
+    bouton.disabled=false;
+  }
 });
 </script>
 </body>
