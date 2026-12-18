@@ -94,6 +94,10 @@
     return null;
   }
 
+  // Créer le client partagé dès le chargement du script.
+  // Les scripts des pages s'exécutent parfois avant DOMContentLoaded.
+  obtenirClientSupabase();
+
   function etatVisiteur(){
     return {
       charge:true,
