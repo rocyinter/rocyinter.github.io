@@ -1022,6 +1022,13 @@ function afficherCommandes(liste){
     const nomProduit=c.nom_produit||c.nom||"Produit";
     const acheteur=c.nom_acheteur||c.email_acheteur||c.acheteur_id||"—";
     const vendeur=c.nom_vendeur||c.vendeur_id||"—";
+    const id=esc(c.id);
+    let actions='<button class="btnVert" onclick="voirSuiviCommande(\''+id+'\')">Voir suivi</button>';
+    if(c.statut==="envoye"){
+      actions+='<button class="btnVert" style="margin-top:5px;background:#b7791f" onclick="debloquerCommande(\''+id+'\')">Valider réception (sans transfert)</button>';
+    }else if(c.statut==="colis_recu"){
+      actions+='<button class="btnVert" style="margin-top:5px;background:#1f6f43" onclick="confirmerCreditVendeur(\''+id+'\')">Rendre le crédit vendeur disponible</button>';
+    }
     return '<tr>'+
       '<td>'+esc(date?new Date(date).toLocaleDateString("fr-FR"):"—")+'</td>'+
       '<td>'+esc(nomProduit)+'</td>'+
@@ -1031,7 +1038,7 @@ function afficherCommandes(liste){
       '<td>'+esc(c.commission===null||c.commission===undefined?"—":fmtSafe(c.commission))+'</td>'+
       '<td>'+esc(c.frais_vendeur===null||c.frais_vendeur===undefined?"—":fmtSafe(c.frais_vendeur))+'</td>'+
       '<td>'+esc(c.statut||"—")+'</td>'+
-      '<td><button class="btnVert" onclick="voirSuiviCommande(\''+esc(c.id)+'\')">Voir suivi</button></td>'+
+      '<td>'+actions+'</td>'+
     '</tr>';
   }).join("");
 }
@@ -1051,10 +1058,30 @@ function filtrerAdmin(){
   }));
 }
 
-async function debloquerCommande(){
-  erreur("Le déblocage manuel est désactivé. Le crédit vendeur doit respecter les contrôles de livraison, confirmation acheteur et délai de contestation.");
+async function debloquerCommande(commandeId){
+  if(!commandeId)return erreur("Commande manquante.");
+  if(!confirm("Confirmer l’autorisation administrative de réception ?\\n\\nCette action mettra la commande au statut « colis_recu » uniquement si le transporteur l’a déclarée livrée, si l’acheteur a confirmé la réception et si aucun litige actif ne bloque le dossier.\\n\\nAucun fonds ne sera transféré ni débloqué."))return;
+  try{
+    await appelerRPC("rocy_admin_changer_commande",{p_id:commandeId,p_action:"debloquer"});
+    alert("Autorisation administrative enregistrée. Les fonds restent bloqués ; aucun transfert n’a été effectué.");
+    await chargerAdmin();
+  }catch(e){
+    erreur("Autorisation refusée : "+(e.message||"erreur inconnue"));
+  }
 }
 
+async function confirmerCreditVendeur(commandeId){
+  if(!commandeId)return erreur("Commande manquante.");
+  if(!confirm("Rendre le crédit vendeur disponible ?\\n\\nLe serveur vérifiera la confirmation de réception, le délai complet de 48 heures, le suivi transporteur, le montant, le bénéficiaire et l’absence de litige bloquant.\\n\\nCette action ne transfère pas les fonds : ils restent en séquestre."))return;
+  try{
+    const resultat=await appelerRPC("rocy_confirmer_credit_vendeur",{p_commande_id:commandeId});
+    const montant=resultat&&resultat.montant!==undefined?fmtSafe(resultat.montant):"";
+    alert("Crédit vendeur rendu disponible"+(montant?" : "+montant+" FCFA":"")+". Les fonds restent bloqués et aucun transfert n’a été effectué.");
+    await chargerAdmin();
+  }catch(e){
+    erreur("Crédit vendeur non disponible : "+(e.message||"erreur inconnue"));
+  }
+}
 async function rembourserCommande(){
   erreur("Un changement de statut ne réalise pas un remboursement. Utilise le dossier de litige et la procédure financière autorisée.");
 }
@@ -1704,6 +1731,7 @@ window.filtrerAdmin=filtrerAdmin;
 window.filtrerUsers=filtrerUsers;
 window.envoyerLienMotDePasse=envoyerLienMotDePasse;
 window.debloquerCommande=debloquerCommande;
+window.confirmerCreditVendeur=confirmerCreditVendeur;
 window.chargerAlertes=chargerAlertes;
 window.chargerTracesTechniques=chargerTracesTechniques;
 window.chargerArchivesMessages=chargerArchivesMessages;
