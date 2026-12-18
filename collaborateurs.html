@@ -166,7 +166,22 @@ async function ouvrirSuiviLivraison(id){
   const d=arr(await rpc('rocy_livraison_consulter_suivi',{p_commande_id:id}));
   let html='<hr><h3>Historique de livraison</h3>'+table(['Étape','Note','Preuve','Date'],d.map(s=>`<tr><td>${esc(s.statut_suivi||'—')}</td><td>${esc(s.note||'—')}</td><td>${s.preuve_livraison?'<a href="'+esc(s.preuve_livraison)+'" target="_blank" rel="noopener">Ouvrir la preuve</a>':'—'}</td><td>${date(s.created_at)}</td></tr>`));
   if(droits['livraisons.modifier']){
-   html+='<h3>Enregistrer une étape de livraison</h3><div class="field"><label for="statutSuiviLivraison">Nouvelle étape</label><select id="statutSuiviLivraison"><option value="pris_en_charge">Pris en charge</option><option value="en_transit">En transit</option><option value="tentative_livraison">Tentative de livraison</option><option value="livre_transporteur">Livré par le transporteur</option><option value="incident">Incident</option></select></div><div class="field"><label for="preuveSuiviLivraison">Lien de preuve (obligatoire pour « livré par le transporteur »)</label><input id="preuveSuiviLivraison" type="url" maxlength="2000" placeholder="https://…"></div><div class="field"><label for="noteSuiviLivraison">Note de suivi</label><textarea id="noteSuiviLivraison" maxlength="2000" placeholder="Informations utiles sur cette étape"></textarea></div><button class="yellow" onclick="enregistrerSuiviLivraison(&quot;'+esc(id)+'&quot;)">Enregistrer le suivi</button><p class="small">Cette action ajoute une trace logistique. Elle ne confirme pas la réception de l’acheteur et ne débloque aucun fonds.</p>';
+   const dernier=d.length?d[d.length-1].statut_suivi:null;
+   const transitions={
+    null:[['pris_en_charge','Pris en charge']],
+    pris_en_charge:[['en_transit','En transit'],['incident','Incident']],
+    en_transit:[['tentative_livraison','Tentative de livraison'],['livre_transporteur','Livré par le transporteur'],['incident','Incident']],
+    tentative_livraison:[['en_transit','En transit'],['livre_transporteur','Livré par le transporteur'],['incident','Incident']],
+    incident:[['en_transit','En transit'],['tentative_livraison','Tentative de livraison']],
+    livre_transporteur:[]
+   };
+   const prochaines=transitions[dernier]||[];
+   if(prochaines.length){
+    const options=prochaines.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');
+    html+='<h3>Enregistrer la prochaine étape</h3><div class="field"><label for="statutSuiviLivraison">Étape autorisée</label><select id="statutSuiviLivraison">'+options+'</select></div><div class="field"><label for="preuveSuiviLivraison">Lien de preuve HTTPS (obligatoire pour « livré par le transporteur »)</label><input id="preuveSuiviLivraison" type="url" maxlength="2000" placeholder="https://…"></div><div class="field"><label for="noteSuiviLivraison">Note de suivi</label><textarea id="noteSuiviLivraison" maxlength="2000" placeholder="Informations utiles sur cette étape"></textarea></div><button class="yellow" onclick="enregistrerSuiviLivraison(&quot;'+esc(id)+'&quot;)">Enregistrer le suivi</button><p class="small">Les étapes sont enregistrées dans l’ordre. La livraison ne confirme pas la réception de l’acheteur et ne débloque aucun fonds.</p>';
+   }else{
+    html+='<p class="small">Le suivi transporteur est terminé. En attente de la confirmation de réception de l’acheteur ; aucun fonds n’est débloqué.</p>';
+   }
   }
   box.innerHTML=html;
  }catch(e){box.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}
