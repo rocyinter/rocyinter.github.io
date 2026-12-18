@@ -157,7 +157,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="card" id="cardVerification" style="display:none">
   <h2>✅ Vérification Email & Téléphone</h2>
   <p id="texteVerification" style="font-size:13px;color:#666;margin:0 0 10px">
-    L’email est vérifié par le lien de confirmation Supabase Auth après un changement d’adresse. La vérification du téléphone reste bloquée tant qu’un vrai service SMS n’est pas intégré.
+    L’email est confirmé par Supabase Auth. Pour les vendeurs, le téléphone est vérifié manuellement par l’équipe ROCYINTER, sans SMS.
   </p>
 
   <div class="verif-box">
@@ -335,9 +335,14 @@ function majAffichageVerification(){
   if(!card) return;
 
   const emailOk = !!(monProfil && monProfil.email_verifie === true);
+  const estVendeur = !!(monProfil && monProfil.role === 'vendeur');
   const telOk = !!(monProfil && monProfil.tel_verifie === true);
+  const telephoneBox = el('statutTel')?.closest('.verif-box');
+  if(telephoneBox) telephoneBox.style.display = estVendeur ? 'block' : 'none';
 
-  card.style.display = (emailOk && telOk) ? 'none' : 'block';
+  card.style.display = estVendeur
+    ? ((emailOk && telOk) ? 'none' : 'block')
+    : (emailOk ? 'none' : 'block');
 
   const ve = el('vueEmailVerifie');
   const vt = el('vueTelVerifie');
@@ -632,14 +637,14 @@ function majAffichageParRole(role,isPro){
     blocPro.style.display=isPro?'none':'block';
 
     texte('texteKYC','Pour retirer ton argent, tu dois vérifier ton identité.');
-    texte('texteVerification',"L’email est confirmé par Supabase Auth. le téléphone est validé manuellement par l’équipe ROCYINTER, sans SMS.");
+    texte('texteVerification',"L’email réel sera exigé et confirmé lors d’une demande de retrait. Le téléphone est validé manuellement par l’équipe ROCYINTER, sans SMS.");
     texte('texteBlocEmail','Complète ton vrai email dans Profil.');
   }else{
     cardVendeur.style.display='none';
     blocPro.style.display='none';
 
     texte('texteKYC','Pour sécuriser ton compte et en cas de litige, la vérification de ton identité sera disponible ultérieurement.');
-    texte('texteVerification',"L’email est confirmé par Supabase Auth. le téléphone est validé manuellement par l’équipe ROCYINTER, sans SMS.");
+    texte('texteVerification',"La vérification du téléphone n’est pas requise pour les acheteurs. L’email peut être confirmé via Supabase Auth après un changement d’adresse.");
     texte('texteBlocEmail','Complète ton vrai email pour recevoir les informations de tes commandes.');
   }
 
