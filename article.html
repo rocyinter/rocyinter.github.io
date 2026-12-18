@@ -99,9 +99,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div id="zoneAcheteur">
     <div class="quantite-commande">
       <label for="quantiteCommande">Quantité souhaitée</label>
-      <input id="quantiteCommande" type="number" inputmode="numeric" min="1" max="50" step="1" value="1" oninput="changerQuantite(this.value)" aria-label="Nombre d'articles à commander">
+      <input id="quantiteCommande" type="number" inputmode="numeric" min="1" max="1000" step="1" value="1" oninput="changerQuantite(this.value)" aria-label="Nombre d'articles à commander">
     </div>
-    <p class="quantite-aide">Indique le nombre d'articles souhaités (de 1 à 50 par commande). Le montant se met à jour automatiquement.</p>
+    <p class="quantite-aide">Indique le nombre d'articles souhaités (de 1 à 1 000 par commande). Le montant se met à jour automatiquement.</p>
     <button onclick="commander()" class="btnCmd">🛒 COMMANDER sur le site</button>
 
     <div id="choixPaiement">
@@ -615,9 +615,9 @@ function changerQuantite(valeur){
 
   if(!Number.isInteger(nombre) || nombre < 1){
     qty = 0;
-  }else if(nombre > 50){
-    qty = 50;
-    if(champ) champ.value = "50";
+  }else if(nombre > 1000){
+    qty = 1000;
+    if(champ) champ.value = "1000";
   }else{
     qty = nombre;
   }
@@ -718,7 +718,7 @@ async function enregistrerCommande(){
 
   const quantite = Number(qty);
 
-  if(!Number.isInteger(quantite) || quantite < 1 || quantite > 50){
+  if(!Number.isInteger(quantite) || quantite < 1 || quantite > 1000){
     alert("Quantité invalide.");
     return;
   }
