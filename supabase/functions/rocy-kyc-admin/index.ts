@@ -35,9 +35,9 @@ Deno.serve(async (req: Request) => {
     const user = userData?.user;
     if (userError || !user) return reply({ error: "Session invalide." }, 401);
 
-    const { data: access, error: accessError } = await caller.rpc("rocy_mes_acces");
-    if (accessError || access?.connecte !== true || access?.actif !== true || access?.est_admin_principal !== true) {
-      return reply({ error: "Accès réservé à l'administrateur principal." }, 403);
+    const { data: canManageKyc, error: accessError } = await caller.rpc("rocy_a_permission", { p_permission: "kyc.gerer" });
+    if (accessError || canManageKyc !== true) {
+      return reply({ error: "Permission de gestion KYC requise." }, 403);
     }
 
     const admin = createClient(url, serviceKey, {
@@ -45,6 +45,53 @@ Deno.serve(async (req: Request) => {
     });
     const body = await req.json();
     const action = body?.action;
+
+    if (action === "dechiffrer_numero") {
+      const dossierId = String(body?.dossier_id || "");
+      const legalReference = typeof body?.legal_reference === "string" ? body.legal_reference.trim() : "";
+      const justification = typeof body?.justification === "string" ? body.justification.trim() : "";
+      const auditBase = {
+        dossier_id: /^[0-9a-fA-F-]{36}$/.test(dossierId) ? dossierId : null,
+        acteur_id: user.id,
+        legal_reference: legalReference.slice(0, 300) || null,
+        justification: justification.slice(0, 1000) || null,
+      };
+      if (user.id !== "70220846-67a5-4f26-ac18-59adf380d9a0") {
+        await admin.from("rocy_kyc_acces_identite_audit").insert({ ...auditBase, resultat: "refuse" });
+        return reply({ error: "Le déchiffrement est réservé à l'administrateur principal." }, 403);
+      }
+      if (!/^[0-9a-fA-F-]{36}$/.test(dossierId) || legalReference.length < 3 || legalReference.length > 300 || justification.length < 10 || justification.length > 1000) {
+        await admin.from("rocy_kyc_acces_identite_audit").insert({ ...auditBase, resultat: "refuse" });
+        return reply({ error: "Référence légale et justification obligatoires." }, 400);
+      }
+      const { data: dossier, error: dossierError } = await admin
+        .from("rocy_dossiers_kyc")
+        .select("id,document_number_ciphertext,document_number_iv,document_number_key_version")
+        .eq("id", dossierId).maybeSingle();
+      if (dossierError || !dossier?.document_number_ciphertext || !dossier?.document_number_iv || dossier.document_number_key_version !== "v1") {
+        await admin.from("rocy_kyc_acces_identite_audit").insert({ ...auditBase, resultat: "erreur" });
+        return reply({ error: "Numéro chiffré indisponible pour ce dossier." }, 404);
+      }
+      const { data: audit, error: auditError } = await admin
+        .from("rocy_kyc_acces_identite_audit")
+        .insert({ ...auditBase, resultat: "autorise" })
+        .select("id").single();
+      if (auditError || !audit) return reply({ error: "Journalisation obligatoire indisponible : accès refusé." }, 503);
+      try {
+        const encodedKey = Deno.env.get("KYC_ENCRYPTION_KEY") || "";
+        const rawKey = Uint8Array.from(atob(encodedKey), (ch) => ch.charCodeAt(0));
+        if (rawKey.length !== 32) throw new Error("Invalid key");
+        const key = await crypto.subtle.importKey("raw", rawKey, { name: "AES-GCM" }, false, ["decrypt"]);
+        const iv = Uint8Array.from(atob(dossier.document_number_iv), (ch) => ch.charCodeAt(0));
+        const ciphertext = Uint8Array.from(atob(dossier.document_number_ciphertext), (ch) => ch.charCodeAt(0));
+        const clear = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
+        const documentNumber = new TextDecoder().decode(clear);
+        return reply({ numero_piece: documentNumber, audit_id: audit.id });
+      } catch {
+        await admin.from("rocy_kyc_acces_identite_audit").update({ resultat: "erreur" }).eq("id", audit.id);
+        return reply({ error: "Déchiffrement impossible. Aucun numéro n'a été retourné." }, 500);
+      }
+    }
 
     if (action === "liste") {
       const { data: dossiers, error } = await admin
