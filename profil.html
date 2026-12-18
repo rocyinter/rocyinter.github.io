@@ -830,7 +830,7 @@ async function chargerProfil(){
     const badge=el('badgeStatut');
     const finEl=el('finPro');
 
-    const finProDate=data.fin_pro || data.pro_fin || data.date_fin_pro || null;
+    const finProDate = (statutProRes.data && statutProRes.data.fin_pro) || data.fin_pro || data.pro_fin || data.date_fin_pro || null;
 
     if(isPro && finProDate && new Date(finProDate).getTime() < Date.now()){
       isPro=false;
