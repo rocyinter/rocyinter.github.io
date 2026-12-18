@@ -398,11 +398,11 @@ function fermerPaiement() {
 
 var _paiementAvantageEnCours = false;
 
-async function lancerPaiementAvantage(type, produitId) {
+async function lancerPaiementAvantage(type, produitId, dureeMois) {
   if (_paiementAvantageEnCours) return;
   _paiementAvantageEnCours = true;
   try {
-    const body = { type_avantage: type };
+    const body = { type_avantage: type };\n    if (type === "pro") body.duree_mois = Number(dureeMois);
     if (type === "boost") body.produit_id = Number(produitId);
 
     const { data, error } = await supabaseClient.functions.invoke(
@@ -427,7 +427,16 @@ async function lancerPaiementAvantage(type, produitId) {
 }
 
 function passerPro() {
-  return lancerPaiementAvantage("pro");
+  const saisie = prompt("Combien de mois PRO souhaites-tu payer ? (1 à 120)","1");
+  if (saisie === null) return;
+  const mois = Number(saisie);
+  if (!Number.isInteger(mois) || mois < 1 || mois > 120) {
+    alert("Choisis un nombre entier de mois entre 1 et 120.");
+    return;
+  }
+  const total = mois * 2000;
+  if (!confirm("Abonnement PRO pour " + mois + " mois : " + total.toLocaleString("fr-FR") + " FCFA. Continuer ?")) return;
+  return lancerPaiementAvantage("pro", null, mois);
 }
 
 function boosterProduit(id) {
