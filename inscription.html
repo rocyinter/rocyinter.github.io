@@ -78,8 +78,7 @@ input.erreur{border-color:#e53935;background:#FFF5F5}
 </div>
 <script>
 // ===== INSCRIPTION.HTML - CONTENU SEUL - TOUT LE RESTE VIENT DE rocy_devise.js V7 =====
-let supabaseClient = null;
-try{ if(window.supabase){ supabaseClient = window.supabase.createClient('https://ahoxxzmdjxqvvpphxeow.supabase.co', 'sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3'); } }catch(e){ supabaseClient = null; }
+let supabaseClient = window.RocySupabase || window.supabaseClient || null;
 let roleChoisi = 'vendeur';
 
 function afficherErreur(msg){
