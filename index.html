@@ -256,11 +256,14 @@ async function chargerProduits(force){
 }
 
 function isPro(p){
-  return p.statut_vendeur==='pro' ||
-         p.abonnement==='pro' ||
-         p.is_pro===true ||
-         p.vendeur_pro===true ||
-         p.type_compte==='pro';
+  var fin = p.fin_pro_vendeur ? new Date(p.fin_pro_vendeur).getTime() : 0;
+  return fin > Date.now() && (
+    p.statut_vendeur==='pro' ||
+    p.abonnement==='pro' ||
+    p.is_pro===true ||
+    p.vendeur_pro===true ||
+    p.type_compte==='pro'
+  );
 }
 
 function isBooste(p){
