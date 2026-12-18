@@ -60,17 +60,16 @@ serve(async (req) => {
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const fedapaySecret = Deno.env.get("FEDAPAY_SECRET_KEY");
-    const fedapayEnvironment = (Deno.env.get("FEDAPAY_ENVIRONMENT") || "sandbox").toLowerCase();
+    const fedapayEnvironment = (Deno.env.get("FEDAPAY_ENVIRONMENT") || "").toLowerCase();
     if (!supabaseUrl || !anonKey || !serviceKey || !fedapaySecret) {
       return response({ error: "Configuration serveur incomplète." }, 500);
     }
-    if (fedapayEnvironment !== "sandbox" && fedapayEnvironment !== "live") {
-      return response({ error: "FEDAPAY_ENVIRONMENT doit être sandbox ou live." }, 500);
+    if (fedapayEnvironment !== "live") {
+      return response({
+        error: "Le paiement réel n'est pas configuré. Configurez FEDAPAY_ENVIRONMENT=live et les clés FedaPay de production."
+      }, 503);
     }
-    // L'hôte est choisi côté serveur : aucune URL arbitraire ne peut être injectée.
-    const fedapayBaseUrl = fedapayEnvironment === "live"
-      ? "https://api.fedapay.com"
-      : "https://sandbox-api.fedapay.com";
+    const fedapayBaseUrl = "https://api.fedapay.com";
     const userClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader } },
       auth: { persistSession: false },
@@ -169,11 +168,27 @@ serve(async (req) => {
         }, 400);
       }
       if (transactionLocale.fedapay_checkout_url) {
+        let ancienneUrl: URL;
+        try {
+          ancienneUrl = new URL(transactionLocale.fedapay_checkout_url);
+        } catch {
+          return response({ error: "Ancien lien FedaPay invalide. Vérification administrative nécessaire." }, 409);
+        }
+        if (ancienneUrl.protocol !== "https:" || ancienneUrl.hostname.toLowerCase() !== "process.fedapay.com") {
+          return response({
+            error: "Cette commande possède un ancien lien de test ou un lien non-production. Vérification administrative nécessaire avant toute nouvelle tentative."
+          }, 409);
+        }
         return response({
           success: true,
           checkout_url: transactionLocale.fedapay_checkout_url,
           reused: true,
         });
+      }
+      if (transactionLocale.fedapay_transaction_id) {
+        return response({
+          error: "Une ancienne transaction FedaPay existe sans lien de production vérifiable. Vérification administrative nécessaire."
+        }, 409);
       }
     } else {
       // Secours pour les anciennes commandes sans transaction locale.
