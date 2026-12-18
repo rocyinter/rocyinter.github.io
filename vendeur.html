@@ -550,8 +550,11 @@ async function chargerProduits() {
   zone.innerHTML = "";
 
   _produitsVendeur.forEach(function(p) {
-    var finBoost = p.boost_fin ? new Date(p.boost_fin) : null;
-    var estBoost = (p.boost || p.booster) && finBoost && !isNaN(finBoost.getTime()) && new Date() < finBoost;
+    var maintenantBoost = Date.now();
+    var debutBoost = p.boost_debut ? new Date(p.boost_debut).getTime() : 0;
+    var finBoost = p.boost_fin ? new Date(p.boost_fin).getTime() : 0;
+    var estBoost = Number.isFinite(finBoost) && finBoost > maintenantBoost &&
+      (!debutBoost || (Number.isFinite(debutBoost) && debutBoost <= maintenantBoost));
     var boostTxt = estBoost ? "⭐ BOOSTÉ - À LA UNE" : "";
     var boutonTxt = estBoost ? "BOOST actif" : "⭐ Booster 500 F / 7 jours";
 
