@@ -123,10 +123,12 @@ BEGIN
   'nom',COALESCE(p.nom_complet,p.nom),'email',p.email
  ) ORDER BY v.demande_le DESC),'[]'::jsonb)
  INTO v_result
- FROM public.rocy_verifications_telephone v
- LEFT JOIN public.profils p ON p.id=v.user_id
- WHERE v.statut IN ('en_attente','verifie','refuse')
- LIMIT 300;
+ FROM (
+  SELECT * FROM public.rocy_verifications_telephone
+  WHERE statut IN ('en_attente','verifie','refuse')
+  ORDER BY demande_le DESC LIMIT 300
+ ) v
+ LEFT JOIN public.profils p ON p.id=v.user_id;
  RETURN v_result;
 END;
 $$;
