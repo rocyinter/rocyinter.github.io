@@ -112,9 +112,10 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const token = authorization.replace(/^Bearer\s+/i, "");
+    const bearerMatch = authorization.match(/^Bearer\\s+(\\S+)$/i);
+    const token = bearerMatch ? bearerMatch[1] : "";
 
-    if (!token || token === authorization) {
+    if (!token) {
       return jsonResponse(401, {
         success: false,
         message: "Jeton d'authentification invalide.",
