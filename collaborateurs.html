@@ -20,6 +20,8 @@
  <div id="alerte" class="status hidden"></div>
  <div class="danger-note" style="margin-top:15px">Les rubriques affichées dépendent des permissions confirmées par Supabase. Les actions sensibles restent contrôlées côté serveur. Cet espace ne permet pas de débloquer automatiquement les fonds.</div>
  <div id="resume" class="grid"></div>
+ <section id="sec-kyc" class="section hidden"><h2>Vérification KYC</h2><p class="muted">Gestion des dossiers d’identité. Les numéros de pièce restent chiffrés et ne sont pas accessibles aux collaborateurs.</p><a class="btn yellow" href="kyc.html">Ouvrir les dossiers KYC</a></section>
+ <section id="sec-telephones" class="section hidden"><div class="bar"><h2>Vérification manuelle des téléphones</h2><button class="light" onclick="chargerVerificationsTelephone()">Actualiser</button></div><p class="muted">Contrôle manuel du numéro déclaré par le vendeur. Aucun SMS ni code OTP n’est envoyé.</p><div id="telephonesContenu">Chargement…</div></section>
  <section id="sec-produits" class="section hidden"><div class="bar"><h2>Annonces</h2><button class="light" onclick="chargerProduits()">Actualiser</button></div><div id="produitsContenu" class="muted">Chargement…</div></section>
  <section id="sec-commandes" class="section hidden"><div class="bar"><h2>Commandes</h2><button class="light" onclick="chargerCommandes()">Actualiser</button></div><div id="commandesContenu" class="muted">Chargement…</div></section>
  <section id="sec-livraisons" class="section hidden"><div class="bar"><h2>Suivi des livraisons</h2><button class="light" onclick="chargerCommandes()">Actualiser</button></div><p class="muted">Consultez les commandes et enregistrez les étapes de livraison selon vos permissions. Le suivi logistique ne permet jamais de débloquer les fonds.</p><div id="livraisonsContenu"></div><div id="suiviLivraisonDetail" class="hidden"></div></section>
@@ -35,7 +37,7 @@ const SUPABASE_KEY='sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3';
 const ID_ADMIN_PRINCIPAL='70220846-67a5-4f26-ac18-59adf380d9a0';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const P=[
-['produits.lire','Voir les annonces'],['produits.valider','Valider les annonces'],['produits.refuser','Refuser les annonces'],['produits.signaler','Signaler les annonces'],['commandes.lire','Voir les commandes'],['commandes.modifier','Gérer les commandes'],['livraisons.lire','Voir les livraisons'],['livraisons.modifier','Gérer les livraisons'],['paiements.lire','Voir les paiements'],['commissions.lire','Voir les commissions'],['fonds.lire','Consulter les fonds et soldes'],['retraits.lire','Voir les retraits'],['retraits.modifier','Gérer les retraits'],['retraits.refuser','Refuser les retraits'],['retraits.declarer_paiement_manuel','Déclarer un paiement manuel'],['retraits.preuves.lire','Consulter les preuves de retrait'],['journal_financier.lire','Consulter le journal financier'],['remboursements.traiter','Traiter les remboursements autorisés'],['messages.lire','Voir les messages'],['messages.repondre','Répondre aux messages'],['reclamations.lire','Voir les réclamations'],['reclamations.traiter','Traiter les réclamations'],['litiges.lire','Voir les litiges'],['litiges.traiter','Traiter les litiges'],['litiges.instruire','Instruire les litiges'],['avantages.lire','Consulter les avantages'],['avantages.attribuer','Attribuer les avantages'],['paiements.verifier','Vérifier les paiements']
+['produits.lire','Voir les annonces'],['produits.valider','Valider les annonces'],['produits.refuser','Refuser les annonces'],['produits.signaler','Signaler les annonces'],['commandes.lire','Voir les commandes'],['commandes.modifier','Gérer les commandes'],['livraisons.lire','Voir les livraisons'],['livraisons.modifier','Gérer les livraisons'],['paiements.lire','Voir les paiements'],['commissions.lire','Voir les commissions'],['fonds.lire','Consulter les fonds et soldes'],['retraits.lire','Voir les retraits'],['retraits.modifier','Gérer les retraits'],['retraits.refuser','Refuser les retraits'],['retraits.declarer_paiement_manuel','Déclarer un paiement manuel'],['retraits.preuves.lire','Consulter les preuves de retrait'],['journal_financier.lire','Consulter le journal financier'],['remboursements.traiter','Traiter les remboursements autorisés'],['messages.lire','Voir les messages'],['messages.repondre','Répondre aux messages'],['reclamations.lire','Voir les réclamations'],['reclamations.traiter','Traiter les réclamations'],['litiges.lire','Voir les litiges'],['litiges.traiter','Traiter les litiges'],['litiges.instruire','Instruire les litiges'],['avantages.lire','Consulter les avantages'],['avantages.attribuer','Attribuer les avantages'],['paiements.verifier','Vérifier les paiements'],['kyc.gerer','Gérer les dossiers KYC'],['telephones.verifier','Vérifier les téléphones']
 ];
 let user=null, acces={}, droits={}, litigeActuel=null;
 let financeOffset=0, financeTotal=0;
@@ -147,6 +149,8 @@ async function init(){
 function construireInterface(){const modules=[];const has=k=>!!droits[k];
  const add=(title,desc,sec)=>{modules.push(`<article class="card"><h2>${title}</h2><p>${desc}</p><span class="pill">Accès autorisé</span></article>`);show(sec);};
  if(has('produits.lire'))add('Annonces','Consultation des annonces et permissions associées.','sec-produits');
+ if(has('kyc.gerer')){show('sec-kyc');add('Dossiers KYC','Gestion des dossiers d’identité sans accès aux numéros déchiffrés.','sec-kyc');}
+ if(has('telephones.verifier')){show('sec-telephones');add('Vérification téléphonique','Contrôle manuel des numéros déclarés par les vendeurs.','sec-telephones');chargerVerificationsTelephone();}
  if(has('commandes.lire'))add('Commandes','Consultation des commandes.','sec-commandes');
  if(has('livraisons.lire'))add('Livraisons','Consultation du suivi logistique.','sec-livraisons');
  if(['paiements.lire','commissions.lire','fonds.lire','retraits.lire','retraits.modifier','retraits.refuser','retraits.declarer_paiement_manuel','retraits.preuves.lire','remboursements.traiter','journal_financier.lire'].some(has))add('Espace financier','Transactions, commissions, retraits et journal centralisés.','sec-finance');
@@ -155,6 +159,30 @@ function construireInterface(){const modules=[];const has=k=>!!droits[k];
  if(has('reclamations.lire')||has('reclamations.traiter'))add('Réclamations','Module en attente de RPC dédiés identifiés.','sec-reclamations');
  $('resume').innerHTML=modules.join('');
  if(has('produits.lire'))chargerProduits();if(has('commandes.lire'))chargerCommandes();if(has('messages.lire'))chargerMessages();if(has('litiges.lire')||has('litiges.instruire')||has('litiges.traiter'))chargerLitiges();
+}
+async function chargerVerificationsTelephone(){
+ const box=$('telephonesContenu');if(!box)return;box.textContent='Chargement…';
+ try{
+  const data=await rpc('rocy_lister_verifications_telephone');
+  const rows=(Array.isArray(data)?data:[]).filter(x=>x.statut==='en_attente').map(x=>`<tr>
+   <td>${esc(x.nom||'Vendeur')}<br><small>${esc(x.email||'')}</small></td>
+   <td><strong>${esc(x.telephone)}</strong></td><td>${date(x.demande_le)}</td>
+   <td><button class="yellow" data-tel-ok="${esc(x.id)}">Vérifier</button> <button class="danger" data-tel-no="${esc(x.id)}">Refuser</button></td>
+  </tr>`);
+  box.innerHTML=table(['Vendeur','Téléphone déclaré','Demande','Décision'],rows);
+  box.querySelectorAll('[data-tel-ok]').forEach(b=>b.addEventListener('click',()=>traiterVerificationTelephone(b.dataset.telOk,'verifie',b)));
+  box.querySelectorAll('[data-tel-no]').forEach(b=>b.addEventListener('click',()=>traiterVerificationTelephone(b.dataset.telNo,'refuse',b)));
+ }catch(e){box.innerHTML='<div class="status error">'+esc(e.message||'Erreur de chargement')+'</div>';}
+}
+async function traiterVerificationTelephone(id,decision,bouton){
+ const note=decision==='refuse'?prompt('Motif du refus (facultatif) :'):'Contrôle manuel effectué.';
+ if(note===null)return;
+ if(bouton) bouton.disabled=true;
+ try{
+  await rpc('rocy_traiter_verification_telephone',{p_id:id,p_decision:decision,p_note:note});
+  msg(decision==='verifie'?'Numéro validé manuellement.':'Demande de vérification refusée.','ok');
+  await chargerVerificationsTelephone();
+ }catch(e){msg(e.message||'Décision impossible.','error');if(bouton)bouton.disabled=false;}
 }
 async function chargerProduits(){const c=$('produitsContenu');c.textContent='Chargement…';try{const data=arr(await rpc('rocy_admin_lister_produits_autorises'));c.innerHTML=table(['Annonce','Vendeur','Prix','Statut','Date'],data.map(p=>`<tr><td>${esc(p.nom||p.titre||('Annonce #'+p.id))}</td><td>${esc(p.nom_vendeur||p.vendeur_email||p.email_vendeur||'—')}</td><td>${money(p.prix??p.prix_produit)}</td><td>${esc(p.statut||'—')}</td><td>${date(p.created_at||p.date_creation)}</td></tr>`));}catch(e){c.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}}
 async function chargerCommandes(){const c=$('commandesContenu');c.textContent='Chargement…';try{const data=arr(await rpc('rocy_admin_lister_commandes_autorisees'));c.innerHTML=table(['Produit','Acheteur','Vendeur','Total','Statut','Date'],data.map(o=>`<tr><td>${esc(o.nom_produit||'—')}</td><td>${esc(o.nom_acheteur||o.email_acheteur||'—')}</td><td>${esc(o.nom_vendeur||'—')}</td><td>${money(o.montant_total??o.total)}</td><td>${esc(o.statut||'—')}</td><td>${date(o.created_at||o.date_commande)}</td></tr>`));if(droits['livraisons.lire']){const lc=$('livraisonsContenu');lc.innerHTML=table(['Commande','Produit','Acheteur','Transporteur','N° colis','Statut','Suivi'],data.map(o=>`<tr><td>${esc(o.id)}</td><td>${esc(o.nom_produit||'—')}</td><td>${esc(o.nom_acheteur||'—')}</td><td>${esc(o.transporteur||'—')}</td><td>${esc(o.numero_colis||'—')}</td><td>${esc(o.statut||'—')}</td><td><button class="yellow" onclick="ouvrirSuiviLivraison('${esc(o.id)}')">Consulter le suivi</button></td></tr>`));}}catch(e){c.innerHTML='<div class="status error">'+esc(e.message)+'</div>';if(droits['livraisons.lire'])$('livraisonsContenu').innerHTML='<div class="status error">'+esc(e.message)+'</div>';}} 
