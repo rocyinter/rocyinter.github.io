@@ -76,7 +76,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <h2 style="margin:0 0 6px">⭐ Passer PRO</h2>
   <p style="font-size:13px;color:#666;margin:0">PRO : 2 000 F / mois, produits illimités, badge doré, en haut de l'Accueil, 1 Booster gratuit / mois.</p>
   <button class="btn-pro" onclick="ouvrirPaiementPro()">⭐ Passer PRO - 2 000 F / mois</button>
-  <p class="info-attente">Le paiement PRO sera activé après l'intégration d'un prestataire de paiement. Aucun paiement ne peut être confirmé pour le moment.</p>
+  <p class="info-attente">Paiement sécurisé par FedaPay. L'abonnement sera activé uniquement après confirmation du paiement par le serveur.</p>
 </div>
 
 <div class="card">
@@ -453,17 +453,43 @@ function verifierCodeTel(){
    ABONNEMENT PRO
 ========================= */
 
-function ouvrirPaiementPro(){
-  alert("L'abonnement PRO à 2 000 F/mois sera disponible après intégration du prestataire de paiement. Aucun paiement ne sera simulé.");
+let _paiementProEnCours = false;
+
+async function ouvrirPaiementPro(){
+  if(_paiementProEnCours) return;
+  _paiementProEnCours = true;
+  const bouton = document.querySelector('#blocPasserPro .btn-pro');
+  if(bouton){ bouton.disabled = true; bouton.textContent = "Préparation du paiement..."; }
+
+  try{
+    const {data,error} = await supabaseClient.functions.invoke(
+      "rocy-creer-paiement-avantage",
+      {body:{type_avantage:"pro"}}
+    );
+    if(error || !data?.success || !data?.checkout_url){
+      throw new Error("Le paiement PRO n'a pas pu être préparé. Réessaie plus tard.");
+    }
+    const lien = new URL(data.checkout_url);
+    if(lien.protocol !== "https:" || lien.hostname.toLowerCase() !== "process.fedapay.com"){
+      throw new Error("Lien de paiement non autorisé.");
+    }
+    window.location.assign(lien.toString());
+  }catch(error){
+    console.error("Paiement PRO:",error);
+    alert(error.message || "Impossible de préparer le paiement PRO.");
+  }finally{
+    _paiementProEnCours = false;
+    if(bouton){ bouton.disabled = false; bouton.textContent = "⭐ Passer PRO - 2 000 F / mois"; }
+  }
 }
 
 function fermerPaiementPro(){
-  el('popupPaiement').style.display='none';
+  const popup = el('popupPaiement');
+  if(popup) popup.style.display='none';
 }
 
 async function confirmerPaiementPro(){
-  alert("Paiement PRO indisponible : aucun prestataire n'est encore connecté.");
-  fermerPaiementPro();
+  return ouvrirPaiementPro();
 }
 
 /* =========================
