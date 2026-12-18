@@ -385,6 +385,7 @@ async function chargerProfilVendeur() {
   if (kyc) {
     kyc.textContent = profilVendeur.kyc_verifie ? "Compte vérifié KYC" : "KYC en attente - Vérification nécessaire";
   }
+  verifierPrerequisRetrait();
 
   var statutProRes = await supabaseClient.rpc("rocy_mon_statut_pro");
   if (statutProRes.error) {
