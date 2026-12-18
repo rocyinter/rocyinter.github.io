@@ -1488,7 +1488,7 @@ async function remettrePro(userId){
 }
 
 async function repasserGratuit(userId){
-  if(!confirm("Repasser ce vendeur en GRATUIT ? Il devra choisir 5 produits à garder."))return;
+  if(!confirm("Repasser ce vendeur en GRATUIT ? Si plus de 5 articles sont en ligne, ils seront mis en pause sans suppression. Le vendeur pourra choisir jusqu'à 5 articles à conserver depuis son espace vendeur."))return;
 
   try{
     await appelerRPC("rocy_admin_changer_abonnement",{
@@ -1496,7 +1496,7 @@ async function repasserGratuit(userId){
       p_action:"gratuit"
     });
 
-    alert("✅ Repassé GRATUIT.");
+    alert("✅ Compte repassé GRATUIT. Les articles excédentaires sont mis en pause sans suppression.");
     await chargerAdmin();
 
   }catch(e){
