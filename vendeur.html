@@ -363,13 +363,13 @@ async function chargerProfilVendeur() {
     kyc.textContent = profilVendeur.kyc_verifie ? "Compte vérifié KYC" : "KYC en attente - Vérification nécessaire";
   }
 
-  _isPro = (
-    profilVendeur.statut === "pro" ||
-    profilVendeur.abonnement === "pro" ||
-    profilVendeur.is_pro === true ||
-    profilVendeur.type_compte === "pro" ||
-    profilVendeur.statut_vendeur === "pro"
-  );
+  var statutProRes = await supabaseClient.rpc("rocy_mon_statut_pro");
+  if (statutProRes.error) {
+    console.error("Vérification PRO :", statutProRes.error.message);
+    _isPro = false;
+  } else {
+    _isPro = !!(statutProRes.data && statutProRes.data.is_pro);
+  }
 
   _finPro = profilVendeur.fin_pro || profilVendeur.pro_fin || profilVendeur.date_fin_pro || null;
 
@@ -502,7 +502,7 @@ async function chargerProduits() {
   var zone = document.getElementById("listeProduits");
   zone.innerHTML = "<p style='font-size:10px;color:#666'>Chargement...</p>";
 
-  var res = await supabaseClient.from("produits").select("id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
+  var res = await supabaseClient.from("produits").select("id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
 
   if (res.error) {
     console.error("Erreur produits :", res.error.message);
