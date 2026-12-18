@@ -11,112 +11,57 @@
 <script src="commun.js?v=8"></script>
 
 <style>
-*{box-sizing:border-box}
-html,body{height:100%}
-body{
-  font-family:Arial,sans-serif;
-  background:#f6f7fb;
-  margin:0;
-  padding:0;
-  display:flex;
-  flex-direction:column;
-  min-height:100vh
-}
-.container{
-  max-width:440px;
-  width:calc(100% - 24px);
-  margin:20px auto;
-  background:#fff;
-  padding:20px;
-  border-radius:12px;
-  box-shadow:0 2px 10px rgba(0,0,0,.06);
-  flex:1 0 auto
-}
-h2{
-  text-align:center;
-  color:#0a1a2f;
-  margin-bottom:5px;
-  font-size:20px
-}
-p.sub{
-  text-align:center;
-  color:#666;
-  font-size:14px;
-  margin-top:0
-}
-label{
-  display:block;
-  margin-top:14px;
-  font-weight:bold;
-  font-size:14px
-}
-input[type="text"],
-input[type="password"],
-input[type="email"]{
-  width:100%;
-  padding:12px;
-  margin-top:5px;
-  border:1px solid #ddd;
-  border-radius:8px;
-  font-size:15px;
-  box-sizing:border-box
-}
-.btn{
-  width:100%;
-  background:#ff6b00;
-  color:#fff;
-  border:none;
-  padding:15px;
-  border-radius:10px;
-  font-size:16px;
-  font-weight:bold;
-  margin-top:20px;
-  cursor:pointer
-}
-.btn:hover{background:#e65c00}
-.btn:disabled{
-  background:#ccc;
-  cursor:not-allowed
-}
-.row{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-top:12px;
-  font-size:13px
-}
-.check{
-  font-weight:normal;
-  display:flex;
-  gap:6px;
-  align-items:center;
-  margin:0
-}
-.oubli{
-  color:#ff6b00;
-  text-decoration:none;
-  font-weight:bold
-}
-.note{
-  text-align:center;
-  font-size:13px;
-  color:#666;
-  margin-top:15px;
-  line-height:1.6
-}
-.note a{
-  color:#ff6b00;
-  text-decoration:none;
-  font-weight:bold
-}
+:root{--auth-yellow:#f4c900;--auth-ink:#172033;--auth-muted:#657084;--auth-border:#e5e9f0;--auth-surface:#fff;--auth-shadow:0 24px 70px rgba(24,35,55,.10)}
+*{box-sizing:border-box}html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100vh;min-height:100svh;margin:0;padding:clamp(16px,3vw,36px);display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 12% 8%,rgba(244,201,0,.18),transparent 28%),linear-gradient(145deg,#fff 0%,#f7f8fb 58%,#fff9db 100%);color:var(--auth-ink);font-family:var(--rocy-font-ui,Inter,Arial,sans-serif)}
+.container{position:relative;isolation:isolate;width:min(100%,560px);margin:0 auto;padding:clamp(22px,4vw,42px);background:var(--auth-surface);border:1px solid rgba(224,229,237,.95);border-radius:26px;box-shadow:var(--auth-shadow);flex:0 1 auto;overflow:hidden}
+.container:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#e8b900,#ffe56a,#f4c900)}
+.auth-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 22px;color:var(--auth-ink);font-weight:800;letter-spacing:.12em;font-size:13px}
+.auth-brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--auth-yellow);color:#191919;font-size:17px;letter-spacing:0;box-shadow:0 5px 14px rgba(244,201,0,.28)}
+.auth-brand-name{font-family:var(--rocy-font-display,Manrope,sans-serif);font-size:15px}
+h2{margin:0 0 8px;text-align:center;color:var(--auth-ink);font-family:var(--rocy-font-display,Manrope,sans-serif);font-size:clamp(25px,4vw,31px);font-weight:800;line-height:1.16;letter-spacing:-.035em}
+p.sub{margin:0 auto 24px;max-width:42ch;text-align:center;color:var(--auth-muted);font-size:14px;line-height:1.65}
+label{display:block;margin:16px 0 7px;color:#283247;font-size:13px;font-weight:650;line-height:1.4}
+input,select{width:100%;min-width:0;min-height:48px;margin-top:0;padding:12px 14px;border:1px solid var(--auth-border);border-radius:12px;background:#fff;color:var(--auth-ink);font:500 16px/1.4 var(--rocy-font-ui,Inter,Arial,sans-serif);outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
+input::placeholder{color:#98a1b1;font-weight:400}input:focus,select:focus{border-color:#d8b000;box-shadow:0 0 0 4px rgba(244,201,0,.18)}
+input[type=checkbox]{width:18px;min-height:18px;height:18px;accent-color:#d6ad00}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:22px;padding:13px 18px;border:1px solid #e0b800;border-radius:13px;background:var(--auth-yellow);color:#191919;font:800 14px/1.3 var(--rocy-font-ui,Inter,Arial,sans-serif);letter-spacing:.035em;cursor:pointer;box-shadow:0 8px 18px rgba(213,173,0,.18);transition:transform .18s,box-shadow .18s,background .18s}
+.btn:hover{background:#ffda35;box-shadow:0 11px 22px rgba(213,173,0,.24);transform:translateY(-1px)}.btn:focus-visible,.choice button:focus-visible,a:focus-visible{outline:3px solid rgba(193,151,0,.55);outline-offset:3px}
+.btn:disabled{background:#e5e7eb;border-color:#d1d5db;color:#6b7280;box-shadow:none;cursor:not-allowed;transform:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-size:13px}
+.check{display:flex;align-items:center;gap:8px;margin:0;color:#4b5563;font-size:13px;font-weight:500}.check input{flex:0 0 auto;margin:0}
+.oubli,.note a,.check a{color:#876b00;text-decoration:none;font-weight:700}.oubli:hover,.note a:hover,.check a:hover{text-decoration:underline}
+.note{margin:20px 0 0;text-align:center;color:var(--auth-muted);font-size:13px;line-height:1.8}.note a{display:inline-block}
+.auth-message{display:none;margin:0 0 18px;padding:12px 14px;border:1px solid #fecaca;border-radius:12px;background:#fff1f2;color:#991b1b;font-size:13px;line-height:1.55;text-align:left}
+.auth-subtle{margin:7px 0 0;color:var(--auth-muted);font-size:12px;line-height:1.55}
+.password-wrap{position:relative}.password-wrap input{padding-right:54px}
+.password-toggle{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:38px;height:36px;min-height:36px;padding:0;border:0;border-radius:9px;background:transparent;color:#596579;cursor:pointer}.password-toggle:hover{background:#f3f4f6}
+#recoveryPanel{margin-top:20px!important;padding:18px!important;border:1px solid #eadb9b!important;border-radius:16px!important;background:#fffdf3!important}
+#recoveryPanel h3{margin:0 0 8px;color:var(--auth-ink);font-family:var(--rocy-font-display,Manrope,sans-serif);font-size:19px}
+#recoveryPanel p{color:var(--auth-muted);font-size:13px;line-height:1.6}#recoveryPanel [role=status]{min-height:20px}
+@media(min-width:900px){.container{width:min(100%,590px)}}
+@media(max-width:560px){body{padding:12px}.container{width:100%;padding:23px 18px;border-radius:20px}.auth-brand{margin-bottom:18px}p.sub{margin-bottom:20px}.row{align-items:flex-start;flex-wrap:wrap}.note{margin-top:18px}}
+@media(max-width:360px){.row{font-size:12px}.check{font-size:12px}}
+html[data-rocy-theme="dark"] body{background:radial-gradient(circle at 12% 8%,rgba(244,201,0,.12),transparent 28%),linear-gradient(145deg,#111827,#0b1220 60%,#191a16);color:#f3f4f6}
+html[data-rocy-theme="dark"] .container{background:#1f2937;border-color:#374151;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+html[data-rocy-theme="dark"] .auth-brand,html[data-rocy-theme="dark"] h2{color:#f9fafb}
+html[data-rocy-theme="dark"] p.sub,html[data-rocy-theme="dark"] .note,html[data-rocy-theme="dark"] .auth-subtle{color:#cbd5e1}
+html[data-rocy-theme="dark"] label{color:#e5e7eb}
+html[data-rocy-theme="dark"] input:not([type=checkbox]),html[data-rocy-theme="dark"] select{background:#111827;color:#f9fafb;border-color:#4b5563}
+html[data-rocy-theme="dark"] input::placeholder{color:#9ca3af}
+html[data-rocy-theme="dark"] .check{color:#d1d5db}
+html[data-rocy-theme="dark"] .oubli,html[data-rocy-theme="dark"] .note a,html[data-rocy-theme="dark"] .check a{color:#f7d84c}
+html[data-rocy-theme="dark"] #recoveryPanel{background:#292b24!important;border-color:#65551c!important}
+html[data-rocy-theme="dark"] #recoveryPanel h3{color:#f9fafb}
+html[data-rocy-theme="dark"] #recoveryPanel p{color:#d1d5db}
 </style>
 </head>
 
 <body>
 
-<div class="container">
+<main class="container auth-card">\n<div class="auth-brand" aria-label="ROCYINTER"><span class="auth-brand-mark" aria-hidden="true">R</span><span class="auth-brand-name">ROCYINTER</span></div>
 
-  <h2 data-original="Connecte-toi">Connecte-toi</h2>
+  <h2 class="auth-title" data-original="Connecte-toi">Connecte-toi</h2>
 
   <p class="sub" data-original="Bienvenue sur RocyInter">
     Bienvenue sur RocyInter
@@ -128,19 +73,19 @@ input[type="email"]{
 
   <form onsubmit="connecter(event)">
 
-    <label data-original="Email ou Téléphone *">
+    <label for="login" data-original="Email ou Téléphone *">
       Email ou Téléphone *
     </label>
 
     <input
       type="text"
-      id="login"
+      id="login"\n      autocomplete="username"\n      autocapitalize="none"\n      spellcheck="false"
       data-ph-original="Ex: toi@gmail.com ou +229..."
       placeholder="Ex: toi@gmail.com ou +229..."
       required
     >
 
-    <label data-original="Mot de passe *">
+    <label for="mdp" data-original="Mot de passe *">
       Mot de passe *
     </label>
 
@@ -148,7 +93,7 @@ input[type="email"]{
 
       <input
         type="password"
-        id="mdp"
+        id="mdp"\n        autocomplete="current-password"
         data-ph-original="Ton mot de passe"
         placeholder="Ton mot de passe"
         required
@@ -188,9 +133,9 @@ input[type="email"]{
 
   </form>
 
-  <section id="recoveryPanel" hidden style="margin-top:18px;padding:14px;border:1px solid #f0c27b;border-radius:10px;background:#fffaf2">
-    <h3 style="margin:0 0 8px;color:#0a1a2f;font-size:17px">Créer un nouveau mot de passe</h3>
-    <p style="font-size:13px;color:#666">Saisis ton nouveau mot de passe deux fois pour confirmer.</p>
+  <section id="recoveryPanel" hidden aria-labelledby="recoveryTitle">
+    <h3 id="recoveryTitle">Créer un nouveau mot de passe</h3>
+    <p>Saisis ton nouveau mot de passe deux fois pour confirmer.</p>
     <label for="nouveauMdp">Nouveau mot de passe</label>
     <input type="password" id="nouveauMdp" autocomplete="new-password" required>
     <label for="confirmerMdp">Confirmer le mot de passe</label>
@@ -277,7 +222,7 @@ function voirMdp(){
   var c = document.getElementById("mdp");
 
   if(c){
-    c.type = c.type === "password" ? "text" : "password";
+    c.type = c.type === "password" ? "text" : "password";\n    var toggle = document.querySelector(".password-toggle");\n    if(toggle) toggle.setAttribute("aria-pressed", c.type === "text" ? "true" : "false");
   }
 
 }
