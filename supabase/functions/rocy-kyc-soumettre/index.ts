@@ -142,12 +142,21 @@ Deno.serve(async (req: Request) => {
         return reply({ error: "Le contenu du fichier ne correspond pas à un format autorisé." }, 400);
       }
 
+      const documentNumber = typeof body?.document_number === "string" ? body.document_number.trim() : "";
+      if (documentNumber.length < 3 || documentNumber.length > 100) {
+        return reply({ error: "Le numéro de pièce doit contenir entre 3 et 100 caractères." }, 400);
+      }
+      const encryptedNumber = await chiffrerNumeroPiece(documentNumber);
+
       const { data: saved, error: saveError } = await admin.rpc("rocy_kyc_enregistrer_soumission_chiffree", {
         p_user_id: user.id,
         p_document_type: documentType,
         p_document_path: path,
         p_document_mime: mime,
         p_document_size: file.size,
+        p_ciphertext: encryptedNumber.ciphertext,
+        p_iv: encryptedNumber.iv,
+        p_key_version: "v1",
       });
       if (saveError) {
         await admin.storage.from(BUCKET).remove([path]);
