@@ -1560,6 +1560,38 @@ function afficherProImpaye(){
   }).join("");
 }
 
+function obtenirCleIdempotenceAvantageManuel(signature){
+  const storageKey="rocy_avantage_manuel_v3_en_attente";
+  try{
+    const pending=JSON.parse(sessionStorage.getItem(storageKey)||"null");
+    if(pending&&pending.signature===signature&&pending.cle){
+      return pending.cle;
+    }
+  }catch(e){
+    console.warn("Stockage temporaire de la clé d'idempotence indisponible :",e);
+  }
+
+  const cle="rocyinter-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)+"-"+Math.random().toString(36).slice(2);
+  try{
+    sessionStorage.setItem(storageKey,JSON.stringify({signature:signature,cle:cle}));
+  }catch(e){
+    console.warn("Clé d'idempotence conservée uniquement pour cette tentative :",e);
+  }
+  return cle;
+}
+
+function terminerAttributionAvantageManuel(cle){
+  const storageKey="rocy_avantage_manuel_v3_en_attente";
+  try{
+    const pending=JSON.parse(sessionStorage.getItem(storageKey)||"null");
+    if(pending&&pending.cle===cle){
+      sessionStorage.removeItem(storageKey);
+    }
+  }catch(e){
+    console.warn("Nettoyage de la clé d'idempotence impossible :",e);
+  }
+}
+
 async function remettrePro(userId){
   const saisie=prompt("Combien de mois PRO souhaites-tu attribuer manuellement ? (1 à 120)","1");
   if(saisie===null)return;
@@ -1580,18 +1612,24 @@ async function remettrePro(userId){
   const total=mois*2000;
   if(!confirm("Attribuer manuellement "+mois+" mois PRO (valeur indicative : "+total.toLocaleString("fr-FR")+" FCFA) à ce vendeur ? Cette attribution sera enregistrée comme manuelle, sans paiement FedaPay."))return;
 
+  const motifFinal=motif.trim();
+  const signature=JSON.stringify([userId,"pro",1,mois,null,"manuel",motifFinal]);
+  const cleIdempotence=obtenirCleIdempotenceAvantageManuel(signature);
+
   try{
-    await appelerRPC("rocy_attribuer_avantage_manuel_v2",{
+    await appelerRPC("rocy_attribuer_avantage_manuel_v3",{
       p_vendeur_id:userId,
       p_type_avantage:"pro",
       p_quantite:1,
+      p_cle_idempotence:cleIdempotence,
       p_produit_id:null,
       p_duree_mois:mois,
       p_duree_jours:null,
       p_origine:"manuel",
-      p_motif:motif.trim()
+      p_motif:motifFinal
     });
 
+    terminerAttributionAvantageManuel(cleIdempotence);
     alert("✅ Attribution manuelle PRO enregistrée pour "+mois+" mois.");
     await chargerAdmin();
 
