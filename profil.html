@@ -976,57 +976,6 @@ async function chargerAchats(userId,email){
 }
 
 /* =========================
-   HISTORIQUE RETRAITS
-========================= */
-
-async function chargerRetraits(userId){
-  const box=el('listeRetraits');
-  box.textContent='Chargement...';
-
-  try{
-    const {data,error}=await supabaseClient
-      .from('retraits')
-      .select('*')
-      .eq('user_id',userId)
-      .order('created_at',{ascending:false});
-
-    if(error) throw error;
-
-    box.replaceChildren();
-
-    if(!data || !data.length){
-      box.textContent="Aucune demande pour l'instant.";
-      return;
-    }
-
-    data.forEach(function(retrait){
-      const item=document.createElement('div');
-      item.className='retrait-item';
-
-      const montant=window.fmtMontant
-        ? window.fmtMontant(retrait.montant)
-        : (Number(retrait.montant)||0).toLocaleString('fr-FR')+' F';
-
-      const montantEl=document.createElement('b');
-      montantEl.textContent=montant;
-
-      const statut=document.createElement('b');
-      statut.textContent=retrait.statut || 'Inconnu';
-
-      const detail=document.createElement('span');
-      detail.textContent=' - '+(retrait.moyen || '')+' - '+(retrait.compte || '')+' - ';
-
-      item.append(montantEl,detail,statut);
-      box.appendChild(item);
-    });
-
-  }catch(error){
-    console.error('Erreur chargement retraits:',error);
-    box.textContent='Impossible de charger les demandes de retrait.';
-  }
-}
-
-/* =========================
    EVENEMENTS INTERFACE
 ========================= */
 
@@ -1041,10 +990,6 @@ el('btnAnnulerInfos').addEventListener('click',function(){
   el('infosForm').style.display='none';
   el('infosVue').style.display='block';
 });
-
-function authUserEmailActuel(user){
-  return user && typeof user.email==='string' ? user.email : '';
-}
 
 /* =========================
    SAUVEGARDE DES INFORMATIONS
