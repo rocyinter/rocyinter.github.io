@@ -16,7 +16,6 @@ function response(data: Record<string, unknown>, status = 200) {
 function telephoneCandidates(value: unknown): string[] {
   const raw = String(value ?? "").trim();
   if (!raw || raw.length > 40) return [];
-
   let digits = raw.replace(/\D/g, "");
   if (raw.startsWith("00")) digits = digits.slice(2);
   if (!digits || digits.length < 8 || digits.length > 15) return [];
@@ -30,45 +29,28 @@ function telephoneCandidates(value: unknown): string[] {
     }
     return ["+" + digits];
   }
-
-  // Les numéros béninois peuvent être saisis localement avec le zéro
-  // initial ou avec l'indicatif +229.
   if (digits.length === 10 && digits.startsWith("0")) {
     return [...new Set(["+229" + digits.slice(1), "+229" + digits])];
   }
-  if (digits.length === 8 || digits.length === 9) {
-    return ["+229" + digits];
-  }
+  if (digits.length === 8 || digits.length === 9) return ["+229" + digits];
   return ["+" + digits];
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
-  if (req.method !== "POST") {
-    return response({ error: "Méthode non autorisée." }, 405);
-  }
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return response({ error: "Méthode non autorisée." }, 405);
 
   try {
     const url = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!url || !anonKey || !serviceKey) {
-      return response({ error: "Service temporairement indisponible." }, 503);
-    }
+    if (!url || !anonKey || !serviceKey) return response({ error: "Service temporairement indisponible." }, 503);
 
     const body = await req.json();
     const telephone = body?.telephone;
     const password = body?.password;
     const candidates = telephoneCandidates(telephone);
-
-    if (
-      candidates.length === 0 ||
-      typeof password !== "string" ||
-      password.length < 1 ||
-      password.length > 256
-    ) {
+    if (candidates.length === 0 || typeof password !== "string" || password.length < 1 || password.length > 256) {
       return response({ error: "Identifiants incorrects." }, 400);
     }
 
@@ -76,46 +58,37 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const auth = createClient(url, anonKey, {
-      global: {
-        headers: {
-          "X-Forwarded-For": req.headers.get("x-forwarded-for") || "",
-        },
-      },
+      global: { headers: { "X-Forwarded-For": req.headers.get("x-forwarded-for") || "" } },
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    // La recherche privée du téléphone reste côté serveur.
-    // Aucun email ni détail d'existence du compte n'est renvoyé au client.
     const { data: profiles, error: profileError } = await admin
       .from("profils")
-      .select("id,email,telephone")
+      .select("id,telephone")
       .in("telephone", candidates)
       .limit(2);
-
-    if (profileError || !profiles || profiles.length !== 1) {
-      return response({ error: "Identifiants incorrects." }, 401);
-    }
+    if (profileError || !profiles || profiles.length !== 1) return response({ error: "Identifiants incorrects." }, 401);
 
     const profile = profiles[0];
-    let authResult: any = null;
+    const { data: authData, error: authUserError } = await admin.auth.admin.getUserById(profile.id);
+    const authUser = authData?.user;
+    if (authUserError || !authUser) return response({ error: "Identifiants incorrects." }, 401);
 
-    // Compatibilité avec les comptes existants créés avec un email
-    // interne/technique : l'utilisateur n'a jamais à le connaître.
-    if (typeof profile.email === "string" && profile.email.includes("@")) {
-      authResult = await auth.auth.signInWithPassword({
-        email: profile.email,
-        password,
-      });
+    let authResult: any;
+    if (typeof authUser.email === "string" && authUser.email.includes("@")) {
+      authResult = await auth.auth.signInWithPassword({ email: authUser.email, password });
     } else {
-      // Compatibilité future avec les comptes Supabase natifs téléphone.
-      authResult = await auth.auth.signInWithPassword({
-        phone: profile.telephone,
-        password,
-      });
+      authResult = await auth.auth.signInWithPassword({ phone: profile.telephone, password });
     }
+    if (authResult?.error || !authResult?.data?.session) return response({ error: "Identifiants incorrects." }, 401);
 
-    if (authResult?.error || !authResult?.data?.session) {
-      return response({ error: "Identifiants incorrects." }, 401);
+    if (authUser.email) {
+      const isRealEmail = !authUser.email.toLowerCase().endsWith("@rocyinter.bj");
+      const { error: syncError } = await admin.from("profils").update({
+        email: authUser.email,
+        email_verifie: !!authUser.email_confirmed_at && isRealEmail,
+      }).eq("id", profile.id);
+      if (syncError) console.warn("Synchronisation email profil après connexion téléphone:", syncError.message);
     }
 
     const session = authResult.data.session;
