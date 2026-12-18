@@ -6,10 +6,8 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const FEDAPAY_SECRET_KEY = Deno.env.get("FEDAPAY_SECRET_KEY")!;
 const FEDAPAY_WEBHOOK_SECRET = Deno.env.get("FEDAPAY_WEBHOOK_SECRET")!;
-const FEDAPAY_ENVIRONMENT = (Deno.env.get("FEDAPAY_ENVIRONMENT") || "sandbox").toLowerCase();
-const FEDAPAY_BASE_URL = FEDAPAY_ENVIRONMENT === "live"
-  ? "https://api.fedapay.com"
-  : "https://sandbox-api.fedapay.com";
+const FEDAPAY_ENVIRONMENT = (Deno.env.get("FEDAPAY_ENVIRONMENT") || "").toLowerCase();
+const FEDAPAY_BASE_URL = "https://api.fedapay.com";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
@@ -28,9 +26,9 @@ Deno.serve(async (req: Request) => {
       console.error("Configuration secrète incomplète");
       return response({ error: "Configuration serveur incomplète" }, 500);
     }
-    if (FEDAPAY_ENVIRONMENT !== "sandbox" && FEDAPAY_ENVIRONMENT !== "live") {
-      console.error("FEDAPAY_ENVIRONMENT invalide");
-      return response({ error: "Configuration FedaPay invalide" }, 500);
+    if (FEDAPAY_ENVIRONMENT !== "live") {
+      console.error("FEDAPAY_ENVIRONMENT doit être explicitement configuré sur live");
+      return response({ error: "Webhook FedaPay de production non configuré" }, 503);
     }
 
     const rawBody = await req.text();
