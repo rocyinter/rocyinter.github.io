@@ -9,72 +9,110 @@
 <script src="rocy_devise.js?v=13"></script>
 <script src="commun.js?v=8"></script>
 <style>
-*{box-sizing:border-box}html,body{height:100%}body{font-family:Arial,sans-serif;background:#f6f7fb;margin:0;padding:0;display:flex;flex-direction:column;min-height:100vh}
-.container{max-width:480px;width:calc(100% - 24px);margin:20px auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);flex:1 0 auto}
-h2{text-align:center;color:#0a1a2f;margin-bottom:5px;font-size:20px}
-p.sub{text-align:center;color:#666;font-size:14px;margin-top:0}
-.choice{display:flex;gap:10px;margin:20px 0}
-.choice button{flex:1;padding:14px;border:2px solid #ddd;background:#fff;border-radius:10px;font-weight:bold;cursor:pointer;font-size:15px}
-.choice button.active{border-color:#ff6b00;background:#fff3e8;color:#ff6b00}
-.choice button span{font-weight:normal;font-size:12px}
-label{display:block;margin-top:12px;font-weight:bold;font-size:14px}
-input,select{width:100%;padding:12px;margin-top:5px;border:1px solid #ddd;border-radius:8px;font-size:15px;box-sizing:border-box}
-input.erreur{border-color:#e53935;background:#FFF5F5}
-.btn{width:100%;background:#ff6b00;color:#fff;border:none;padding:15px;border-radius:10px;font-size:16px;font-weight:bold;margin-top:20px;cursor:pointer}
-.btn:disabled{background:#ccc;cursor:not-allowed}
-.note{text-align:center;font-size:13px;color:#666;margin-top:15px;line-height:1.6}
-.note a{color:#ff6b00;text-decoration:none;font-weight:bold}
-.info-vendeur,.info-acheteur{display:none;background:#f9f9f9;padding:12px;border-radius:8px;font-size:13px;color:#333;margin-top:15px}
-.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:normal;margin-top:14px;line-height:1.5}
-.check input{width:20px;height:20px;margin:0;flex-shrink:0}
-.check a{color:#ff6b00;font-weight:bold}
-.errInline{display:none;color:#e53935;font-size:12px;font-weight:bold;margin-top:5px}
-.okInline{display:none;color:#2e7d32;font-size:12px;font-weight:bold;margin-top:5px}
+:root{--auth-yellow:#f4c900;--auth-ink:#172033;--auth-muted:#657084;--auth-border:#e5e9f0;--auth-surface:#fff;--auth-shadow:0 24px 70px rgba(24,35,55,.10)}
+*{box-sizing:border-box}html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100vh;min-height:100svh;margin:0;padding:clamp(16px,3vw,36px);display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 12% 8%,rgba(244,201,0,.18),transparent 28%),linear-gradient(145deg,#fff 0%,#f7f8fb 58%,#fff9db 100%);color:var(--auth-ink);font-family:var(--rocy-font-ui,Inter,Arial,sans-serif)}
+.container{position:relative;isolation:isolate;width:min(100%,560px);margin:0 auto;padding:clamp(22px,4vw,42px);background:var(--auth-surface);border:1px solid rgba(224,229,237,.95);border-radius:26px;box-shadow:var(--auth-shadow);flex:0 1 auto;overflow:hidden}
+.container:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#e8b900,#ffe56a,#f4c900)}
+.auth-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 22px;color:var(--auth-ink);font-weight:800;letter-spacing:.12em;font-size:13px}
+.auth-brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--auth-yellow);color:#191919;font-size:17px;letter-spacing:0;box-shadow:0 5px 14px rgba(244,201,0,.28)}
+.auth-brand-name{font-family:var(--rocy-font-display,Manrope,sans-serif);font-size:15px}
+h2{margin:0 0 8px;text-align:center;color:var(--auth-ink);font-family:var(--rocy-font-display,Manrope,sans-serif);font-size:clamp(25px,4vw,31px);font-weight:800;line-height:1.16;letter-spacing:-.035em}
+p.sub{margin:0 auto 24px;max-width:42ch;text-align:center;color:var(--auth-muted);font-size:14px;line-height:1.65}
+label{display:block;margin:16px 0 7px;color:#283247;font-size:13px;font-weight:650;line-height:1.4}
+input,select{width:100%;min-width:0;min-height:48px;margin-top:0;padding:12px 14px;border:1px solid var(--auth-border);border-radius:12px;background:#fff;color:var(--auth-ink);font:500 16px/1.4 var(--rocy-font-ui,Inter,Arial,sans-serif);outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
+input::placeholder{color:#98a1b1;font-weight:400}input:focus,select:focus{border-color:#d8b000;box-shadow:0 0 0 4px rgba(244,201,0,.18)}
+input[type=checkbox]{width:18px;min-height:18px;height:18px;accent-color:#d6ad00}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:22px;padding:13px 18px;border:1px solid #e0b800;border-radius:13px;background:var(--auth-yellow);color:#191919;font:800 14px/1.3 var(--rocy-font-ui,Inter,Arial,sans-serif);letter-spacing:.035em;cursor:pointer;box-shadow:0 8px 18px rgba(213,173,0,.18);transition:transform .18s,box-shadow .18s,background .18s}
+.btn:hover{background:#ffda35;box-shadow:0 11px 22px rgba(213,173,0,.24);transform:translateY(-1px)}.btn:focus-visible,.choice button:focus-visible,a:focus-visible{outline:3px solid rgba(193,151,0,.55);outline-offset:3px}
+.btn:disabled{background:#e5e7eb;border-color:#d1d5db;color:#6b7280;box-shadow:none;cursor:not-allowed;transform:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-size:13px}
+.check{display:flex;align-items:center;gap:8px;margin:0;color:#4b5563;font-size:13px;font-weight:500}.check input{flex:0 0 auto;margin:0}
+.oubli,.note a,.check a{color:#876b00;text-decoration:none;font-weight:700}.oubli:hover,.note a:hover,.check a:hover{text-decoration:underline}
+.note{margin:20px 0 0;text-align:center;color:var(--auth-muted);font-size:13px;line-height:1.8}.note a{display:inline-block}
+.auth-message{display:none;margin:0 0 18px;padding:12px 14px;border:1px solid #fecaca;border-radius:12px;background:#fff1f2;color:#991b1b;font-size:13px;line-height:1.55;text-align:left}
+.auth-subtle{margin:7px 0 0;color:var(--auth-muted);font-size:12px;line-height:1.55}
+.password-wrap{position:relative}.password-wrap input{padding-right:54px}
+.password-toggle{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:38px;height:36px;min-height:36px;padding:0;border:0;border-radius:9px;background:transparent;color:#596579;cursor:pointer}.password-toggle:hover{background:#f3f4f6}
+#recoveryPanel{margin-top:20px!important;padding:18px!important;border:1px solid #eadb9b!important;border-radius:16px!important;background:#fffdf3!important}
+#recoveryPanel h3{margin:0 0 8px;color:var(--auth-ink);font-family:var(--rocy-font-display,Manrope,sans-serif);font-size:19px}
+#recoveryPanel p{color:var(--auth-muted);font-size:13px;line-height:1.6}#recoveryPanel [role=status]{min-height:20px}
+@media(min-width:900px){.container{width:min(100%,590px)}}
+@media(max-width:560px){body{padding:12px}.container{width:100%;padding:23px 18px;border-radius:20px}.auth-brand{margin-bottom:18px}p.sub{margin-bottom:20px}.row{align-items:flex-start;flex-wrap:wrap}.note{margin-top:18px}}
+@media(max-width:360px){.row{font-size:12px}.check{font-size:12px}}
+html[data-rocy-theme="dark"] body{background:radial-gradient(circle at 12% 8%,rgba(244,201,0,.12),transparent 28%),linear-gradient(145deg,#111827,#0b1220 60%,#191a16);color:#f3f4f6}
+html[data-rocy-theme="dark"] .container{background:#1f2937;border-color:#374151;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+html[data-rocy-theme="dark"] .auth-brand,html[data-rocy-theme="dark"] h2{color:#f9fafb}
+html[data-rocy-theme="dark"] p.sub,html[data-rocy-theme="dark"] .note,html[data-rocy-theme="dark"] .auth-subtle{color:#cbd5e1}
+html[data-rocy-theme="dark"] label{color:#e5e7eb}
+html[data-rocy-theme="dark"] input:not([type=checkbox]),html[data-rocy-theme="dark"] select{background:#111827;color:#f9fafb;border-color:#4b5563}
+html[data-rocy-theme="dark"] input::placeholder{color:#9ca3af}
+html[data-rocy-theme="dark"] .check{color:#d1d5db}
+html[data-rocy-theme="dark"] .oubli,html[data-rocy-theme="dark"] .note a,html[data-rocy-theme="dark"] .check a{color:#f7d84c}
+html[data-rocy-theme="dark"] #recoveryPanel{background:#292b24!important;border-color:#65551c!important}
+html[data-rocy-theme="dark"] #recoveryPanel h3{color:#f9fafb}
+html[data-rocy-theme="dark"] #recoveryPanel p{color:#d1d5db}
+
+.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}
+.choice button{min-width:0;padding:16px 12px;border:1px solid var(--auth-border);border-radius:15px;background:#fff;color:#283247;font:750 14px/1.45 var(--rocy-font-ui,Inter,Arial,sans-serif);transition:border-color .18s,background .18s,transform .18s}
+.choice button span{display:inline-block;margin-top:3px;color:#7b8494;font-size:12px;font-weight:500}
+.choice button.active{border:2px solid #d8b000;background:#fffbea;color:#6b5300;box-shadow:0 6px 16px rgba(213,173,0,.10)}
+.info-vendeur,.info-acheteur{display:none;margin:12px 0 16px;padding:13px 15px;border:1px solid #f0df9a;border-radius:13px;background:#fffdf2;color:#665414;font-size:13px;line-height:1.6}
+.phone-fields{display:grid;grid-template-columns:minmax(112px,.36fr) minmax(0,1fr);gap:10px}
+.errInline,.okInline{margin:6px 0 0;font-size:12px;font-weight:650}.errInline{color:#b42318}.okInline{color:#18794e}
+input.erreur{border-color:#dc2626;background:#fff5f5}.check{align-items:flex-start;margin-top:18px;line-height:1.6}.check input{margin-top:2px}
+@media(max-width:440px){.phone-fields{grid-template-columns:minmax(100px,.38fr) minmax(0,1fr)}.choice{gap:8px}.choice button{padding:13px 8px}}
+html[data-rocy-theme="dark"] .choice button{background:#111827;color:#f3f4f6;border-color:#4b5563}
+html[data-rocy-theme="dark"] .choice button span{color:#cbd5e1}
+html[data-rocy-theme="dark"] .choice button.active{background:#3b3415;border-color:#e4c32d;color:#ffe77b}
+html[data-rocy-theme="dark"] .info-vendeur,html[data-rocy-theme="dark"] .info-acheteur{background:#292b24;border-color:#65551c;color:#f3e8b0}
+html[data-rocy-theme="dark"] .auth-message{background:#342f1b!important;border-color:#65551c!important;color:#f7e7a1!important}
+html[data-rocy-theme="dark"] input.erreur{background:#351f25;border-color:#ef7777}
 </style>
 </head>
 <body>
-<div class="container">
-<h2 data-original="Crée ton compte">Crée ton compte</h2>
+<main class="container auth-card">\n<div class="auth-brand" aria-label="ROCYINTER"><span class="auth-brand-mark" aria-hidden="true">R</span><span class="auth-brand-name">ROCYINTER</span></div>
+<h2 class="auth-title" data-original="Crée ton compte">Crée ton compte</h2>
 <p class="sub" data-original="Choisis ton rôle pour commencer">Choisis ton rôle pour commencer</p>
-<div style="background:#EFF6FF;border:1px solid #BFDBFE;padding:12px;border-radius:10px;font-size:13px;line-height:1.6;text-align:center">
+<div class="auth-message" style="display:block;background:#fffbea;border-color:#f1df91;color:#5f4b00;text-align:center">
 <b data-original="Tu commences en GRATUIT - 0 F">Tu commences en GRATUIT - 0 F</b><br>
 <span data-original="GRATUIT : 5 produits max. PRO : 2 000 F / mois, illimité, badge doré. Tu pourras passer PRO plus tard.">GRATUIT : 5 produits max. PRO : 2 000 F / mois, illimité, badge doré. Tu pourras passer PRO plus tard.</span>
 </div>
-<div class="choice">
+<div class="choice" role="group" aria-label="Choix du type de compte">
 <button type="button" id="btnVendeur" onclick="choisir('vendeur')">🛍️ <span data-original="Je suis VENDEUR">Je suis VENDEUR</span><br><span data-original="Je veux vendre">Je veux vendre</span></button>
 <button type="button" id="btnAcheteur" onclick="choisir('acheteur')">🛒 <span data-original="Je suis ACHETEUR">Je suis ACHETEUR</span><br><span data-original="Je veux acheter">Je veux acheter</span></button>
 </div>
 <div id="infoVendeur" class="info-vendeur" data-original="Compte VENDEUR : Tu pourras publier tes produits, vendre, recevoir les commandes et envoyer les preuves en toutes sécurités.">Compte VENDEUR : Tu pourras publier tes produits, vendre, recevoir les commandes et envoyer les preuves en toutes sécurités.</div>
 <div id="infoAcheteur" class="info-acheteur" data-original="Compte ACHETEUR : Tu pourras commander sur le site en toutes sécurités, discuter logistique, suivre ton colis et cliquer sur &quot;Colis reçu&quot;.">Compte ACHETEUR : Tu pourras commander sur le site en toutes sécurités, discuter logistique, suivre ton colis et cliquer sur "Colis reçu".</div>
-<p id="msgErreur" style="display:none;background:#FFE0E0;color:#C00;padding:10px;border-radius:8px;font-size:13px;text-align:center"></p>
+<p id="msgErreur" class="auth-message" role="alert" aria-live="assertive"></p>
 <form onsubmit="inscrire(event)">
-<label data-original="Ton rôle *">Ton rôle *</label>
+<label for="role" data-original="Ton rôle *">Ton rôle *</label>
 <input type="text" id="role" value="vendeur" readonly>
-<label data-original="Nom complet *">Nom complet *</label>
+<label for="nom" data-original="Nom complet *">Nom complet *</label>
 <input type="text" id="nom" data-ph-original="Ex: Rochelle Agossou" placeholder="Ex: Rochelle Agossou" required>
-<label data-original="Email (optionnel)">Email (optionnel)</label>
+<label for="email" data-original="Email (optionnel)">Email (optionnel)</label>
 <input type="email" id="email" data-ph-original="Ex: toi@gmail.com" placeholder="Ex: toi@gmail.com">
 <p style="font-size:12px;color:#666;margin:5px 0 0" data-original="Tu peux t'inscrire sans email. Tu compléteras ton vrai email dans Profil.">Tu peux t'inscrire sans email. Tu compléteras ton vrai email dans <b>Profil</b>.</p>
 <label data-original="Téléphone WhatsApp *">Téléphone WhatsApp *</label>
-<div style="display:flex;gap:8px">
-<select id="indicatif" onchange="changerPaysDepuisIndicatif()" style="width:38%"><option value="+229">+229 Bénin</option><option value="+228">+228 Togo</option><option value="+234">+234 Nigeria</option><option value="+233">+233 Ghana</option><option value="+225">+225 Cote-Ivoire</option><option value="+221">+221 Sénégal</option><option value="+226">+226 Burkina</option><option value="+227">+227 Niger</option><option value="+223">+223 Mali</option><option value="+33">+33 France</option><option value="+1">+1 USA</option></select>
+<div class="phone-fields">
+<input id="indicatif" type="tel" inputmode="tel" list="rocyIndicatifsListe" value="+229" pattern="\+[0-9]{1,4}" autocomplete="tel-country-code" aria-label="Indicatif téléphonique international" required><datalist id="rocyIndicatifsListe"><option value="+229"></option><option value="+228"></option><option value="+234"></option><option value="+233"></option><option value="+225"></option><option value="+221"></option><option value="+226"></option><option value="+227"></option><option value="+223"></option><option value="+33"></option><option value="+1"></option><option value="+44"></option><option value="+49"></option><option value="+34"></option><option value="+351"></option><option value="+32"></option><option value="+41"></option><option value="+39"></option><option value="+31"></option><option value="+212"></option><option value="+213"></option><option value="+216"></option><option value="+20"></option><option value="+27"></option><option value="+254"></option><option value="+256"></option><option value="+255"></option><option value="+250"></option><option value="+237"></option><option value="+241"></option><option value="+242"></option><option value="+243"></option><option value="+224"></option><option value="+245"></option><option value="+232"></option><option value="+231"></option><option value="+220"></option><option value="+222"></option><option value="+235"></option><option value="+236"></option><option value="+251"></option><option value="+252"></option><option value="+249"></option><option value="+966"></option><option value="+971"></option><option value="+974"></option><option value="+90"></option><option value="+91"></option><option value="+92"></option><option value="+880"></option><option value="+86"></option><option value="+81"></option><option value="+82"></option><option value="+65"></option><option value="+60"></option><option value="+62"></option><option value="+66"></option><option value="+63"></option><option value="+61"></option><option value="+64"></option><option value="+55"></option><option value="+54"></option><option value="+52"></option><option value="+57"></option><option value="+56"></option><option value="+51"></option><option value="+1876"></option><option value="+509"></option><option value="+1809"></option><option value="+7"></option><option value="+380"></option><option value="+48"></option><option value="+46"></option><option value="+47"></option><option value="+45"></option><option value="+358"></option><option value="+353"></option><option value="+43"></option><option value="+30"></option><option value="+352"></option><option value="+354"></option></datalist>
 <input type="tel" id="tel" data-ph-original="01 96 00 00 00" placeholder="01 96 00 00 00" required style="flex:1">
 </div>
-<label data-original="Pays *">Pays *</label>
-<select id="pays" onchange="changerIndicatifDepuisPays()" required><option value="" data-original="Choisis ton pays">Choisis ton pays</option><option value="Bénin">Bénin</option><option value="Togo">Togo</option><option value="Nigeria">Nigeria</option><option value="Ghana">Ghana</option><option value="Cote-Ivoire">Cote-Ivoire</option><option value="Sénégal">Sénégal</option><option value="Burkina">Burkina</option><option value="Niger">Niger</option><option value="Mali">Mali</option><option value="France">France</option><option value="USA">USA</option><option value="Autre" data-original="Autre pays">Autre pays</option></select>
-<label data-original="Ville *">Ville *</label>
+<label for="pays" data-original="Pays *">Pays *</label>
+<input type="text" id="pays" list="rocyPaysListe" autocomplete="country-name" placeholder="Ex. Bénin, Ghana, France" data-ph-original="Ex. Bénin, Ghana, France" onchange="changerIndicatifDepuisPays()" required><datalist id="rocyPaysListe"><option value="Bénin"></option><option value="Togo"></option><option value="Nigeria"></option><option value="Ghana"></option><option value="Côte d’Ivoire"></option><option value="Sénégal"></option><option value="Burkina Faso"></option><option value="Niger"></option><option value="Mali"></option><option value="France"></option><option value="États-Unis"></option><option value="Canada"></option><option value="Royaume-Uni"></option><option value="Allemagne"></option><option value="Espagne"></option><option value="Portugal"></option><option value="Belgique"></option><option value="Suisse"></option><option value="Italie"></option><option value="Pays-Bas"></option><option value="Maroc"></option><option value="Algérie"></option><option value="Tunisie"></option><option value="Égypte"></option><option value="Afrique du Sud"></option><option value="Kenya"></option><option value="Ouganda"></option><option value="Tanzanie"></option><option value="Rwanda"></option><option value="Cameroun"></option><option value="Gabon"></option><option value="Congo"></option><option value="République démocratique du Congo"></option><option value="Guinée"></option><option value="Guinée-Bissau"></option><option value="Sierra Leone"></option><option value="Liberia"></option><option value="Gambie"></option><option value="Mauritanie"></option><option value="Tchad"></option><option value="Centrafrique"></option><option value="Éthiopie"></option><option value="Somalie"></option><option value="Soudan"></option><option value="Arabie saoudite"></option><option value="Émirats arabes unis"></option><option value="Qatar"></option><option value="Turquie"></option><option value="Inde"></option><option value="Pakistan"></option><option value="Bangladesh"></option><option value="Chine"></option><option value="Japon"></option><option value="Corée du Sud"></option><option value="Singapour"></option><option value="Malaisie"></option><option value="Indonésie"></option><option value="Thaïlande"></option><option value="Philippines"></option><option value="Australie"></option><option value="Nouvelle-Zélande"></option><option value="Brésil"></option><option value="Argentine"></option><option value="Mexique"></option><option value="Colombie"></option><option value="Chili"></option><option value="Pérou"></option><option value="Jamaïque"></option><option value="Haïti"></option><option value="République dominicaine"></option><option value="Russie"></option><option value="Ukraine"></option><option value="Pologne"></option><option value="Suède"></option><option value="Norvège"></option><option value="Danemark"></option><option value="Finlande"></option><option value="Irlande"></option><option value="Autriche"></option><option value="Grèce"></option><option value="Luxembourg"></option><option value="Islande"></option></datalist>
+<label for="ville" data-original="Ville *">Ville *</label>
 <input type="text" id="ville" data-ph-original="Ex: Abomey-Calavi, Cotonou" placeholder="Ex: Abomey-Calavi, Cotonou" required>
-<label data-original="Mot de passe *">Mot de passe *</label>
-<input type="password" id="mdp" data-ph-original="Minimum 8 caractères" placeholder="Minimum 8 caractères" required oninput="verifierMdp()">
+<label for="mdp" data-original="Mot de passe *">Mot de passe *</label>
+<input type="password" id="mdp" autocomplete="new-password" data-ph-original="Minimum 8 caractères" placeholder="Minimum 8 caractères" required oninput="verifierMdp()">
 <p id="errMdp" class="errInline" data-original="⚠️ Mot de passe trop court. Minimum 8 caractères.">⚠️ Mot de passe trop court. Minimum 8 caractères.</p>
-<label data-original="Confirme mot de passe *">Confirme mot de passe *</label>
-<input type="password" id="mdp2" data-ph-original="Retape ton mot de passe" placeholder="Retape ton mot de passe" required oninput="verifierMdp()">
+<label for="mdp2" data-original="Confirme mot de passe *">Confirme mot de passe *</label>
+<input type="password" id="mdp2" autocomplete="new-password" data-ph-original="Retape ton mot de passe" placeholder="Retape ton mot de passe" required oninput="verifierMdp()">
 <p id="errMdp2" class="errInline" data-original="⚠️ Les deux mots de passe ne correspondent pas.">⚠️ Les deux mots de passe ne correspondent pas.</p>
 <p id="okMdp2" class="okInline" data-original="✅ Les deux mots de passe correspondent.">✅ Les deux mots de passe correspondent.</p>
-<label class="check"><input type="checkbox" id="checkConditions"><span><span data-original="J'ai lu et j'accepte les">J'ai lu et j'accepte les</span> <a href="conditions.html" data-original="Conditions générales d'utilisation de RocyInter">Conditions générales d'utilisation de RocyInter</a></span></label>
+<label class="check"><input type="checkbox" id="checkConditions" required><span><span data-original="J'ai lu et j'accepte les">J'ai lu et j'accepte les</span> <a href="conditions.html" data-original="Conditions générales d'utilisation de RocyInter">Conditions générales d'utilisation de RocyInter</a></span></label>
 <button class="btn" id="btnInscrire" type="submit" data-original="CRÉER MON COMPTE →">CRÉER MON COMPTE →</button>
 </form>
-<p class="note"><span data-original="Tu as déjà un compte ?">Tu as déjà un compte ?</span> <a href="connexion.html" data-original="Connecte-toi ici">Connecte-toi ici</a><br><br><span data-original="En t'inscrivant, tu acceptes que ton compte soit vérifié par KYC pour la sécurité.">En t'inscrivant, tu acceptes que ton compte soit vérifié par KYC pour la sécurité.</span></p>
+<p class="note"><span data-original="Tu as déjà un compte ?">Tu as déjà un compte ?</span> <a href="connexion.html" data-original="Connecte-toi ici">Connecte-toi ici</a><br><br><span data-original="Le KYC et la vérification de ton email seront demandés au moment nécessaire, notamment avant un retrait.">En t'inscrivant, tu acceptes que ton compte soit vérifié par KYC pour la sécurité.</span></p>
 </div>
 <script>
 // ===== INSCRIPTION.HTML - CONTENU SEUL - TOUT LE RESTE VIENT DE rocy_devise.js V7 =====
