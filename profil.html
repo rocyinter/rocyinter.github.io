@@ -75,7 +75,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="card" id="blocPasserPro" style="display:none;text-align:center">
   <h2 style="margin:0 0 6px">⭐ Passer PRO</h2>
   <p style="font-size:13px;color:#666;margin:0">PRO : 2 000 F / mois, produits illimités, badge doré, en haut de l'Accueil, 1 Booster gratuit / mois.</p>
-  <button class="btn-pro" onclick="ouvrirPaiementPro()">⭐ Passer PRO - 2 000 F / mois</button>
+  <label for="dureeProMois" style="display:block;margin:12px 0 5px;font-weight:700">Nombre de mois à payer</label>
+  <input id="dureeProMois" type="number" min="1" max="120" step="1" value="1" inputmode="numeric" oninput="majTotalPro()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;text-align:center;font-size:18px">
+  <p id="totalPro" style="font-weight:800;margin:8px 0">Total à payer : 2 000 F</p>
+  <button class="btn-pro" onclick="ouvrirPaiementPro()">⭐ Continuer vers le paiement PRO</button>
   <p class="info-attente">Paiement sécurisé par FedaPay. L'abonnement sera activé uniquement après confirmation du paiement par le serveur.</p>
 </div>
 
@@ -455,8 +458,32 @@ function verifierCodeTel(){
 
 let _paiementProEnCours = false;
 
+function obtenirDureePro(){
+  const champ = el('dureeProMois');
+  const mois = Number(champ?.value);
+  if(!Number.isInteger(mois) || mois < 1 || mois > 120){
+    alert("Choisis un nombre de mois entier entre 1 et 120.");
+    champ?.focus();
+    return null;
+  }
+  return mois;
+}
+
+function majTotalPro(){
+  const mois = obtenirDureeProSilencieusement();
+  const total = document.getElementById('totalPro');
+  if(total) total.textContent = mois ? "Total à payer : " + (mois * 2000).toLocaleString('fr-FR') + " F" : "Nombre de mois invalide (1 à 120).";
+}
+
+function obtenirDureeProSilencieusement(){
+  const mois = Number(el('dureeProMois')?.value);
+  return Number.isInteger(mois) && mois >= 1 && mois <= 120 ? mois : null;
+}
+
 async function ouvrirPaiementPro(){
   if(_paiementProEnCours) return;
+  const dureeMois = obtenirDureePro();
+  if(!dureeMois) return;
   _paiementProEnCours = true;
   const bouton = document.querySelector('#blocPasserPro .btn-pro');
   if(bouton){ bouton.disabled = true; bouton.textContent = "Préparation du paiement..."; }
@@ -464,7 +491,7 @@ async function ouvrirPaiementPro(){
   try{
     const {data,error} = await supabaseClient.functions.invoke(
       "rocy-creer-paiement-avantage",
-      {body:{type_avantage:"pro"}}
+      {body:{type_avantage:"pro",duree_mois:dureeMois}}
     );
     if(error || !data?.success || !data?.checkout_url){
       throw new Error("Le paiement PRO n'a pas pu être préparé. Réessaie plus tard.");
@@ -479,7 +506,7 @@ async function ouvrirPaiementPro(){
     alert(error.message || "Impossible de préparer le paiement PRO.");
   }finally{
     _paiementProEnCours = false;
-    if(bouton){ bouton.disabled = false; bouton.textContent = "⭐ Passer PRO - 2 000 F / mois"; }
+    if(bouton){ bouton.disabled = false; bouton.textContent = "⭐ Continuer vers le paiement PRO"; }
   }
 }
 
