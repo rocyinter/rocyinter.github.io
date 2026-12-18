@@ -188,6 +188,17 @@ input[type="email"]{
 
   </form>
 
+  <section id="recoveryPanel" hidden style="margin-top:18px;padding:14px;border:1px solid #f0c27b;border-radius:10px;background:#fffaf2">
+    <h3 style="margin:0 0 8px;color:#0a1a2f;font-size:17px">Créer un nouveau mot de passe</h3>
+    <p style="font-size:13px;color:#666">Saisis ton nouveau mot de passe deux fois pour confirmer.</p>
+    <label for="nouveauMdp">Nouveau mot de passe</label>
+    <input type="password" id="nouveauMdp" autocomplete="new-password" required>
+    <label for="confirmerMdp">Confirmer le mot de passe</label>
+    <input type="password" id="confirmerMdp" autocomplete="new-password" required>
+    <p id="recoveryMessage" role="status" style="font-size:13px"></p>
+    <button class="btn" id="btnEnregistrerMdp" type="button" onclick="enregistrerNouveauMotDePasse()">ENREGISTRER LE MOT DE PASSE</button>
+  </section>
+
   <p class="note">
 
     <span data-original="Tu n'as pas de compte ?">
@@ -684,6 +695,79 @@ async function motDePasseOublie(){
 
 
 // --------------------------------
+// RÉCUPÉRATION DU MOT DE PASSE
+// --------------------------------
+
+var modeRecuperationMotDePasse = false;
+
+function afficherModeRecuperation(){
+  modeRecuperationMotDePasse = true;
+  var panel = document.getElementById("recoveryPanel");
+  if(panel) panel.hidden = false;
+  var loginForm = document.querySelector("form[onsubmit='connecter(event)']");
+  if(loginForm) loginForm.hidden = true;
+  var titre = document.querySelector(".container h2");
+  if(titre) titre.textContent = "Réinitialiser mon mot de passe";
+}
+
+async function enregistrerNouveauMotDePasse(){
+  var sb = getSupabase();
+  var password = document.getElementById("nouveauMdp")?.value || "";
+  var confirmation = document.getElementById("confirmerMdp")?.value || "";
+  var message = document.getElementById("recoveryMessage");
+  var btn = document.getElementById("btnEnregistrerMdp");
+
+  if(!sb || !modeRecuperationMotDePasse){
+    if(message) message.textContent = "Le lien de récupération n'est pas valide ou a expiré.";
+    return;
+  }
+  if(!password || password.length < 8){
+    if(message) message.textContent = "Le mot de passe doit contenir au moins 8 caractères.";
+    return;
+  }
+  if(password !== confirmation){
+    if(message) message.textContent = "Les deux mots de passe ne correspondent pas.";
+    return;
+  }
+
+  if(btn){ btn.disabled = true; btn.textContent = "Enregistrement..."; }
+  if(message) message.textContent = "";
+
+  try{
+    var result = await sb.auth.updateUser({password:password});
+    if(result.error) throw result.error;
+    if(message) message.textContent = "Mot de passe modifié. Tu peux maintenant te connecter.";
+    document.getElementById("nouveauMdp").value = "";
+    document.getElementById("confirmerMdp").value = "";
+    if(btn){ btn.textContent = "MOT DE PASSE MODIFIÉ"; }
+    modeRecuperationMotDePasse = false;
+    setTimeout(function(){
+      var panel = document.getElementById("recoveryPanel");
+      var loginForm = document.querySelector("form[onsubmit='connecter(event)']");
+      if(panel) panel.hidden = true;
+      if(loginForm) loginForm.hidden = false;
+      var titre = document.querySelector(".container h2");
+      if(titre) titre.textContent = "Connecte-toi";
+      if(btn){ btn.disabled = false; btn.textContent = "ENREGISTRER LE MOT DE PASSE"; }
+    },1800);
+  }catch(err){
+    if(message) message.textContent = err.message || "Impossible de modifier le mot de passe.";
+    if(btn){ btn.disabled = false; btn.textContent = "RÉESSAYER"; }
+  }
+}
+
+function installerEcouteRecuperation(){
+  var sb = getSupabase();
+  if(!sb || !sb.auth || typeof sb.auth.onAuthStateChange !== "function") return;
+  sb.auth.onAuthStateChange(function(event){
+    if(event === "PASSWORD_RECOVERY") afficherModeRecuperation();
+  });
+  // Prendre aussi en charge une session de récupération déjà établie.
+  var hash = window.location.hash || "";
+  if(hash.includes("type=recovery")) afficherModeRecuperation();
+}
+
+// --------------------------------
 // FONCTIONS ACCESSIBLES AUX BOUTONS HTML
 // --------------------------------
 
@@ -692,6 +776,7 @@ window.connecter = connecter;
 window.voirMdp = voirMdp;
 
 window.motDePasseOublie = motDePasseOublie;
+window.enregistrerNouveauMotDePasse = enregistrerNouveauMotDePasse;
 
 
 // --------------------------------
@@ -699,6 +784,7 @@ window.motDePasseOublie = motDePasseOublie;
 // --------------------------------
 
 getSupabase();
+installerEcouteRecuperation();
 
 </script>
 
