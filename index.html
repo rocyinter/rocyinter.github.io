@@ -12,33 +12,248 @@
 <script src="rocy_devise.js?v=13"></script>
 <script src="commun.js?v=8"></script>
 <style>
+:root{
+  --home-yellow:#ffc107;
+  --home-ink:#171717;
+  --home-muted:#626262;
+  --home-surface:#fff;
+  --home-page:#f7f7f5;
+  --home-border:#e8e8e5;
+}
 *{box-sizing:border-box}
-body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;margin:0;background:#f6f6f6;color:#1a1a1a;-webkit-font-smoothing:antialiased}
-.btn-jaune{background:#FFC107;color:black;padding:10px 14px;border-radius:8px;font-weight:800;text-decoration:none;display:inline-block;font-size:12px}
-.hero{background:white;padding:16px 12px;text-align:center}
-.hero h1{font-size:18px;font-weight:800;margin:8px 0;line-height:1.3}
-.hero p{color:#666;font-size:12px;margin:5px 0;line-height:1.5}
-.btn-comment{margin-top:10px;background:none;border:0;color:#0B5ED7;font-weight:700;font-size:12px;cursor:pointer}
-.barre-prix{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px 0;max-width:1100px;margin:auto}
-.barre-prix .compteur{color:#666;font-size:11px}
-.grid{padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.card{background:white;border-radius:10px;overflow:hidden;cursor:pointer}
-.card img{width:100%;height:110px;object-fit:cover;background:#eee}
-.card div{padding:8px}
-.card b{font-weight:700;font-size:12px;line-height:1.3;display:block}
-.card small{font-size:10px;color:#666}
-.prix{color:#000;font-weight:800;font-size:13px}
-.btn-retry{background:#111;color:#fff;border:0;padding:8px 14px;border-radius:8px;font-weight:700;font-size:11px;cursor:pointer;margin-left:6px}
-#overlayComment{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;justify-content:center;align-items:center;padding:14px}
-#popupComment{background:#fff;width:100%;max-width:380px;border-radius:14px;padding:16px}
-#popupComment h3{margin:0 0 10px;text-align:center;font-weight:800;font-size:15px}
-#popupComment p{margin:8px 0;font-size:12px;line-height:1.5;color:#333}
-#popupComment .etape{background:#FFF8E1;border-radius:8px;padding:8px;margin:6px 0;font-size:11px;line-height:1.5}
-#popupComment .btn-retour{width:100%;background:#111;color:#fff;border:0;padding:10px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:8px;font-size:12px}
-@media(min-width:768px){
-.grid{grid-template-columns:1fr 1fr 1fr 1fr;max-width:1100px;margin:auto}
-.hero{max-width:900px;margin:12px auto;border-radius:12px}
-.hero h1{font-size:22px}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--home-page);
+  color:var(--home-ink);
+  -webkit-font-smoothing:antialiased;
+}
+.hero{
+  width:min(100% - 28px,1080px);
+  margin:18px auto 16px;
+  padding:clamp(24px,4vw,46px) clamp(16px,4vw,48px);
+  text-align:center;
+  background:linear-gradient(145deg,#fff 0%,#fffdf5 100%);
+  border:1px solid #f0e8cb;
+  border-radius:22px;
+  box-shadow:0 12px 34px rgba(25,25,25,.055);
+}
+.hero h1{
+  max-width:820px;
+  margin:0 auto 12px;
+  color:#171717;
+  font-size:clamp(1.75rem,1.2rem + 2vw,2.7rem);
+  font-weight:800;
+  line-height:1.13;
+  letter-spacing:-.035em;
+}
+.hero p{
+  margin:8px auto;
+  color:var(--home-muted);
+  font-size:clamp(.9rem,.84rem + .25vw,1.05rem);
+  line-height:1.6;
+}
+.hero .btn-jaune{
+  display:inline-flex!important;
+  justify-content:center;
+  align-items:center;
+  width:min(100%,340px);
+  min-height:48px;
+  margin:16px auto 4px;
+  padding:12px 22px!important;
+  border:1px solid #e4aa00;
+  border-radius:12px!important;
+  background:var(--home-yellow);
+  color:#171717;
+  box-shadow:0 5px 0 #dca900,0 9px 18px rgba(220,169,0,.16);
+  font-size:15px;
+  font-weight:800;
+  text-decoration:none;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.hero .btn-jaune:hover{background:#ffd044;transform:translateY(-1px);box-shadow:0 6px 0 #dca900,0 12px 22px rgba(220,169,0,.2)}
+.hero .btn-jaune:active{transform:translateY(2px);box-shadow:0 2px 0 #dca900}
+.hero .btn-jaune:focus-visible,.hero input:focus-visible,.btn-comment:focus-visible,.btn-retry:focus-visible,.btn-retour:focus-visible{
+  outline:3px solid rgba(11,94,215,.35);
+  outline-offset:3px;
+}
+.hero .offre{
+  margin:12px auto 0;
+  font-size:clamp(.78rem,.74rem + .15vw,.9rem);
+  font-weight:600;
+}
+.hero input#recherche{
+  display:block;
+  width:min(100%,620px)!important;
+  min-height:48px;
+  margin:20px auto 0!important;
+  padding:12px 16px!important;
+  border:1px solid #deded8!important;
+  border-radius:13px!important;
+  background:#fff;
+  color:#171717;
+  box-shadow:0 3px 12px rgba(0,0,0,.035);
+  font-size:15px!important;
+}
+.btn-comment{
+  margin-top:14px;
+  padding:8px 12px;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:#1759a6;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+}
+.barre-prix{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  width:min(100% - 28px,1180px);
+  margin:22px auto 8px;
+  padding:0 2px;
+}
+.barre-prix .compteur{color:var(--home-muted);font-size:13px;font-weight:600}
+#listeProduits.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  width:min(100% - 28px,1180px);
+  margin:0 auto 28px;
+  padding:0;
+}
+#listeProduits .card{
+  min-width:0;
+  overflow:hidden;
+  border:1px solid var(--home-border);
+  border-radius:15px;
+  background:var(--home-surface);
+  box-shadow:0 4px 14px rgba(0,0,0,.045);
+  cursor:pointer;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+#listeProduits .card:hover{
+  transform:translateY(-3px);
+  border-color:#e6c45b;
+  box-shadow:0 10px 24px rgba(0,0,0,.09);
+}
+#listeProduits .card img{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:4/3;
+  object-fit:cover;
+  background:#eee;
+}
+#listeProduits .card>div:last-child{padding:11px 12px 13px}
+#listeProduits .card b{
+  display:-webkit-box;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  min-height:2.6em;
+  font-size:clamp(.88rem,.82rem + .18vw,1rem);
+  font-weight:700;
+  line-height:1.3;
+}
+#listeProduits .card small{color:var(--home-muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+#listeProduits .prix{display:inline-block;margin:5px 0;color:#171717;font-size:clamp(.98rem,.9rem + .2vw,1.12rem);font-weight:800}
+.btn-retry{
+  margin-left:8px;
+  padding:10px 16px;
+  border:0;
+  border-radius:9px;
+  background:#171717;
+  color:#fff;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+}
+#overlayComment{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:300;
+  justify-content:center;
+  align-items:center;
+  overflow-y:auto;
+  padding:18px;
+  background:rgba(0,0,0,.62);
+}
+#popupComment{
+  width:min(100%,480px);
+  padding:22px;
+  border:1px solid var(--home-border);
+  border-radius:18px;
+  background:#fff;
+  color:#222;
+  box-shadow:0 24px 70px rgba(0,0,0,.25);
+}
+#popupComment h3{margin:0 0 16px;text-align:center;font-size:1.25rem;font-weight:800}
+#popupComment p{margin:14px 0;font-size:14px;line-height:1.6;color:#444}
+#popupComment .etape{
+  margin:9px 0;
+  padding:13px 14px;
+  border:1px solid #f1e2ae;
+  border-radius:11px;
+  background:#fff9e8;
+  font-size:13px;
+  line-height:1.6;
+}
+#popupComment .btn-retour{
+  width:100%;
+  min-height:44px;
+  margin-top:10px;
+  padding:11px;
+  border:0;
+  border-radius:10px;
+  background:#171717;
+  color:#fff;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+}
+@media(min-width:620px){
+  #listeProduits.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+}
+@media(min-width:980px){
+  #listeProduits.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+  .barre-prix{margin-top:28px}
+}
+@media(max-width:380px){
+  .hero{width:calc(100% - 20px);padding:22px 13px;border-radius:16px}
+  #listeProduits.grid{width:calc(100% - 20px);gap:8px}
+  #listeProduits .card>div:last-child{padding:9px}
+  #listeProduits .card small{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
+}
+/* Adaptation du thème sombre partagé à l'accueil. */
+html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}
+html[data-rocy-theme="dark"] .hero,
+html[data-rocy-theme="dark"] #listeProduits .card,
+html[data-rocy-theme="dark"] #popupComment{
+  background:#1f2937;
+  color:#f3f4f6;
+  border-color:#374151;
+}
+html[data-rocy-theme="dark"] .hero h1,
+html[data-rocy-theme="dark"] #listeProduits .prix{color:#f9fafb}
+html[data-rocy-theme="dark"] .hero p,
+html[data-rocy-theme="dark"] #listeProduits .card small,
+html[data-rocy-theme="dark"] #popupComment p{color:#d1d5db}
+html[data-rocy-theme="dark"] .hero input#recherche{
+  background:#111827;
+  color:#f9fafb;
+  border-color:#4b5563!important;
+}
+html[data-rocy-theme="dark"] #popupComment .etape{
+  background:#292719;
+  color:#f3f4f6;
+  border-color:#66551f;
 }
 </style>
 </head>
@@ -46,14 +261,14 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helv
 <body>
 
 <div class="hero">
-<h1 id="titreHero" data-original="Acheter et vendre partout dans le monde, en toute confiance.">Acheter et vendre partout dans le monde, en toute confiance.</h1>
+<h1 class="hero-title" id="titreHero" data-original="Acheter et vendre partout dans le monde, en toute confiance.">Acheter et vendre partout dans le monde, en toute confiance.</h1>
 <p id="sousHero" data-original="Paiement sécurisé - Escrow - Livraison vérifiée">Paiement sécurisé - Escrow - Livraison vérifiée</p><br>
 
 <a class="btn-jaune" href="#" onclick="allerPublier(); return false;" style="display:block;text-align:center;padding:11px;border-radius:8px;font-weight:800" data-original="Publier mes produits">Publier mes produits</a>
 
-<p style="font-size:11px;margin-top:8px" data-original="GRATUIT : 5 produits - PRO : 2 000 F / mois, illimité - Boost : 500 F / 7 jours">GRATUIT : 5 produits - PRO : 2 000 F / mois, illimité - Boost : 500 F / 7 jours</p>
+<p class="offre" data-original="GRATUIT : 5 produits - PRO : 2 000 F / mois, illimité - Boost : 500 F / 7 jours">GRATUIT : 5 produits - PRO : 2 000 F / mois, illimité - Boost : 500 F / 7 jours</p>
 
-<input type="text" id="recherche" data-ph-original="Rechercher : iPhone, chaise, robe..." placeholder="Rechercher : iPhone, chaise, robe..." style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;margin-top:8px;font-size:12px" oninput="filtrerProduits()">
+<input type="search" id="recherche" aria-label="Rechercher un produit" data-ph-original="Rechercher : iPhone, chaise, robe..." placeholder="Rechercher : iPhone, chaise, robe..." style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;margin-top:8px;font-size:12px" oninput="filtrerProduits()">
 
 <button class="btn-comment" onclick="ouvrirComment()">
 <span id="titreComment" data-original="Comment ça marche ?">Comment ça marche ?</span>
@@ -64,7 +279,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helv
 <span class="compteur" id="statut" data-original="Chargement des produits...">Chargement des produits...</span>
 </div>
 
-<div class="grid" id="listeProduits"></div>
+<div class="grid" id="listeProduits" aria-live="polite"></div>
 
 <div id="zoneRetry" style="text-align:center;padding:0 12px 16px;display:none">
 <span id="txtErreur" style="font-size:11px;color:#666" data-original="Erreur réseau">Erreur réseau</span>
