@@ -177,6 +177,9 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
     <p style="font-size:10px;color:#666;margin-bottom:0">
       Le serveur vérifie le solde confirmé et réserve le montant avant d'enregistrer la demande. Aucun paiement n'est considéré comme effectué à cette étape.
     </p>
+    <p id="prerequisRetrait" role="status" style="font-size:11px;line-height:1.5;color:#7a4f00;margin:9px 0 0">
+      Un retrait exige un KYC validé, une adresse email réelle confirmée et un téléphone vérifié.
+    </p>
   </div>
 
   <div id="formRetrait" class="form-envoi form-retrait" style="display:none">
@@ -1106,9 +1109,30 @@ async function supprimerProduit(id) {
   await chargerProduits();
 }
 
+function verifierPrerequisRetrait() {
+  var p = profilVendeur || {};
+  var manquants = [];
+  if (p.kyc_verifie !== true || p.kyc_statut !== "verifie") manquants.push("KYC validé");
+  if (p.email_verifie !== true || p.email_technique === true) manquants.push("email réel confirmé");
+  if (p.tel_verifie !== true) manquants.push("téléphone vérifié");
+
+  var message = document.getElementById("prerequisRetrait");
+  if (manquants.length) {
+    var texte = "Retrait verrouillé : " + manquants.join(", ") + " requis avant toute demande.";
+    if (message) message.textContent = texte;
+    return false;
+  }
+  if (message) message.textContent = "KYC, email et téléphone vérifiés. Le serveur contrôlera encore le solde disponible.";
+  return true;
+}
+
 function retirerArgent() {
   var form = document.getElementById("formRetrait");
   if (!form) return;
+  if (!verifierPrerequisRetrait()) {
+    alert("Avant de demander un retrait, termine les vérifications KYC, email et téléphone indiquées dans ton profil.");
+    return;
+  }
   form.style.display = "block";
   form.scrollIntoView({ behavior: "smooth", block: "center" });
   chargerMesRetraits();
@@ -1130,6 +1154,10 @@ async function demanderRetrait() {
 
   if (!supabaseClient || !vendeurIdActuel) {
     alert("Session vendeur indisponible. Reconnecte-toi puis réessaie.");
+    return false;
+  }
+  if (!verifierPrerequisRetrait()) {
+    alert("Retrait impossible : le KYC, l'email réel et le téléphone doivent être vérifiés.");
     return false;
   }
   if (!Number.isSafeInteger(montant) || montant <= 0) {
