@@ -165,24 +165,40 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
   <h3>Mon argent et mes retraits</h3>
   <div class="info-securite">
     <b>Informations financières</b><br>
-    Le système de paiement et de versement réel est encore en cours de mise en place. Les montants des commandes affichés ici ne constituent pas un solde bancaire disponible.
+    Les demandes de retrait sont ouvertes aux vendeurs disposant d'un solde confirmé et disponible. Le montant est contrôlé et réservé par le serveur au moment de la demande.
     <br><br>
-    La confirmation de réception par l'acheteur ne déclenche pas automatiquement un transfert au vendeur. Le règlement devra être effectué séparément après vérifications et autorisation du système financier.
+    La confirmation de réception par l'acheteur ne déclenche pas automatiquement un transfert au vendeur. Les fonds restent soumis aux vérifications et au traitement administratif avant paiement réel.
   </div>
 
   <div class="argent">
-    <div>Solde disponible pour retrait : <b id="soldeDispo">Non disponible</b></div>
-    <div>Argent en séquestre vérifié : <b id="soldeEscrow">Non disponible</b></div>
-    <button class="btn" onclick="retirerArgent()" disabled>RETRAITS TEMPORAIREMENT INDISPONIBLES</button>
+    <div>Solde disponible : <b id="soldeDispo">Vérifié au moment de la demande</b></div>
+    <div>Fonds en attente ou en séquestre : <b id="soldeEscrow">Non retirables</b></div>
+    <button class="btn" type="button" onclick="retirerArgent()">DEMANDER UN RETRAIT</button>
     <p style="font-size:10px;color:#666;margin-bottom:0">
-      Les demandes de retrait seront ouvertes après la mise en service et la vérification des paiements et des fonds réellement encaissés.
+      Le serveur vérifie le solde confirmé et réserve le montant avant d'enregistrer la demande. Aucun paiement n'est considéré comme effectué à cette étape.
     </p>
   </div>
 
   <div id="formRetrait" class="form-envoi form-retrait" style="display:none">
-    <b style="font-size:11px">Demandes de retrait</b>
-    <p>Les retraits ne sont pas encore activés.</p>
-    <div id="mesRetraits"></div>
+    <b style="font-size:11px">Nouvelle demande de retrait</b>
+    <label for="montantRetrait">Montant à retirer (FCFA)</label>
+    <input id="montantRetrait" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex : 5000">
+    <label for="methodeRetrait">Moyen de paiement souhaité</label>
+    <select id="methodeRetrait">
+      <option value="">Choisir un moyen</option>
+      <option value="MTN Mobile Money">MTN Mobile Money</option>
+      <option value="Moov Money">Moov Money</option>
+      <option value="Virement bancaire">Virement bancaire</option>
+      <option value="Autre moyen convenu">Autre moyen convenu</option>
+    </select>
+    <label for="numeroRetrait">Numéro ou coordonnées de réception</label>
+    <input id="numeroRetrait" type="text" maxlength="200" autocomplete="off" placeholder="Numéro Mobile Money ou coordonnées bancaires">
+    <button id="btnDemanderRetrait" class="btn" type="button" onclick="demanderRetrait()">ENREGISTRER LA DEMANDE</button>
+    <button class="btn" type="button" style="background:#777;margin-top:6px" onclick="fermerFormulaireRetrait()">ANNULER</button>
+    <p style="font-size:10px;color:#666">Une demande enregistrée réserve le montant disponible. Elle doit ensuite être traitée par l'équipe financière.</p>
+    <hr>
+    <b style="font-size:11px">Mes demandes précédentes</b>
+    <div id="mesRetraits">Chargement…</div>
   </div>
 
 </div>
@@ -1091,19 +1107,119 @@ async function supprimerProduit(id) {
 }
 
 function retirerArgent() {
-  alert("Les retraits ne sont pas encore disponibles. Aucun solde réel ne peut actuellement être versé.");
+  var form = document.getElementById("formRetrait");
+  if (!form) return;
+  form.style.display = "block";
+  form.scrollIntoView({ behavior: "smooth", block: "center" });
+  chargerMesRetraits();
+}
+
+function fermerFormulaireRetrait() {
+  var form = document.getElementById("formRetrait");
+  if (form) form.style.display = "none";
 }
 
 async function demanderRetrait() {
-  alert("Les demandes de retrait sont désactivées jusqu'à la mise en service du système financier sécurisé.");
-  return false;
+  var montantInput = document.getElementById("montantRetrait");
+  var methodeInput = document.getElementById("methodeRetrait");
+  var numeroInput = document.getElementById("numeroRetrait");
+  var bouton = document.getElementById("btnDemanderRetrait");
+  var montant = Number(montantInput && montantInput.value);
+  var methode = methodeInput && methodeInput.value;
+  var numero = numeroInput && numeroInput.value.trim();
+
+  if (!supabaseClient || !vendeurIdActuel) {
+    alert("Session vendeur indisponible. Reconnecte-toi puis réessaie.");
+    return false;
+  }
+  if (!Number.isSafeInteger(montant) || montant <= 0) {
+    alert("Saisis un montant entier supérieur à zéro.");
+    if (montantInput) montantInput.focus();
+    return false;
+  }
+  if (!methode) {
+    alert("Choisis un moyen de paiement.");
+    if (methodeInput) methodeInput.focus();
+    return false;
+  }
+  if (!numero || numero.length > 200) {
+    alert("Saisis un numéro ou des coordonnées de réception valides.");
+    if (numeroInput) numeroInput.focus();
+    return false;
+  }
+
+  if (bouton) {
+    bouton.disabled = true;
+    bouton.textContent = "Vérification et réservation…";
+  }
+  try {
+    var res = await supabaseClient.rpc("rocy_demander_retrait", {
+      p_montant: montant,
+      p_methode: methode,
+      p_numero: numero
+    });
+    if (res.error) throw res.error;
+    var resultat = res.data || {};
+    if (resultat.success !== true || !resultat.retrait_id) {
+      throw new Error(resultat.message || "La demande n'a pas été confirmée par le serveur.");
+    }
+    alert("Demande enregistrée. Le montant a été réservé et attend le traitement de l'équipe financière. Aucun paiement n'a encore été effectué.");
+    if (montantInput) montantInput.value = "";
+    if (methodeInput) methodeInput.value = "";
+    if (numeroInput) numeroInput.value = "";
+    await chargerMesRetraits();
+    return true;
+  } catch (error) {
+    console.error("Demande de retrait :", error);
+    alert(error && error.message ? error.message : "Impossible d'enregistrer la demande de retrait.");
+    return false;
+  } finally {
+    if (bouton) {
+      bouton.disabled = false;
+      bouton.textContent = "ENREGISTRER LA DEMANDE";
+    }
+  }
 }
 
 async function chargerMesRetraits() {
   var box = document.getElementById("mesRetraits");
-  if (box) box.textContent = "Les retraits ne sont pas encore activés.";
+  if (!box || !supabaseClient || !vendeurIdActuel) return;
+  box.textContent = "Chargement de tes demandes…";
+  try {
+    var res = await supabaseClient
+      .from("retraits")
+      .select("id,montant,methode,statut,created_at,confirmation_vendeur_statut,paiement_declare_at")
+      .eq("vendeur_id", vendeurIdActuel)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (res.error) throw res.error;
+    var rows = res.data || [];
+    if (!rows.length) {
+      box.textContent = "Aucune demande de retrait pour le moment.";
+      return;
+    }
+    box.innerHTML = "";
+    rows.forEach(function(r) {
+      var item = document.createElement("div");
+      item.style.cssText = "background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:9px;margin:7px 0;font-size:10px;line-height:1.6";
+      var title = document.createElement("b");
+      title.textContent = Number(r.montant || 0).toLocaleString("fr-FR") + " FCFA — " + String(r.statut || "en attente").replace(/_/g, " ");
+      var detail = document.createElement("div");
+      detail.textContent = String(r.methode || "") + " · " + (r.created_at ? new Date(r.created_at).toLocaleDateString("fr-FR") : "");
+      item.appendChild(title);
+      item.appendChild(detail);
+      if (r.paiement_declare_at) {
+        var confirmation = document.createElement("div");
+        confirmation.textContent = "Paiement déclaré par l'équipe financière — confirmation vendeur : " + String(r.confirmation_vendeur_statut || "en attente").replace(/_/g, " ");
+        item.appendChild(confirmation);
+      }
+      box.appendChild(item);
+    });
+  } catch (error) {
+    console.error("Chargement des retraits vendeur :", error);
+    box.textContent = "Impossible de charger les demandes pour le moment.";
+  }
 }
-
 function allerPublier() {
   window.location.href = "publier.html";
 }
