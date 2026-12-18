@@ -699,6 +699,8 @@ async function enregistrerCommande(){
   }
 
   const bouton = el("btnEnregistrerCommande");
+  let commandeCreee = false;
+  let commandeIdCreee = null;
 
   window.rocyCommandeEnCours = true;
   bouton.disabled = true;
@@ -755,6 +757,8 @@ async function enregistrerCommande(){
         "Le serveur n'a pas retourné de référence de commande. Vérifie la commande avant de réessayer."
       );
     }
+    commandeCreee = true;
+    commandeIdCreee = String(commandeId);
 
     localStorage.removeItem("commande_en_cours");
 
@@ -782,10 +786,19 @@ async function enregistrerCommande(){
   }catch(e){
     console.error("Erreur création commande :",e);
 
-    alert(
-      "Impossible d'enregistrer la commande.\n\n" +
-      (e.message || "Une erreur est survenue.")
-    );
+    if(commandeCreee){
+      alert(
+        "Ta commande #"+commandeIdCreee+" est bien enregistrée, mais le paiement n'a pas abouti.\n\n"+
+        (e.message || "Réessaie depuis la page Mes commandes.")+
+        "\n\nTu vas retrouver ta commande et son bouton de paiement."
+      );
+      window.location.href = "acheteur.html";
+    }else{
+      alert(
+        "Impossible d'enregistrer la commande.\n\n" +
+        (e.message || "Une erreur est survenue.")
+      );
+    }
 
   }finally{
     window.rocyCommandeEnCours = false;
