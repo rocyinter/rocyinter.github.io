@@ -919,6 +919,7 @@
         afficherLienMenu("acheteur",true);
         afficherLienMenu("admin",true);
         afficherLienMenu("collaborateur",true);
+        afficherLienMenu("litiges",true);
         afficherLienMenu("profil",true);
       }
       if(actif && !principal && aAuMoinsUnePermission()){
