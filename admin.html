@@ -260,6 +260,14 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
               </table>
             </div>
           </div>
+          <div class="box" id="blocHistoriqueAdministratif">
+            <h3>🗂️ Historique administratif</h3>
+            <p class="note">Créations, modifications et désactivations de collaborateurs. Ces événements sont conservés séparément du journal financier et des traces techniques.</p>
+            <button class="btnVert" onclick="chargerHistoriqueAdministratif()">Actualiser l'historique</button>
+            <div id="tableHistoriqueAdministratif" style="margin-top:10px">
+              <p class="note">Chargement...</p>
+            </div>
+          </div>
           <div class="box">
             <h3>💸 Demandes de retrait — suivi et confirmation</h3>
             <p class="note">Un paiement manuel exige une référence et une preuve stockée dans le bucket privé preuves_retraits. La déclaration ne marque pas le retrait comme payé : le vendeur doit confirmer, sauf procédure d'escalade prévue après 72 h.</p>
@@ -409,7 +417,10 @@ const PERMISSIONS=[
   ["reclamations.traiter","Traiter les réclamations"],
   ["litiges.lire","Voir les litiges"],
   ["litiges.traiter","Traiter les litiges"],
-  ["litiges.instruire","Instruire les litiges"]
+  ["litiges.instruire","Instruire les litiges"],
+  ["avantages.lire","Consulter les avantages"],
+  ["avantages.attribuer","Attribuer les avantages"],
+  ["paiements.verifier","Vérifier les paiements"]
 ];
 
 /* =========================================================
@@ -945,7 +956,7 @@ async function chargerAdmin(){
     afficherCommandes(toutesCommandes);
     await Promise.allSettled([
       chargerRetraits(),chargerAlertes(),chargerArchivesMessages(),chargerCollaborateurs(),
-      chargerLitiges(),chargerJournalFinancier(),chargerTracesTechniques()
+      chargerLitiges(),chargerJournalFinancier(),chargerHistoriqueAdministratif(),chargerTracesTechniques()
     ]);
     afficherTotaux();
     afficherBilan(periodeBilan||"semaine");
@@ -1134,6 +1145,38 @@ async function traiterLitige(id){
     alert("Décision enregistrée. Aucun transfert automatique n'a été effectué.");
     await chargerLitiges();await ouvrirDossierLitige(id);await chargerJournalFinancier();
   }catch(e){erreur(formatErreur("Traitement impossible : ",e));}
+}
+
+async function chargerHistoriqueAdministratif(){
+  const box=document.getElementById("tableHistoriqueAdministratif");
+  if(!box)return;
+  box.innerHTML='<p class="note">Chargement de l’historique administratif...</p>';
+  try{
+    const data=await appelerRPC("rocy_lire_historique_administratif",{p_limite:200});
+    const liste=Array.isArray(data)?data:[];
+    if(!liste.length){
+      box.innerHTML='<p class="note">Aucun événement administratif enregistré.</p>';
+      return;
+    }
+    const libelles={
+      collaborateur_cree:"Collaborateur créé",
+      collaborateur_modifie:"Collaborateur modifié",
+      collaborateur_desactive:"Collaborateur désactivé"
+    };
+    box.innerHTML=liste.map(function(e){
+      const date=e.created_at?new Date(e.created_at).toLocaleString("fr-FR"):"—";
+      return '<div class="alerte">'+
+        '<b>'+esc(libelles[e.action]||e.action||"Événement administratif")+'</b>'+
+        '<br><small>'+esc(date)+' · Source : '+esc(e.source||"—")+'</small>'+
+        '<p style="margin:6px 0">Collaborateur : '+esc(e.collaborateur_id||"—")+
+        ' · Administrateur : '+esc(e.acteur_id||"—")+'</p>'+
+        '<details><summary>Détails</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+
+        esc(JSON.stringify(e.details||{},null,2))+'</pre></details>'+
+      '</div>';
+    }).join("");
+  }catch(e){
+    box.innerHTML='<p class="note">Lecture de l’historique impossible : '+esc(e.message||"erreur")+'</p>';
+  }
 }
 
 async function chargerJournalFinancier(){
@@ -1655,6 +1698,7 @@ window.demarrerInstructionLitige=demarrerInstructionLitige;
 window.ajouterInstructionLitige=ajouterInstructionLitige;
 window.traiterLitige=traiterLitige;
 window.chargerJournalFinancier=chargerJournalFinancier;
+window.chargerHistoriqueAdministratif=chargerHistoriqueAdministratif;
 window.voirSuiviCommande=voirSuiviCommande;
 window.filtrerAdmin=filtrerAdmin;
 window.filtrerUsers=filtrerUsers;
