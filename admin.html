@@ -63,6 +63,11 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
         <b>Administration ROCYINTER</b>
         <p class="note" id="adminConnecte">Vérification de la session...</p>
       </div>
+      <div class="box">
+        <h3>🪪 Vérification d’identité (KYC)</h3>
+        <p class="note">Consulte les dossiers d’identité et prends les décisions depuis l’espace sécurisé réservé à l’administrateur principal.</p>
+        <a class="btnNoir" href="kyc.html" style="display:block;text-align:center;text-decoration:none">Ouvrir la gestion KYC</a>
+      </div>
       <!-- GESTION DES COLLABORATEURS -->
       <div class="box">
         <h3>👥 Gestion des collaborateurs</h3>
@@ -311,7 +316,6 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
    CONFIGURATION
 ========================================================= */
 const EMAIL_ADMIN="rocyinter@gmail.com";
-const ID_ADMIN_PRINCIPAL="70220846-67a5-4f26-ac18-59adf380d9a0";
 
 const supabaseAdmin=window.supabase.createClient(
   "https://ahoxxzmdjxqvvpphxeow.supabase.co",
@@ -438,9 +442,9 @@ async function protegerPage(){
     }
 
     if(
-      user.id!==ID_ADMIN_PRINCIPAL ||
       acces.est_admin_principal!==true ||
-      acces.connecte!==true
+      acces.connecte!==true ||
+      acces.actif!==true
     ){
       alert("⛔ Accès réservé à l'administrateur principal ROCYINTER.");
       redirigerSelonProfil(acces.role||"visiteur");
