@@ -196,10 +196,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </div>
 
 <div class="card" id="cardKYC">
-  <h2>🛡️ KYC - Vérification identité</h2>
-  <p id="texteKYC">Pour retirer ton argent, tu dois vérifier ton identité.</p>
+  <h2>🛡️ KYC - Vérification d'identité</h2>
+  <p id="texteKYC">La vérification protège ton compte et sécurise les opérations sensibles.</p>
   <div id="kycVue" style="display:none"></div>
-
   <div id="kycForm">
     <label>Type de pièce</label>
     <select id="typePiece">
@@ -207,45 +206,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <option value="passeport">Passeport</option>
       <option value="permis">Permis de conduire</option>
     </select>
-    <label>Numéro de la pièce</label>
-    <input id="numPiece" placeholder="Ex: 12345678">
-    <label>Photo de la pièce</label>
-    <input type="file" id="photoPiece" accept="image/jpeg,image/png,image/webp">
-    <img id="previewPiece" alt="Aperçu de la pièce" style="display:none;width:100%;border-radius:12px;margin-top:10px">
-    <button class="btn" id="btnEnvoyerKYC">Envoyer ma vérification</button>
-    <p id="msgKYC"></p>
-    <p class="info-attente">Le dépôt sécurisé et la vérification des pièces d'identité ne sont pas encore connectés. Les informations et photos sélectionnées ne seront pas transmises ni enregistrées.</p>
+    <label>Document à transmettre</label>
+    <input type="file" id="photoPiece" accept="image/jpeg,image/png,image/webp,application/pdf">
+    <button class="btn" id="btnEnvoyerKYC">Déposer mon document en toute sécurité</button>
+    <p id="msgKYC" role="status"></p>
+    <p class="info-attente">Formats acceptés : JPG, PNG, WEBP ou PDF. Taille maximale : 10 Mo. Le document est conservé dans un espace privé, accessible uniquement à toi et à l'administrateur principal. Aucun numéro de pièce n'est demandé.</p>
   </div>
-  <button class="btn-light" id="btnModifierKYC" style="display:none">✏️ Modifier mon KYC</button>
-</div>
-
-<div class="card" id="cardSolde">
-  <h2>💰 Mon Solde & Retrait</h2>
-  <h1 id="soldeProfil" style="text-align:center">0 F</h1>
-  <p style="text-align:center">Solde affiché depuis ton profil</p>
-
-  <label>Montant à retirer (F)</label>
-  <input type="number" id="montantRetrait" placeholder="Ex: 1000000">
-
-  <label>Moyen de retrait</label>
-  <select id="moyenRetrait">
-    <option value="mtn">MTN MoMo</option>
-    <option value="moov">Moov Money</option>
-    <option value="celtiis">Celtiis Cash</option>
-    <option value="virement">Virement bancaire</option>
-  </select>
-
-  <label>Numéro / Compte pour recevoir</label>
-  <input id="compteRetrait" placeholder="Ex: +229 97...">
-
-  <button class="btn btn-retrait" id="btnRetrait">Demander le retrait</button>
-  <p id="msgRetrait"></p>
-  <p class="info-attente">Les retraits sont temporairement indisponibles. Le solde, les contrôles d'identité et les paiements doivent être validés par un traitement sécurisé avant toute demande.</p>
-</div>
-
-<div class="card" id="cardListeRetraits">
-  <h2>Mes demandes de retrait</h2>
-  <div id="listeRetraits">Chargement...</div>
 </div>
 
 </div>
@@ -284,16 +250,6 @@ function el(id){
 function texte(id, valeur){
   const element = el(id);
   if(element) element.textContent = valeur == null ? '' : String(valeur);
-}
-
-function afficherSolde(fcfa){
-  const valeur = Number(fcfa) || 0;
-  const element = el('soldeProfil');
-  if(!element) return;
-
-  element.textContent = window.fmtMontant
-    ? window.fmtMontant(valeur)
-    : valeur.toLocaleString('fr-FR') + ' F';
 }
 
 function afficherBlocEmail(){
@@ -544,62 +500,67 @@ function majInfosVue(nom,email,tel,ville){
    Données affichées en texte
 ========================= */
 
-function majKycVue(p){
-  const vue = el('kycVue');
-  const form = el('kycForm');
-  const btnMod = el('btnModifierKYC');
+async function chargerDossierKyc(profil){
+  const vue=el('kycVue');
+  const form=el('kycForm');
+  if(!vue||!form) return;
 
-  const statut = p.kyc_statut || 'non_verifie';
+  const {data:dossier,error}=await supabaseClient
+    .from('rocy_dossiers_kyc')
+    .select('document_type,statut,date_soumission,date_decision,motif_decision')
+    .eq('user_id',_sessionUserId)
+    .maybeSingle();
 
-  if(statut === 'non_verifie' || !p.kyc_numero){
-    vue.style.display='none';
-    form.style.display='block';
-    btnMod.style.display='none';
-    return;
-  }
-
+  if(error) throw error;
   vue.replaceChildren();
 
-  const bloc = document.createElement('div');
-  bloc.className = 'kyc-ok';
+  const statut=dossier?.statut || (profil?.kyc_verifie ? 'verifie' : (profil?.kyc_statut || 'non_verifie'));
+  const bloc=document.createElement('div');
+  bloc.className='kyc-ok';
+  bloc.textContent=statut==='verifie'
+    ? '✅ Identité vérifiée par ROCYINTER'
+    : statut==='en_attente'
+      ? '⏳ Document reçu. Vérification en attente.'
+      : statut==='refuse'
+        ? '⚠️ Document refusé. Consulte le motif et dépose un nouveau document.'
+        : 'Aucun document KYC transmis.';
 
-  if(statut === 'verifie'){
-    bloc.textContent = '✅ KYC vérifié';
-  }else if(statut === 'en_attente'){
-    bloc.textContent = '⏳ KYC en attente de vérification';
-  }else{
-    bloc.textContent = 'KYC : ' + statut;
+  vue.append(bloc);
+
+  if(dossier?.document_type){
+    const ligne=document.createElement('p');
+    ligne.textContent='Type de pièce : '+({
+      cni:'Carte nationale d’identité',
+      passeport:'Passeport',
+      permis:'Permis de conduire'
+    }[dossier.document_type] || dossier.document_type);
+    vue.append(ligne);
   }
 
-  const ligneType = document.createElement('div');
-  ligneType.className='infos-ligne';
+  if(dossier?.date_soumission){
+    const date=document.createElement('p');
+    date.textContent='Date de dépôt : '+new Date(dossier.date_soumission).toLocaleString('fr-FR');
+    vue.append(date);
+  }
 
-  const typeLabel = document.createElement('span');
-  typeLabel.textContent='Type de pièce';
+  if(statut==='refuse' && dossier?.motif_decision){
+    const motif=document.createElement('p');
+    motif.textContent='Motif : '+dossier.motif_decision;
+    vue.append(motif);
+  }
 
-  const typeValeur = document.createElement('b');
-  typeValeur.textContent=p.kyc_type || '-';
+  vue.style.display=(statut==='non_verifie' && !dossier) ? 'none' : 'block';
+  form.style.display=(statut==='verifie' || statut==='en_attente') ? 'none' : 'block';
 
-  ligneType.append(typeLabel,typeValeur);
+  if(statut==='en_attente' && !dossier){
+    form.style.display='block';
+    const note=document.createElement('p');
+    note.textContent='Une ancienne mention KYC existe, mais aucun dossier avec document consultable n’a été trouvé. Dépose à nouveau ta pièce pour finaliser la vérification.';
+    vue.append(note);
+    vue.style.display='block';
+  }
 
-  const ligneNumero = document.createElement('div');
-  ligneNumero.className='infos-ligne';
-
-  const numeroLabel = document.createElement('span');
-  numeroLabel.textContent='Numéro';
-
-  const numeroValeur = document.createElement('b');
-  numeroValeur.textContent=p.kyc_numero || '-';
-
-  ligneNumero.append(numeroLabel,numeroValeur);
-
-  vue.append(bloc,ligneType,ligneNumero);
-
-  form.style.display='none';
-  btnMod.style.display='block';
-
-  el('numPiece').value=p.kyc_numero || '';
-  el('typePiece').value=p.kyc_type || 'cni';
+  texte('badgeKYC','KYC : '+statut);
 }
 
 /* =========================
@@ -664,38 +625,6 @@ el('photoProfilInput').addEventListener('change',async function(e){
 });
 
 /* =========================
-   APERCU PHOTO KYC
-   Aucun envoi
-========================= */
-
-el('photoPiece').addEventListener('change',function(e){
-  const file=e.target.files[0];
-  if(!file) return;
-
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
-    alert('Format accepté : JPG, PNG ou WEBP.');
-    e.target.value='';
-    return;
-  }
-
-  if(file.size > 5*1024*1024){
-    alert('La photo de la pièce ne doit pas dépasser 5 Mo.');
-    e.target.value='';
-    return;
-  }
-
-  const reader=new FileReader();
-
-  reader.onload=function(ev){
-    const img=el('previewPiece');
-    img.src=ev.target.result;
-    img.style.display='block';
-  };
-
-  reader.readAsDataURL(file);
-});
-
-/* =========================
    STATUT PRO
 ========================= */
 
@@ -713,8 +642,6 @@ function statutPro(p){
 
 function majAffichageParRole(role,isPro){
   const blocPro=el('blocPasserPro');
-  const cardSolde=el('cardSolde');
-  const cardListe=el('cardListeRetraits');
   const cardVendeur=el('cardVendeur');
   const cardAcheteur=el('cardAcheteur');
 
@@ -723,8 +650,6 @@ function majAffichageParRole(role,isPro){
 
   if(estVendeur){
     cardVendeur.style.display='block';
-    cardSolde.style.display='block';
-    cardListe.style.display='block';
     blocPro.style.display=isPro?'none':'block';
 
     texte('texteKYC','Pour retirer ton argent, tu dois vérifier ton identité.');
@@ -732,8 +657,6 @@ function majAffichageParRole(role,isPro){
     texte('texteBlocEmail','Complète ton vrai email dans Profil.');
   }else{
     cardVendeur.style.display='none';
-    cardSolde.style.display='none';
-    cardListe.style.display='none';
     blocPro.style.display='none';
 
     texte('texteKYC','Pour sécuriser ton compte et en cas de litige, la vérification de ton identité sera disponible ultérieurement.');
@@ -753,8 +676,6 @@ function majAffichageParRole(role,isPro){
 ========================= */
 
 async function chargerProfil(){
-  afficherSolde(0);
-
   try{
     const {data:{session}}=await supabaseClient.auth.getSession();
 
@@ -766,6 +687,15 @@ async function chargerProfil(){
     }
 
     _sessionUserId=session.user.id;
+
+    const authResult=await supabaseClient.auth.getUser();
+    if(authResult.error) throw authResult.error;
+    const authUser=authResult.data?.user || session.user;
+
+    if(authUser.email && authUser.email_confirmed_at && !authUser.email.toLowerCase().endsWith('@rocyinter.bj')){
+      const syncEmail=await supabaseClient.rpc('rocy_synchroniser_email_profil');
+      if(syncEmail.error) console.warn('Synchronisation email Auth/profil :',syncEmail.error.message);
+    }
 
     const {data,error}=await supabaseClient
       .from('profils')
@@ -822,7 +752,7 @@ async function chargerProfil(){
     );
 
     majStatutsVerif(data);
-    majKycVue(data);
+    await chargerDossierKyc(data);
 
     const statutProRes = await supabaseClient.rpc('rocy_mon_statut_pro');
     let isPro = !statutProRes.error && !!(statutProRes.data && statutProRes.data.is_pro);
@@ -857,14 +787,10 @@ async function chargerProfil(){
 
     majAffichageParRole(role,isPro);
 
-    afficherSolde(data.solde || 0);
     afficherBlocEmail();
 
     if(estVendeur){
-      await Promise.all([
-        chargerVendeur(session.user.id,email,isPro),
-        chargerRetraits(session.user.id)
-      ]);
+      await chargerVendeur(session.user.id,email,isPro);
     }
 
     if(role==='acheteur'||role==='admin'){
@@ -1141,11 +1067,9 @@ el('btnAnnulerInfos').addEventListener('click',function(){
   el('infosVue').style.display='block';
 });
 
-el('btnModifierKYC').addEventListener('click',function(){
-  el('kycVue').style.display='none';
-  el('kycForm').style.display='block';
-  el('btnModifierKYC').style.display='none';
-});
+function authUserEmailActuel(user){
+  return user && typeof user.email==='string' ? user.email : '';
+}
 
 /* =========================
    SAUVEGARDE DES INFORMATIONS
@@ -1193,15 +1117,24 @@ el('btnSauverProfil').addEventListener('click',async function(){
       return;
     }
 
+    let demandeChangementEmail=false;
+    const {data:authUserResult,error:authUserError}=await supabaseClient.auth.getUser();
+    if(authUserError) throw authUserError;
+    const emailAuthActuel=(authUserResult.user?.email || session.user.email || '').toLowerCase();
+    if(email && email!==emailAuthActuel){
+      const {error:emailError}=await supabaseClient.auth.updateUser(
+        {email:email},
+        {emailRedirectTo:new URL('profil.html',window.location.href).toString()}
+      );
+      if(emailError) throw emailError;
+      demandeChangementEmail=true;
+    }
+
     const update={
       nom:nom,
       telephone:telephoneComplet,
       ville:ville
     };
-
-    if(email){
-      update.email=email;
-    }
 
     const {error}=await supabaseClient
       .from('profils')
@@ -1213,11 +1146,9 @@ el('btnSauverProfil').addEventListener('click',async function(){
       return;
     }
 
-    if(email){
-      localStorage.setItem('email_user',email);
-    }
-
-    alert("Informations enregistrées ✅ La vérification email et SMS sera disponible après connexion des prestataires.");
+    alert(demandeChangementEmail
+      ? "Informations enregistrées. Une demande de changement d’email a été envoyée. Confirme la nouvelle adresse depuis le message reçu ; le profil sera synchronisé après confirmation."
+      : "Informations personnelles enregistrées ✅");
 
     el('infosForm').style.display='none';
     el('infosVue').style.display='block';
@@ -1234,32 +1165,73 @@ el('btnSauverProfil').addEventListener('click',async function(){
 });
 
 /* =========================
-   KYC : EN ATTENTE DU SERVICE
-   Aucune écriture dans Supabase
+   SOUMISSION KYC SÉCURISÉE
 ========================= */
+el('btnEnvoyerKYC').addEventListener('click',async function(){
+  const bouton=el('btnEnvoyerKYC');
+  const file=el('photoPiece').files?.[0];
+  const documentType=el('typePiece').value;
+  const allowed=['image/jpeg','image/png','image/webp','application/pdf'];
 
-el('btnEnvoyerKYC').addEventListener('click',function(){
-  const numero=el('numPiece').value.trim();
-
-  if(!numero){
-    alert('Mets le numéro de ta pièce.');
+  if(!file){
+    texte('msgKYC','Choisis d’abord une photo ou un PDF de ta pièce.');
+    return;
+  }
+  if(!allowed.includes(file.type)){
+    texte('msgKYC','Format refusé. Utilise JPG, PNG, WEBP ou PDF.');
+    return;
+  }
+  if(file.size<1 || file.size>10*1024*1024){
+    texte('msgKYC','Le fichier doit être inférieur ou égal à 10 Mo.');
     return;
   }
 
-  texte('msgKYC',"La transmission sécurisée des pièces d'identité n'est pas encore disponible. Ton document n'a pas été envoyé.");
+  bouton.disabled=true;
+  bouton.textContent='Transmission sécurisée...';
+  texte('msgKYC','Préparation du dépôt privé…');
 
-  alert("Le service KYC n'est pas encore connecté. Aucune donnée de pièce d'identité n'a été enregistrée.");
-});
+  try{
+    const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+    if(userError || !user) throw new Error('Ta session a expiré. Reconnecte-toi.');
 
-/* =========================
-   RETRAITS : EN ATTENTE
-   Aucune insertion dans Supabase
-========================= */
+    const {data:init,error:initError}=await supabaseClient.functions.invoke('rocy-kyc-soumettre',{
+      body:{
+        action:'initier',
+        document_type:documentType,
+        document_mime:file.type,
+        document_size:file.size
+      }
+    });
+    if(initError || !init?.path || !init?.token){
+      throw new Error(init?.error || initError?.message || 'Impossible de préparer le dépôt sécurisé.');
+    }
 
-el('btnRetrait').addEventListener('click',function(){
-  texte('msgRetrait',"Les retraits ne sont pas encore disponibles. Aucune demande n'a été enregistrée.");
+    const {error:uploadError}=await supabaseClient.storage
+      .from('rocy-kyc-documents')
+      .uploadToSignedUrl(init.path,init.token,file,{contentType:file.type});
+    if(uploadError) throw uploadError;
 
-  alert("Retraits temporairement indisponibles. Le système de vérification du solde et de paiement doit d'abord être sécurisé.");
+    const {data:submitted,error:submitError}=await supabaseClient.functions.invoke('rocy-kyc-soumettre',{
+      body:{
+        action:'soumettre',
+        document_type:documentType,
+        object_path:init.path
+      }
+    });
+    if(submitError || submitted?.ok!==true){
+      throw new Error(submitted?.error || submitError?.message || 'Le document n’a pas pu être enregistré.');
+    }
+
+    el('photoPiece').value='';
+    texte('msgKYC','Document transmis de manière sécurisée. Ton dossier est en attente de vérification.');
+    await chargerProfil();
+  }catch(error){
+    console.error('Soumission KYC :',error);
+    texte('msgKYC',error.message || 'Impossible de transmettre le document.');
+  }finally{
+    bouton.disabled=false;
+    bouton.textContent='Déposer mon document en toute sécurité';
+  }
 });
 
 /* =========================
