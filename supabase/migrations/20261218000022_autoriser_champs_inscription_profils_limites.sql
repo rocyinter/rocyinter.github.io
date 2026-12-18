@@ -1,0 +1,1 @@
+GRANT INSERT (id, nom_complet, nom, email, telephone, pays, ville, conditions_acceptees, role) ON TABLE public.profils TO authenticated;
