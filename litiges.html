@@ -26,6 +26,11 @@ select,input,textarea{width:100%;padding:10px;border:1px solid #d8dbe0;border-ra
 <div class="grid"><div class="field"><label for="filtre">Filtrer par statut</label><select id="filtre" onchange="chargerLitiges()"><option value="">Tous les statuts</option><option value="ouvert">Ouvert</option><option value="en_examen">En examen</option><option value="resolu">Résolu</option><option value="ferme">Fermé</option></select></div></div>
 <div id="liste">Chargement…</div>
 </section>
+<section class="section">
+<div class="bar"><h2>Rapports finaux à examiner</h2><button class="light" onclick="chargerRapportsLitiges()">Actualiser les rapports</button></div>
+<p class="muted">Rapports transmis officiellement par les collaborateurs et qui attendent une décision.</p>
+<div id="listeRapports">Chargement des rapports…</div>
+</section>
 <section id="detail" class="section detail hidden"></section>
 </div></main>
 <script>
@@ -50,6 +55,7 @@ async function init(){
  if(!needed.slice(0,3).some(has))throw Error('Aucune permission de consultation ou de traitement des litiges.');
  $('loading').classList.add('hidden');$('app').classList.remove('hidden');
  await chargerLitiges();
+ await chargerRapportsLitiges();
 }
 async function chargerLitiges(){
  const box=$('liste');box.textContent='Chargement des dossiers…';
@@ -59,6 +65,31 @@ async function chargerLitiges(){
   if(!litiges.length){box.innerHTML='<div class="note">Aucun litige pour ce filtre.</div>';return;}
   box.innerHTML=litiges.map(x=>{const l=x.litige||{},c=x.commande||{};return '<article class="item"><b>Litige '+esc(String(l.id||'').slice(0,8))+'</b> <span class="pill">'+esc(l.statut||'—')+'</span><br>Commande : '+esc(c.nom_produit||c.nom||l.commande_id||'—')+'<br>Motif : '+esc(l.motif||'—')+'<br><span class="small">Ouvert le '+esc(date(l.created_at))+'</span><div class="row"><button onclick="ouvrirDossier(\''+esc(l.id)+'\')">Ouvrir le dossier</button></div></article>';}).join('');
  }catch(e){box.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}
+}
+async function chargerRapportsLitiges(){
+ const box=$('listeRapports');
+ if(!box)return;
+ box.textContent='Chargement des rapports finaux…';
+ try{
+  const rows=await rpc('rocy_lister_rapports_litiges_a_traiter',{p_limite:100});
+  if(!Array.isArray(rows)||!rows.length){
+   box.innerHTML='<div class="note">Aucun rapport final en attente de décision.</div>';
+   return;
+  }
+  box.innerHTML=rows.map(x=>{
+   const r=x.rapport||{},l=x.litige||{},c=x.commande||{};
+   return '<article class="item">'+
+    '<b>Rapport final · Litige '+esc(String(l.id||'').slice(0,8))+'</b> <span class="pill">À décider</span>'+
+    '<div class="line"><span>Commande</span><b>'+esc(c.nom_produit||c.nom||l.commande_id||'—')+'</b></div>'+
+    '<div class="line"><span>Solution proposée</span><b>'+esc(r.solution_proposee||'—')+'</b></div>'+
+    '<p>'+esc(r.contenu||'')+'</p>'+
+    '<span class="small">Transmis le '+esc(date(r.created_at))+'</span>'+
+    '<div class="row"><button class="yellow" type="button" onclick="ouvrirDossier(\''+esc(l.id)+'\')">Examiner le dossier</button></div>'+
+   '</article>';
+  }).join('');
+ }catch(e){
+  box.innerHTML='<div class="status error">'+esc(e.message||'Impossible de charger les rapports.')+'</div>';
+ }
 }
 async function ouvrirDossier(id){
  const box=$('detail');box.classList.remove('hidden');box.textContent='Chargement du dossier…';
@@ -117,6 +148,7 @@ async function ajouterInstruction(id){
   }else{
    await rpc('rocy_ajouter_instruction_litige',{p_litige_id:id,p_type_action:type,p_contenu:contenu.trim(),p_solution_proposee:solution,p_references_preuves:refs});
   }
+  await chargerRapportsLitiges();
   await ouvrirDossier(id);
  }catch(e){msg('Ajout impossible : '+e.message,'error');}
 }
@@ -145,7 +177,9 @@ async function traiterLitige(id){
    await rpc('rocy_traiter_litige_avec_reglement',{p_litige_id:id,p_decision:decision,p_note_resolution:note.trim(),p_mode_retenue:mode,p_remboursement_acheteur:remboursement,p_montant_vendeur:vendeur,p_retour_marchandise:retour});
    msg('Décision et répartition enregistrées. Le remboursement reste manuel et les fonds demeurent bloqués.','ok');
   }
-  await chargerLitiges();await ouvrirDossier(id);
+  await chargerLitiges();
+  await chargerRapportsLitiges();
+  await ouvrirDossier(id);
  }catch(e){msg('Traitement impossible : '+e.message,'error');}
 }
 function choisirFichier(){return new Promise(resolve=>{const i=document.createElement('input');i.type='file';i.accept='image/jpeg,image/png,image/webp,application/pdf';i.onchange=()=>resolve(i.files?.[0]||null);i.click();});}
