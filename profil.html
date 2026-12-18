@@ -262,10 +262,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
    CONFIGURATION SUPABASE
 ========================= */
 
-const supabaseClient = window.supabase.createClient(
-  'https://ahoxxzmdjxqvvpphxeow.supabase.co',
-  'sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3'
-);
+const supabaseClient = window.RocySupabase || window.supabaseClient;
+if(!supabaseClient){
+  throw new Error("Le client Supabase central n'est pas initialisé.");
+}
 
 let monProfil = null;
 let _sessionUserId = null;
