@@ -39,7 +39,10 @@ body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;color:#111}
 .erreur{background:#ffe5e5;color:#a00000;padding:10px;border-radius:8px;font-size:13px;margin:8px 0}
 .succes{background:#e8f5e9;color:#176b28;padding:10px;border-radius:8px;font-size:13px;margin:8px 0}
 button:disabled{opacity:.5;cursor:not-allowed}
-#zoneAudio{display:none;background:#FFF8E1;padding:10px;border-radius:10px;margin-top:8px;text-align:center}
+#zoneAudio{display:none;background:#FFF8E1;padding:12px;border-radius:12px;margin-top:8px;text-align:center}
+.audioHold{width:100%;padding:16px 14px;background:#111;color:#fff;border:0;border-radius:999px;font-size:15px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}
+.audioHold.recording{background:#d71920;transform:scale(.99)}
+.audioHint{font-size:11px;color:#666;line-height:1.5;margin:8px 0}
 #btnRetour{cursor:pointer}
 </style>
 </head>
@@ -95,22 +98,14 @@ Reste sur ROCYINTER pour ta sécurité.
   </div>
 
   <div id="zoneAudio">
-    <b id="timerAudio">00:00 / 01:30</b><br>
-
-    <button type="button" id="btnDemarrer"
-      style="padding:10px 14px;background:#E40000;color:#fff;border:none;border-radius:8px;font-weight:800;margin-top:6px">
-      ● Enregistrer
+    <b id="timerAudio">00:00 / 01:30</b>
+    <button type="button" id="btnMaintenirAudio" class="audioHold" aria-pressed="false">
+      🎙️ Maintenir pour enregistrer
     </button>
-
-    <button type="button" id="btnArreter"
-      style="padding:10px 14px;background:#111;color:#fff;border:none;border-radius:8px;font-weight:800;margin-top:6px">
-      ■ Arrêter
-    </button>
-
-    <p style="font-size:11px;color:#666">
-      Maximum 1 minute 30 secondes.
+    <p class="audioHint">
+      Maintiens le bouton pendant que tu parles, puis relâche pour terminer.
+      Glisse vers la gauche pour annuler. Maximum 1 min 30.
     </p>
-
     <div id="apercuAudio"></div>
   </div>
 
@@ -137,17 +132,11 @@ Reste sur ROCYINTER pour ta sécurité.
    Conserver la clé publishable précédemment indiquée.
 ===================================================== */
 
-const SUPABASE_URL = "https://ahoxxzmdjxqvvpphxeow.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
-
 const BUCKET_MESSAGES = "messages";
 const LIMITE_FICHIER = 15 * 1024 * 1024;
 const DUREE_MAX_AUDIO = 90;
 
-const supa = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let supa = null;
 
 let session = null;
 let utilisateur = null;
@@ -168,6 +157,11 @@ let streamAudio = null;
 let chunksAudio = [];
 let timerAudio = null;
 let secondesAudio = 0;
+let audioMaintenu = false;
+let audioDemandeAnnulation = false;
+let audioAnnule = false;
+let audioPointerId = null;
+let audioPositionDepartX = 0;
 let generationFil = 0;
 
 /* =====================================================
@@ -288,6 +282,12 @@ async function initialiser(){
   afficherStatut("Vérification de la connexion...","info");
 
   try{
+    supa = window.RocySupabase;
+
+    if(!supa || !supa.auth || !supa.from || !supa.storage){
+      throw new Error("Client Supabase central ROCYINTER indisponible.");
+    }
+
     const {data,error} = await supa.auth.getSession();
 
     if(error) throw error;
@@ -899,8 +899,16 @@ function annulerMedia(){
   el("zoneAudio").style.display = "none";
   el("timerAudio").textContent = "00:00 / 01:30";
 
-  el("btnDemarrer").disabled = false;
-  el("btnArreter").disabled = false;
+  audioMaintenu = false;
+  audioDemandeAnnulation = false;
+  audioAnnule = false;
+  audioPointerId = null;
+
+  const boutonAudio = el("btnMaintenirAudio");
+  boutonAudio.disabled = false;
+  boutonAudio.classList.remove("recording");
+  boutonAudio.textContent = "🎙️ Maintenir pour enregistrer";
+  boutonAudio.setAttribute("aria-pressed","false");
 }
 
 function selectionnerFichier(input,type){
@@ -976,138 +984,186 @@ function toggleAudio(){
 
 async function demarrerAudio(){
 
-  if(mediaRecorderAudio && mediaRecorderAudio.state === "recording"){
-    return;
-  }
+  if(mediaRecorderAudio && mediaRecorderAudio.state === "recording") return;
 
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     alert("Ton navigateur ne permet pas l'enregistrement audio.");
     return;
   }
-
   if(!window.MediaRecorder){
     alert("L'enregistrement audio n'est pas disponible sur ce navigateur.");
     return;
   }
 
   try{
-
     annulerMedia();
+    audioMaintenu = true;
+    audioDemandeAnnulation = false;
+    audioAnnule = false;
 
     el("zoneAudio").style.display = "block";
-    el("btnDemarrer").disabled = true;
+    el("btnMaintenirAudio").classList.add("recording");
+    el("btnMaintenirAudio").textContent = "🔴 Enregistrement… relâche pour terminer";
+    el("btnMaintenirAudio").setAttribute("aria-pressed","true");
 
-    streamAudio = await navigator.mediaDevices.getUserMedia({
-      audio:true
-    });
+    streamAudio = await navigator.mediaDevices.getUserMedia({audio:true});
+
+    if(audioDemandeAnnulation || !audioMaintenu){
+      libererStreamAudio();
+      remettreBoutonAudio();
+      return;
+    }
 
     chunksAudio = [];
     secondesAudio = 0;
 
     let options = {};
-
-    const formats = [
-      "audio/webm;codecs=opus",
-      "audio/webm",
-      "audio/ogg;codecs=opus",
-      "audio/mp4"
-    ];
-
+    const formats = ["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"];
     for(const format of formats){
-      if(MediaRecorder.isTypeSupported(format)){
-        options.mimeType = format;
-        break;
-      }
+      if(MediaRecorder.isTypeSupported(format)){ options.mimeType = format; break; }
     }
 
-    mediaRecorderAudio = new MediaRecorder(streamAudio,options);
+    const recorder = new MediaRecorder(streamAudio,options);
+    mediaRecorderAudio = recorder;
 
-    mediaRecorderAudio.ondataavailable = function(e){
-      if(e.data && e.data.size > 0){
-        chunksAudio.push(e.data);
-      }
+    recorder.ondataavailable = function(ev){
+      if(ev.data && ev.data.size > 0) chunksAudio.push(ev.data);
     };
 
-    mediaRecorderAudio.onstop = function(){
-
+    recorder.onstop = function(){
       libererStreamAudio();
       clearInterval(timerAudio);
+      timerAudio = null;
 
-      const mime = mediaRecorderAudio?.mimeType || "audio/webm";
-      const blob = new Blob(chunksAudio,{type:mime});
-
-      if(blob.size > LIMITE_FICHIER){
-        alert("Audio trop volumineux. Maximum 15 Mo.");
-        el("btnDemarrer").disabled = false;
+      if(audioAnnule){
+        chunksAudio = [];
+        mediaRecorderAudio = null;
+        remettreBoutonAudio();
+        el("timerAudio").textContent = "00:00 / 01:30";
+        afficherStatutEnvoi("Enregistrement annulé.","info");
         return;
       }
 
+      const blob = new Blob(chunksAudio,{type:recorder.mimeType || "audio/webm"});
+      mediaRecorderAudio = null;
+
+      if(blob.size > LIMITE_FICHIER){
+        alert("Audio trop volumineux. Maximum 15 Mo.");
+        remettreBoutonAudio();
+        return;
+      }
       if(blob.size === 0){
         alert("L'enregistrement audio est vide. Réessaie.");
-        el("btnDemarrer").disabled = false;
+        remettreBoutonAudio();
         return;
       }
 
       fichierAudio = blob;
       mediaEnCours = blob;
       mediaType = "audio";
-
       urlApercu = URL.createObjectURL(blob);
 
       el("apercuAudio").innerHTML =
         `<audio src="${escapeHTML(urlApercu)}" controls style="width:100%"></audio>`;
 
       const retirer = document.createElement("button");
-
       retirer.type = "button";
       retirer.textContent = "✕ Retirer l'audio";
-      retirer.style.cssText =
-        "padding:8px 12px;margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px";
-
+      retirer.style.cssText = "padding:8px 12px;margin-top:6px;border:1px solid #ddd;background:#fff;border-radius:8px";
       retirer.addEventListener("click",annulerMedia);
-
       el("apercuAudio").appendChild(retirer);
 
-      el("btnDemarrer").disabled = false;
+      remettreBoutonAudio();
       el("timerAudio").textContent = formatTimer(secondesAudio);
+      afficherStatutEnvoi("Audio prêt. Appuie sur Envoyer pour l'envoyer.","info");
     };
 
-    mediaRecorderAudio.start();
-
-    el("btnArreter").disabled = false;
+    recorder.start();
     el("timerAudio").textContent = formatTimer(0);
 
     timerAudio = setInterval(function(){
-
       secondesAudio++;
-
       el("timerAudio").textContent = formatTimer(secondesAudio);
-
       if(secondesAudio >= DUREE_MAX_AUDIO){
+        audioMaintenu = false;
         arreterAudio();
         alert("Durée maximale de 1 minute 30 atteinte.");
       }
-
     },1000);
 
+    if(!audioMaintenu) arreterAudio();
+
   }catch(error){
-
     console.error(error);
-
     libererStreamAudio();
-    el("btnDemarrer").disabled = false;
-
+    mediaRecorderAudio = null;
+    remettreBoutonAudio();
     alert("Autorise l'accès au microphone pour enregistrer un audio.");
   }
 }
 
+function remettreBoutonAudio(){
+  const bouton = el("btnMaintenirAudio");
+  bouton.disabled = false;
+  bouton.classList.remove("recording");
+  bouton.textContent = "🎙️ Maintenir pour enregistrer";
+  bouton.setAttribute("aria-pressed","false");
+}
+
 function arreterAudio(){
-
   clearInterval(timerAudio);
-
+  timerAudio = null;
   if(mediaRecorderAudio && mediaRecorderAudio.state !== "inactive"){
-    el("btnArreter").disabled = true;
     mediaRecorderAudio.stop();
+  }
+}
+
+function annulerEnregistrementAudio(){
+  audioMaintenu = false;
+  audioDemandeAnnulation = true;
+  audioAnnule = true;
+  clearInterval(timerAudio);
+  timerAudio = null;
+  if(mediaRecorderAudio && mediaRecorderAudio.state !== "inactive"){
+    mediaRecorderAudio.stop();
+  }else{
+    libererStreamAudio();
+    remettreBoutonAudio();
+  }
+}
+
+function gererDebutAudio(e){
+  if(e.button !== undefined && e.button !== 0) return;
+  if(mediaRecorderAudio && mediaRecorderAudio.state === "recording") return;
+  e.preventDefault();
+  audioPointerId = e.pointerId;
+  audioPositionDepartX = e.clientX;
+  audioMaintenu = true;
+  audioDemandeAnnulation = false;
+  audioAnnule = false;
+  try{ el("btnMaintenirAudio").setPointerCapture(e.pointerId); }catch(err){}
+  demarrerAudio();
+}
+
+function gererMouvementAudio(e){
+  if(audioPointerId === null || e.pointerId !== audioPointerId) return;
+  if(audioPositionDepartX - e.clientX > 90){
+    audioPointerId = null;
+    annulerEnregistrementAudio();
+    afficherStatutEnvoi("Enregistrement annulé.","info");
+  }
+}
+
+function gererFinAudio(e){
+  if(audioPointerId === null || e.pointerId !== audioPointerId) return;
+  audioPointerId = null;
+  audioMaintenu = false;
+  if(mediaRecorderAudio && mediaRecorderAudio.state === "recording"){
+    arreterAudio();
+  }else{
+    audioDemandeAnnulation = true;
+    libererStreamAudio();
+    remettreBoutonAudio();
   }
 }
 
@@ -1335,8 +1391,16 @@ el("inputVideo").addEventListener("change",function(){
 });
 
 el("btnAudio").addEventListener("click",toggleAudio);
-el("btnDemarrer").addEventListener("click",demarrerAudio);
-el("btnArreter").addEventListener("click",arreterAudio);
+el("btnMaintenirAudio").addEventListener("pointerdown",gererDebutAudio);
+el("btnMaintenirAudio").addEventListener("pointermove",gererMouvementAudio);
+el("btnMaintenirAudio").addEventListener("pointerup",gererFinAudio);
+el("btnMaintenirAudio").addEventListener("pointercancel",function(){
+  if(audioPointerId !== null){ audioPointerId = null; annulerEnregistrementAudio(); }
+});
+el("btnMaintenirAudio").addEventListener("lostpointercapture",function(){
+  if(audioPointerId !== null){ audioPointerId = null; annulerEnregistrementAudio(); }
+});
+el("btnMaintenirAudio").addEventListener("contextmenu",function(e){ e.preventDefault(); });
 el("btnEnvoyer").addEventListener("click",envoyer);
 el("btnRetour").addEventListener("click",retourListe);
 
@@ -1354,7 +1418,11 @@ window.addEventListener("beforeunload",function(){
    DEMARRAGE
 ===================================================== */
 
-initialiser();
+if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded",initialiser,{once:true});
+}else{
+  initialiser();
+}
 
 </script>
 </body>
