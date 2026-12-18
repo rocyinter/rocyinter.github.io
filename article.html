@@ -21,6 +21,10 @@ body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding:0}
 h2{color:#0a1a2f;margin:12px 0 5px;font-size:22px}
 .price{font-size:22px;font-weight:900;color:#ff6b00;margin:5px 0}
 .stock{color:#2e7d32;font-size:13px;font-weight:700}
+.quantite-commande{display:flex;align-items:center;gap:12px;margin:14px 0;padding:12px;background:#FFF8E1;border:1px solid #FFE0A3;border-radius:10px}
+.quantite-commande label{font-size:14px;font-weight:800;flex:1}
+.quantite-commande input{width:100px;max-width:35%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:16px;font-weight:800;text-align:center}
+.quantite-aide{font-size:11px;color:#666;margin:4px 0 12px}
 .vendeur{display:flex;gap:10px;align-items:center;background:#f9f9f9;padding:12px;border-radius:10px;margin:14px 0;font-size:13px;line-height:1.5;flex-wrap:wrap}
 .avatar{width:48px;height:48px;background:#ff6b00;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex-shrink:0;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
@@ -93,6 +97,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <p><span class="descLink" onclick="ouvrirDesc()">Description</span></p>
 
   <div id="zoneAcheteur">
+    <div class="quantite-commande">
+      <label for="quantiteCommande">Quantité souhaitée</label>
+      <input id="quantiteCommande" type="number" inputmode="numeric" min="1" max="50" step="1" value="1" oninput="changerQuantite(this.value)" aria-label="Nombre d'articles à commander">
+    </div>
+    <p class="quantite-aide">Indique le nombre d'articles souhaités (de 1 à 50 par commande). Le montant se met à jour automatiquement.</p>
     <button onclick="commander()" class="btnCmd">🛒 COMMANDER sur le site</button>
 
     <div id="choixPaiement">
@@ -598,6 +607,22 @@ function calculerCommission(montant){
   if(montant <= 2000000) return montant * 0.075;
 
   return montant * 0.065;
+}
+
+function changerQuantite(valeur){
+  const champ = el("quantiteCommande");
+  const nombre = Number(valeur);
+
+  if(!Number.isInteger(nombre) || nombre < 1){
+    qty = 0;
+  }else if(nombre > 50){
+    qty = 50;
+    if(champ) champ.value = "50";
+  }else{
+    qty = nombre;
+  }
+
+  mettreAJourPrix();
 }
 
 function mettreAJourPrix(){
