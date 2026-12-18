@@ -3,3 +3,6 @@ verify_jwt = true
 
 [functions.rocy-connexion-telephone]
 verify_jwt = false
+
+[functions.rocy-creer-paiement-avantage]
+verify_jwt = true
