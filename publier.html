@@ -193,16 +193,17 @@ function estProProfil(profil){
 
     var statutPro =
         profil.is_pro === true ||
-        profil.statut === 'pro' ||
+        profil.statut_pro === 'pro' ||
         profil.abonnement === 'pro' ||
         profil.type_compte === 'pro' ||
-        profil.statut_vendeur === 'pro';
+        profil.statut_vendeur === 'pro' ||
+        profil.statut === 'pro';
 
     if(!statutPro) return false;
 
     var expiration = obtenirExpirationPro(profil);
 
-    return expiration === null || expiration > Date.now();
+    return expiration !== null && expiration > Date.now();
 }
 
 function afficherMessageSecurite(visible){
@@ -418,12 +419,17 @@ async function chargerCompteur(){
         return;
     }
 
-    var ids = {};
+    var statutProResultat = await sb.rpc('rocy_mon_statut_pro');
+    if(statutProResultat.error){
+        throw new Error("Impossible de vérifier le statut PRO : " + statutProResultat.error.message);
+    }
+    isPro = !!(statutProResultat.data && statutProResultat.data.is_pro);
 
     var resultat = await sb
         .from('produits')
         .select('id')
-        .eq('vendeur_id',utilisateurActuel.id);
+        .eq('statut','en_ligne')
+        .or('vendeur_id.eq.' + utilisateurActuel.id + ',user_id.eq.' + utilisateurActuel.id);
 
     if(resultat.error){
         throw new Error("Impossible de vérifier tes annonces : " +
