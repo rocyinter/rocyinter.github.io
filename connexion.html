@@ -461,59 +461,42 @@ async function connecter(e){
     }
 
     var email = login;
+    var resultatConnexion = null;
 
+    // Connexion email classique ou téléphone sans révéler l'email interne.
+    if(login.includes("@")){
+      resultatConnexion = await sb.auth.signInWithPassword({
+        email: login,
+        password: password
+      });
+    }else{
+      const { data: connexionTelephone, error: erreurTelephone } =
+        await sb.functions.invoke("rocy-connexion-telephone", {
+          body: { telephone: login, password: password }
+        });
 
-    // --------------------------------
-    // CONNEXION AVEC NUMÉRO DE TÉLÉPHONE
-    // --------------------------------
-
-    if(!login.includes("@")){
-
-      var resultatProfilTelephone = await sb
-        .from("profils")
-        .select("email")
-        .eq("telephone",login)
-        .maybeSingle();
-
-      if(resultatProfilTelephone.error){
-
-        throw resultatProfilTelephone.error;
-
-      }
-
-      var profilTelephone = resultatProfilTelephone.data;
-
-      if(!profilTelephone || !profilTelephone.email){
-
-        afficherErreur(
-          "Aucun compte avec ce téléphone."
-        );
-
+      if(erreurTelephone || !connexionTelephone?.access_token || !connexionTelephone?.refresh_token){
+        afficherErreur("Numéro de téléphone ou mot de passe incorrect.");
         if(btn){
           btn.disabled = false;
           btn.textContent = "SE CONNECTER →";
         }
-
         return;
-
       }
 
-      email = profilTelephone.email;
+      const { data: sessionTelephone, error: erreurSession } =
+        await sb.auth.setSession({
+          access_token: connexionTelephone.access_token,
+          refresh_token: connexionTelephone.refresh_token
+        });
 
+      if(erreurSession) throw erreurSession;
+
+      resultatConnexion = {
+        data: { user: sessionTelephone.user, session: sessionTelephone.session },
+        error: null
+      };
     }
-
-
-    // --------------------------------
-    // AUTHENTIFICATION SUPABASE
-    // --------------------------------
-
-    var resultatConnexion = await sb.auth.signInWithPassword({
-
-      email: email,
-
-      password: password
-
-    });
 
     if(resultatConnexion.error){
 
@@ -582,6 +565,7 @@ async function connecter(e){
     }
 
     var role = profil?.role || "acheteur";
+    email = user.email || email;
 
 
     // --------------------------------
