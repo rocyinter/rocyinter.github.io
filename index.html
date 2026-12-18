@@ -198,7 +198,7 @@ async function chargerProduits(force){
 
   try{
     var res=await fetchAvecTimeout(
-      SUPABASE_URL+"/rest/v1/produits?select=*&order=created_at.desc&limit=50",
+      SUPABASE_URL+"/rest/v1/produits?select=id,nom,prix,description,ville,photo,categorie,nom_vendeur,created_at,statut,boost,is_boosted,boost_actif,boost_fin,boost_debut,fin_pro_vendeur&order=created_at.desc&limit=50",
       {
         headers:{
           "apikey":SUPABASE_KEY,
