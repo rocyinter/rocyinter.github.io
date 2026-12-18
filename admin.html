@@ -223,7 +223,7 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
           </div>
           <div class="box" id="blocLitiges">
             <h3>⚖️ Gestion des litiges</h3>
-            <p class="note">Les dossiers utilisent les RPC de litige existantes : liste, dossier complet, historique, instructions et décision. Une décision de litige n'effectue pas automatiquement de transfert financier.</p>
+            <p class="note">Les décisions favorables à l’acheteur ou amiables exigent une répartition financière explicite. Le remboursement reste manuel via le prestataire : sa référence et sa preuve doivent être enregistrées avant de rendre disponible le crédit vendeur. Les fonds restent en séquestre.</p>
             <select id="filtreLitiges" onchange="chargerLitiges()">
               <option value="">Tous les litiges</option>
               <option value="ouvert">Ouverts</option>
@@ -386,6 +386,7 @@ const supabaseAdmin=window.supabase.createClient(
 
 let toutesCommandes=[];
 let tousLitiges=[];
+let dossierLitigeActuel=null;
 let journalFinancier=[];
 let tousRetraits=[];
 let tousUsers=[];
@@ -1115,14 +1116,35 @@ async function ouvrirDossierLitige(id){
   const box=document.getElementById("detailLitige");box.classList.remove("hidden");box.innerHTML="Chargement...";
   try{
     const d=parseJsonSiBesoin(await appelerRPC("rocy_lire_dossier_litige",{p_litige_id:id}));
-    const l=d.litige||{},c=d.commande||{},suivis=Array.isArray(d.suivis_livraison)?d.suivis_livraison:[],inst=Array.isArray(d.instructions)?d.instructions:[];
+    dossierLitigeActuel=d;
+    const l=d.litige||{},c=d.commande||{},t=d.transaction||{},r=d.reglement||null;
+    const suivis=Array.isArray(d.suivis_livraison)?d.suivis_livraison:[],inst=Array.isArray(d.instructions)?d.instructions:[];
     const hist=parseJsonSiBesoin(await appelerRPC("rocy_lire_historique_litige",{p_litige_id:id,p_limite:100}));
+    const prix=Number(t.montant_articles??c.montant_articles??(Number(c.prix)*Number(c.qty||1)));
+    const taux=Number(t.commission_taux||0),commission=Number(t.commission_montant||0);
+    const fraisGestion=Math.ceil(prix*taux/200);
+    const finance=t&&t.id?
+      '<h4>Base financière de la commande</h4>'+
+      '<div class="ligneBilan"><span>Prix des articles</span><b>'+esc(fmtSafe(prix))+'</b></div>'+
+      '<div class="ligneBilan"><span>Commission initiale ('+esc(taux)+' %)</span><b>'+esc(fmtSafe(commission))+'</b></div>'+
+      '<div class="ligneBilan"><span>Frais de gestion possibles ('+esc(taux/2)+' %)</span><b>'+esc(fmtSafe(fraisGestion))+'</b></div>':'';
+    const reglement=r?
+      '<h4>Règlement financier enregistré</h4>'+
+      '<div class="ligneBilan"><span>Retenue ROCYINTER</span><b>'+esc(fmtSafe(r.montant_retenu))+' · '+esc(r.mode_retenue)+'</b></div>'+
+      '<div class="ligneBilan"><span>Remboursement acheteur</span><b>'+esc(fmtSafe(r.remboursement_acheteur))+' · '+esc(r.remboursement_statut)+'</b></div>'+
+      '<div class="ligneBilan"><span>Part vendeur</span><b>'+esc(fmtSafe(r.montant_vendeur))+'</b></div>'+
+      '<div class="ligneBilan"><span>Retour marchandise</span><b>'+(r.retour_marchandise?"Oui":"Non")+'</b></div>'+
+      (r.reference_remboursement?'<p class="note">Référence remboursement : '+esc(r.reference_remboursement)+'<br>Preuve / note : '+esc(r.preuve_remboursement||"—")+'<br>Déclaré le : '+esc(r.remboursement_declare_at?new Date(r.remboursement_declare_at).toLocaleString("fr-FR"):"—")+'</p>':"")+
+      (r.remboursement_statut==="a_effectuer"?'<button class="btnOrange" onclick="enregistrerRemboursementLitige(\''+esc(id)+'\')">Enregistrer le remboursement réellement effectué</button>':"")
+      :'<p class="note">Aucun règlement financier enregistré.</p>';
     box.innerHTML='<b>Dossier de litige</b>'+
       '<div class="ligneBilan"><span>Statut</span><b>'+esc(l.statut||"—")+'</b></div>'+
+      '<div class="ligneBilan"><span>Décision</span><b>'+esc(l.decision||"En attente")+'</b></div>'+
       '<div class="ligneBilan"><span>Motif</span><b>'+esc(l.motif||"—")+'</b></div><p>'+esc(l.description||"")+'</p>'+
       '<div class="ligneBilan"><span>Commande</span><b>'+esc(c.nom_produit||c.nom||l.commande_id||"—")+'</b></div>'+
       '<div class="ligneBilan"><span>Acheteur</span><b>'+esc(l.acheteur_id||"—")+'</b></div>'+
       '<div class="ligneBilan"><span>Vendeur</span><b>'+esc(l.vendeur_id||"—")+'</b></div>'+
+      finance+reglement+
       '<h4>Suivi livraison</h4>'+
       (suivis.length?suivis.map(x=>'<p class="note">'+esc(x.statut_suivi||"")+' · '+esc(x.created_at?new Date(x.created_at).toLocaleString("fr-FR"):"")+'<br>'+esc(x.note||"")+'</p>').join(""):'<p class="note">Aucun suivi.</p>')+
       '<h4>Instructions et preuves</h4>'+
@@ -1133,7 +1155,7 @@ async function ouvrirDossierLitige(id){
         '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">'+
         (l.statut==="ouvert"?'<button class="btnVert" onclick="demarrerInstructionLitige(\''+esc(id)+'\')">Démarrer l’instruction</button>':"")+
         '<button class="btnNoir" onclick="ajouterInstructionLitige(\''+esc(id)+'\')">Ajouter une note</button>'+
-        '<button class="btnOrange" onclick="traiterLitige(\''+esc(id)+'\')">Enregistrer la décision</button></div>':
+        '<button class="btnOrange" onclick="traiterLitige(\''+esc(id)+'\')">Enregistrer la décision et le règlement</button></div>':
         '<p class="note">Dossier déjà résolu ou fermé.</p>')+
       '<button class="btnNoir" style="background:#777" onclick="document.getElementById(\'detailLitige\').classList.add(\'hidden\')">Fermer le dossier</button>';
   }catch(e){box.innerHTML='<b>Erreur de lecture :</b> '+esc(e.message);}
@@ -1167,13 +1189,72 @@ async function ajouterInstructionLitige(id){
 async function traiterLitige(id){
   const decision=prompt("Décision : acheteur_favorise, vendeur_favorise ou accord_amiable");
   if(!["acheteur_favorise","vendeur_favorise","accord_amiable"].includes(decision)){erreur("Décision invalide.");return;}
-  const note=prompt("Justification (10 caractères minimum) :");if(!note||note.trim().length<10){erreur("Justification trop courte.");return;}
-  if(!confirm("Enregistrer la décision ? Aucun transfert ni déblocage automatique ne sera effectué par cette fonction."))return;
+  const note=prompt("Justification (10 caractères minimum) :");
+  if(!note||note.trim().length<10){erreur("Justification trop courte.");return;}
   try{
-    await appelerRPC("rocy_traiter_litige",{p_litige_id:id,p_decision:decision,p_note_resolution:note.trim()});
-    alert("Décision enregistrée. Aucun transfert automatique n'a été effectué.");
+    if(decision==="vendeur_favorise"){
+      if(!confirm("Le vendeur est favorisé. Le circuit habituel continue et la commission initiale reste applicable. Aucun transfert automatique ne sera effectué."))return;
+      await appelerRPC("rocy_traiter_litige",{p_litige_id:id,p_decision:decision,p_note_resolution:note.trim()});
+      alert("Décision enregistrée. Le circuit habituel continue; les fonds restent soumis aux contrôles de séquestre.");
+    }else{
+      let d=dossierLitigeActuel;
+      if(!d||!d.litige||String(d.litige.id)!==String(id)){
+        d=parseJsonSiBesoin(await appelerRPC("rocy_lire_dossier_litige",{p_litige_id:id}));
+      }
+      const c=d.commande||{},t=d.transaction||{};
+      const prix=Number(t.montant_articles??c.montant_articles??(Number(c.prix)*Number(c.qty||1)));
+      const taux=Number(t.commission_taux||0),commission=Number(t.commission_montant||0);
+      if(!Number.isSafeInteger(prix)||prix<=0||!Number.isFinite(taux)||taux<=0){erreur("Impossible de calculer le règlement : prix ou taux de commission absent.");return;}
+      const mode=prompt("Retenue ROCYINTER : commission ou frais_gestion","frais_gestion");
+      if(!["commission","frais_gestion"].includes(mode)){erreur("Mode de retenue invalide.");return;}
+      const retenue=mode==="commission"?commission:Math.ceil(prix*taux/200);
+      if(!Number.isSafeInteger(retenue)||retenue<0||retenue>prix){erreur("Montant de retenue invalide.");return;}
+      const retourTexte=prompt("La marchandise doit-elle retourner au vendeur ? Répondre oui ou non.","non");
+      if(!["oui","non"].includes(String(retourTexte||"").toLowerCase())){erreur("Réponse invalide pour le retour de marchandise.");return;}
+      const retour=String(retourTexte).toLowerCase()==="oui";
+      let remboursement=0,vendeur=0;
+      if(retour){
+        remboursement=prix-retenue;
+        vendeur=0;
+      }else{
+        const brut=prompt("Montant à rembourser à l’acheteur (en FCFA, sans dépasser "+(prix-retenue)+") :","0");
+        if(brut===null||!/^\d+$/.test(brut.trim())){erreur("Montant de remboursement invalide.");return;}
+        remboursement=Number(brut);
+        if(!Number.isSafeInteger(remboursement)||remboursement<0||remboursement>prix-retenue){erreur("Le remboursement dépasse le montant restant après retenue.");return;}
+        vendeur=prix-retenue-remboursement;
+      }
+      const tauxRetenu=mode==="commission"?taux:taux/2;
+      const resume="Décision : "+decision+
+        "\nPrix des articles : "+fmtSafe(prix)+
+        "\nRetenue ROCYINTER ("+mode+" à "+tauxRetenu+" %) : "+fmtSafe(retenue)+
+        "\nRemboursement acheteur : "+fmtSafe(remboursement)+
+        "\nPart vendeur : "+fmtSafe(vendeur)+
+        "\nRetour marchandise au vendeur : "+(retour?"Oui":"Non")+
+        "\n\nLes trois montants totalisent le prix des articles. Le remboursement n'est pas exécuté par cette décision.";
+      if(!confirm(resume+"\n\nConfirmer l'enregistrement ?"))return;
+      await appelerRPC("rocy_traiter_litige_avec_reglement",{
+        p_litige_id:id,p_decision:decision,p_note_resolution:note.trim(),
+        p_mode_retenue:mode,p_remboursement_acheteur:remboursement,
+        p_montant_vendeur:vendeur,p_retour_marchandise:retour
+      });
+      alert("Décision et répartition enregistrées. Le remboursement doit être effectué manuellement puis déclaré avec sa référence et sa preuve. Les fonds restent bloqués.");
+    }
     await chargerLitiges();await ouvrirDossierLitige(id);
   }catch(e){erreur(formatErreur("Traitement impossible : ",e));}
+}
+async function enregistrerRemboursementLitige(id){
+  const reference=prompt("Référence réelle du remboursement exécuté chez le prestataire :");
+  if(!reference||reference.trim().length<3)return;
+  const preuve=prompt("Preuve vérifiable ou description précise du paiement (10 caractères minimum) :");
+  if(!preuve||preuve.trim().length<10){erreur("Preuve insuffisante.");return;}
+  if(!confirm("Confirmer que le remboursement de la somme prévue a réellement été exécuté chez le prestataire ?\n\nCette déclaration sera enregistrée avec la référence et la preuve. Elle n'est pas vérifiée automatiquement par FedaPay."))return;
+  try{
+    const result=await appelerRPC("rocy_enregistrer_remboursement_litige",{
+      p_litige_id:id,p_reference_remboursement:reference.trim(),p_preuve_remboursement:preuve.trim()
+    });
+    alert("Déclaration du remboursement enregistrée pour "+fmtSafe(result&&result.montant||0)+". La vérification du prestataire reste manuelle.");
+    await ouvrirDossierLitige(id);
+  }catch(e){erreur(formatErreur("Enregistrement du remboursement impossible : ",e));}
 }
 
 async function chargerHistoriqueAvantages(){
