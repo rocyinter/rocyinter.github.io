@@ -493,7 +493,7 @@ async function chargerProduit(){
 
     const {data,error} = await supabaseClient
       .from("produits")
-      .select("id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id")
+      .select("id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur")
       .eq("id",produitId)
       .maybeSingle();
 
@@ -564,15 +564,15 @@ function afficherProduit(p){
     avatar.textContent = vendeurNom.charAt(0).toUpperCase() || "V";
   }
 
-  el("badgeBoost").style.display =
-    (p.boost || p.booster || p.est_booste) ? "inline-block" : "none";
+  const maintenant = Date.now();
+  const debutBoost = p.boost_debut ? new Date(p.boost_debut).getTime() : 0;
+  const finBoost = p.boost_fin ? new Date(p.boost_fin).getTime() : 0;
+  const boostActif = Number.isFinite(finBoost) && finBoost > maintenant &&
+    (!debutBoost || (Number.isFinite(debutBoost) && debutBoost <= maintenant));
+  el("badgeBoost").style.display = boostActif ? "inline-block" : "none";
 
-  const isPro =
-    p.statut_vendeur === "pro" ||
-    p.abonnement === "pro" ||
-    p.is_pro === true ||
-    p.vendeur_pro === true;
-
+  const finPro = p.fin_pro_vendeur ? new Date(p.fin_pro_vendeur).getTime() : 0;
+  const isPro = Number.isFinite(finPro) && finPro > maintenant;
   el("badgeProZone").style.display = isPro ? "block" : "none";
 
   /* NOUVEAU : affichage selon l'identité réellement connectée */
