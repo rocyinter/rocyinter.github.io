@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vérification KYC - ROCYINTER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="rocy_devise.js?v=10"></script>
+<script src="commun.js?v=8"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#172033;font-family:Arial,sans-serif}
+.wrap{max-width:900px;margin:18px auto;padding:0 14px}
+.head,.panel,.dossier{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(18,32,54,.06)}
+.head{background:#101b2c;color:#fff}
+h1{font-size:22px;margin:0 0 6px}
+h2{font-size:17px;margin:0 0 12px}
+p{line-height:1.55}
+.muted{color:#6b7280;font-size:13px}
+.head .muted{color:#d7deea}
+a{color:#b27b00}
+.btn{border:0;border-radius:9px;padding:11px 14px;font-weight:700;cursor:pointer}
+.primary{background:#ffc107;color:#171717}
+.dark{background:#142238;color:#fff}
+.danger{background:#a92b35;color:#fff}
+.btn:disabled{opacity:.55;cursor:wait}
+.dossier{border:1px solid #e6eaf0;box-shadow:none}
+.topline{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.meta{font-size:13px;line-height:1.7;color:#455066}
+.status{display:inline-block;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:800;background:#edf0f4;color:#4b5563}
+.status.pending{background:#fff2c9;color:#795700}
+.status.verified{background:#e1f4e8;color:#17663a}
+.status.refused{background:#fde7e7;color:#9c2020}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.motif{width:100%;min-height:74px;border:1px solid #d7dce5;border-radius:9px;padding:10px;margin-top:10px}
+#error{color:#a21e28}
+@media(max-width:560px){.wrap{padding:0 10px}.head,.panel,.dossier{padding:13px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <h1>Vérification d’identité ROCYINTER</h1>
+    <p class="muted">Dossiers KYC · Accès réservé à l’administrateur principal</p>
+    <a href="admin.html" style="color:#ffd45b">← Retour à l’administration</a>
+  </header>
+  <section class="panel">
+    <div class="topline">
+      <div><h2>Dossiers reçus</h2><p class="muted">Les documents sont privés. Leur ouverture utilise un lien temporaire valable 120 secondes.</p></div>
+      <button class="btn dark" id="refresh">Actualiser</button>
+    </div>
+    <p id="message" class="muted">Vérification des autorisations…</p>
+    <p id="error"></p>
+    <div id="dossiers"></div>
+  </section>
+</main>
+<script>
+'use strict';
+const sb=window.RocySupabase || window.supabaseClient;
+const $=id=>document.getElementById(id);
+function esc(v){
+  return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function statutLabel(s){
+  if(s==='en_attente')return 'En attente';
+  if(s==='verifie')return 'Vérifié';
+  if(s==='refuse')return 'Refusé';
+  return s||'Inconnu';
+}
+function statutClass(s){
+  return s==='en_attente'?'pending':s==='verifie'?'verified':s==='refuse'?'refused':'';
+}
+async function appeler(body){
+  const {data,error}=await sb.functions.invoke('rocy-kyc-admin',{body});
+  if(error)throw new Error(data?.error||error.message||'Erreur du service KYC.');
+  if(data?.error)throw new Error(data.error);
+  return data;
+}
+async function chargerDossiers(){
+  $('error').textContent='';
+  $('message').textContent='Chargement des dossiers…';
+  $('dossiers').replaceChildren();
+  try{
+    const data=await appeler({action:'liste'});
+    const dossiers=data.dossiers||[];
+    if(!dossiers.length){
+      $('message').textContent='Aucun dossier KYC enregistré.';
+      return;
+    }
+    $('message').textContent=dossiers.length+' dossier(s) affiché(s), maximum 100.';
+    $('dossiers').innerHTML=dossiers.map(d=>{
+      const p=d.profil||{};
+      const nom=p.nom_complet||p.nom||'Utilisateur';
+      const date=d.date_soumission?new Date(d.date_soumission).toLocaleString('fr-FR'):'—';
+      const type=({cni:'Carte nationale d’identité',passeport:'Passeport',permis:'Permis de conduire'})[d.document_type]||d.document_type;
+      return `<article class="dossier">
+        <div class="topline">
+          <div><strong>${esc(nom)}</strong><div class="meta">${esc(p.email||'Email non renseigné')} · ${esc(p.telephone||'Téléphone non renseigné')}<br>${esc(p.ville||'Ville non renseignée')}</div></div>
+          <span class="status ${statutClass(d.statut)}">${statutLabel(d.statut)}</span>
+        </div>
+        <p class="meta">Pièce : <strong>${esc(type)}</strong><br>Dépôt : ${esc(date)}</p>
+        ${d.motif_decision?'<p class="meta">Motif précédent : '+esc(d.motif_decision)+'</p>':''}
+        <div class="actions">
+          <button class="btn dark" data-open="${esc(d.id)}">Ouvrir le document privé</button>
+          ${d.statut==='en_attente'?'<button class="btn primary" data-approve="'+esc(d.id)+'">Valider</button><button class="btn danger" data-refuse="'+esc(d.id)+'">Refuser</button>':''}
+        </div>
+      </article>`;
+    }).join('');
+    $('dossiers').querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>ouvrirDocument(b.dataset.open,b)));
+    $('dossiers').querySelectorAll('[data-approve]').forEach(b=>b.addEventListener('click',()=>decider(b.dataset.approve,'verifie',b)));
+    $('dossiers').querySelectorAll('[data-refuse]').forEach(b=>b.addEventListener('click',()=>decider(b.dataset.refuse,'refuse',b)));
+  }catch(e){
+    $('message').textContent='Impossible de charger les dossiers.';
+    $('error').textContent=e.message||'Erreur inconnue.';
+  }
+}
+async function ouvrirDocument(id,bouton){
+  const fenetre=window.open('about:blank','_blank');
+  if(bouton)bouton.disabled=true;
+  try{
+    const data=await appeler({action:'ouvrir',dossier_id:id});
+    if(!data.signed_url)throw new Error('Lien privé non reçu.');
+    if(fenetre)fenetre.location.href=data.signed_url;
+    else window.location.href=data.signed_url;
+  }catch(e){
+    if(fenetre)fenetre.close();
+    $('error').textContent=e.message||'Impossible d’ouvrir le document.';
+  }finally{
+    if(bouton)bouton.disabled=false;
+  }
+}
+async function decider(id,decision,bouton){
+  let motif=null;
+  if(decision==='refuse'){
+    motif=window.prompt('Motif précis du refus (5 à 1 000 caractères) :');
+    if(motif===null)return;
+    motif=motif.trim();
+    if(motif.length<5||motif.length>1000){
+      $('error').textContent='Le motif doit contenir entre 5 et 1 000 caractères.';
+      return;
+    }
+  }else if(!window.confirm('Confirmer la validation de cette identité ?'))return;
+  if(bouton)bouton.disabled=true;
+  $('error').textContent='';
+  try{
+    await appeler({action:'decider',dossier_id:id,decision,motif});
+    $('message').textContent=decision==='verifie'?'Identité validée.':'Dossier refusé. Le membre pourra déposer un nouveau document.';
+    await chargerDossiers();
+  }catch(e){
+    $('error').textContent=e.message||'La décision n’a pas été enregistrée.';
+  }finally{
+    if(bouton)bouton.disabled=false;
+  }
+}
+async function demarrer(){
+  if(!sb){
+    $('message').textContent='Client Supabase central indisponible.';
+    return;
+  }
+  try{
+    const {data:{user},error:userError}=await sb.auth.getUser();
+    if(userError||!user){
+      window.location.href='connexion.html';
+      return;
+    }
+    const {data:access,error:accessError}=await sb.rpc('rocy_mes_acces');
+    if(accessError||access?.connecte!==true||access?.actif!==true||access?.est_admin_principal!==true){
+      $('message').textContent='Accès refusé : cette page est réservée à l’administrateur principal.';
+      return;
+    }
+    await chargerDossiers();
+  }catch(e){
+    $('message').textContent='Vérification de sécurité impossible.';
+    $('error').textContent=e.message||'Erreur inconnue.';
+  }
+}
+$('refresh').addEventListener('click',chargerDossiers);
+demarrer();
+</script>
+</body>
+</html>
