@@ -26,6 +26,7 @@ button{border:0;border-radius:9px;padding:10px 14px;background:var(--noir);color
  <div id="app" class="hidden">
   <section class="hero"><h1>Espace financier</h1><p>Gestion des retraits, preuves de paiement et journal financier selon les permissions confirmées par Supabase.</p></section>
   <div id="alerte" class="status hidden" role="status"></div>
+  <section id="blocTransactions" class="section hidden"><div class="bar"><h2>Transactions et commissions</h2><button class="light" onclick="chargerTransactions()">Actualiser</button></div><div id="listeTransactions">Chargement…</div></section>
   <section id="blocRetraits" class="section hidden">
    <div class="bar"><h2>Demandes de retrait</h2><button class="light" onclick="chargerRetraits()">Actualiser</button></div>
    <p class="small">Les actions disponibles dépendent de vos permissions. Un paiement manuel déclaré reste en attente de confirmation du vendeur pendant 72 heures.</p>
@@ -40,7 +41,7 @@ button{border:0;border-radius:9px;padding:10px 14px;background:var(--noir);color
 <script>
 'use strict';
 const ADMIN_PRINCIPAL='70220846-67a5-4f26-ac18-59adf380d9a0';
-let sb=null,user=null,acces={},droits={},retraits=[];
+let sb=null,user=null,acces={},droits={},retraits=[],financeOffset=0,financeTotal=0;
 const $=id=>document.getElementById(id);
 const P=[
  'retraits.lire','retraits.refuser','retraits.declarer_paiement_manuel',
@@ -70,11 +71,30 @@ async function verifierAcces(){
  }
  if(!P.some(p=>droits[p]))throw Error('Aucune permission financière active n’est accordée à ce compte.');
  $('chargement').classList.add('hidden');show('app');
+ if(droits['commissions.lire']||droits['paiements.lire']){show('blocTransactions');await chargerTransactions();}
  if(droits['retraits.lire']){show('blocRetraits');await chargerRetraits();}
  else $('listeRetraits')?.remove();
  if(droits['journal_financier.lire']){show('blocJournal');await chargerJournal();}
  return true;
 }
+async function chargerTransactions(){
+ const box=$('listeTransactions');box.textContent='Chargement des transactions…';
+ try{
+  const rows=await rpc('rocy_financier_lister_transactions_v2',{p_limite:50,p_offset:financeOffset});
+  const data=Array.isArray(rows)?rows:[];
+  if(data.length)financeTotal=Number(data[0].total_transactions||0);else if(financeOffset===0)financeTotal=0;
+  const somme=data.reduce((s,t)=>s+Number(t.commission_montant||0),0);
+  const payees=data.filter(t=>!!t.date_paiement).reduce((s,t)=>s+Number(t.commission_montant||0),0);
+  const attente=data.filter(t=>!t.date_paiement).reduce((s,t)=>s+Number(t.commission_montant||0),0);
+  const debut=financeTotal?financeOffset+1:0,fin=Math.min(financeOffset+data.length,financeTotal);
+  let html='<div class="grid"><article class="card"><h3>Commissions de la page</h3><strong>'+money(somme)+'</strong></article><article class="card"><h3>Avec date de paiement</h3><strong>'+money(payees)+'</strong></article><article class="card"><h3>Sans date de paiement</h3><strong>'+money(attente)+'</strong></article></div><p class="small">Transactions '+debut+'–'+fin+' sur '+financeTotal+'. Ces totaux ne représentent pas la trésorerie disponible.</p>';
+  if(!data.length)html+='<div class="empty">Aucune transaction à afficher.</div>';
+  else html+='<div class="tablewrap"><table><thead><tr><th>Transaction</th><th>Commande</th><th>Acheteur</th><th>Vendeur</th><th>Total</th><th>Commission</th><th>Part vendeur</th><th>Escrow</th><th>Référence FedaPay</th><th>Date paiement</th></tr></thead><tbody>'+data.map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.commande_id||'—')+'</td><td>'+esc(t.acheteur_nom||'Nom indisponible')+'</td><td>'+esc(t.vendeur_nom||'Nom indisponible')+'</td><td>'+money(t.montant_total)+'</td><td>'+money(t.commission_montant)+'<br><span class="pill">'+(t.date_paiement?'date renseignée':'en attente')+'</span></td><td>'+money(t.vendeur_recoit)+'</td><td>'+esc(t.statut_escrow||'—')+'</td><td>'+esc(t.fedapay_transaction_id||'—')+'</td><td>'+date(t.date_paiement)+'</td></tr>').join('')+'</tbody></table></div>';
+  html+='<div class="actions"><button class="light" '+(financeOffset<=0?'disabled':'')+' onclick="changerPageTransactions(-1)">Page précédente</button><span class="small">Page '+(Math.floor(financeOffset/50)+1)+' / '+Math.max(1,Math.ceil(financeTotal/50))+'</span><button class="light" '+(financeOffset+50>=financeTotal?'disabled':'')+' onclick="changerPageTransactions(1)">Page suivante</button></div>';
+  box.innerHTML=html;
+ }catch(e){box.innerHTML='<div class="status error">Impossible de charger les transactions : '+esc(e.message)+'</div>';}
+}
+async function changerPageTransactions(delta){financeOffset=Math.max(0,financeOffset+delta*50);await chargerTransactions();}
 async function chargerRetraits(){
  const box=$('listeRetraits');box.textContent='Chargement des demandes…';
  try{
