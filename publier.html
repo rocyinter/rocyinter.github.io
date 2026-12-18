@@ -128,10 +128,7 @@ Paiement sécurisé - FedaPay / Stripe / PayPal - Escrow - Mondial
    CONFIGURATION SUPABASE
 ===================================================== */
 
-const SUPABASE_URL = 'https://ahoxxzmdjxqvvpphxeow.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3';
-
-let supabaseClient = null;
+let supabaseClient = window.RocySupabase || window.supabaseClient || null;
 let sessionActuelle = null;
 let utilisateurActuel = null;
 let profilActuel = null;
@@ -146,25 +143,8 @@ let _initialisationOK = false;
 let _envoiEnCours = false;
 
 function getSupabase(){
-    if(supabaseClient) return supabaseClient;
-
-    if(!window.supabase){
-        return null;
-    }
-
-    supabaseClient = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY,
-        {
-            auth:{
-                persistSession:true,
-                autoRefreshToken:true,
-                detectSessionInUrl:true
-            }
-        }
-    );
-
-    return supabaseClient;
+    supabaseClient = window.RocySupabase || window.supabaseClient || supabaseClient;
+    return supabaseClient || null;
 }
 
 /* =====================================================
