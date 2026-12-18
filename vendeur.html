@@ -371,15 +371,16 @@ async function chargerProfilVendeur() {
     _isPro = !!(statutProRes.data && statutProRes.data.is_pro);
   }
 
-  _finPro = profilVendeur.fin_pro || profilVendeur.pro_fin || profilVendeur.date_fin_pro || null;
+  _finPro = (statutProRes.data && statutProRes.data.fin_pro) || profilVendeur.fin_pro || profilVendeur.pro_fin || profilVendeur.date_fin_pro || null;
 
   _proImpaye = (
     profilVendeur.statut_pro === "impaye" ||
+    profilVendeur.statut_pro === "expire" ||
     profilVendeur.pro_impaye === true ||
     profilVendeur.abonnement_impaye === true
   );
 
-  if (_isPro && _finPro && new Date(_finPro).getTime() < Date.now()) {
+  if (_finPro && new Date(_finPro).getTime() <= Date.now()) {
     _isPro = false;
     _proImpaye = true;
   }
