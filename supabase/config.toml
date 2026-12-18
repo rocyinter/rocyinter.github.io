@@ -1,2 +1,5 @@
 [functions.rocy-inviter-collaborateur]
 verify_jwt = true
+
+[functions.rocy-connexion-telephone]
+verify_jwt = false
