@@ -731,6 +731,8 @@ async function chargerProfil(){
     );
 
     majStatutsVerif(data);
+    const demandeTelBtn=el('btnDemanderVerificationTel');
+    if(demandeTelBtn) demandeTelBtn.style.display=data.role==='vendeur'?'block':'none';
     await chargerDossierKyc(data);
 
     const statutProRes = await supabaseClient.rpc('rocy_mon_statut_pro');
