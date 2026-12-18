@@ -1088,10 +1088,6 @@ async function confirmerCreditVendeur(commandeId){
     erreur("Crédit vendeur non disponible : "+(e.message||"erreur inconnue"));
   }
 }
-async function rembourserCommande(){
-  erreur("Un changement de statut ne réalise pas un remboursement. Utilise le dossier de litige et la procédure financière autorisée.");
-}
-
 /* =========================================================
    DOSSIERS DE LITIGE — RPC DÉDIÉES
 ========================================================= */
@@ -1144,7 +1140,7 @@ async function ouvrirDossierLitige(id){
 }
 async function demarrerInstructionLitige(id){
   if(!confirm("Passer ce litige au statut en_examen ?"))return;
-  try{await appelerRPC("rocy_demarrer_instruction_litige",{p_litige_id:id});await chargerLitiges();await ouvrirDossierLitige(id);await chargerJournalFinancier();}
+  try{await appelerRPC("rocy_demarrer_instruction_litige",{p_litige_id:id});await chargerLitiges();await ouvrirDossierLitige(id);}
   catch(e){erreur(formatErreur("Instruction impossible : ",e));}
 }
 async function ajouterInstructionLitige(id){
@@ -1154,8 +1150,8 @@ async function ajouterInstructionLitige(id){
   if(!types.includes(type)){erreur("Type d'instruction invalide.");return;}
   let solution=null;
   if(type==="proposition_solution"||type==="rapport_final"){
-    solution=prompt("Solution proposée : acheteur_favorise, vendeur_favorise, remboursement_partiel, accord_amiable ou aucune","aucune");
-    if(solution&&!["acheteur_favorise","vendeur_favorise","remboursement_partiel","accord_amiable","aucune"].includes(solution)){erreur("Solution invalide.");return;}
+    solution=prompt("Solution proposée : acheteur_favorise, vendeur_favorise, accord_amiable ou aucune","aucune");
+    if(solution&&!["acheteur_favorise","vendeur_favorise","accord_amiable","aucune"].includes(solution)){erreur("Solution invalide.");return;}
   }
   let references=[];
   const refsTexte=prompt("Références de preuves en JSON (tableau), ou laisse vide si aucune :", "[]");
@@ -1165,12 +1161,12 @@ async function ajouterInstructionLitige(id){
   }
   try{
     await appelerRPC("rocy_ajouter_instruction_litige",{p_litige_id:id,p_type_action:type,p_contenu:contenu.trim(),p_solution_proposee:solution,p_references_preuves:references});
-    alert("Instruction enregistrée.");await ouvrirDossierLitige(id);await chargerJournalFinancier();
+    alert("Instruction enregistrée.");await ouvrirDossierLitige(id);
   }catch(e){erreur(formatErreur("Ajout impossible : ",e));}
 }
 async function traiterLitige(id){
-  const decision=prompt("Décision : acheteur_favorise, vendeur_favorise, remboursement_partiel ou accord_amiable");
-  if(!["acheteur_favorise","vendeur_favorise","remboursement_partiel","accord_amiable"].includes(decision)){erreur("Décision invalide.");return;}
+  const decision=prompt("Décision : acheteur_favorise, vendeur_favorise ou accord_amiable");
+  if(!["acheteur_favorise","vendeur_favorise","accord_amiable"].includes(decision)){erreur("Décision invalide.");return;}
   const note=prompt("Justification (10 caractères minimum) :");if(!note||note.trim().length<10){erreur("Justification trop courte.");return;}
   if(!confirm("Enregistrer la décision ? Aucun transfert ni déblocage automatique ne sera effectué par cette fonction."))return;
   try{
@@ -1815,7 +1811,6 @@ window.confirmerCreditVendeur=confirmerCreditVendeur;
 window.chargerAlertes=chargerAlertes;
 window.chargerTracesTechniques=chargerTracesTechniques;
 window.chargerArchivesMessages=chargerArchivesMessages;
-window.rembourserCommande=rembourserCommande;
 window.avertirUser=avertirUser;
 window.bannirUser=bannirUser;
 window.remettrePro=remettrePro;
