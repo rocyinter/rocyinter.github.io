@@ -22,6 +22,12 @@ function telephoneCandidates(value: unknown): string[] {
   if (!digits || digits.length < 8 || digits.length > 15) return [];
 
   if (raw.startsWith("+") || raw.startsWith("00")) {
+    if (digits.startsWith("229")) {
+      const national = digits.slice(3);
+      if (national.length === 10 && national.startsWith("0")) {
+        return [...new Set(["+229" + national, "+229" + national.slice(1)])];
+      }
+    }
     return ["+" + digits];
   }
 
