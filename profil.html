@@ -156,29 +156,20 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="card" id="cardVerification" style="display:none">
   <h2>✅ Vérification Email & Téléphone</h2>
   <p id="texteVerification" style="font-size:13px;color:#666;margin:0 0 10px">
-    Les vérifications email et téléphone seront disponibles après intégration des prestataires.
+    L’email est vérifié par le lien de confirmation Supabase Auth après un changement d’adresse. La vérification du téléphone reste bloquée tant qu’un vrai service SMS n’est pas intégré.
   </p>
 
   <div class="verif-box">
     <b>📧 Email : <span id="emailAVerifier">-</span></b><br>
-    <span id="statutEmail" class="verif-non">⏳ Vérification indisponible</span><br>
-    <button class="btn-small" onclick="envoyerCodeEmail()" style="margin-top:8px">📩 Envoyer le code par email</button>
-    <div class="code-row">
-      <input id="codeEmailInput" placeholder="Code à 6 chiffres" inputmode="numeric" maxlength="6" disabled>
-      <button class="btn-small" onclick="verifierCodeEmail()" disabled>Vérifier</button>
-    </div>
+    <span id="statutEmail" class="verif-non">⏳ En attente de confirmation Auth</span>
   </div>
 
   <div class="verif-box">
     <b>📱 Téléphone : <span id="telAVerifier">-</span></b><br>
-    <span id="statutTel" class="verif-non">⏳ Vérification indisponible</span><br>
-    <button class="btn-small" onclick="envoyerCodeTel()" style="margin-top:8px">📩 Envoyer le code par SMS</button>
-    <div class="code-row">
-      <input id="codeTelInput" placeholder="Code à 6 chiffres" inputmode="numeric" maxlength="6" disabled>
-      <button class="btn-small" onclick="verifierCodeTel()" disabled>Vérifier</button>
-    </div>
+    <span id="statutTel" class="verif-non">⏳ Numéro non vérifié</span>
+    <p class="info-attente">Aucun code SMS fictif n’est généré. Le statut ne passe à vérifié qu’après un vrai contrôle côté serveur.</p>
   </div>
-  <p class="info-attente">Aucun code de test n'est généré ou enregistré dans ton navigateur. Les statuts affichés proviennent uniquement du profil enregistré dans Supabase.</p>
+  <p class="info-attente">Les statuts affichés proviennent de Supabase. Une adresse technique @rocyinter.bj ne compte jamais comme une adresse email réelle vérifiée.</p>
 </div>
 
 <div class="card" id="cardVendeur" style="display:none">
@@ -370,7 +361,7 @@ function majStatutsVerif(p){
   if(statutEmail){
     statutEmail.textContent = emailOk
       ? '✅ Email vérifié'
-      : '⏳ Vérification email indisponible : prestataire non connecté';
+      : '⏳ Confirme le lien envoyé à la nouvelle adresse email';
 
     statutEmail.className = emailOk ? 'verif-ok' : 'verif-non';
   }
@@ -378,7 +369,7 @@ function majStatutsVerif(p){
   if(statutTel){
     statutTel.textContent = telOk
       ? '✅ Téléphone vérifié'
-      : '⏳ Vérification SMS indisponible : prestataire non connecté';
+      : '⏳ Numéro non vérifié : validation SMS non intégrée';
 
     statutTel.className = telOk ? 'verif-ok' : 'verif-non';
   }
@@ -390,22 +381,6 @@ function majStatutsVerif(p){
   champs.forEach(c=>c.disabled=true);
 
   majAffichageVerification();
-}
-
-function envoyerCodeEmail(){
-  alert("La vérification email sera disponible après intégration d'un service d'envoi sécurisé. Aucun code fictif ne sera généré.");
-}
-
-function verifierCodeEmail(){
-  alert("La vérification email n'est pas encore activée. Aucun code ne peut être validé pour le moment.");
-}
-
-function envoyerCodeTel(){
-  alert("La vérification SMS sera disponible après intégration d'un prestataire SMS. Aucun code fictif ne sera généré.");
-}
-
-function verifierCodeTel(){
-  alert("La vérification téléphone n'est pas encore activée. Aucun code ne peut être validé pour le moment.");
 }
 
 /* =========================
@@ -653,14 +628,14 @@ function majAffichageParRole(role,isPro){
     blocPro.style.display=isPro?'none':'block';
 
     texte('texteKYC','Pour retirer ton argent, tu dois vérifier ton identité.');
-    texte('texteVerification',"Les vérifications email et téléphone seront disponibles après connexion des prestataires.");
+    texte('texteVerification',"L’email est confirmé par Supabase Auth. La vérification du téléphone attend l’intégration d’un service SMS réel.");
     texte('texteBlocEmail','Complète ton vrai email dans Profil.');
   }else{
     cardVendeur.style.display='none';
     blocPro.style.display='none';
 
     texte('texteKYC','Pour sécuriser ton compte et en cas de litige, la vérification de ton identité sera disponible ultérieurement.');
-    texte('texteVerification',"La vérification email et téléphone sera disponible après connexion des prestataires.");
+    texte('texteVerification',"L’email est confirmé par Supabase Auth. La vérification du téléphone attend l’intégration d’un service SMS réel.");
     texte('texteBlocEmail','Complète ton vrai email pour recevoir les informations de tes commandes.');
   }
 
@@ -1242,11 +1217,6 @@ el('btnEnvoyerKYC').addEventListener('click',async function(){
 window.ouvrirPaiementPro=ouvrirPaiementPro;
 window.fermerPaiementPro=fermerPaiementPro;
 window.confirmerPaiementPro=confirmerPaiementPro;
-
-window.envoyerCodeEmail=envoyerCodeEmail;
-window.verifierCodeEmail=verifierCodeEmail;
-window.envoyerCodeTel=envoyerCodeTel;
-window.verifierCodeTel=verifierCodeTel;
 
 /* =========================
    DEMARRAGE
