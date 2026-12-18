@@ -1060,7 +1060,7 @@ function filtrerAdmin(){
 
 async function debloquerCommande(commandeId){
   if(!commandeId)return erreur("Commande manquante.");
-  if(!confirm("Confirmer l’autorisation administrative de réception ?\\n\\nCette action mettra la commande au statut « colis_recu » uniquement si le transporteur l’a déclarée livrée, si l’acheteur a confirmé la réception et si aucun litige actif ne bloque le dossier.\\n\\nAucun fonds ne sera transféré ni débloqué."))return;
+  if(!confirm("Confirmer l’autorisation administrative de réception ?\n\nCette action mettra la commande au statut « colis_recu » uniquement si le transporteur l’a déclarée livrée, si l’acheteur a confirmé la réception et si aucun litige actif ne bloque le dossier.\n\nAucun fonds ne sera transféré ni débloqué."))return;
   try{
     await appelerRPC("rocy_admin_changer_commande",{p_id:commandeId,p_action:"debloquer"});
     alert("Autorisation administrative enregistrée. Les fonds restent bloqués ; aucun transfert n’a été effectué.");
@@ -1072,7 +1072,7 @@ async function debloquerCommande(commandeId){
 
 async function confirmerCreditVendeur(commandeId){
   if(!commandeId)return erreur("Commande manquante.");
-  if(!confirm("Rendre le crédit vendeur disponible ?\\n\\nLe serveur vérifiera la confirmation de réception, le délai complet de 48 heures, le suivi transporteur, le montant, le bénéficiaire et l’absence de litige bloquant.\\n\\nCette action ne transfère pas les fonds : ils restent en séquestre."))return;
+  if(!confirm("Rendre le crédit vendeur disponible ?\n\nLe serveur vérifiera la confirmation de réception, le délai complet de 48 heures, le suivi transporteur, le montant, le bénéficiaire et l’absence de litige bloquant.\n\nCette action ne transfère pas les fonds : ils restent en séquestre."))return;
   try{
     const resultat=await appelerRPC("rocy_confirmer_credit_vendeur",{p_commande_id:commandeId});
     const montant=resultat&&resultat.montant!==undefined?fmtSafe(resultat.montant):"";
