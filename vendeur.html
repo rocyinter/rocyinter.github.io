@@ -61,6 +61,7 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
 .btn-small{background:#0a1a2f;color:#fff;border:none;padding:11px;border-radius:8px;font-size:11px;font-weight:bold;margin-top:8px;cursor:pointer;width:100%}
 .btn-boost{background:#FFC107;color:#111;border:none;padding:10px;border-radius:8px;font-size:10px;font-weight:900;margin-top:6px;cursor:pointer}
 .btn-boost:disabled{background:#fff!important;color:#111!important;border:1px solid #ddd!important;cursor:not-allowed!important}
+.boost-pro-info{background:#fff;border:1px solid #ead9a5;padding:9px;border-radius:8px;font-size:10px;line-height:1.5;color:#624b00;margin:8px 0 0}
 .info-securite{background:#f4f8ff;border:1px solid #dce8fa;padding:12px;border-radius:10px;margin-top:10px;font-size:11px;line-height:1.6;color:#26364d}
 .avertissement{background:#fff8e1;border:1px solid #ffe0a3;padding:12px;border-radius:10px;margin-top:10px;font-size:11px;line-height:1.6;color:#684b00}
 .form-envoi{display:none;border:2px solid #FF6B00;padding:12px;border-radius:10px;margin-top:10px;background:#FFF8E1}
@@ -93,6 +94,7 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
   <div style="background:#FFF8E1;padding:12px;border-radius:10px;margin-top:14px;text-align:center">
     <span id="badgeStatut" class="badge-gratuit">GRATUIT - 0 F</span>
     <p id="finProTexte" style="font-size:11px;color:#666;margin:6px 0 0"></p>
+    <p id="boostProMensuelInfo" class="boost-pro-info" style="display:none"></p>
     <p style="font-size:11px;margin:6px 0 0">GRATUIT : 5 produits maximum. PRO : 2 000 F / mois, sous réserve de paiement vérifié.</p>
     <button class="btn-pro" id="btnPasserPro" onclick="passerPro()" style="display:none">⭐ Passer PRO - 2 000 F / mois</button>
   </div>
@@ -226,6 +228,7 @@ var _isPro = false;
 var _finPro = null;
 var _proImpaye = false;
 var _paiementEnCours = null;
+var _boostProMensuelStatut = null;
 
 function fmt(v) {
   if (window.fmtMontant) return window.fmtMontant(v);
@@ -501,7 +504,32 @@ async function activerPro() {
 
 async function chargerProduits() {
   var zone = document.getElementById("listeProduits");
+  var infoBoostPro = document.getElementById("boostProMensuelInfo");
   zone.innerHTML = "<p style='font-size:10px;color:#666'>Chargement...</p>";
+  _boostProMensuelStatut = null;
+
+  if (_isPro) {
+    var statutBoostRes = await supabaseClient.rpc("rocy_mon_boost_pro_mensuel_statut");
+    if (statutBoostRes.error) {
+      console.error("Statut BOOST PRO mensuel :", statutBoostRes.error.message);
+      _boostProMensuelStatut = { erreur: true };
+      if (infoBoostPro) {
+        infoBoostPro.style.display = "block";
+        infoBoostPro.textContent = "Le statut du BOOST gratuit de ce mois n'a pas pu être vérifié. Son utilisation est temporairement désactivée.";
+      }
+    } else {
+      _boostProMensuelStatut = statutBoostRes.data || { utilise: false };
+      if (infoBoostPro) {
+        infoBoostPro.style.display = "block";
+        infoBoostPro.textContent = _boostProMensuelStatut.utilise
+          ? "🎁 BOOST PRO gratuit déjà utilisé ce mois-ci. " + (_boostProMensuelStatut.date_fin ? "Fin prévue : " + dateFr(_boostProMensuelStatut.date_fin) + "." : "")
+          : "🎁 Ton BOOST PRO gratuit de 7 jours est disponible pour ce mois.";
+      }
+    }
+  } else if (infoBoostPro) {
+    infoBoostPro.style.display = "none";
+    infoBoostPro.textContent = "";
+  }
 
   var res = await supabaseClient.from("produits").select("id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
 
@@ -580,15 +608,22 @@ async function chargerProduits() {
     if (_isPro) {
       var boostPro = document.createElement("button");
       boostPro.className = "btn-boost";
-      boostPro.textContent = "🎁 BOOST PRO gratuit (7 jours)";
-      boostPro.title = "Un BOOST gratuit de 7 jours par mois civil, réservé aux abonnements PRO actifs.";
+      var boostMensuelUtilise = !!(_boostProMensuelStatut && _boostProMensuelStatut.utilise);
+      var boostMensuelErreur = !!(_boostProMensuelStatut && _boostProMensuelStatut.erreur);
+      boostPro.textContent = boostMensuelUtilise
+        ? "BOOST PRO du mois déjà utilisé"
+        : (boostMensuelErreur ? "Statut BOOST PRO indisponible" : "🎁 BOOST PRO gratuit (7 jours)");
+      boostPro.title = boostMensuelUtilise
+        ? "Le BOOST gratuit de ce mois civil a déjà été utilisé."
+        : "Un BOOST gratuit de 7 jours par mois civil, réservé aux abonnements PRO actifs.";
       boostPro.style.display = "block";
       boostPro.style.marginTop = "6px";
       boostPro.style.background = "#FFF3CD";
       boostPro.style.color = "#765300";
+      boostPro.disabled = boostMensuelUtilise || boostMensuelErreur;
       boostPro.onclick = function(e) {
         e.stopPropagation();
-        utiliserBoostProMensuel(p.id);
+        if (!boostPro.disabled) utiliserBoostProMensuel(p.id);
       };
       contenu.appendChild(boostPro);
     }
