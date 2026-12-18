@@ -114,7 +114,7 @@ async function ouvrirPreuve(path){
   const {data,error}=await sb.storage.from('preuves_retraits').createSignedUrl(path,60);
   if(error)throw error;
   if(!data?.signedUrl)throw Error('Lien temporaire indisponible.');
-  window.open(data.signedUrl,'_blank','noopener,noreferrer');
+  window.location.assign(data.signedUrl);
  }catch(e){message('Impossible d’ouvrir la preuve : '+e.message,'error');}
 }
 async function declarerPaiementManuel(id){
