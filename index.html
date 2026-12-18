@@ -257,29 +257,15 @@ async function chargerProduits(force){
 
 function isPro(p){
   var fin = p.fin_pro_vendeur ? new Date(p.fin_pro_vendeur).getTime() : 0;
-  return fin > Date.now() && (
-    p.statut_vendeur==='pro' ||
-    p.abonnement==='pro' ||
-    p.is_pro===true ||
-    p.vendeur_pro===true ||
-    p.type_compte==='pro'
-  );
+  return Number.isFinite(fin) && fin > Date.now();
 }
 
 function isBooste(p){
-  if(!p.boost && !p.booster && !p.est_booste){
-    return false;
-  }
-
-  if(p.boost_fin){
-    return new Date(p.boost_fin).getTime()>Date.now();
-  }
-
-  if(p.date_boost){
-    return (Date.now()-new Date(p.date_boost).getTime())<7*24*3600*1000;
-  }
-
-  return true;
+  if(!p.boost_fin) return false;
+  var debut = p.boost_debut ? new Date(p.boost_debut).getTime() : 0;
+  var fin = new Date(p.boost_fin).getTime();
+  var maintenant = Date.now();
+  return Number.isFinite(fin) && fin > maintenant && (!debut || (Number.isFinite(debut) && debut <= maintenant));
 }
 
 function afficher(produits){
