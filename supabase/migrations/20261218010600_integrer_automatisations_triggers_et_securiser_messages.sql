@@ -5,7 +5,7 @@ CREATE OR REPLACE FUNCTION public.rocy_actualiser_abonnements_pro()
  RETURNS integer
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp
 AS $function$
 DECLARE
     v_nombre integer := 0;
@@ -38,14 +38,13 @@ BEGIN
 
     RETURN v_nombre;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.rocy_actualiser_boosts()
  RETURNS integer
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp
 AS $function$
 DECLARE
     v_nombre integer := 0;
@@ -121,8 +120,7 @@ BEGIN
 
     RETURN v_nombre;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.rocy_message_profil_existe(p_id text)
  RETURNS boolean
@@ -135,14 +133,13 @@ AS $function$
         FROM public.profils
         WHERE id::TEXT = p_id
     );
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.rocy_notification_creer_interne(p_destinataire_id uuid, p_type text, p_titre text, p_message text, p_reference_type text DEFAULT NULL::text, p_reference_id uuid DEFAULT NULL::uuid, p_donnees jsonb DEFAULT '{}'::jsonb)
  RETURNS uuid
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp
 AS $function$
 DECLARE
     v_notification_id uuid;
@@ -196,14 +193,13 @@ BEGIN
 
     RETURN v_notification_id;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.rocy_retrait_notifier_changement()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp
 AS $function$
 DECLARE
     v_vendeur_id uuid;
@@ -277,14 +273,13 @@ BEGIN
 
     RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.rocy_retraits_alerter_admin_72h()
  RETURNS integer
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp
 AS $function$
 DECLARE
     r record;
@@ -328,14 +323,13 @@ BEGIN
 
     RETURN v_nombre;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.rocy_retraits_envoyer_relances()
  RETURNS integer
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp
 AS $function$
 DECLARE
     r record;
@@ -425,8 +419,7 @@ BEGIN
 
     RETURN v_nombre;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.rocy_securiser_creation_profil()
  RETURNS trigger
@@ -482,8 +475,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.sauver_message_supprime()
  RETURNS trigger
@@ -503,10 +495,8 @@ begin
   );
   return OLD;
 end;
-$function$
+$function$;
 
-
--- Schéma interne non exposé par l'API REST : helper appelé uniquement par la politique RLS.
 CREATE SCHEMA IF NOT EXISTS rocy_private AUTHORIZATION postgres;
 REVOKE ALL ON SCHEMA rocy_private FROM PUBLIC;
 REVOKE ALL ON SCHEMA rocy_private FROM anon;
@@ -520,16 +510,12 @@ SECURITY DEFINER
 SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
   SELECT auth.uid() IS NOT NULL
-     AND EXISTS (
-       SELECT 1 FROM public.profils p
-       WHERE p.id::text = p_id
-     );
+     AND EXISTS (SELECT 1 FROM public.profils p WHERE p.id::text = p_id);
 $function$;
 
 REVOKE ALL ON FUNCTION rocy_private.message_profil_existe(text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION rocy_private.message_profil_existe(text) TO authenticated;
 
--- Conditions d'envoi inchangées ; seul le helper non exécutable par authenticated est remplacé.
 ALTER POLICY messages_envoi_participants ON public.messages
 WITH CHECK (
   auteur_id = auth.uid()
@@ -540,8 +526,7 @@ WITH CHECK (
     WHERE p.id = messages.produit_id
       AND p.vendeur_id::text = messages.vendeur_id
       AND (
-        (auth.uid()::text <> p.vendeur_id::text
-          AND messages.destinataire_id = p.vendeur_id::text)
+        (auth.uid()::text <> p.vendeur_id::text AND messages.destinataire_id = p.vendeur_id::text)
         OR
         (auth.uid()::text = p.vendeur_id::text
           AND messages.destinataire_id <> auth.uid()::text
@@ -551,35 +536,25 @@ WITH CHECK (
   AND NOT public.rocy_compte_est_bloque()
 );
 
--- Recréation idempotente des trois triggers, mêmes événements et mêmes fonctions.
 DROP TRIGGER IF EXISTS trigger_rocy_securiser_creation_profil ON public.profils;
-CREATE TRIGGER trigger_rocy_securiser_creation_profil
-BEFORE INSERT OR UPDATE ON public.profils
+CREATE TRIGGER trigger_rocy_securiser_creation_profil BEFORE INSERT OR UPDATE ON public.profils
 FOR EACH ROW EXECUTE FUNCTION public.rocy_securiser_creation_profil();
 
 DROP TRIGGER IF EXISTS trigger_sauver_suppression ON public.messages;
-CREATE TRIGGER trigger_sauver_suppression
-BEFORE DELETE ON public.messages
+CREATE TRIGGER trigger_sauver_suppression BEFORE DELETE ON public.messages
 FOR EACH ROW EXECUTE FUNCTION public.sauver_message_supprime();
 
 DROP TRIGGER IF EXISTS trg_rocy_retrait_notifier_changement ON public.retraits;
-CREATE TRIGGER trg_rocy_retrait_notifier_changement
-AFTER UPDATE OF confirmation_vendeur_statut ON public.retraits
+CREATE TRIGGER trg_rocy_retrait_notifier_changement AFTER UPDATE OF confirmation_vendeur_statut ON public.retraits
 FOR EACH ROW EXECUTE FUNCTION public.rocy_retrait_notifier_changement();
 
--- Remplacement par nom pour éviter tout doublon, avec les fréquences déjà actives.
 DO $jobs$
 DECLARE j record;
 BEGIN
-  FOR j IN
-    SELECT jobid FROM cron.job
-    WHERE jobname IN (
-      'rocy_actualiser_abonnements_pro_5min',
-      'rocy_actualiser_boosts_5min',
-      'rocy_retraits_alerte_admin_72h',
-      'rocy_retraits_relances_15min'
-    )
-  LOOP
+  FOR j IN SELECT jobid FROM cron.job WHERE jobname IN (
+    'rocy_actualiser_abonnements_pro_5min','rocy_actualiser_boosts_5min',
+    'rocy_retraits_alerte_admin_72h','rocy_retraits_relances_15min'
+  ) LOOP
     PERFORM cron.unschedule(j.jobid);
   END LOOP;
 END;
