@@ -561,7 +561,7 @@ function afficherProduit(p){
   el("descProduit").textContent = p.description || "";
 
   el("nomVendeur").textContent = vendeurNom;
-  el("infoVendeur").textContent = [p.pays,p.ville].filter(Boolean).join(" • ");
+  el("infoVendeur").textContent = [p.ville].filter(Boolean).join(" • ");
 
   const avatar = el("avatarVendeur");
   avatar.replaceChildren();
