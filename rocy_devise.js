@@ -349,6 +349,8 @@
 
         '<a href="collaborateurs.html" data-original="Espace collaborateur" data-menu="collaborateur">Espace collaborateur</a>' +
 
+        '<a href="finances.html" data-original="Espace financier" data-menu="finances">Espace financier</a>' +
+
         '<a href="profil.html" data-original="Profil" data-menu="profil">Profil</a>' +
 
         '<a href="conditions.html" data-original="Conditions" data-menu="conditions">Conditions</a>' +
@@ -893,6 +895,7 @@
     afficherLienMenu("acheteur",false);
     afficherLienMenu("admin",false);
     afficherLienMenu("collaborateur",false);
+    afficherLienMenu("finances",false);
     afficherLienMenu("profil",false);
 
     if(connecte){
@@ -917,6 +920,18 @@
       }
       if(actif && !principal && aAuMoinsUnePermission()){
         afficherLienMenu("collaborateur",true);
+        if([
+          "retraits.lire",
+          "retraits.refuser",
+          "retraits.declarer_paiement_manuel",
+          "retraits.preuves.lire",
+          "journal_financier.lire",
+          "paiements.lire",
+          "commissions.lire",
+          "fonds.lire"
+        ].some(possedePermission)){
+          afficherLienMenu("finances",true);
+        }
         if(possedePermission("messages.lire") || possedePermission("messages.repondre")){
           afficherLienMenu("messages",true);
         }
