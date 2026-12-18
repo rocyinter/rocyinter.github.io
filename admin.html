@@ -68,6 +68,12 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
         <p class="note">Consulte les dossiers d’identité. Les collaborateurs autorisés peuvent gérer les dossiers, mais seul l’administrateur principal peut déchiffrer un numéro de pièce avec une référence légale et une justification.</p>
         <a class="btnNoir" href="kyc.html" style="display:block;text-align:center;text-decoration:none">Ouvrir la gestion KYC</a>
       </div>
+      <div class="box">
+        <h3>📱 Vérification manuelle des téléphones</h3>
+        <p class="note">Contrôle manuel des numéros déclarés par les vendeurs. Aucun SMS ni code OTP n’est utilisé.</p>
+        <button class="btnNoir" type="button" onclick="chargerVerificationsTelephoneAdmin()">Actualiser les demandes</button>
+        <div id="listeVerificationsTelephoneAdmin"><p class="note">Chargement des demandes…</p></div>
+      </div>
       <!-- GESTION DES COLLABORATEURS -->
       <div class="box">
         <h3>👥 Gestion des collaborateurs</h3>
@@ -330,6 +336,56 @@ let profilOuvert=null;
 let compteCollaborateurSelectionne=null;
 let rechercheEnCours=false;
 let invitationEnCours=false;
+
+/* =========================================================
+   VERIFICATION MANUELLE DES TELEPHONES
+========================================================= */
+async function chargerVerificationsTelephoneAdmin(){
+  const box=document.getElementById("listeVerificationsTelephoneAdmin");
+  if(!box)return;
+  box.innerHTML='<p class="note">Chargement…</p>';
+  try{
+    const data=await appelerRPC("rocy_lister_verifications_telephone");
+    const liste=Array.isArray(data)?data:[];
+    const enAttente=liste.filter(x=>x.statut==="en_attente");
+    if(!enAttente.length){
+      box.innerHTML='<p class="note">Aucune demande de vérification en attente.</p>';
+      return;
+    }
+    box.innerHTML=enAttente.map(function(x){
+      return '<div class="alerte" style="margin-top:8px">'+
+        '<b>'+esc(x.nom||"Vendeur")+'</b> · '+esc(x.email||"")+
+        '<br><b>Téléphone : '+esc(x.telephone||"—")+'</b>'+
+        '<br><small>Demande : '+esc(x.demande_le?new Date(x.demande_le).toLocaleString("fr-FR"):"—")+'</small>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
+        '<button class="btnVert" type="button" data-tel-admin-ok="'+esc(x.id)+'">Vérifier</button>'+
+        '<button class="btnRouge" type="button" data-tel-admin-no="'+esc(x.id)+'">Refuser</button>'+
+        '</div></div>';
+    }).join("");
+    box.querySelectorAll("[data-tel-admin-ok]").forEach(function(b){
+      b.addEventListener("click",function(){traiterVerificationTelephoneAdmin(b.dataset.telAdminOk,"verifie",b);});
+    });
+    box.querySelectorAll("[data-tel-admin-no]").forEach(function(b){
+      b.addEventListener("click",function(){traiterVerificationTelephoneAdmin(b.dataset.telAdminNo,"refuse",b);});
+    });
+  }catch(e){
+    box.innerHTML='<p class="note" style="color:#c0392b">Impossible de charger les demandes : '+esc(e.message||"erreur")+'</p>';
+  }
+}
+async function traiterVerificationTelephoneAdmin(id,decision,bouton){
+  const note=decision==="refuse"?prompt("Motif du refus (facultatif) :"):"Contrôle manuel effectué.";
+  if(note===null)return;
+  if(bouton)bouton.disabled=true;
+  try{
+    await appelerRPC("rocy_traiter_verification_telephone",{p_id:id,p_decision:decision,p_note:note});
+    alert(decision==="verifie"?"Numéro validé manuellement.":"Demande refusée.");
+    await chargerVerificationsTelephoneAdmin();
+  }catch(e){
+    if(bouton)bouton.disabled=false;
+    erreur(formatErreur("Décision impossible : ",e));
+  }
+}
+window.chargerVerificationsTelephoneAdmin=chargerVerificationsTelephoneAdmin;
 
 /* =========================================================
    LISTE OFFICIELLE DES PERMISSIONS AUTORISÉES
@@ -1741,6 +1797,7 @@ window.repasserGratuit=repasserGratuit;
   if(!autorise)return;
 
   await chargerAdmin();
+  await chargerVerificationsTelephoneAdmin();
 })();
 </script>
       </body>
