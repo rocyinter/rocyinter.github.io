@@ -168,7 +168,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div class="verif-box">
     <b>📱 Téléphone : <span id="telAVerifier">-</span></b><br>
     <span id="statutTel" class="verif-non">⏳ Numéro non vérifié</span>
-    <p class="info-attente">Aucun code SMS fictif n’est généré. Le statut ne passe à vérifié qu’après un vrai contrôle côté serveur.</p>
+    <p class="info-attente">La vérification est effectuée manuellement par l’équipe ROCYINTER. Aucun SMS ni code OTP n’est utilisé.</p>
+    <button class="btn" id="btnDemanderVerificationTel" type="button">Demander la vérification manuelle</button>
+    <p id="msgVerificationTel" role="status"></p>
   </div>
   <p class="info-attente">Les statuts affichés proviennent de Supabase. Une adresse technique @rocyinter.bj ne compte jamais comme une adresse email réelle vérifiée.</p>
 </div>
@@ -198,11 +200,13 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <option value="passeport">Passeport</option>
       <option value="permis">Permis de conduire</option>
     </select>
+    <label>Numéro de la pièce d’identité</label>
+    <input type="text" id="numeroPiece" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Numéro figurant sur la pièce" required>
     <label>Document à transmettre</label>
     <input type="file" id="photoPiece" accept="image/jpeg,image/png,image/webp,application/pdf">
     <button class="btn" id="btnEnvoyerKYC">Déposer mon document en toute sécurité</button>
     <p id="msgKYC" role="status"></p>
-    <p class="info-attente">Formats acceptés : JPG, PNG, WEBP ou PDF. Taille maximale : 6 Mo. Pour une pièce recto-verso, regroupe les deux faces dans un seul PDF. Le document est conservé dans un espace privé, accessible uniquement à toi et à l'administrateur principal. Aucun numéro de pièce n'est demandé.</p>
+    <p class="info-attente">Formats acceptés : JPG, PNG, WEBP ou PDF. Taille maximale : 6 Mo. Pour une pièce recto-verso, regroupe les deux faces dans un seul PDF. Le document et le numéro de pièce sont conservés de manière sécurisée. Le numéro est chiffré avant son stockage et n’apparaît pas dans les listes ordinaires.</p>
   </div>
 </div>
 
@@ -370,16 +374,15 @@ function majStatutsVerif(p){
   if(statutTel){
     statutTel.textContent = telOk
       ? '✅ Téléphone vérifié'
-      : '⏳ Numéro non vérifié : validation SMS non intégrée';
+      : '⏳ En attente de vérification manuelle';
 
     statutTel.className = telOk ? 'verif-ok' : 'verif-non';
   }
 
-  const boutons = document.querySelectorAll('#cardVerification button');
-  boutons.forEach(b=>b.disabled=true);
-
   const champs = document.querySelectorAll('#cardVerification input');
   champs.forEach(c=>c.disabled=true);
+  const demandeBtn=el('btnDemanderVerificationTel');
+  if(demandeBtn) demandeBtn.disabled=telOk;
 
   majAffichageVerification();
 }
@@ -629,14 +632,14 @@ function majAffichageParRole(role,isPro){
     blocPro.style.display=isPro?'none':'block';
 
     texte('texteKYC','Pour retirer ton argent, tu dois vérifier ton identité.');
-    texte('texteVerification',"L’email est confirmé par Supabase Auth. La vérification du téléphone attend l’intégration d’un service SMS réel.");
+    texte('texteVerification',"L’email est confirmé par Supabase Auth. le téléphone est validé manuellement par l’équipe ROCYINTER, sans SMS.");
     texte('texteBlocEmail','Complète ton vrai email dans Profil.');
   }else{
     cardVendeur.style.display='none';
     blocPro.style.display='none';
 
     texte('texteKYC','Pour sécuriser ton compte et en cas de litige, la vérification de ton identité sera disponible ultérieurement.');
-    texte('texteVerification',"L’email est confirmé par Supabase Auth. La vérification du téléphone attend l’intégration d’un service SMS réel.");
+    texte('texteVerification',"L’email est confirmé par Supabase Auth. le téléphone est validé manuellement par l’équipe ROCYINTER, sans SMS.");
     texte('texteBlocEmail','Complète ton vrai email pour recevoir les informations de tes commandes.');
   }
 
@@ -1086,14 +1089,37 @@ el('btnSauverProfil').addEventListener('click',async function(){
 });
 
 /* =========================
+   DEMANDE DE VERIFICATION TELEPHONE MANUELLE
+========================= */
+el('btnDemanderVerificationTel')?.addEventListener('click',async function(){
+  const bouton=el('btnDemanderVerificationTel');
+  bouton.disabled=true;
+  texte('msgVerificationTel','Enregistrement de la demande…');
+  try{
+    const {data,error}=await supabaseClient.rpc('rocy_demander_verification_telephone');
+    if(error)throw error;
+    texte('msgVerificationTel','Demande enregistrée. Notre équipe vérifiera manuellement le numéro de ton profil.');
+    bouton.textContent='Demande envoyée';
+  }catch(error){
+    texte('msgVerificationTel',error.message||'Impossible d’enregistrer la demande.');
+    bouton.disabled=false;
+  }
+});
+
+/* =========================
    SOUMISSION KYC SÉCURISÉE
 ========================= */
 el('btnEnvoyerKYC').addEventListener('click',async function(){
   const bouton=el('btnEnvoyerKYC');
   const file=el('photoPiece').files?.[0];
   const documentType=el('typePiece').value;
+  const documentNumber=el('numeroPiece').value.trim();
   const allowed=['image/jpeg','image/png','image/webp','application/pdf'];
 
+  if(documentNumber.length<3 || documentNumber.length>100){
+    texte('msgKYC','Saisis le numéro figurant sur ta pièce (3 à 100 caractères).');
+    return;
+  }
   if(!file){
     texte('msgKYC','Choisis d’abord une photo ou un PDF de ta pièce.');
     return;
@@ -1103,7 +1129,7 @@ el('btnEnvoyerKYC').addEventListener('click',async function(){
     return;
   }
   if(file.size<1 || file.size>6*1024*1024){
-    texte('msgKYC','Le fichier doit être inférieur ou égal à 10 Mo.');
+    texte('msgKYC','Le fichier doit être inférieur ou égal à 6 Mo.');
     return;
   }
 
@@ -1136,7 +1162,8 @@ el('btnEnvoyerKYC').addEventListener('click',async function(){
       body:{
         action:'soumettre',
         document_type:documentType,
-        object_path:init.path
+        object_path:init.path,
+        document_number:documentNumber
       }
     });
     if(submitError || submitted?.ok!==true){
@@ -1144,6 +1171,7 @@ el('btnEnvoyerKYC').addEventListener('click',async function(){
     }
 
     el('photoPiece').value='';
+    el('numeroPiece').value='';
     texte('msgKYC','Document transmis de manière sécurisée. Ton dossier est en attente de vérification.');
     await chargerProfil();
   }catch(error){
