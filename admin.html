@@ -275,8 +275,8 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
             <button onclick="chargerRetraits()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer">🔄 Actualiser</button>
           </div>
           <div class="box">
-            <h3>⭐ PRO qui n'ont pas payé</h3>
-            <p style="font-size:12px;color:#666">Pour une attribution manuelle, choisis la durée PRO (1 à 120 mois) et indique obligatoirement le motif. Chaque attribution est enregistrée dans l’historique des avantages. Tu peux aussi repasser le vendeur en GRATUIT.</p>
+            <h3>⭐ Suivi PRO des vendeurs</h3>
+            <p style="font-size:12px;color:#666">Vendeurs PRO actifs ou à régulariser. Tu peux prolonger PRO manuellement (1 à 120 mois) avec un motif obligatoire, ou clôturer les avantages PRO en repassant le vendeur en GRATUIT. Chaque attribution reste dans l’historique.</p>
             <div id="listeProImpaye">
               <p style="font-size:13px;color:#666">Chargement...</p>
             </div>
@@ -1422,6 +1422,8 @@ function afficherProImpaye(){
 
   const liste=tousUsers.filter(function(u){
     return u.role==="vendeur"&&(
+      u.statut_pro==="pro"||
+      u.abonnement==="pro"||
       u.statut_pro==="impaye"||
       u.pro_impaye===true||
       u.abonnement==="pro_impaye"
@@ -1429,15 +1431,17 @@ function afficherProImpaye(){
   });
 
   if(!liste.length){
-    box.innerHTML='<p style="font-size:13px;color:#27ae60">✅ Aucun PRO impayé.</p>';
+    box.innerHTML='<p style="font-size:13px;color:#27ae60">Aucun vendeur PRO actif ou à régulariser.</p>';
     return;
   }
 
   box.innerHTML=liste.map(function(u){
+    const impaye=u.statut_pro==="impaye"||u.pro_impaye===true||u.abonnement==="pro_impaye";
+    const etat=impaye?"PRO à régulariser":"PRO déclaré actif";
     return '<div class="alerte">'+
-      '<b>'+esc(u.nom||u.nom_complet||"Vendeur")+'</b> - '+esc(u.email||"")+' - PRO impayé<br>'+
-      '<button class="btnVert" onclick="remettrePro(\''+esc(u.id)+'\')">Attribuer PRO manuellement</button> '+
-      '<button onclick="repasserGratuit(\''+esc(u.id)+'\')" style="background:#fff;border:1px solid #ddd;padding:6px 10px;border-radius:6px;cursor:pointer">Repasser GRATUIT</button>'+
+      '<b>'+esc(u.nom||u.nom_complet||"Vendeur")+'</b> - '+esc(u.email||"")+' - '+etat+'<br>'+
+      '<button class="btnVert" onclick="remettrePro(\\''+esc(u.id)+'\\')">'+(impaye?"Attribuer PRO manuellement":"Prolonger PRO manuellement")+'</button> '+
+      '<button onclick="repasserGratuit(\\''+esc(u.id)+'\\')" style="background:#fff;border:1px solid #ddd;padding:6px 10px;border-radius:6px;cursor:pointer">Repasser GRATUIT</button>'+
     '</div>';
   }).join("");
 }
