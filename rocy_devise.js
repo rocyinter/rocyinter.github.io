@@ -233,7 +233,6 @@
   @media(max-width:600px){#rocyHeader{min-height:60px;padding:8px 12px}#rocyHeader .hr{gap:6px}#rocyHeader .langBtn{min-width:98px;min-height:40px;padding:0 9px;font-size:12px}#rocyHeader .menuBtn,#rocyHeader .notifBtn{min-width:40px;min-height:40px}.popMenu#langBox{top:68px;right:10px;width:min(260px,calc(100vw - 20px))}#menuBox{width:min(390px,calc(100vw - 16px));padding:20px 16px max(18px,env(safe-area-inset-bottom))}}
   @media(prefers-reduced-motion:reduce){#rocyHeader button,#langBox .lang-option,#menuBox,#menuOverlay{transition:none!important}}
   `;
-  `;
 
   function installerCSS(){
     if(document.getElementById("rocyStyle")) return;
