@@ -19,7 +19,11 @@ body{font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);background:#f6f7f9;c
 .container{width:min(1200px,calc(100% - 40px));margin:30px auto 48px;padding:clamp(20px,3vw,36px);background:#fff;border:1px solid #e8ebef;border-radius:24px;box-shadow:0 14px 42px rgba(20,30,45,.08);display:grid;grid-template-columns:minmax(0,1.04fr) minmax(360px,.96fr);gap:clamp(24px,3.5vw,48px);align-items:start}
 .product-media{grid-column:1;grid-row:1;position:sticky!important;top:24px;min-width:0}
 .product-details{grid-column:2;grid-row:1;min-width:0}
-.main-img{display:block;width:100%;height:clamp(360px,43vw,620px);aspect-ratio:1/1;object-fit:contain;border-radius:18px;background:#f4f5f7;border:1px solid #edf0f3}
+.main-img{display:block;width:100%;height:clamp(360px,43vw,620px);aspect-ratio:1/1;object-fit:contain;border-radius:18px;background:#f4f5f7;border:1px solid #edf0f3;transition:opacity .28s ease}
+#miniaturesProduit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.miniature-produit{padding:0;min-width:0;aspect-ratio:1/1;border:2px solid transparent;border-radius:12px;overflow:hidden;background:#f4f5f7;cursor:pointer}
+.miniature-produit img{display:block;width:100%;height:100%;object-fit:cover}
+.miniature-produit.active{border-color:var(--article-gold);box-shadow:0 0 0 2px rgba(214,169,40,.16)}
 #nomProduit{font-family:var(--rocy-font-display,Manrope,Arial,sans-serif);font-size:clamp(25px,2.4vw,36px);line-height:1.16;letter-spacing:-.035em;color:#182334;margin:0 0 12px;font-weight:800;overflow-wrap:anywhere}
 .price{font-size:clamp(25px,2.2vw,34px);font-weight:850;color:#a66b00;margin:10px 0 4px;line-height:1.2}
 .stock{color:#596579;font-size:13px;font-weight:650;margin:6px 0 14px;overflow-wrap:anywhere}
@@ -82,7 +86,8 @@ html[data-rocy-theme="dark"] .container,html[data-rocy-theme="dark"] .pop{backgr
 html[data-rocy-theme="dark"] #nomProduit{color:#f5f7fb}
 html[data-rocy-theme="dark"] .price{color:#ffd45a}
 html[data-rocy-theme="dark"] .stock,html[data-rocy-theme="dark"] .desc,html[data-rocy-theme="dark"] .quantite-aide{color:#c1cad7}
-html[data-rocy-theme="dark"] .main-img{background:#111b28;border-color:#344255}
+html[data-rocy-theme="dark"] .main-img,html[data-rocy-theme="dark"] .miniature-produit{background:#111b28;border-color:#344255}
+html[data-rocy-theme="dark"] .miniature-produit.active{border-color:#D6A928}
 html[data-rocy-theme="dark"] .vendeur,html[data-rocy-theme="dark"] #zoneAcheteur,html[data-rocy-theme="dark"] #messagesChat{background:#202d3e;border-color:#3a4a60;color:#edf1f7}
 html[data-rocy-theme="dark"] .quantite-commande,html[data-rocy-theme="dark"] #choixPaiement,html[data-rocy-theme="dark"] .boxJaune{background:#342f20;border-color:#66572a;color:#f6edcf}
 html[data-rocy-theme="dark"] .quantite-commande label,html[data-rocy-theme="dark"] .boxJaune{color:#f6edcf}
@@ -121,6 +126,7 @@ html[data-rocy-theme="dark"] .vendeur,html[data-rocy-theme="dark"] #zoneAcheteur
 <div class="container">
   <div class="product-media" style="position:relative">
     <img id="photoProduit" class="main-img" src="" alt="Photo produit">
+    <div id="miniaturesProduit" aria-label="Autres photos du produit"></div>
     <span id="badgeBoost" style="display:none;position:absolute;top:10px;left:10px" class="badgeBoost">⭐ À LA UNE - BOOSTÉ</span>
   </div>
 
@@ -285,6 +291,9 @@ let vendeurId = "";
 let vendeurNom = "";
 let vendeurPhoto = "";
 let produitPhoto = "";
+let photosProduit = [];
+let indexPhotoProduit = 0;
+let rotationGalerieProduit = null;
 let cestMonProduit = false;
 
 let mediaChat = null;
@@ -540,7 +549,7 @@ async function chargerProduit(){
 
     const {data,error} = await supabaseClient
       .from("produits")
-      .select("id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur")
+      .select("id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,image_urls,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur")
       .eq("id",produitId)
       .maybeSingle();
 
@@ -572,6 +581,37 @@ async function chargerProduit(){
   }
 }
 
+function normaliserPhotosAffichage(p){
+  const liste=[];
+  [p.photos,p.images,p.image_urls].forEach(source=>{if(Array.isArray(source))source.forEach(url=>{if(typeof url==="string"&&url.trim())liste.push(url.trim());});});
+  if(!liste.length)[p.photo,p.photo_url,p.image,p.image_url].forEach(url=>{if(typeof url==="string"&&url.trim())liste.push(url.trim());});
+  return Array.from(new Set(liste)).slice(0,3);
+}
+function afficherPhotoGalerie(index){
+  if(!photosProduit.length)return;
+  indexPhotoProduit=(index+photosProduit.length)%photosProduit.length;
+  const principale=el("photoProduit"),url=photosProduit[indexPhotoProduit];
+  principale.style.opacity="0.35";
+  const prechargement=new Image();
+  prechargement.onload=function(){principale.src=url;principale.style.opacity="1";};
+  prechargement.onerror=function(){principale.src=url;principale.style.opacity="1";};
+  prechargement.src=url;
+  const miniatures=el("miniaturesProduit");miniatures.replaceChildren();
+  photosProduit.forEach((photo,i)=>{
+    const bouton=document.createElement("button");bouton.type="button";
+    bouton.className="miniature-produit"+(i===indexPhotoProduit?" active":"");
+    bouton.setAttribute("aria-label","Afficher la photo "+(i+1));
+    bouton.setAttribute("aria-pressed",i===indexPhotoProduit?"true":"false");
+    const img=document.createElement("img");img.src=photo;img.alt="Photo "+(i+1)+" du produit";
+    bouton.appendChild(img);bouton.addEventListener("click",()=>{afficherPhotoGalerie(i);relancerRotationGalerie();});
+    miniatures.appendChild(bouton);
+  });
+}
+function relancerRotationGalerie(){
+  if(rotationGalerieProduit)clearInterval(rotationGalerieProduit);
+  if(photosProduit.length<2||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  rotationGalerieProduit=setInterval(()=>{if(!document.hidden)afficherPhotoGalerie(indexPhotoProduit+1);},4000);
+}
 function afficherProduit(p){
   if(!p || typeof p !== "object") return;
 
@@ -582,9 +622,11 @@ function afficherProduit(p){
 
   vendeurNom = p.nom_entreprise || p.nom_vendeur || "Vendeur";
   vendeurPhoto = p.photo_vendeur || p.avatar_vendeur || p.photo_profil || "";
-  produitPhoto = p.photo || p.image || "";
-
-  el("photoProduit").src = produitPhoto || "";
+  photosProduit=normaliserPhotosAffichage(p);
+  if(!photosProduit.length)photosProduit=[p.photo||p.photo_url||p.image||p.image_url||""].filter(Boolean);
+  produitPhoto=photosProduit[0]||"";
+  afficherPhotoGalerie(0);
+  relancerRotationGalerie();
   el("nomProduit").textContent = p.nom || "Produit";
   el("prixProduit").dataset.prix = p.prix || 0;
   el("prixProduit").textContent = fmtMontantSafe(p.prix);
