@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintenance des photos | ROCYINTER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="rocy_devise.js?v=16"></script>
+<script src="commun.js?v=8"></script>
+<style>
+:root{--ink:#101c2c;--muted:#536273;--line:#e3e7ec;--gold:#d6a928;--paper:#fff;--soft:#f7f5ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--soft);color:var(--ink);font-family:Inter,Arial,sans-serif;line-height:1.6}
+main{width:min(680px,calc(100% - 28px));margin:42px auto;padding:clamp(22px,4vw,38px);background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 40px rgba(16,28,44,.07)}
+h1{margin:0 0 8px;font-size:clamp(23px,4vw,30px);line-height:1.2}
+p{color:var(--muted)}
+button{width:100%;min-height:50px;margin-top:16px;padding:12px 18px;border:1px solid #b88916;border-radius:12px;background:var(--gold);color:var(--ink);font-size:15px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+#resultat{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fafafa;white-space:pre-wrap;font-size:14px}
+a{color:#123b5d;font-weight:700}
+html[data-rocy-theme="dark"] body{background:#101c2c;color:#f1f5f9}
+html[data-rocy-theme="dark"] main{background:#1b2a3b;border-color:#34465a}
+html[data-rocy-theme="dark"] #resultat{background:#202f42;border-color:#40536a;color:#e8eef5}
+</style>
+</head>
+<body>
+<main>
+<h1>Migration des anciennes photos</h1>
+<p>Cette opération transfère les anciennes photos des annonces vers le stockage sécurisé de ROCYINTER, sans supprimer les originaux avant validation. Elle est réservée à l'administrateur principal.</p>
+<p>La limite normale de 5 Mo par nouvelle photo sera rétablie automatiquement à la fin.</p>
+<button id="btnMigration" type="button">Lancer la migration des photos</button>
+<div id="resultat" role="status" aria-live="polite">Vérification de la session…</div>
+<p><a href="index.html">Retour à l'accueil</a></p>
+</main>
+<script>
+(function(){
+  "use strict";
+  var bouton=document.getElementById("btnMigration");
+  var resultat=document.getElementById("resultat");
+  function client(){return window.RocySupabase||window.supabaseClient||null;}
+  async function verifierSession(){
+    var sb=client();
+    if(!sb){resultat.textContent="Le service de connexion n'est pas prêt. Recharge cette page.";return;}
+    var auth=await sb.auth.getUser();
+    resultat.textContent=auth.data&&auth.data.user
+      ?"Session détectée. Seul l'administrateur principal peut lancer cette opération."
+      :"Connecte-toi avec le compte administrateur principal, puis recharge cette page.";
+  }
+  bouton.addEventListener("click",async function(){
+    var sb=client();
+    if(!sb){resultat.textContent="Connexion au service impossible. Recharge la page.";return;}
+    bouton.disabled=true;
+    resultat.textContent="Migration en cours. Ne ferme pas cette page…";
+    try{
+      var auth=await sb.auth.getUser();
+      if(!auth.data||!auth.data.user){
+        resultat.textContent="Session absente. Connecte-toi comme administrateur principal puis recharge cette page.";
+        bouton.disabled=false;
+        return;
+      }
+      var appel=await sb.functions.invoke("rocy-migrer-photos-historiques",{body:{}});
+      if(appel.error)throw appel.error;
+      var data=appel.data||{};
+      resultat.textContent=(data.message||"Opération terminée.")+
+        "\nAnnonces vérifiées : "+(data.scanned||0)+
+        "\nAnnonces migrées : "+(data.migratedProducts||0)+
+        "\nPhotos transférées : "+(data.migratedPhotos||0)+
+        "\nLimite de 5 Mo rétablie : "+(data.bucketLimitRestored===true?"Oui":"À vérifier")+
+        (Array.isArray(data.errors)&&data.errors.length?"\n\nPoints à vérifier :\n"+data.errors.join("\n"):"");
+      if(data.success===true) bouton.textContent="Migration terminée";
+      else bouton.disabled=false;
+    }catch(e){
+      console.error("Migration photos ROCYINTER :",e);
+      resultat.textContent="La migration n'a pas abouti. Les photos originales ont été conservées. Vérifie la connexion et réessaie.";
+      bouton.disabled=false;
+    }
+  });
+  verifierSession().catch(function(){resultat.textContent="Impossible de vérifier la session. Recharge la page."});
+})();
+</script>
+</body>
+</html>
