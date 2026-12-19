@@ -1,6 +1,18 @@
-/* ROCYINTER — système typographique commun
-   Manrope : titres | Inter : interface et textes | Noto Sans Arabic : arabe */
+/* ROCYINTER — système visuel commun
+   Manrope : titres | Inter : interface | Noto Sans Arabic : arabe */
 :root {
+  color-scheme: light;
+  --rocy-brand-gold: #D6A928;
+  --rocy-ink: #101C2C;
+  --rocy-sapphire: #123B5D;
+  --rocy-petrol: #347C83;
+  --rocy-ivory: #F7F5EF;
+  --rocy-text: #1C2938;
+  --rocy-muted: #536273;
+  --rocy-surface: #FFFFFF;
+  --rocy-surface-soft: #F7F5EF;
+  --rocy-border: #E3E7EC;
+  --rocy-focus: #A87500;
   --rocy-font-display: "Manrope", "Segoe UI", Arial, sans-serif;
   --rocy-font-ui: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
   --rocy-font-arabic: "Noto Sans Arabic", Tahoma, Arial, sans-serif;
@@ -11,8 +23,12 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   font-synthesis: none;
+  background: var(--rocy-surface);
 }
 body {
+  margin: 0;
+  color: var(--rocy-text);
+  background: var(--rocy-surface);
   font-family: var(--rocy-font-ui) !important;
   font-size: clamp(15px, 0.94rem + 0.12vw, var(--rocy-text-base)) !important;
   line-height: 1.6;
@@ -20,7 +36,6 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-/* Les éléments héritent d'Inter sans écraser les polices des titres ni les fontes d'icônes. */
 body :where(*:not(svg):not(path):not(code):not(pre):not(kbd):not(samp):not(.fa):not(.fas):not(.far):not(.fab):not(.material-icons)) {
   font-family: inherit !important;
 }
@@ -54,20 +69,20 @@ h3 {
   line-height: 1.3 !important;
   letter-spacing: -0.015em;
 }
-h4, h5, h6 {
-  font-weight: 700 !important;
-  line-height: 1.35;
-}
-p, li, dd, dt {
-  line-height: 1.65;
-}
-label, legend {
-  font-weight: 600;
-  line-height: 1.4;
-}
+h4, h5, h6 { font-weight: 700 !important; line-height: 1.35; }
+p, li, dd, dt { line-height: 1.65; }
+label, legend { font-weight: 600; line-height: 1.4; }
 button, input, select, textarea {
   font-family: var(--rocy-font-ui) !important;
   line-height: 1.4;
+}
+input, select, textarea {
+  max-width: 100%;
+  accent-color: var(--rocy-sapphire);
+}
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--rocy-focus);
+  outline-offset: 3px;
 }
 pre, code, kbd, samp {
   font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace !important;
@@ -83,62 +98,61 @@ html[lang="ar"] body :where(*:not(svg):not(path):not(code):not(pre):not(kbd):not
   font-family: var(--rocy-font-arabic) !important;
   letter-spacing: normal !important;
 }
-html[dir="rtl"] body {
-  direction: rtl;
-}
-html[dir="rtl"] #menuBox {
-  right: auto;
-  left: 0;
-}
-html[dir="rtl"] .popMenu {
-  right: auto;
-  left: 10px;
-}
+html[dir="rtl"] body { direction: rtl; }
+html[dir="rtl"] #menuBox { right: auto; left: 0; }
+html[dir="rtl"] .popMenu { right: auto; left: 10px; }
 @media (max-width: 600px) {
   body { font-size: 15.5px !important; }
   h1, .page-title, .hero-title { line-height: 1.18 !important; }
 }
 
-
-/* Thème sombre commun : activé par le menu ROCYINTER, préférence locale au navigateur. */
-html[data-rocy-theme="dark"] body {
-  background: #111827 !important;
-  color: #f3f4f6 !important;
+/* Thème sombre : palette dédiée, lisible et cohérente. */
+html[data-rocy-theme="dark"] {
   color-scheme: dark;
+  --rocy-text: #F1F5F9;
+  --rocy-muted: #C0CAD5;
+  --rocy-surface: #101C2C;
+  --rocy-surface-soft: #1B2A3B;
+  --rocy-border: #34465A;
+  --rocy-focus: #F0CB67;
+}
+html[data-rocy-theme="dark"] body {
+  background: var(--rocy-surface) !important;
+  color: var(--rocy-text) !important;
 }
 html[data-rocy-theme="dark"] body :where(.container,.conteneur,.page-container,.content,.card,.section,.panel,.box,.form-card,.dashboard-card,.faq-item,.faq-a,.modal,.modal-content,.table-wrap,.table-responsive) {
-  background-color: #1f2937 !important;
-  color: #f3f4f6 !important;
-  border-color: #374151 !important;
+  background-color: var(--rocy-surface-soft) !important;
+  color: var(--rocy-text) !important;
+  border-color: var(--rocy-border) !important;
 }
 html[data-rocy-theme="dark"] body :where(p,li,dd,dt,label,legend,small,.subtitle,.muted,.description,.text-muted) {
-  color: #d1d5db;
+  color: #D5DEE8;
 }
 html[data-rocy-theme="dark"] body :where(input,select,textarea) {
-  background: #111827 !important;
-  color: #f9fafb !important;
-  border-color: #4b5563 !important;
+  background: #142235 !important;
+  color: #F8FAFC !important;
+  border-color: #52657A !important;
 }
 html[data-rocy-theme="dark"] body :where(table,th,td) {
-  color: #f3f4f6 !important;
-  border-color: #374151 !important;
+  color: var(--rocy-text) !important;
+  border-color: var(--rocy-border) !important;
 }
 html[data-rocy-theme="dark"] body :where(a:not(.btn-jaune):not(.btn):not([class*="btn-"])) {
-  color: #fcd34d;
+  color: #F0CB67;
 }
 html[data-rocy-theme="dark"] #menuBox,
 html[data-rocy-theme="dark"] .popMenu {
-  background: #1f2937 !important;
-  color: #f9fafb !important;
+  background: #1B2A3B !important;
+  color: #F8FAFC !important;
 }
 html[data-rocy-theme="dark"] #menuBox a,
 html[data-rocy-theme="dark"] .popMenu button {
-  color: #f9fafb !important;
-  border-color: #374151 !important;
+  color: #F8FAFC !important;
+  border-color: #34465A !important;
 }
 html[data-rocy-theme="dark"] footer,
 html[data-rocy-theme="dark"] #rocyHeader {
-  background: #030712 !important;
+  background: #0B1522 !important;
 }
 @media (min-width: 768px) {
   body :where(.container,.conteneur,.page-container,.content) {
@@ -151,12 +165,32 @@ html[data-rocy-theme="dark"] #rocyHeader {
   body :where(.container,.conteneur,.page-container) { width: 100%; }
 }
 
-
-/* Navigation ROCYINTER — composants communs */
-:root{--rocy-nav-accent:#f4c900;--rocy-nav-ink:#172033;--rocy-nav-surface:#fff}
-#rocyHeader button,#menuBox a,#menuBox button,#langBox button{-webkit-tap-highlight-color:transparent}
-#rocyHeader button:focus-visible,#menuBox a:focus-visible,#menuBox button:focus-visible,#langBox button:focus-visible{outline:3px solid var(--rocy-nav-accent);outline-offset:3px}
-html[dir="rtl"] #rocyHeader .hr{direction:rtl}
-html[dir="rtl"] #menuBox a,html[dir="rtl"] #menuBox button,html[dir="rtl"] #langBox button{text-align:right}
-html[data-rocy-theme="dark"] #menuBox a[aria-current="page"],html[data-rocy-theme="dark"] #langBox .lang-option[aria-pressed="true"]{background:#51451e!important;color:#ffe58a!important}
-@media(prefers-reduced-motion:reduce){#rocyHeader *,#menuBox *,#langBox *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+/* Navigation ROCYINTER — composants communs. */
+:root {
+  --rocy-nav-accent: var(--rocy-brand-gold);
+  --rocy-nav-ink: var(--rocy-ink);
+  --rocy-nav-surface: #FFFFFF;
+}
+#rocyHeader button,#menuBox a,#menuBox button,#langBox button {
+  -webkit-tap-highlight-color: transparent;
+}
+#rocyHeader button:focus-visible,#menuBox a:focus-visible,
+#menuBox button:focus-visible,#langBox button:focus-visible {
+  outline: 3px solid var(--rocy-nav-accent);
+  outline-offset: 3px;
+}
+html[dir="rtl"] #rocyHeader .hr { direction: rtl; }
+html[dir="rtl"] #menuBox a,html[dir="rtl"] #menuBox button,
+html[dir="rtl"] #langBox button { text-align: right; }
+html[data-rocy-theme="dark"] #menuBox a[aria-current="page"],
+html[data-rocy-theme="dark"] #langBox .lang-option[aria-pressed="true"] {
+  background: #3D3520 !important;
+  color: #F8E7B0 !important;
+}
+@media(prefers-reduced-motion:reduce) {
+  #rocyHeader *,#menuBox *,#langBox * {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
