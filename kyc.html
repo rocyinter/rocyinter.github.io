@@ -116,7 +116,7 @@ function esc(v){
   return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function await demanderTexte(message, valeur=''){
+function demanderTexte(message, valeur=''){
  return new Promise(resolve=>{
   const dlg=document.createElement('dialog');dlg.className='rocy-dialog';
   const long=/contenu|description|justification|motif|note/i.test(message);
@@ -136,7 +136,7 @@ function await demanderTexte(message, valeur=''){
   dlg.showModal();field.focus();
  });
 }
-function await demanderConfirmation(message){
+function demanderConfirmation(message){
  return new Promise(resolve=>{
   const dlg=document.createElement('dialog');dlg.className='rocy-dialog';
   dlg.innerHTML='<form method="dialog" class="rocy-dialog-card"><h2></h2><p class="rocy-dialog-message"></p><div class="rocy-dialog-actions"><button type="button" class="rocy-cancel">Annuler</button><button type="submit" class="rocy-submit">Confirmer</button></div></form>';
