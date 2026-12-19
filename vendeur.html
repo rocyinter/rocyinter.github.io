@@ -509,7 +509,7 @@ async function lancerPaiementAvantage(type, produitId, dureeMois) {
     window.location.assign(lien.toString());
   } catch (e) {
     console.error("Paiement avantage:", e);
-    alert(e.message || "Impossible de préparer le paiement.");
+    alert("Le paiement n’a pas pu être préparé. Réessaie dans quelques instants.");
   } finally {
     _paiementAvantageEnCours = false;
   }
