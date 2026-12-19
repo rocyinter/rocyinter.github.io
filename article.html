@@ -12,7 +12,7 @@
 
 <style>
 
-:root{color-scheme:light}
+:root{color-scheme:light;--article-gold:#D6A928;--article-ink:#101C2C;--article-sapphire:#123B5D;--article-petrol:#347C83;--article-ivory:#F7F5EF;--article-muted:#536273}
 *{box-sizing:border-box}
 html,body{width:100%;max-width:100%;margin:0;overflow-x:hidden}
 body{font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);background:#f6f7f9;color:#202938;line-height:1.55}
@@ -91,6 +91,28 @@ html[data-rocy-theme="dark"] .mediaBtn,html[data-rocy-theme="dark"] .payBtn{back
 html[data-rocy-theme="dark"] #zoneVendeur,html[data-rocy-theme="dark"] .info{background:#202d3e!important;color:#dce7f5;border-color:#3a4a60}
 html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#f5f7fb;border-color:#3a4a60}
 
+
+body{background:#F7F5EF;color:#1C2938}
+.container{border-color:#E3E7EC;box-shadow:0 12px 36px rgba(16,28,44,.07)}
+#nomProduit{color:#101C2C}
+.price{color:#765900}
+.quantite-commande{background:#F8F5EA;border-color:#E7D8AA}
+.vendeur{background:#F5F8FA;border-color:#E3E7EC}
+.avatar{background:#D6A928;color:#101C2C}
+.btn-chat{background:#123B5D;color:#fff}
+.descLink{color:#123B5D}
+.btnCmd{background:#D6A928;border-color:#B88C1F;color:#101C2C}
+#choixPaiement{background:#F7F5EF;border-color:#E7D8AA}
+#zoneAcheteur{background:#fff;border-color:#E3E7EC}
+.chatAide{background:#F7F8FA;border-color:#E3E7EC;color:#536273}
+html[data-rocy-theme="dark"] body{background:#101C2C;color:#F1F5F9}
+html[data-rocy-theme="dark"] .container,html[data-rocy-theme="dark"] .pop{background:#1B2A3B;color:#F1F5F9;border-color:#34465A}
+html[data-rocy-theme="dark"] #nomProduit{color:#F1F5F9}
+html[data-rocy-theme="dark"] .price{color:#F0CB67}
+html[data-rocy-theme="dark"] .btnCmd{background:#D6A928;color:#101C2C;border-color:#D6A928}
+html[data-rocy-theme="dark"] .btn-chat{background:#347C83;color:#fff}
+html[data-rocy-theme="dark"] .descLink{color:#F0CB67}
+html[data-rocy-theme="dark"] .vendeur,html[data-rocy-theme="dark"] #zoneAcheteur,html[data-rocy-theme="dark"] .chatAide{background:#202F42;border-color:#40536A;color:#DCE5EE}
 </style>
 </head>
 
@@ -128,14 +150,14 @@ html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#f5f7fb;border-co
   </div>
 
   <p class="desc" id="descProduit" style="margin-top:12px"></p>
-  <p><span class="descLink" onclick="ouvrirDesc()">Description</span></p>
+  <p><span class="descLink" role="button" tabindex="0" onclick="ouvrirDesc()">Informations sur la commande</span></p>
 
   <div id="zoneAcheteur">
     <div class="quantite-commande">
       <label for="quantiteCommande">Quantité souhaitée</label>
-      <input id="quantiteCommande" type="number" inputmode="numeric" min="1" max="1000" step="1" value="1" oninput="changerQuantite(this.value)" aria-label="Nombre d'articles à commander">
+      <input id="quantiteCommande" type="number" inputmode="numeric" min="1" max="50" step="1" value="1" oninput="changerQuantite(this.value)" aria-label="Nombre d'articles à commander">
     </div>
-    <p class="quantite-aide">Indique le nombre d'articles souhaités (de 1 à 1 000 par commande). Le montant se met à jour automatiquement.</p>
+    <p class="quantite-aide">Choisissez une quantité de 1 à 50 articles. Le montant se met à jour automatiquement.</p>
     <button onclick="commander()" class="btnCmd">🛒 COMMANDER sur le site</button>
 
     <div id="choixPaiement">
@@ -152,8 +174,7 @@ html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#f5f7fb;border-co
         Annuler
       </button>
       <p style="font-size:11px;color:#555;line-height:1.5">
-        Les fonds restent bloqués après confirmation du paiement. La réception du colis
-        et le traitement financier suivent des étapes distinctes.
+        Les fonds restent bloqués après confirmation du paiement. La confirmation de réception et le traitement du paiement sont deux étapes distinctes.
       </p>
     </div>
   </div>
@@ -169,7 +190,7 @@ html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#f5f7fb;border-co
 <div id="descPopup" class="overlay" onclick="if(event.target===this) fermerDesc()">
   <div class="pop">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="color:#0066FF">Description</b>
+      <b style="color:#123B5D">Informations sur la commande</b>
       <button onclick="fermerDesc()" style="border:none;background:#eee;padding:8px 12px;border-radius:20px;cursor:pointer">✕</button>
     </div>
     <div class="boxJaune">
@@ -373,16 +394,8 @@ function actualiserDroitsProduit(){
 
 function afficherErreurProduit(titre,erreur){
   const zone = el("erreurProduit");
-
-  const details = erreur ? [
-    erreur.message ? "Message : " + erreur.message : "",
-    erreur.code ? "Code : " + erreur.code : "",
-    erreur.details ? "Détails : " + erreur.details : "",
-    erreur.hint ? "Indication : " + erreur.hint : ""
-  ].filter(Boolean).join("\n") : "";
-
   zone.style.display = "block";
-  zone.textContent = titre + (details ? "\n" + details : "");
+  zone.textContent = "Ce produit ne peut pas être affiché pour le moment. Réessayez plus tard.";
 }
 
 function afficherStatutChat(message,type){
@@ -481,7 +494,7 @@ async function ouvrirChat(){
 
   }catch(e){
     console.error("Vérification session :",e);
-    afficherStatutChat("Impossible de vérifier ta connexion : " + e.message,"erreur");
+    afficherStatutChat("Impossible de vérifier votre connexion. Réessayez.","erreur");
   }
 }
 
@@ -492,7 +505,7 @@ async function ouvrirChat(){
 function chargerSupabase(){
   supabaseClient=window.RocySupabase||null;
   if(!supabaseClient||!supabaseClient.auth||!supabaseClient.from||!supabaseClient.functions){
-    el("nomProduit").textContent = "Service Supabase indisponible.";
+    el("nomProduit").textContent = "Service temporairement indisponible.";
     afficherErreurProduit("Le client Supabase central ROCYINTER n'est pas initialisé.",null);
     return;
   }
@@ -753,7 +766,7 @@ async function enregistrerCommande(){
 
   const quantite = Number(qty);
 
-  if(!Number.isInteger(quantite) || quantite < 1 || quantite > 1000){
+  if(!Number.isInteger(quantite) || quantite < 1 || quantite > 50){
     alert("Quantité invalide.");
     return;
   }
@@ -1321,7 +1334,7 @@ async function chargerMessages(){
   }catch(e){
     console.error("Erreur lecture messages :",e);
     box.textContent = "Impossible de charger les messages.";
-    afficherStatutChat(e.message || "Erreur de lecture.","erreur");
+    afficherStatutChat("Impossible de charger les messages. Réessayez.","erreur");
   }
 }
 
