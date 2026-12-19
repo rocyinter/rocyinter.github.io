@@ -1199,7 +1199,7 @@ el('btnEnvoyerKYC').addEventListener('click',async function(){
     await chargerProfil();
   }catch(error){
     console.error('Soumission KYC :',error);
-    texte('msgKYC',error.message || 'Impossible de transmettre le document.');
+    texte('msgKYC','Le document n’a pas pu être transmis. Vérifie le fichier et réessaie.');
   }finally{
     bouton.disabled=false;
     bouton.textContent='Déposer mon document en toute sécurité';
