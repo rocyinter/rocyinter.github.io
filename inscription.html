@@ -191,9 +191,26 @@ function changerIndicatifDepuisPays(){
 
 function getTelephoneComplet(){
   var brut = document.getElementById('tel').value.trim();
-  if(brut.startsWith('+')) return brut.replace(/[\s-]/g,'');
   var indicatif = document.getElementById('indicatif') ? document.getElementById('indicatif').value : '+229';
+
+  if(brut.startsWith('+')){
+    var international = brut.replace(/\D/g,'');
+    if(international.startsWith('229')){
+      var national = international.substring(3);
+      if(national.length === 8) national = '01' + national;
+      else if(national.length === 9 && national.startsWith('1')) national = '0' + national;
+      if(national.length === 10 && national.startsWith('01')) return '+229' + national;
+    }
+    return '+' + international;
+  }
+
   var numero = brut.replace(/[^0-9]/g,'');
+  if(indicatif === '+229'){
+    if(numero.length === 8) numero = '01' + numero;
+    else if(numero.length === 9 && numero.startsWith('1')) numero = '0' + numero;
+    return indicatif + numero;
+  }
+
   if(numero.startsWith('0')) numero = numero.substring(1);
   return indicatif + numero;
 }
@@ -280,34 +297,66 @@ async function inscrire(e){
   }
 
   try{
-    const { data, error } = await supabaseClient.auth.signUp({
-      email: email,
-      password: mdp,
-      options: {
-        data: {
-          nom_complet: nom,
-          nom: nom,
-          telephone: tel,
-          role: roleChoisi,
-          pays: pays,
-          ville: ville,
-          conditions_acceptees: true
-        }
-      }
-    });
-
-    if(error){
-      console.warn("Inscription Supabase :", error);
-      afficherErreur("Impossible de créer le compte pour le moment. Vérifie les informations ou réessaie plus tard.");
-      btn.disabled=false;
-      btn.textContent="CRÉER MON COMPTE →";
-      return;
+    if(tel.replace(/\D/g,'').length < 8 || tel.replace(/\D/g,'').length > 15){
+      throw new Error("Numéro de téléphone invalide.");
+    }
+    if(tel.startsWith('+229') && !/^\+22901\d{8}$/.test(tel)){
+      throw new Error("Le numéro béninois doit comporter 10 chiffres, par exemple 0191478460.");
     }
 
-    const userId = data.user ? data.user.id : null;
+    let userId = null;
+
+    if(emailTechnique){
+      // Le téléphone seul utilise une adresse technique confirmée côté serveur.
+      // Cela ne valide pas le numéro : tel_verifie reste false jusqu'au contrôle manuel.
+      const {data:creationTelephone,error:erreurTelephone} = await supabaseClient.functions.invoke(
+        "rocy-inscrire-telephone",
+        {
+          body:{
+            telephone:tel,
+            password:mdp,
+            nom:nom,
+            role:roleChoisi,
+            pays:pays,
+            ville:ville,
+            conditions_acceptees:true
+          }
+        }
+      );
+
+      if(erreurTelephone || !creationTelephone || creationTelephone.success !== true || !creationTelephone.user_id){
+        console.warn("Inscription par téléphone :",erreurTelephone || creationTelephone);
+        throw new Error("Impossible de créer le compte avec ce numéro.");
+      }
+
+      userId = creationTelephone.user_id;
+    }else{
+      const {data,error} = await supabaseClient.auth.signUp({
+        email:email,
+        password:mdp,
+        options:{
+          data:{
+            nom_complet:nom,
+            nom:nom,
+            telephone:tel,
+            role:roleChoisi,
+            pays:pays,
+            ville:ville,
+            conditions_acceptees:true
+          }
+        }
+      });
+
+      if(error){
+        console.warn("Inscription Supabase :",error);
+        throw error;
+      }
+
+      userId = data.user ? data.user.id : null;
+    }
 
     if(!userId){
-      alert("Bienvenue ! Compte créé ! Connecte-toi maintenant.");
+      alert("Compte créé. Connecte-toi maintenant.");
       window.location.href='connexion.html';
       return;
     }
