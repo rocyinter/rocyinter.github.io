@@ -188,13 +188,13 @@ html[data-rocy-theme="dark"] .vendeur,html[data-rocy-theme="dark"] #zoneAcheteur
 </div>
 
 <div id="descPopup" class="overlay" onclick="if(event.target===this) fermerDesc()">
-  <div class="pop">
+  <div class="pop" role="dialog" aria-modal="true" aria-label="Informations sur la commande" tabindex="-1">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <b style="color:#123B5D">Informations sur la commande</b>
       <button onclick="fermerDesc()" style="border:none;background:#eee;padding:8px 12px;border-radius:20px;cursor:pointer">✕</button>
     </div>
     <div class="boxJaune">
-      <b>🛡️ Informations sur la commande</b><br>
+      <b>Informations pratiques</b><br>
       <span>Livraison : à discuter avec le vendeur</span><br>
       <span>Délai : selon le pays et la ville</span><br>
       <span>Paiement : sécurisé par FedaPay</span><br>
@@ -205,8 +205,7 @@ html[data-rocy-theme="dark"] .vendeur,html[data-rocy-theme="dark"] #zoneAcheteur
       2. Tu règles ta commande sur la page sécurisée FedaPay.<br>
       3. Le vendeur prépare et expédie le colis lorsque les conditions le permettent.<br>
       4. Tu suis ton colis et tu confirmes personnellement sa réception.<br><br>
-      <b>Important :</b> confirmer la réception ne déclenche pas automatiquement
-      le déblocage des fonds.
+      <b>À retenir :</b> confirmez la réception uniquement lorsque vous avez reçu votre colis.
     </div>
   </div>
 </div>
@@ -663,9 +662,9 @@ function changerQuantite(valeur){
 
   if(!Number.isInteger(nombre) || nombre < 1){
     qty = 0;
-  }else if(nombre > 1000){
-    qty = 1000;
-    if(champ) champ.value = "1000";
+  }else if(nombre > 50){
+    qty = 50;
+    if(champ) champ.value = "50";
   }else{
     qty = nombre;
   }
