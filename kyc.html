@@ -36,17 +36,71 @@ a{color:#b27b00}
 #error{color:#a21e28}
 @media(max-width:560px){.wrap{padding:0 10px}.head,.panel,.dossier{padding:13px}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="rocy_design_system.css?v=20261219">
+<style>
+
+/* ROCYINTER — finition KYC */
+body{background:#f4f6fa;color:#172033}
+.wrap{max-width:1120px;margin:28px auto;padding:0 20px}
+.head{background:linear-gradient(125deg,#111827 0%,#202b3d 70%,#34301b 100%);border:1px solid rgba(255,255,255,.08);border-bottom:4px solid #f4c400;border-radius:22px;padding:clamp(22px,4vw,34px);box-shadow:0 14px 36px rgba(15,23,42,.12)}
+.head h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em}
+.head .muted{font-size:14px;color:#dbe2ed}
+.head>a{display:inline-flex;margin-top:8px;text-decoration:none;font-weight:700}
+.panel{border:1px solid #e5e9f0;border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 8px 28px rgba(15,23,42,.045)}
+.panel h2{font-size:21px;letter-spacing:-.025em}
+.dossier{border:1px solid #e5e9f0;border-radius:17px;padding:18px;margin:12px 0;background:#fff;transition:border-color .18s,box-shadow .18s}
+.dossier:hover{border-color:#e5c64c;box-shadow:0 8px 22px rgba(15,23,42,.055)}
+.meta{color:#596579;overflow-wrap:anywhere}
+.status{padding:6px 11px;font-size:12px;letter-spacing:.01em}
+.btn{min-height:44px;padding:11px 16px;border-radius:12px;transition:transform .15s,filter .15s}
+.btn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.btn:focus-visible,#refresh:focus-visible{outline:3px solid #d7a900;outline-offset:3px}
+#error{padding:0 2px;font-weight:600}
+.actions{gap:9px}
+html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}
+html[data-rocy-theme="dark"] .head{background:linear-gradient(125deg,#030712,#1f2937 72%,#332d14)}
+html[data-rocy-theme="dark"] .panel,html[data-rocy-theme="dark"] .dossier{background:#1f2937;color:#f3f4f6;border-color:#374151}
+html[data-rocy-theme="dark"] .meta,html[data-rocy-theme="dark"] .muted{color:#cbd5e1}
+html[data-rocy-theme="dark"] .status{background:#374151;color:#e5e7eb}
+html[data-rocy-theme="dark"] .status.pending{background:#574719;color:#fde68a}
+html[data-rocy-theme="dark"] .status.verified{background:#16452f;color:#bbf7d0}
+html[data-rocy-theme="dark"] .status.refused{background:#5b2428;color:#fecaca}
+@media(max-width:600px){.wrap{margin:14px auto;padding:0 12px}.head,.panel{padding:17px;border-radius:17px}.dossier{padding:15px}.topline{gap:10px}.actions .btn{flex:1 1 145px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* ROCYINTER — formulaires de dialogue accessibles */
+.rocy-dialog{width:min(560px,calc(100% - 28px));max-height:min(88dvh,760px);padding:0;border:1px solid #e5e7eb;border-radius:20px;background:#fff;color:#172033;box-shadow:0 24px 80px rgba(15,23,42,.28)}
+.rocy-dialog::backdrop{background:rgba(15,23,42,.62);backdrop-filter:blur(3px)}
+.rocy-dialog-card{padding:22px;display:grid;gap:14px}
+.rocy-dialog-card h2{margin:0;font-size:19px;line-height:1.35;overflow-wrap:anywhere}
+.rocy-dialog-message{margin:0;white-space:pre-wrap;color:#4b5563;max-height:45dvh;overflow:auto}
+.rocy-dialog-label{display:block}.rocy-dialog-field{width:100%;min-height:48px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#172033;font:inherit;resize:vertical}
+.rocy-dialog-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.rocy-dialog-actions button{min-height:44px;padding:10px 17px;border-radius:12px;font-weight:700;cursor:pointer}
+.rocy-dialog-actions .rocy-cancel{background:#eef0f3;color:#1f2937}
+.rocy-dialog-actions .rocy-submit{background:#f4c400;color:#171717}
+.rocy-dialog button:focus-visible,.rocy-dialog-field:focus-visible{outline:3px solid #d7a900;outline-offset:2px}
+html[data-rocy-theme="dark"] .rocy-dialog{background:#1f2937;color:#f9fafb;border-color:#374151}
+html[data-rocy-theme="dark"] .rocy-dialog-message{color:#d1d5db}
+html[data-rocy-theme="dark"] .rocy-dialog-field{background:#111827;color:#f9fafb;border-color:#4b5563}
+html[data-rocy-theme="dark"] .rocy-dialog-actions .rocy-cancel{background:#374151;color:#f9fafb}
+@media(max-width:600px){.rocy-dialog-card{padding:18px}.rocy-dialog-actions{display:grid;grid-template-columns:1fr 1fr}.rocy-dialog-actions button{width:100%}}
+
+</style>
 </head>
 <body>
 <main class="wrap">
   <header class="head">
     <h1>Vérification d’identité ROCYINTER</h1>
-    <p class="muted">Dossiers KYC · Accès réservé aux rôles autorisés</p>
-    <a href="collaborateurs.html" style="color:#ffd45b">← Retour à l’administration</a>
+    <p class="muted">Espace de vérification des identités</p>
+    <a href="collaborateurs.html" style="color:#ffd45b">← Retour</a>
   </header>
   <section class="panel">
     <div class="topline">
-      <div><h2>Dossiers reçus</h2><p class="muted">Les documents sont privés. Leur ouverture utilise un lien temporaire valable 120 secondes.</p></div>
+      <div><h2>Dossiers reçus</h2><p class="muted">Consultez les pièces transmises et traitez les dossiers en attente.</p></div>
       <button class="btn dark" id="refresh">Actualiser</button>
     </div>
     <p id="message" class="muted">Vérification des autorisations…</p>
@@ -61,6 +115,41 @@ const $=id=>document.getElementById(id);
 function esc(v){
   return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+
+function demanderTexte(message, valeur=''){
+ return new Promise(resolve=>{
+  const dlg=document.createElement('dialog');dlg.className='rocy-dialog';
+  const long=/contenu|description|justification|motif|note/i.test(message);
+  dlg.innerHTML='<form method="dialog" class="rocy-dialog-card"><h2></h2><label class="rocy-dialog-label"></label><div class="rocy-dialog-actions"><button type="button" class="rocy-cancel">Annuler</button><button type="submit" class="rocy-submit">Continuer</button></div></form>';
+  dlg.querySelector('h2').textContent=message;
+  const label=dlg.querySelector('.rocy-dialog-label');
+  const field=document.createElement(long?'textarea':'input');
+  if(long){field.rows=5;field.maxLength=/rapport final/i.test(message)?10000:5000;}else{field.type='text';}
+  field.className='rocy-dialog-field';field.value=valeur??'';field.autocomplete='off';label.appendChild(field);
+  document.body.appendChild(dlg);
+  let settled=false;
+  const finish=value=>{if(settled)return;settled=true;dlg.close();dlg.remove();resolve(value);};
+  dlg.querySelector('.rocy-cancel').addEventListener('click',()=>finish(null));
+  dlg.addEventListener('cancel',e=>{e.preventDefault();finish(null);});
+  dlg.querySelector('form').addEventListener('submit',e=>{e.preventDefault();finish(field.value);});
+  dlg.addEventListener('close',()=>{if(!settled)finish(null);});
+  dlg.showModal();field.focus();
+ });
+}
+function demanderConfirmation(message){
+ return new Promise(resolve=>{
+  const dlg=document.createElement('dialog');dlg.className='rocy-dialog';
+  dlg.innerHTML='<form method="dialog" class="rocy-dialog-card"><h2></h2><p class="rocy-dialog-message"></p><div class="rocy-dialog-actions"><button type="button" class="rocy-cancel">Annuler</button><button type="submit" class="rocy-submit">Confirmer</button></div></form>';
+  dlg.querySelector('h2').textContent='Confirmation';dlg.querySelector('.rocy-dialog-message').textContent=message;
+  document.body.appendChild(dlg);let settled=false;
+  const finish=value=>{if(settled)return;settled=true;dlg.close();dlg.remove();resolve(value);};
+  dlg.querySelector('.rocy-cancel').addEventListener('click',()=>finish(false));
+  dlg.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
+  dlg.querySelector('form').addEventListener('submit',e=>{e.preventDefault();finish(true);});
+  dlg.addEventListener('close',()=>{if(!settled)finish(false);});dlg.showModal();
+ });
+}
+
 function statutLabel(s){
   if(s==='en_attente')return 'En attente';
   if(s==='verifie')return 'Vérifié';
@@ -102,9 +191,9 @@ async function chargerDossiers(){
         <p class="meta">Pièce : <strong>${esc(type)}</strong><br>Dépôt : ${esc(date)}</p>
         ${d.motif_decision?'<p class="meta">Motif précédent : '+esc(d.motif_decision)+'</p>':''}
         <div class="actions">
-          <button class="btn dark" data-open="${esc(d.id)}">Ouvrir le document privé</button>
+          <button class="btn dark" data-open="${esc(d.id)}">Consulter le document</button>
           ${d.statut==='en_attente'?'<button class="btn primary" data-approve="'+esc(d.id)+'">Valider</button><button class="btn danger" data-refuse="'+esc(d.id)+'">Refuser</button>':''}
-          ${estAdminPrincipal?'<button class="btn dark" data-decrypt="'+esc(d.id)+'">Accès légal au numéro</button>':''}
+          ${estAdminPrincipal?'<button class="btn dark" data-decrypt="'+esc(d.id)+'">Consulter le numéro</button>':''}
         </div>
         <div class="meta" data-numero="${esc(d.id)}"></div>
       </article>`;
@@ -119,15 +208,15 @@ async function chargerDossiers(){
   }
 }
 async function dechiffrerNumero(id,bouton){
-  const legal_reference=prompt('Référence légale officielle justifiant cet accès :');
+  const legal_reference=demanderTexte('Référence légale officielle justifiant cet accès :');
   if(legal_reference===null)return;
-  const justification=prompt('Justification détaillée (10 caractères minimum) :');
+  const justification=demanderTexte('Justification détaillée (10 caractères minimum) :');
   if(justification===null)return;
   if(bouton)bouton.disabled=true;
   try{
     const data=await appeler({action:'dechiffrer_numero',dossier_id:id,legal_reference,justification});
     const cible=$('dossiers').querySelector('[data-numero="'+CSS.escape(id)+'"]');
-    if(cible)cible.textContent='Numéro de pièce (accès journalisé) : '+data.numero_piece;
+    if(cible)cible.textContent='Numéro de pièce : '+data.numero_piece;
   }catch(e){
     $('error').textContent=e.message||'Déchiffrement refusé.';
   }finally{if(bouton)bouton.disabled=false;}
@@ -150,14 +239,14 @@ async function ouvrirDocument(id,bouton){
 async function decider(id,decision,bouton){
   let motif=null;
   if(decision==='refuse'){
-    motif=window.prompt('Motif précis du refus (5 à 1 000 caractères) :');
+    motif=demanderTexte('Motif précis du refus (5 à 1 000 caractères) :');
     if(motif===null)return;
     motif=motif.trim();
     if(motif.length<5||motif.length>1000){
       $('error').textContent='Le motif doit contenir entre 5 et 1 000 caractères.';
       return;
     }
-  }else if(!window.confirm('Confirmer la validation de cette identité ?'))return;
+  }else if(!demanderConfirmation('Confirmer la validation de cette identité ?'))return;
   if(bouton)bouton.disabled=true;
   $('error').textContent='';
   try{
