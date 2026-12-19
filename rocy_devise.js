@@ -1,5 +1,5 @@
 
-// ===== ROCYINTER - ROCY_DEVISE.JS - V10 CORRIGE =====
+// ===== ROCYINTER - ROCY_DEVISE.JS - V11 CORRIGE =====
 // Langues : fr, en, es, pt, de, ar, yo
 // Traduction automatique sans dictionnaire.
 // Menu et accès vérifiés avec la session Supabase.
@@ -573,7 +573,7 @@
 
   try{
     var s = JSON.parse(localStorage.getItem("rocy_taux")||"null");
-    var dateMaj = Number(s && (s.updatedAt || s.ts));
+    var dateMaj = Number(s && s.updatedAt);
     var age = Date.now() - dateMaj;
 
     if(s && rocyTauxValides(s.rates) &&
