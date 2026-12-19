@@ -313,6 +313,21 @@ function validerTelephoneComplet(code, numeroSansCode){
   return code + chiffres;
 }
 
+function normaliserNumeroBenin(numero){
+  let chiffres=String(numero || '').replace(/\D/g,'');
+  if(chiffres.length===8) chiffres='01'+chiffres;
+  else if(chiffres.length===9 && chiffres.startsWith('1')) chiffres='0'+chiffres;
+  return chiffres;
+}
+
+function normaliserTelephoneEquivalent(telephone){
+  const chiffres=String(telephone || '').replace(/\D/g,'');
+  if(chiffres.startsWith('229')){
+    return '+229'+normaliserNumeroBenin(chiffres.slice(3));
+  }
+  return chiffres ? '+'+chiffres : '';
+}
+
 function separerTelephoneComplet(telephoneComplet){
   if(!telephoneComplet) return {code:'+229',numero:''};
 
@@ -328,16 +343,17 @@ function separerTelephoneComplet(telephoneComplet){
 
   for(const code of codes){
     if(telephoneComplet.startsWith(code)){
+      const numero=telephoneComplet.slice(code.length).replace(/\D/g,'');
       return {
         code:code,
-        numero:telephoneComplet.slice(code.length)
+        numero:code==='+229' ? normaliserNumeroBenin(numero) : numero
       };
     }
   }
 
   return {
     code:'+229',
-    numero:telephoneComplet.replace(/\D/g,'')
+    numero:normaliserNumeroBenin(telephoneComplet.replace(/\D/g,''))
   };
 }
 
@@ -1035,9 +1051,18 @@ el('btnSauverProfil').addEventListener('click',async function(){
   const codePays=el('codePays').value;
   const numeroSansCode=el('telProfil').value.trim();
 
-  const telephoneComplet=validerTelephoneComplet(codePays,numeroSansCode);
+  let telephoneComplet=validerTelephoneComplet(codePays,numeroSansCode);
 
   if(!telephoneComplet) return;
+
+  // Les anciens numéros béninois à 8 chiffres et leur forme actuelle
+  // à 10 chiffres désignent le même numéro. Ne pas réécrire la valeur
+  // historique si l'utilisateur n'a pas réellement changé de numéro,
+  // afin de ne pas invalider inutilement sa vérification manuelle.
+  if(monProfil && monProfil.telephone &&
+     normaliserTelephoneEquivalent(monProfil.telephone) === normaliserTelephoneEquivalent(telephoneComplet)){
+    telephoneComplet=monProfil.telephone;
+  }
 
   const nom=el('nomProfil').value.trim();
   const ville=el('villeProfil').value.trim();
