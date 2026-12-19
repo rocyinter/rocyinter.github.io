@@ -46,6 +46,23 @@ function normaliserTelephone(value: unknown): string | null {
   return "+" + digits;
 }
 
+function telephoneCandidates(value: string): string[] {
+  const digits = value.replace(/\D/g, "");
+  if (digits.startsWith("229")) {
+    const national = digits.slice(3);
+    if (national.length === 10 && national.startsWith("01")) {
+      return [...new Set(["+229" + national, "+229" + national.slice(1), "+229" + national.slice(2)])];
+    }
+    if (national.length === 9 && national.startsWith("1")) {
+      return [...new Set(["+2290" + national, "+229" + national, "+229" + national.slice(1)])];
+    }
+    if (national.length === 8) {
+      return [...new Set(["+22901" + national, "+2291" + national, "+229" + national])];
+    }
+  }
+  return [value];
+}
+
 async function hmacHex(secret: string, value: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     "raw",
@@ -106,6 +123,21 @@ Deno.serve(async (req: Request) => {
     }
     if (allowed !== true) {
       return response({ error: "Trop de tentatives. Réessaie plus tard." }, 429, origin);
+    }
+
+    const telephoneVariantes = telephoneCandidates(telephone);
+    const { data: profilsExistants, error: rechercheErreur } = await admin
+      .from("profils")
+      .select("id")
+      .in("telephone", telephoneVariantes)
+      .limit(1);
+
+    if (rechercheErreur) {
+      console.error("Vérification numéro avant inscription:", rechercheErreur);
+      return response({ error: "Inscription temporairement indisponible." }, 503, origin);
+    }
+    if (profilsExistants && profilsExistants.length > 0) {
+      return response({ error: "Ce numéro est déjà associé à un compte. Connecte-toi ou récupère ton accès." }, 409, origin);
     }
 
     const emailTechnique = telephone.replace(/\D/g, "") + "@rocyinter.bj";
