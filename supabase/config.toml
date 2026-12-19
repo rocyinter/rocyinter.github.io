@@ -12,3 +12,6 @@ verify_jwt = true
 
 [functions.rocy-kyc-admin]
 verify_jwt = true
+
+[functions.rocy-inscrire-telephone]
+verify_jwt = false
