@@ -28,7 +28,7 @@ input[type="checkbox"]{width:20px;min-height:20px;accent-color:#d9a900;vertical-
 .publier-field{min-width:0}
 .publier-field.photo-field{grid-column:1/-1}
 .publier-field.photo-field input{max-width:100%}
-#previewPhoto{width:100%;max-width:480px;max-height:320px;object-fit:contain;background:#f5f6f8;border:1px solid var(--ri-line);border-radius:14px;margin-top:12px;display:none}
+#galerieApercu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.photo-apercu{position:relative;min-width:0;aspect-ratio:1/1;border:1px solid var(--ri-line);border-radius:14px;overflow:hidden;background:#f5f6f8}.photo-apercu img{width:100%;height:100%;object-fit:cover;display:block}.photo-apercu button{position:absolute;top:7px;right:7px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(16,28,44,.88);color:#fff;font-size:17px;cursor:pointer}.photo-compteur{display:block;margin-top:8px;color:var(--ri-muted);font-size:13px}@media(max-width:420px){#galerieApercu{gap:7px}}
 .btn{width:100%;background:var(--ri-yellow);color:#172033;border:1px solid #edbd2b;padding:15px 18px;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;margin-top:12px;min-height:52px;transition:transform .18s ease,box-shadow .18s ease}
 .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 24px rgba(23,32,51,.12)}
 .btn:disabled{background:#d8dce3;color:#596273;cursor:not-allowed}
@@ -106,9 +106,10 @@ Va sur Connexion pour ajouter ton vrai email.
 
 <div class="publier-grid">
 <div class="publier-field photo-field">
-<label for="photoProduit">Photo du produit</label>
-<input type="file" id="photoProduit" accept="image/*">
-<img id="previewPhoto" alt="Aperçu de la photo du produit">
+<label for="photoProduit">Photos du produit (3 maximum)</label>
+<input type="file" id="photoProduit" accept="image/jpeg,image/png,image/webp" multiple>
+<span class="photo-compteur" id="photoCompteur">Ajoute jusqu’à 3 photos nettes du produit (5 Mo maximum chacune).</span>
+<div id="galerieApercu" aria-live="polite"></div>
 </div>
 <div class="publier-field">
 <label for="nomProduit">Nom du produit *</label>
@@ -189,6 +190,7 @@ let _produitEnModification = null;
 let _boostDejaActif = false;
 let _initialisationOK = false;
 let _envoiEnCours = false;
+let _photosSelectionnees = [];
 
 function getSupabase(){
     supabaseClient = window.RocySupabase || window.supabaseClient || supabaseClient;
@@ -421,13 +423,8 @@ async function chargerProduitAModifier(){
             p.livraison;
     }
 
-    var anciennePhoto = p.photo || p.photo_url || p.image;
-
-    if(anciennePhoto){
-        var img = document.getElementById('previewPhoto');
-        img.src = anciennePhoto;
-        img.style.display = 'block';
-    }
+    _photosSelectionnees = normaliserPhotosProduit(p).map(function(url){ return {type:'url',url:url}; });
+    rendreApercuPhotos();
 
     var finBoost = p.boost_fin ? new Date(p.boost_fin) : null;
 
@@ -579,20 +576,48 @@ function majTotalPublier(){
    LECTURE PHOTO
 ===================================================== */
 
-function lirePhoto(file){
-    return new Promise(function(resolve,reject){
-        var reader = new FileReader();
-
-        reader.onload = function(e){
-            resolve(e.target.result);
-        };
-
-        reader.onerror = function(){
-            reject(new Error("Impossible de lire la photo."));
-        };
-
-        reader.readAsDataURL(file);
+function normaliserPhotosProduit(produit){
+    var photos=[];
+    [produit.photos,produit.images,produit.image_urls].forEach(function(source){
+        if(Array.isArray(source)) source.forEach(function(url){if(typeof url==='string'&&url.trim())photos.push(url.trim());});
     });
+    if(!photos.length)[produit.photo,produit.photo_url,produit.image,produit.image_url].forEach(function(url){if(typeof url==='string'&&url.trim())photos.push(url.trim());});
+    return Array.from(new Set(photos)).slice(0,3);
+}
+function rendreApercuPhotos(){
+    var zone=document.getElementById('galerieApercu'),compteur=document.getElementById('photoCompteur');
+    if(!zone)return; zone.replaceChildren();
+    _photosSelectionnees.forEach(function(photo,index){
+        var carte=document.createElement('div');carte.className='photo-apercu';
+        var img=document.createElement('img');img.src=photo.type==='file'?photo.preview:photo.url;img.alt='Photo du produit '+(index+1);
+        var btn=document.createElement('button');btn.type='button';btn.textContent='×';btn.setAttribute('aria-label','Retirer la photo '+(index+1));
+        btn.addEventListener('click',function(){var p=_photosSelectionnees.splice(index,1)[0];if(p&&p.type==='file')URL.revokeObjectURL(p.preview);rendreApercuPhotos();});
+        carte.append(img,btn);zone.appendChild(carte);
+    });
+    if(compteur)compteur.textContent=_photosSelectionnees.length+' / 3 photo(s) sélectionnée(s) — 5 Mo maximum par photo.';
+}
+function ajouterPhotosSelectionnees(fichiers){
+    var liste=Array.from(fichiers||[]);
+    if(_photosSelectionnees.length+liste.length>3){afficherErreur('Tu peux sélectionner 3 photos au maximum au total. Retire une photo avant d’en ajouter une autre.');return;}
+    liste.forEach(function(f){
+        if(!['image/jpeg','image/png','image/webp'].includes(f.type)){afficherErreur('Utilise uniquement des images JPG, PNG ou WEBP.');return;}
+        if(f.size>5*1024*1024){afficherErreur('Chaque photo doit faire 5 Mo maximum.');return;}
+        _photosSelectionnees.push({type:'file',file:f,preview:URL.createObjectURL(f)});
+    });rendreApercuPhotos();
+}
+async function televerserPhotosSelectionnees(paths){
+    var sb=getSupabase(),urls=[];
+    for(var i=0;i<_photosSelectionnees.length;i++){
+        var p=_photosSelectionnees[i];if(p.type==='url'){urls.push(p.url);continue;}
+        var ext=p.file.type==='image/png'?'png':p.file.type==='image/webp'?'webp':'jpg';
+        var chemin=utilisateurActuel.id+'/'+crypto.randomUUID()+'.'+ext;
+        var up=await sb.storage.from('photos-produits').upload(chemin,p.file,{cacheControl:'31536000',upsert:false,contentType:p.file.type});
+        if(up.error)throw new Error('Une photo n’a pas pu être envoyée. Vérifie ta connexion puis réessaie.');
+        paths.push(chemin);
+        var pubUrl=sb.storage.from('photos-produits').getPublicUrl(chemin);
+        if(!pubUrl.data||!pubUrl.data.publicUrl)throw new Error('Le lien d’une photo n’a pas pu être généré.');
+        urls.push(pubUrl.data.publicUrl);
+    }return urls.slice(0,3);
 }
 
 /* =====================================================
@@ -658,34 +683,20 @@ async function publierProduit(e){
         return;
     }
 
-    var photoInput = document.getElementById('photoProduit');
-    var photoData = null;
-
     var btn = document.getElementById('btnPublier');
+    var fichiersTeleverses=[];
+    var produitEnregistre=false;
 
     try{
         _envoiEnCours = true;
         btn.disabled = true;
         btn.innerText = "Envoi en cours...";
 
-        if(photoInput.files && photoInput.files[0]){
-            var fichier = photoInput.files[0];
-
-            if(!fichier.type.startsWith('image/')){
-                throw new Error("Le fichier sélectionné n'est pas une image.");
-            }
-
-            if(fichier.size > 5 * 1024 * 1024){
-                throw new Error("La photo ne doit pas dépasser 5 Mo.");
-            }
-
-            photoData = await lirePhoto(fichier);
-        }
-
+        var photosFinales=await televerserPhotosSelectionnees(fichiersTeleverses);
         var resultat;
 
         if(_idEnModification){
-            resultat = await sb.rpc('rocy_modifier_produit',{
+            resultat = await sb.rpc('rocy_modifier_produit_avec_photos',{
                 p_id:Number(_idEnModification),
                 p_nom:nom,
                 p_prix:prix,
@@ -693,18 +704,20 @@ async function publierProduit(e){
                 p_ville:ville,
                 p_livraison:livraison,
                 p_description:description,
-                p_photo:photoData
+                p_photo:photosFinales[0] || null,
+                p_photos:photosFinales
             });
 
         }else{
-            resultat = await sb.rpc('rocy_publier_produit',{
+            resultat = await sb.rpc('rocy_publier_produit_avec_photos',{
                 p_nom:nom,
                 p_prix:prix,
                 p_categorie:categorie,
                 p_ville:ville,
                 p_livraison:livraison,
                 p_description:description,
-                p_photo:photoData
+                p_photo:photosFinales[0] || null,
+                p_photos:photosFinales
             });
         }
 
@@ -715,6 +728,7 @@ async function publierProduit(e){
         var nouveauId = _idEnModification
             ? Number(_idEnModification)
             : Number(resultat.data);
+        produitEnregistre=true;
 
         if(!Number.isSafeInteger(nouveauId) || nouveauId <= 0){
             throw new Error("La référence du produit enregistré est invalide.");
@@ -758,7 +772,10 @@ async function publierProduit(e){
 
     }catch(erreur){
         console.error("Erreur publication ROCYINTER :",erreur);
-
+        if(!produitEnregistre&&fichiersTeleverses.length){
+            try{await getSupabase().storage.from('photos-produits').remove(fichiersTeleverses);}
+            catch(nettoyageErreur){console.warn('Nettoyage photos temporaire impossible.');}
+        }
         afficherErreur("Impossible d’enregistrer le produit pour le moment. Vérifie les informations puis réessaie.");
 
         btn.disabled = false;
@@ -793,36 +810,9 @@ document.addEventListener('DOMContentLoaded',async function(){
         majTotalPublier();
         calculerCommissionPublier();
 
-        var photoInput = document.getElementById('photoProduit');
-
-        photoInput.addEventListener('change',async function(e){
-            var fichier = e.target.files[0];
-
-            if(!fichier) return;
-
-            if(!fichier.type.startsWith('image/')){
-                afficherErreur("Choisis un fichier image.");
-                photoInput.value = '';
-                return;
-            }
-
-            if(fichier.size > 5 * 1024 * 1024){
-                afficherErreur("La photo ne doit pas dépasser 5 Mo.");
-                photoInput.value = '';
-                return;
-            }
-
-            try{
-                var image = await lirePhoto(fichier);
-                var preview = document.getElementById('previewPhoto');
-
-                preview.src = image;
-                preview.style.display = 'block';
-
-            }catch(erreur){
-                afficherErreur("La photo n’a pas pu être lue. Choisis une autre image puis réessaie.");
-            }
-        });
+        var photoInput=document.getElementById('photoProduit');
+        photoInput.addEventListener('change',function(e){ajouterPhotosSelectionnees(e.target.files);photoInput.value='';});
+        rendreApercuPhotos();
 
         _initialisationOK = true;
 
