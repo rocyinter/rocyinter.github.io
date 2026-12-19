@@ -115,13 +115,13 @@ html[data-rocy-theme="dark"] .chatAide summary{color:#f5f7fb}
         accept="video/mp4,video/webm,video/quicktime" hidden>
     </label>
 
-    <button type="button" id="btnAudio" class="mediaBtn audioHold" aria-pressed="false">🎙️ Maintenir pour parler</button>
+    <button type="button" id="btnAudio" class="mediaBtn audioHold" aria-pressed="false">🎙️ Appuyer pour enregistrer</button>
   </div>
 
   <div id="zoneAudio">
     <b id="timerAudio">00:00 / 01:30</b>
     <p class="audioHint">
-      Relâche pour envoyer · Glisse à gauche pour annuler.
+      Appuie une première fois pour enregistrer, puis une seconde fois pour arrêter. Tu peux écouter l’aperçu avant l’envoi.
     </p>
     <div id="apercuAudio"></div>
   </div>
@@ -179,6 +179,7 @@ let audioDemandeAnnulation = false;
 let audioAnnule = false;
 let audioPointerId = null;
 let audioPositionDepartX = 0;
+let audioDemarrageEnCours = false;
 let generationFil = 0;
 
 /* =====================================================
@@ -405,18 +406,36 @@ function infosConversationDepuisMessage(m){
 
 async function collecter(){
 
-  const {data,error} = await supa
-    .from("messages")
-    .select("*")
-    .order("created_at",{ascending:true})
-    .limit(500);
-
-  if(error){
-    console.error("Erreur chargement messages :",error);
-    throw error;
+  const uid = String(utilisateur?.id || "");
+  if(!/^[0-9a-f-]{36}$/i.test(uid)){
+    throw new Error("Session utilisateur invalide.");
   }
 
-  messagesCache = data || [];
+  const resultat = [];
+  let debut = 0;
+  const taillePage = 500;
+
+  while(true){
+    const {data,error} = await supa
+      .from("messages")
+      .select("*")
+      .or("auteur_id.eq."+uid+",destinataire_id.eq."+uid+",vendeur_id.eq."+uid)
+      .order("created_at",{ascending:true})
+      .range(debut,debut+taillePage-1);
+
+    if(error){
+      console.error("Erreur chargement messages :",error);
+      throw error;
+    }
+
+    const page = data || [];
+    resultat.push(...page);
+
+    if(page.length < taillePage) break;
+    debut += page.length;
+  }
+
+  messagesCache = resultat;
   return messagesCache;
 }
 
@@ -930,7 +949,7 @@ function annulerMedia(){
   const boutonAudio = el("btnAudio");
   boutonAudio.disabled = false;
   boutonAudio.classList.remove("recording");
-  boutonAudio.textContent = "🎙️ Maintenir pour enregistrer";
+  boutonAudio.textContent = "🎙️ Appuyer pour enregistrer";
   boutonAudio.setAttribute("aria-pressed","false");
 }
 
@@ -1018,7 +1037,7 @@ async function demarrerAudio(){
 
     el("zoneAudio").style.display = "block";
     el("btnAudio").classList.add("recording");
-    el("btnAudio").textContent = "🔴 Enregistrement… relâche pour terminer";
+    el("btnAudio").textContent = "🔴 Enregistrement… appuie pour arrêter";
     el("btnAudio").setAttribute("aria-pressed","true");
 
     streamAudio = await navigator.mediaDevices.getUserMedia({audio:true});
@@ -1121,7 +1140,7 @@ function remettreBoutonAudio(){
   const bouton = el("btnAudio");
   bouton.disabled = false;
   bouton.classList.remove("recording");
-  bouton.textContent = "🎙️ Maintenir pour enregistrer";
+  bouton.textContent = "🎙️ Appuyer pour enregistrer";
   bouton.setAttribute("aria-pressed","false");
 }
 
@@ -1144,6 +1163,29 @@ function annulerEnregistrementAudio(){
   }else{
     libererStreamAudio();
     remettreBoutonAudio();
+  }
+}
+
+async function basculerAudio(){
+  if(audioDemarrageEnCours){
+    audioMaintenu = false;
+    audioDemandeAnnulation = true;
+    return;
+  }
+
+  if(mediaRecorderAudio && mediaRecorderAudio.state === "recording"){
+    audioMaintenu = false;
+    arreterAudio();
+    return;
+  }
+
+  audioDemarrageEnCours = true;
+  audioMaintenu = true;
+  audioDemandeAnnulation = false;
+  try{
+    await demarrerAudio();
+  }finally{
+    audioDemarrageEnCours = false;
   }
 }
 
@@ -1405,16 +1447,7 @@ el("inputVideo").addEventListener("change",function(){
   selectionnerFichier(this,"video");
 });
 
-el("btnAudio").addEventListener("pointerdown",gererDebutAudio);
-el("btnAudio").addEventListener("pointermove",gererMouvementAudio);
-el("btnAudio").addEventListener("pointerup",gererFinAudio);
-el("btnAudio").addEventListener("pointercancel",function(){
-  if(audioPointerId !== null){ audioPointerId = null; annulerEnregistrementAudio(); }
-});
-el("btnAudio").addEventListener("lostpointercapture",function(){
-  if(audioPointerId !== null){ audioPointerId = null; annulerEnregistrementAudio(); }
-});
-el("btnAudio").addEventListener("contextmenu",function(e){ e.preventDefault(); });
+el("btnAudio").addEventListener("click",basculerAudio);
 el("btnEnvoyer").addEventListener("click",envoyer);
 el("btnRetour").addEventListener("click",retourListe);
 
