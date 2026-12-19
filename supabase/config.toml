@@ -15,3 +15,9 @@ verify_jwt = true
 
 [functions.rocy-inscrire-telephone]
 verify_jwt = false
+
+[functions.rocy-creer-paiement]
+verify_jwt = false
+
+[functions.rocy-fedapay-webhook]
+verify_jwt = false
