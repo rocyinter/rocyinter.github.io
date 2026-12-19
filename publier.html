@@ -10,7 +10,7 @@
 <script src="commun.js?v=8"></script>
 <style>
 *{box-sizing:border-box}
-:root{--ri-ink:#172033;--ri-muted:#647084;--ri-line:#e7eaf0;--ri-paper:#fff;--ri-soft:#f7f8fb;--ri-yellow:#ffc928;--ri-yellow-soft:#fff7dc}
+:root{--ri-ink:#101C2C;--ri-muted:#536273;--ri-line:#E3E7EC;--ri-paper:#fff;--ri-soft:#F7F5EF;--ri-yellow:#D6A928;--ri-yellow-soft:#F8F0D9;--rocy-sapphire:#123B5D;--rocy-petrol:#347C83}
 html{min-width:320px;overflow-x:hidden;-webkit-text-size-adjust:100%}
 body{margin:0;padding:0;background:#f4f6fa;color:var(--ri-ink);font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);font-size:15px;line-height:1.6;overflow-x:hidden}
 .retour{display:block;width:min(1040px,calc(100% - 48px));margin:22px auto 0;padding:0 4px;color:#39445a;text-decoration:none;font-size:14px;font-weight:800}
@@ -42,7 +42,7 @@ input[type="checkbox"]{width:20px;min-height:20px;accent-color:#d9a900;vertical-
 .compteur{background:#f0f6ff;border:1px solid #cbdcf7;padding:16px;border-radius:14px;font-size:14px;line-height:1.7;margin:18px 0}
 .compteur.bloque{background:#fff0f0;border-color:#e7a4a4;color:#842424}
 .compteur button{font:inherit}
-#btnPasserProCompteur{background:var(--ri-yellow)!important;color:#172033!important}
+#btnPasserProCompteur{background:var(--ri-yellow)!important;color:#101C2C!important}
 .secure{text-align:center;font-size:13px;color:var(--ri-muted);margin:12px 0;line-height:1.6}
 .container>.secure:last-child{padding-top:4px}
 @media(min-width:900px){
@@ -75,6 +75,10 @@ html[data-rocy-theme="dark"] .compteur{background:#1b2b43;border-color:#3c5578;c
 html[data-rocy-theme="dark"] .compteur.bloque{background:#3a2027;border-color:#80404a;color:#ffe0e0}
 html[data-rocy-theme="dark"] #msgSecurite{background:#302a1b;border-color:#6c5725;color:#f3dfa6}
 html[data-rocy-theme="dark"] .prix-total{background:#080d17}
+html[data-rocy-theme="dark"] .compteur{color:#e6edf7}
+.btn{border-color:#B88916}
+.retour{color:var(--rocy-sapphire)}
+html[data-rocy-theme="dark"] .retour{color:#f6d98b}
 </style>
 </head>
 <body>
@@ -755,10 +759,7 @@ async function publierProduit(e){
     }catch(erreur){
         console.error("Erreur publication ROCYINTER :",erreur);
 
-        afficherErreur(
-            "Impossible d'enregistrer le produit : " +
-            (erreur.message || "Erreur inconnue")
-        );
+        afficherErreur("Impossible d’enregistrer le produit pour le moment. Vérifie les informations puis réessaie.");
 
         btn.disabled = false;
         majTotalPublier();
@@ -819,7 +820,7 @@ document.addEventListener('DOMContentLoaded',async function(){
                 preview.style.display = 'block';
 
             }catch(erreur){
-                afficherErreur(erreur.message);
+                afficherErreur("La photo n’a pas pu être lue. Choisis une autre image puis réessaie.");
             }
         });
 
@@ -827,10 +828,7 @@ document.addEventListener('DOMContentLoaded',async function(){
 
     }catch(erreur){
         console.error(erreur);
-        afficherErreur(
-            "Erreur lors du chargement : " +
-            (erreur.message || "Réessaie.")
-        );
+        afficherErreur("La page de publication n’a pas pu être chargée. Actualise la page ou réessaie plus tard.");
     }
 });
 </script>
