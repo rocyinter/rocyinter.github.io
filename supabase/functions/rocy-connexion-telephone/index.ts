@@ -23,22 +23,38 @@ function telephoneCandidates(value: unknown): string[] {
   if (digits.startsWith("229")) {
     const national = digits.slice(3);
     if (national.length === 10 && national.startsWith("01")) {
-      return [...new Set(["+229" + national, "+229" + national.slice(2)])];
+      return [...new Set([
+        "+229" + national,
+        "+229" + national.slice(1),
+        "+229" + national.slice(2),
+      ])];
     }
     if (national.length === 9 && national.startsWith("1")) {
-      return [...new Set(["+229" + national, "+229" + national.slice(1)])];
+      return [...new Set([
+        "+2290" + national,
+        "+229" + national,
+        "+229" + national.slice(1),
+      ])];
     }
-    if (national.length === 8) return ["+22901" + national, "+229" + national];
+    if (national.length === 8) {
+      return [...new Set(["+22901" + national, "+2291" + national, "+229" + national])];
+    }
   }
 
   if (raw.startsWith("+") || raw.startsWith("00")) return ["+" + digits];
   if (digits.length === 10 && digits.startsWith("01")) {
-    return [...new Set(["+229" + digits, "+229" + digits.slice(2)])];
+    return [...new Set([
+      "+229" + digits,
+      "+229" + digits.slice(1),
+      "+229" + digits.slice(2),
+    ])];
   }
   if (digits.length === 9 && digits.startsWith("1")) {
-    return [...new Set(["+2290" + digits, "+229" + digits.slice(1)])];
+    return [...new Set(["+2290" + digits, "+229" + digits, "+229" + digits.slice(1)])];
   }
-  if (digits.length === 8) return [...new Set(["+22901" + digits, "+229" + digits])];
+  if (digits.length === 8) {
+    return [...new Set(["+22901" + digits, "+2291" + digits, "+229" + digits])];
+  }
   return ["+" + digits];
 }
 
