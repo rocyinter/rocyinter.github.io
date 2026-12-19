@@ -9,44 +9,57 @@
 <script src="rocy_devise.js?v=13"></script>
 <script src="commun.js?v=8"></script>
 <style>
+:root{--rocy-yellow:#f4c400;--rocy-ink:#171717;--rocy-bg:#f6f7fb;--rocy-card:#fff;--rocy-line:#e7e9ef;--rocy-muted:#68707b;--rocy-shadow:0 10px 30px rgba(20,28,45,.07)}
 *{box-sizing:border-box}
-html,body{height:100%}
-body{font-family:Arial,sans-serif;background:#f6f7fb;margin:0;display:flex;flex-direction:column;min-height:100vh}
-.wrap{max-width:520px;width:calc(100% - 24px);margin:12px auto;flex:1 0 auto}
-@media(min-width:768px){.wrap{max-width:680px}}
-@media(min-width:1024px){.wrap{max-width:820px}}
-.top{background:#111827;color:#fff;padding:20px;border-radius:16px;text-align:center}
-.top h1{margin:10px 0 0;font-size:22px}
-.card{background:#fff;padding:18px;border-radius:16px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-label{display:block;margin:12px 0 5px;font-weight:bold;font-size:14px}
-input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:5px;font-size:15px}
-button.btn{width:100%;padding:14px;border:0;border-radius:12px;background:#111827;color:#fff;font-weight:bold;margin-top:14px;cursor:pointer;font-size:15px}
-button.btn-light{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;background:#fff;color:#111;font-weight:bold;margin-top:10px;cursor:pointer;font-size:14px}
-button.btn-small{padding:10px 12px;border:0;border-radius:10px;background:#FFC107;color:#111;font-weight:800;cursor:pointer;font-size:13px;white-space:nowrap}
+html,body{min-height:100%;width:100%;margin:0}
+body{display:flex;flex-direction:column;align-items:stretch;background:var(--rocy-bg);color:#202533;font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.55;overflow-x:hidden}
+.wrap{width:min(100% - 32px,1120px);max-width:1120px;margin:24px auto 30px;flex:1 0 auto;min-width:0}
+.top{position:relative;overflow:hidden;background:linear-gradient(135deg,#171717,#30343d);color:#fff;padding:28px 24px;border-radius:22px;text-align:center;box-shadow:var(--rocy-shadow)}
+.top:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(244,196,0,.13);right:-60px;top:-80px}
+.top h1,h2{font-family:Manrope,Inter,Arial,sans-serif;letter-spacing:-.025em}
+.top h1{margin:10px 0 0;font-size:clamp(25px,3vw,34px);line-height:1.15}
+.top p{overflow-wrap:anywhere;color:#e5e7eb}
+.card{background:var(--rocy-card);padding:22px;border:1px solid var(--rocy-line);border-radius:18px;margin:16px 0;box-shadow:var(--rocy-shadow);min-width:0}
+.card h2{font-size:20px;margin:0 0 12px}
+label{display:block;margin:12px 0 5px;font-weight:650;font-size:14px}
+input,select,textarea{max-width:100%;width:100%;padding:12px 13px;border:1px solid #d7dce5;border-radius:11px;margin-bottom:5px;font:inherit;background:#fff;color:#202533}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid rgba(244,196,0,.48);outline-offset:2px}
+button.btn,button.btn-pro{width:100%;padding:13px 16px;border:0;border-radius:12px;background:var(--rocy-ink);color:#fff;font-weight:750;margin-top:14px;cursor:pointer;font-size:15px;transition:transform .15s ease,filter .15s ease}
+button.btn-pro,.btn-photo,button.btn-small{background:var(--rocy-yellow);color:#171717}
+button.btn-light{width:100%;padding:12px 15px;border:1px solid var(--rocy-line);border-radius:12px;background:#fff;color:#202533;font-weight:700;margin-top:10px;cursor:pointer;font-size:14px}
+button.btn-small{padding:10px 12px;border:0;border-radius:10px;font-weight:800;cursor:pointer;font-size:13px;white-space:nowrap}
 button:disabled{opacity:.55;cursor:not-allowed}
-#badgeRole,#badgeKYC{display:inline-block;background:#f59e0b;color:#fff;padding:5px 12px;border-radius:20px;font-size:13px;margin:5px}
-#badgeStatut{display:none;background:#FFC107;color:#111;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:900;margin:5px}
-#finPro{font-size:12px;color:#FFC107;display:block;margin-top:4px}
-.infos-ligne{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
+#badgeRole,#badgeKYC,#badgeStatut{display:inline-block;background:var(--rocy-yellow);color:#171717;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:800;margin:5px}
+#badgeStatut{display:none}
+#finPro{font-size:12px;color:#ffe27a;display:block;margin-top:4px}
+.infos-ligne{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--rocy-line);font-size:14px}
 .infos-ligne:last-child{border-bottom:none}
-.infos-ligne span{color:#666}
-.infos-ligne b{color:#111;text-align:right;word-break:break-word}
-.verif-box{border:1px solid #eee;border-radius:12px;padding:12px;margin-top:12px;background:#FFFBF5}
-.verif-ok{color:#2E7D32;font-weight:800}
-.verif-non{color:#E40000;font-weight:800}
-.retrait-item,.cmd-item{border:1px solid #eee;padding:10px;border-radius:10px;margin:8px 0;font-size:13px;line-height:1.6}
-.prod-item{display:flex;gap:10px;align-items:center;border:1px solid #eee;padding:10px;border-radius:10px;margin:8px 0;font-size:13px}
-.prod-item img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#eee}
-#photoProfilImg{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#fff}
-.btn-photo{display:block;background:#f59e0b;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:bold;margin:10px auto 0;cursor:pointer;width:fit-content}
-.btn-pro{width:100%;padding:14px;border:0;border-radius:12px;background:#FFC107;color:#111;font-weight:900;margin-top:14px;cursor:pointer;font-size:15px}
-.tel-row{display:flex;gap:8px}
-.tel-row select{width:38%}
-.tel-row input{flex:1;min-width:0}
-.code-row{display:flex;gap:8px;margin-top:8px}
-.code-row input{flex:1;min-width:0}
-.kyc-ok{background:#E8F5E9;color:#2E7D32;padding:10px;border-radius:10px;font-size:13px;font-weight:700}
-.info-attente{background:#FFF8E1;color:#795500;padding:12px;border-radius:10px;font-size:13px;line-height:1.5;margin-top:10px}
+.infos-ligne span{color:var(--rocy-muted)}
+.infos-ligne b{color:inherit;text-align:right;overflow-wrap:anywhere}
+.verif-box{border:1px solid var(--rocy-line);border-radius:13px;padding:14px;margin-top:12px;background:#fffdf5}
+.verif-ok{color:#16834a;font-weight:800}.verif-non{color:#b42318;font-weight:800}
+.retrait-item,.cmd-item,.prod-item{border:1px solid var(--rocy-line);padding:12px;border-radius:12px;margin:9px 0;font-size:13px;line-height:1.6;background:var(--rocy-card)}
+.prod-item{display:flex;gap:12px;align-items:center;min-width:0}.prod-item img{width:58px;height:58px;flex:0 0 auto;border-radius:10px;object-fit:cover;background:#eee}
+#photoProfilImg{width:112px;height:112px;border-radius:50%;object-fit:cover;border:4px solid rgba(255,255,255,.9);background:#fff;position:relative;z-index:1}
+.btn-photo{display:inline-block;background:var(--rocy-yellow);color:#171717;padding:9px 15px;border-radius:20px;font-size:13px;font-weight:800;margin:10px auto 0;cursor:pointer;width:fit-content;position:relative;z-index:1}
+.tel-row{display:grid;grid-template-columns:minmax(125px,.7fr) minmax(0,1.3fr);gap:9px}.tel-row input{min-width:0}
+.code-row{display:flex;gap:8px;margin-top:8px}.code-row input{flex:1;min-width:0}
+.kyc-ok{background:#e8f5e9;color:#176b3a;padding:12px;border-radius:11px;font-size:13px;font-weight:700}
+.info-attente{background:#fff8df;color:#765600;padding:11px 13px;border-radius:11px;font-size:13px;line-height:1.5;margin-top:10px}
+.aide-details{margin-top:10px;border:1px solid var(--rocy-line);border-radius:11px;padding:10px 13px;background:#fafafa;color:#424956;font-size:13px}
+.aide-details summary{cursor:pointer;font-weight:750;color:#343a46}.aide-details p{margin:8px 0 2px}
+#popupPaiement>div{width:min(92vw,440px);margin:12vh auto!important;box-shadow:0 20px 60px #0003}
+@media(min-width:760px){.wrap{width:min(100% - 56px,1120px)}.top{padding:34px}.card{padding:26px}.card#cardVendeur,.card#cardAcheteur{display:block}}
+@media(max-width:600px){.wrap{width:calc(100% - 20px);margin:12px auto 20px}.top{padding:22px 14px;border-radius:17px}.card{padding:16px;margin:12px 0;border-radius:15px}.card h2{font-size:18px}.infos-ligne{font-size:13px;gap:10px}.tel-row{grid-template-columns:minmax(105px,.8fr) minmax(0,1.2fr)}.info-attente{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}
+html[data-rocy-theme="dark"] .top{background:linear-gradient(135deg,#030712,#1f2937)}
+html[data-rocy-theme="dark"] .card,html[data-rocy-theme="dark"] .verif-box,html[data-rocy-theme="dark"] .retrait-item,html[data-rocy-theme="dark"] .cmd-item,html[data-rocy-theme="dark"] .prod-item{background:#1f2937;color:#f3f4f6;border-color:#374151}
+html[data-rocy-theme="dark"] .infos-ligne{border-color:#374151}html[data-rocy-theme="dark"] .infos-ligne span{color:#cbd5e1}html[data-rocy-theme="dark"] .infos-ligne b{color:#f9fafb}
+html[data-rocy-theme="dark"] input,html[data-rocy-theme="dark"] select,html[data-rocy-theme="dark"] textarea{background:#111827;color:#f9fafb;border-color:#4b5563}
+html[data-rocy-theme="dark"] button.btn-light{background:#273244;color:#f9fafb;border-color:#4b5563}
+html[data-rocy-theme="dark"] .aide-details{background:#111827;color:#e5e7eb;border-color:#374151}html[data-rocy-theme="dark"] .aide-details summary{color:#f9fafb}
+html[data-rocy-theme="dark"] .info-attente{background:#3b3218;color:#fde68a}html[data-rocy-theme="dark"] .kyc-ok{background:#123524;color:#bbf7d0}
 </style>
 </head>
 <body>
@@ -74,12 +87,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <div class="card" id="blocPasserPro" style="display:none;text-align:center">
   <h2 style="margin:0 0 6px">⭐ Passer PRO</h2>
-  <p style="font-size:13px;color:#666;margin:0">PRO : 2 000 F / mois, produits illimités, badge doré, en haut de l'Accueil, 1 Booster gratuit / mois.</p>
+  <p style="font-size:13px;color:#666;margin:0">2 000 F / mois · annonces illimitées · badge PRO · 1 BOOST mensuel.</p>
   <label for="dureeProMois" style="display:block;margin:12px 0 5px;font-weight:700">Nombre de mois à payer</label>
   <input id="dureeProMois" type="number" min="1" max="120" step="1" value="1" inputmode="numeric" oninput="majTotalPro()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;text-align:center;font-size:18px">
   <p id="totalPro" style="font-weight:800;margin:8px 0">Total à payer : 2 000 F</p>
   <button class="btn-pro" onclick="ouvrirPaiementPro()">⭐ Continuer vers le paiement PRO</button>
-  <p class="info-attente">Paiement sécurisé par FedaPay. L'abonnement sera activé uniquement après confirmation du paiement par le serveur.</p>
+  <details class="aide-details"><summary>Conditions de l’abonnement</summary><p>Paiement par FedaPay. L’abonnement est activé uniquement après confirmation du paiement par le serveur.</p></details>
 </div>
 
 <div class="card">
@@ -100,7 +113,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
     <label>Email</label>
     <input type="email" id="emailProfilInput" placeholder="Ex: toi@gmail.com">
-    <p class="info-attente">Le changement est confirmé par Supabase Auth. Si ton adresse actuelle est technique (@rocyinter.bj), le paramètre « Secure email change » du projet doit autoriser la confirmation uniquement sur la nouvelle adresse.</p>
+    <details class="aide-details"><summary>À propos du changement d’email</summary><p>La nouvelle adresse doit être confirmée via Supabase Auth. Une adresse technique @rocyinter.bj n’est pas considérée comme un email personnel vérifié.</p></details>
 
     <label>Téléphone</label>
     <div class="tel-row">
@@ -168,11 +181,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div class="verif-box">
     <b>📱 Téléphone : <span id="telAVerifier">-</span></b><br>
     <span id="statutTel" class="verif-non">⏳ Numéro non vérifié</span>
-    <p class="info-attente">La vérification est effectuée manuellement par l’équipe ROCYINTER. Aucun SMS ni code OTP n’est utilisé.</p>
+    <details class="aide-details"><summary>Comment fonctionne la vérification ?</summary><p>L’équipe ROCYINTER vérifie manuellement le numéro déclaré. Aucun SMS ni code OTP n’est utilisé.</p></details>
     <button class="btn" id="btnDemanderVerificationTel" type="button">Demander la vérification manuelle</button>
     <p id="msgVerificationTel" role="status"></p>
   </div>
-  <p class="info-attente">Les statuts affichés proviennent de Supabase. Une adresse technique @rocyinter.bj ne compte jamais comme une adresse email réelle vérifiée.</p>
+  
 </div>
 
 <div class="card" id="cardVendeur" style="display:none">
@@ -206,7 +219,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <input type="file" id="photoPiece" accept="image/jpeg,image/png,image/webp,application/pdf">
     <button class="btn" id="btnEnvoyerKYC">Déposer mon document en toute sécurité</button>
     <p id="msgKYC" role="status"></p>
-    <p class="info-attente">Formats acceptés : JPG, PNG, WEBP ou PDF. Taille maximale : 6 Mo. Pour une pièce recto-verso, regroupe les deux faces dans un seul PDF. Le document et le numéro de pièce sont conservés de manière sécurisée. Le numéro est chiffré avant son stockage et n’apparaît pas dans les listes ordinaires.</p>
+    <p class="small">JPG, PNG, WEBP ou PDF · 6 Mo maximum.</p><details class="aide-details"><summary>Confidentialité et documents</summary><p>Pour une pièce recto-verso, regroupe les deux faces dans un seul PDF. Le document reste privé et le numéro de pièce est chiffré avant son stockage.</p></details>
   </div>
 </div>
 
@@ -683,7 +696,7 @@ async function chargerProfil(){
 
     const {data,error}=await supabaseClient
       .from('profils')
-      .select('*')
+      .select('nom,nom_complet,email,telephone,ville,photo_profil,kyc_verifie,kyc_statut,email_verifie,tel_verifie,fin_pro,pro_fin,date_fin_pro')
       .eq('id',session.user.id)
       .single();
 
