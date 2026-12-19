@@ -421,6 +421,7 @@ async function collecter(){
       .select("*")
       .or("auteur_id.eq."+uid+",destinataire_id.eq."+uid+",vendeur_id.eq."+uid)
       .order("created_at",{ascending:true})
+      .order("id",{ascending:true})
       .range(debut,debut+taillePage-1);
 
     if(error){
