@@ -13,7 +13,7 @@
 <style>
 *{box-sizing:border-box}
 html,body{width:100%;max-width:100%;margin:0;overflow-x:hidden}
-body{font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);background:#f6f7f9;color:#202938;line-height:1.55}
+body{font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);background:#F7F5EF;color:#101C2C;line-height:1.55}
 .container{width:min(1160px,calc(100% - 40px));margin:28px auto 48px;padding:clamp(18px,3vw,34px);background:#fff;border:1px solid #e8ebef;border-radius:22px;box-shadow:0 14px 42px rgba(20,30,45,.07);min-height:65vh}
 .container>h2{font-family:var(--rocy-font-display,Manrope,Arial,sans-serif);font-size:clamp(25px,3vw,34px);letter-spacing:-.03em;margin:0 0 6px;color:#182334}
 .container>p{font-size:14px!important;color:#657184!important;margin:0 0 16px;line-height:1.5}
@@ -48,7 +48,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .audioHold{width:100%;padding:15px 14px;background:#202b3a;color:#fff;border:0;border-radius:999px;font-size:14px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}
 .audioHold.recording{background:#bd2525;transform:scale(.99)}
 .audioHint{font-size:12px;color:#657184;line-height:1.5;margin:8px 0}
-#btnEnvoyer{width:100%;padding:13px;margin-top:10px;background:#f5c400;color:#202938;border:1px solid #d9ae00;border-radius:11px;font:inherit;font-weight:850;cursor:pointer}
+#btnEnvoyer{width:100%;padding:13px;margin-top:10px;background:#D6A928;color:#101C2C;border:1px solid #B88916;border-radius:11px;font:inherit;font-weight:850;cursor:pointer}
 #btnRetour{width:100%;padding:11px;margin-top:8px;background:#fff;border:1px solid #d8dee7;border-radius:11px;font:inherit;font-weight:650;cursor:pointer;color:#263244}
 .chatAide{margin:12px 0 18px;border:1px solid #e8edf2;border-radius:12px;background:#fbfcfd;padding:10px 13px;color:#596579;font-size:12px}
 .chatAide summary{cursor:pointer;color:#39465a;font-weight:750;font-size:13px}
@@ -57,6 +57,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:700px){.container{width:calc(100% - 20px);margin:14px auto 24px;padding:15px;border-radius:17px;min-height:calc(100svh - 110px)}.conv{gap:10px;padding:11px}.conv img{width:46px;height:46px}.conv .pPhoto{width:46px;height:46px}.convHead{gap:9px;padding:10px}.convHead img{width:40px;height:40px}.convHead .p{width:42px;height:42px}#fil{height:48vh;min-height:220px;padding:8px}.msg{max-width:90%;font-size:13px}.mediaBar{gap:6px}.mediaBtn{min-width:calc(50% - 6px);padding:10px 6px;font-size:12px}.audioHold{min-width:100%}#zoneMsg{min-height:50px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 html[data-rocy-theme="dark"] body{background:#101722;color:#edf1f7}
+html[data-rocy-theme="dark"] #btnEnvoyer{background:#D6A928;color:#101C2C;border-color:#B88916}
 html[data-rocy-theme="dark"] .container{background:#1b2635;color:#edf1f7;border-color:#344255;box-shadow:0 14px 42px rgba(0,0,0,.28)}
 html[data-rocy-theme="dark"] .container>h2,html[data-rocy-theme="dark"] .conv b{color:#f5f7fb}
 html[data-rocy-theme="dark"] .container>p,html[data-rocy-theme="dark"] .conv small,html[data-rocy-theme="dark"] .audioHint{color:#c1cad7!important}
@@ -81,7 +82,7 @@ html[data-rocy-theme="dark"] .chatAide summary{color:#f5f7fb}
   <p>Garde les échanges et les paiements sur ROCYINTER. Les numéros, emails et coordonnées de réseaux sociaux sont interdits. Les pièces jointes sont limitées à 15 Mo ; les messages audio à 90 secondes.</p>
 </details>
 
-<div id="statut"></div>
+<div id="statut" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="liste"></div>
 
 <div id="detail" style="display:none">
@@ -125,7 +126,7 @@ html[data-rocy-theme="dark"] .chatAide summary{color:#f5f7fb}
     <div id="apercuAudio"></div>
   </div>
 
-  <div id="statutEnvoi"></div>
+  <div id="statutEnvoi" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <button type="button" id="btnEnvoyer"
     style="width:100%;padding:12px;margin-top:8px;background:#000;color:#fff;border:none;border-radius:10px;font-weight:900">
@@ -332,7 +333,7 @@ async function initialiser(){
     console.error("Erreur authentification :",error);
 
     afficherStatut(
-      "Erreur de connexion à ROCYINTER : " + (error.message || "Erreur inconnue"),
+      "La connexion à ROCYINTER n’a pas pu être vérifiée. Réessaie dans quelques instants.",
       "erreur"
     );
   }
@@ -520,7 +521,7 @@ async function charger(){
     console.error(error);
 
     afficherStatut(
-      "Impossible de charger les messages : " + (error.message || ""),
+      "Impossible de charger tes messages pour le moment. Réessaie dans quelques instants.",
       "erreur"
     );
   }
@@ -545,7 +546,7 @@ function afficherListe(){
     const photo = escapeHTML(g.produit_photo);
 
     return `
-      <div class="conv" data-conv-key="${escapeHTML(g.key)}">
+      <div class="conv" role="button" tabindex="0" aria-label="Ouvrir la discussion avec ${nom} au sujet de ${produit}" data-conv-key="${escapeHTML(g.key)}">
         <img src="${avatar}" alt="">
 
         <div style="flex:1;min-width:0">
@@ -563,6 +564,12 @@ function afficherListe(){
   box.querySelectorAll("[data-conv-key]").forEach(function(item){
     item.addEventListener("click",function(){
       ouvrirConv(item.dataset.convKey);
+    });
+    item.addEventListener("keydown",function(e){
+      if(e.key==="Enter" || e.key===" "){
+        e.preventDefault();
+        ouvrirConv(item.dataset.convKey);
+      }
     });
   });
 }
@@ -709,7 +716,7 @@ async function ouvrirDepuisProduit(){
     console.error("Erreur ouverture produit :",error);
 
     afficherStatut(
-      "Impossible d'ouvrir cette discussion : " + (error.message || "Erreur inconnue"),
+      "Impossible d’ouvrir cette discussion pour le moment. Vérifie que le produit est toujours disponible puis réessaie.",
       "erreur"
     );
   }
@@ -1376,7 +1383,7 @@ async function envoyer(){
     console.error("Erreur envoi :",error);
 
     afficherStatutEnvoi(
-      "Échec de l'envoi : " + (error.message || "Erreur inconnue"),
+      "Le message n’a pas pu être envoyé. Vérifie ta connexion et réessaie.",
       "erreur"
     );
 
