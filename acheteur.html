@@ -15,7 +15,7 @@ html,body{width:100%;max-width:100%;margin:0;overflow-x:hidden}
 body{font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);background:#f6f7f9;color:#202938;line-height:1.55}
 .container{width:min(1160px,calc(100% - 40px));margin:30px auto 48px;padding:clamp(22px,3vw,38px);background:#fff;border:1px solid #e8ebef;border-radius:24px;box-shadow:0 14px 42px rgba(20,30,45,.08)}
 .profil{display:flex;gap:16px;align-items:center;padding:4px 2px 20px;border-bottom:1px solid #edf0f3;min-width:0}
-.avatar{width:58px;height:58px;background:#f5c400;color:#302600;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:850;flex-shrink:0}
+.avatar{width:58px;height:58px;background:#D6A928;color:#101C2C;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:850;flex-shrink:0}
 .profil h2{margin:0;font-family:var(--rocy-font-display,Manrope,Arial,sans-serif);font-size:clamp(22px,2vw,29px);line-height:1.2;letter-spacing:-.025em;color:#182334;font-weight:800;overflow-wrap:anywhere}
 .profil p{margin:5px 0;color:#657084;font-size:14px}
 .badge{background:#fff6d6;color:#765900;padding:5px 10px;border-radius:30px;font-size:11px;font-weight:800;display:inline-flex}
@@ -24,25 +24,25 @@ body{font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);background:#f6f7f9;c
 .card b{display:block;font-size:clamp(21px,2vw,28px);color:#202938;font-weight:850;line-height:1.2}
 .card span{display:block;font-size:12px;color:#687386;margin-top:6px;line-height:1.4}
 h3{font-family:var(--rocy-font-display,Manrope,Arial,sans-serif);font-size:clamp(20px,2vw,26px);font-weight:800;color:#182334;margin:30px 0 12px;border-bottom:1px solid #e9edf2;padding-bottom:10px;letter-spacing:-.02em}
-.btn{width:100%;background:#f5c400;color:#282100;border:1px solid #d9ad00;padding:15px 18px;border-radius:12px;font-size:15px;font-weight:850;margin-top:4px;cursor:pointer;box-shadow:0 5px 14px rgba(220,174,0,.16);transition:transform .18s,box-shadow .18s}
+.btn{width:100%;background:#D6A928;color:#101C2C;border:1px solid #B88916;padding:15px 18px;border-radius:12px;font-size:15px;font-weight:850;margin-top:4px;cursor:pointer;box-shadow:0 5px 14px rgba(220,174,0,.16);transition:transform .18s,box-shadow .18s}
 .btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(220,174,0,.22)}
 .commande{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid #e7ebf0;padding:16px;border-radius:16px;margin-top:12px;font-size:14px;line-height:1.65;overflow-wrap:anywhere;box-shadow:0 5px 18px rgba(20,30,45,.04);min-width:0}
 .commande>img{width:104px;height:104px;object-fit:cover;border-radius:12px;flex-shrink:0;background:#f1f3f5}
 .commande>div{flex:1;min-width:0}
-.orange{color:#946300;font-weight:800}
+.orange{color:#805A08;font-weight:800}
 .green{color:#237a43;font-weight:800}
 .btn-small{background:#253246;color:#fff;border:1px solid #253246;padding:12px 16px;border-radius:10px;font-size:12px;font-weight:800;margin:8px 0 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;max-width:100%}
 .green-bg{background:#237a43}
 .info{background:#fff9e8;border:1px solid #f2dfaa;padding:16px;border-radius:14px;margin-top:12px;line-height:1.8;font-size:14px;color:#394252}
-.commentLink{color:#946300;font-weight:850;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.commentLink{color:#805A08;font-weight:850;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:15px;background:transparent;border:0;padding:0;font:inherit}
 .overlay{position:fixed;inset:0;background:rgba(12,18,28,.64);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;backdrop-filter:blur(3px)}
 .overlay.open{display:flex}
 .pop{background:#fff;color:#202938;width:min(100%,720px);max-height:min(88vh,900px);overflow:auto;border:1px solid #e8ebef;border-radius:20px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.22)}
 .suivi{background:#f2f6fc;border:1px solid #dce5f2;padding:12px;border-radius:11px;margin-top:10px;font-size:13px;color:#34445a}
-.evenement{border-left:3px solid #e2b500;padding:6px 0 8px 12px;margin:8px 0}
+.evenement{border-left:3px solid #D6A928;padding:6px 0 8px 12px;margin:8px 0}
 .preuve{max-width:100%;height:auto;border-radius:10px;margin-top:8px}
 .btn:disabled,.btn-small:disabled{opacity:.5;cursor:not-allowed}
-.message-financier{background:#fff9e8;border:1px solid #f0dfb0;border-left:4px solid #e2b500;padding:12px;margin-top:12px;border-radius:10px;font-size:12px;line-height:1.65;color:#65501a}
+.message-financier{background:#fff9e8;border:1px solid #f0dfb0;border-left:4px solid #D6A928;padding:12px;margin-top:12px;border-radius:10px;font-size:12px;line-height:1.65;color:#65501a}
 #listeCommandes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 #listeCommandes>p{grid-column:1/-1}
 :focus-visible{outline:3px solid rgba(224,177,0,.55);outline-offset:2px}
@@ -59,8 +59,18 @@ html[data-rocy-theme="dark"] .badge{background:#493d1b;color:#ffe28a}
 html[data-rocy-theme="dark"] .orange,html[data-rocy-theme="dark"] .commentLink{color:#ffd45a}
 html[data-rocy-theme="dark"] .info,html[data-rocy-theme="dark"] .suivi,html[data-rocy-theme="dark"] .message-financier{background:#342f20;border-color:#66572a;color:#f6edcf}
 html[data-rocy-theme="dark"] .btn-small{background:#34445a;border-color:#52647d;color:#fff}
-html[data-rocy-theme="dark"] .evenement{border-color:#e2b500}
+html[data-rocy-theme="dark"] .evenement{border-color:#D6A928}
 
+/* Palette ROCYINTER harmonisée */
+:root{--rocy-brand-gold:#D6A928;--rocy-ink:#101C2C;--rocy-sapphire:#123B5D;--rocy-petrol:#347C83;--rocy-ivory:#F7F5EF;--rocy-muted:#536273;--rocy-border:#E3E7EC}
+.container{border-color:var(--rocy-border)}
+.profil h2,h3{color:var(--rocy-ink)}
+.card{background:#F7F5EF;border-color:var(--rocy-border)}
+.btn{background:var(--rocy-brand-gold);color:var(--rocy-ink);border-color:#B88916}
+.btn-small{background:var(--rocy-sapphire);border-color:var(--rocy-sapphire)}
+html[data-rocy-theme="dark"] .container,html[data-rocy-theme="dark"] .pop{background:#1B2A3B;border-color:#34465A}
+html[data-rocy-theme="dark"] .stats .card,html[data-rocy-theme="dark"] .commande{background:#202D3E;border-color:#3A4A60}
+html[data-rocy-theme="dark"] .btn{background:#D6A928;color:#101C2C}
 </style>
   </head>
   <body>
@@ -104,13 +114,13 @@ html[data-rocy-theme="dark"] .evenement{border-color:#e2b500}
         <p style="font-size:13px;color:#666">Chargement de tes commandes...</p>
       </div>
       <p style="margin-top:22px">
-        <span class="commentLink" onclick="ouvrirComment()">Comment ça marche pour toi ? ›</span>
+        <button type="button" class="commentLink" onclick="ouvrirComment()" aria-haspopup="dialog" aria-controls="commentPopup">Comment ça marche pour toi ? ›</button>
       </p>
     </div>
-    <div id="commentPopup" class="overlay" onclick="if(event.target===this) fermerComment()">
-      <div class="pop">
+    <div id="commentPopup" class="overlay" role="presentation" onclick="if(event.target===this) fermerComment()">
+      <div class="pop" role="dialog" aria-modal="true" aria-labelledby="titreCommentAcheteur" tabindex="-1">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <b style="color:#0066FF">Comment ça marche pour toi ?</b>
+          <b id="titreCommentAcheteur" style="color:#123B5D">Comment ça marche pour toi ?</b>
           <button onclick="fermerComment()" style="border:none;background:#eee;padding:8px 12px;border-radius:20px;cursor:pointer">✕</button>
         </div>
         <div class="info">
@@ -135,12 +145,24 @@ html[data-rocy-theme="dark"] .evenement{border-color:#e2b500}
 // =====================================================
 
 function ouvrirComment(){
-  document.getElementById("commentPopup").classList.add("open");
+  const popup=document.getElementById("commentPopup");
+  if(!popup)return;
+  popup.classList.add("open");
+  const dialogue=popup.querySelector("[role=\"dialog\"]");
+  if(dialogue)dialogue.focus();
 }
 
 function fermerComment(){
-  document.getElementById("commentPopup").classList.remove("open");
+  const popup=document.getElementById("commentPopup");
+  if(!popup)return;
+  popup.classList.remove("open");
+  const declencheur=document.querySelector(".commentLink");
+  if(declencheur)declencheur.focus();
 }
+
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape")fermerComment();
+});
 
 window.allerAccueil=function(){
   window.location.href="index.html";
@@ -408,9 +430,7 @@ async function chargerAcheteur(){
   }catch(e){
     console.error("Chargement acheteur :",e);
     if(zone){
-      zone.textContent=
-        "Impossible de charger tes commandes : "+
-        (e.message||"Erreur serveur");
+      zone.textContent="Impossible de charger tes commandes pour le moment. Réessaie dans quelques instants.";
     }
   }finally{
     chargementEnCours=false;
@@ -701,7 +721,7 @@ async function colisRecu(commandeId){
 
   }catch(e){
     console.error("Confirmation réception :",e);
-    alert("Impossible de confirmer la réception.\n\n"+(e.message||"Une erreur est survenue."));
+    alert("La confirmation n’a pas pu être enregistrée. Réessaie dans quelques instants.");
   }
 }
 
@@ -792,7 +812,7 @@ async function signalerLitige(commandeId){
     console.error("Ouverture du litige :",e);
     alert(
       "Impossible d’ouvrir le litige.\n\n"+
-      (e.message||"Une erreur est survenue. Le serveur a refusé ou n’a pas pu traiter la demande.")
+      "Vérifie les informations et réessaie dans quelques instants."
     );
   }
 }
@@ -851,7 +871,7 @@ async function lancerPaiement(commandeId){
     window.location.assign(url.href);
   }catch(e){
     console.error("Préparation paiement FedaPay :",e);
-    alert("Le paiement n'a pas pu être préparé. Ta commande reste en attente.\n\n"+(e.message||"Erreur inconnue.")+"\n\nTu peux actualiser tes commandes et réessayer.");
+    alert("Le paiement n’a pas pu être préparé. Ta commande reste en attente. Actualise tes commandes puis réessaie.");
     if(bouton){bouton.disabled=false;bouton.textContent="💳 PAYER MAINTENANT — FedaPay";}
   }
 }
