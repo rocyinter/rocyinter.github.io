@@ -377,7 +377,7 @@ async function chargerProduitAModifier(){
 
     var resultat = await sb
         .from('produits')
-        .select('id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,image_urls,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id')
+        .select('id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photos,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id')
         .eq('id',id)
         .maybeSingle();
 
@@ -577,10 +577,8 @@ function majTotalPublier(){
 
 function normaliserPhotosProduit(produit){
     var photos=[];
-    [produit.photos,produit.images,produit.image_urls].forEach(function(source){
-        if(Array.isArray(source)) source.forEach(function(url){if(typeof url==='string'&&url.trim())photos.push(url.trim());});
-    });
-    if(!photos.length)[produit.photo,produit.photo_url,produit.image,produit.image_url].forEach(function(url){if(typeof url==='string'&&url.trim())photos.push(url.trim());});
+    if(Array.isArray(produit.photos)) produit.photos.forEach(function(url){if(typeof url==='string'&&url.trim())photos.push(url.trim());});
+    if(!photos.length&&typeof produit.photo==='string'&&produit.photo.trim())photos.push(produit.photo.trim());
     return Array.from(new Set(photos)).slice(0,3);
 }
 function rendreApercuPhotos(){
