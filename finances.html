@@ -18,18 +18,56 @@ button{border:0;border-radius:9px;padding:10px 14px;background:var(--noir);color
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--ligne);font-size:13px;vertical-align:top}th{background:#fafafa;color:#555}.pill{display:inline-block;padding:3px 8px;border-radius:99px;background:#f0f1f3;font-size:12px}.empty{padding:20px;text-align:center;color:var(--gris)}.retrait{border:1px solid var(--ligne);border-radius:13px;padding:14px;margin:12px 0;background:#fff}.retrait h3{margin:0 0 6px;font-size:17px}.retrait .meta{font-size:13px;color:#555;line-height:1.7}.retrait .meta b{color:#222}.separator{height:1px;background:var(--ligne);margin:12px 0}.notice{background:#fff9df;border-left:4px solid var(--jaune);padding:11px 13px;border-radius:8px;font-size:13px}
 .hidden{display:none!important}.loading{padding:38px;text-align:center}
 @media(max-width:600px){.wrap{margin:14px auto}.section{padding:13px}.hero h1{font-size:20px}}
+
+/* ROCYINTER — présentation harmonisée */
+:root{--jaune:#f4c400;--noir:#171717;--fond:#f5f6f8;--blanc:#fff;--texte:#202533;--gris:#68707b;--ligne:#e5e8ef;--vert:#16834a;--rouge:#b42318;--ombre:0 10px 28px rgba(20,28,45,.07)}
+html,body{min-height:100%;width:100%}
+body{font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);background:var(--fond);color:var(--texte);line-height:1.55}
+.wrap{width:min(1200px,calc(100% - 32px));margin:26px auto;padding:0}
+.hero{border-radius:18px;padding:clamp(20px,3vw,30px);border-bottom:5px solid var(--jaune);box-shadow:var(--ombre)}
+.hero h1{font-family:var(--rocy-font-display,Manrope,Arial,sans-serif);font-size:clamp(25px,3vw,34px);font-weight:800;letter-spacing:-.035em}
+.hero p{font-size:14px;line-height:1.55}
+.section{border-radius:16px;padding:clamp(14px,2vw,22px);margin:16px 0;box-shadow:var(--ombre)}
+.section h2{font-family:var(--rocy-font-display,Manrope,Arial,sans-serif);font-weight:750;letter-spacing:-.02em}
+button{min-height:42px;border-radius:10px;font:600 14px/1.35 var(--rocy-font-ui,Inter,Arial,sans-serif);transition:transform .16s ease,filter .16s ease}
+button.yellow{background:var(--jaune);color:#171717}
+button:hover{filter:brightness(.96)}button:active{transform:translateY(1px)}
+.field input,.field select,.field textarea{min-height:44px;border-radius:10px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #f4c40088;outline-offset:2px}
+.card,.retrait{border-radius:13px;box-shadow:0 3px 12px rgba(20,28,45,.04)}
+.card h3{font-family:var(--rocy-font-display,Manrope,Arial,sans-serif)}
+.tablewrap{max-width:100%;border:1px solid var(--ligne);border-radius:12px}
+table{min-width:780px}
+th{background:#f4f5f7;color:#343b46;font-weight:700;white-space:nowrap}
+td{overflow-wrap:anywhere}
+.help{margin:8px 0 14px;padding:11px 13px;border:1px solid var(--ligne);border-radius:11px;background:#fafafa}
+.help summary{font-weight:650;cursor:pointer}
+.help p{margin:8px 0 0}
+@media(max-width:700px){.wrap{width:calc(100% - 20px);margin:12px auto}.section{padding:13px}.hero{padding:19px 16px}.grid{grid-template-columns:1fr}.tablewrap{margin-left:-2px;margin-right:-2px}}
+@media(max-width:380px){.wrap{width:calc(100% - 16px)}.actions>*{max-width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}
+html[data-rocy-theme="dark"] .section,html[data-rocy-theme="dark"] .card,html[data-rocy-theme="dark"] .retrait{background:#1f2937;color:#f3f4f6;border-color:#374151}
+html[data-rocy-theme="dark"] .muted,html[data-rocy-theme="dark"] .small,html[data-rocy-theme="dark"] .retrait .meta{color:#cbd5e1}
+html[data-rocy-theme="dark"] .retrait .meta b{color:#f3f4f6}
+html[data-rocy-theme="dark"] .field input,html[data-rocy-theme="dark"] .field select,html[data-rocy-theme="dark"] .field textarea{background:#111827;color:#f9fafb;border-color:#4b5563}
+html[data-rocy-theme="dark"] th{background:#111827;color:#e5e7eb}
+html[data-rocy-theme="dark"] td,html[data-rocy-theme="dark"] th{border-color:#374151}
+html[data-rocy-theme="dark"] .pill,html[data-rocy-theme="dark"] .help{background:#111827;color:#e5e7eb;border-color:#374151}
+html[data-rocy-theme="dark"] .notice{background:#3a3217;color:#fff1b8}
+
 </style>
 </head>
 <body>
 <main class="wrap">
  <div id="chargement" class="loading">Vérification sécurisée de votre session…</div>
  <div id="app" class="hidden">
-  <section class="hero"><h1>Espace financier</h1><p>Gestion des retraits, preuves de paiement et journal financier selon les permissions confirmées par Supabase.</p></section>
+  <section class="hero"><h1>Espace financier</h1><p>Suivi des transactions, retraits et opérations financières.</p></section>
   <div id="alerte" class="status hidden" role="status"></div>
   <section id="blocTransactions" class="section hidden"><div class="bar"><h2>Transactions et commissions</h2><button class="light" onclick="chargerTransactions()">Actualiser</button></div><div id="listeTransactions">Chargement…</div></section>
   <section id="blocRetraits" class="section hidden">
    <div class="bar"><h2>Demandes de retrait</h2><button class="light" onclick="chargerRetraits()">Actualiser</button></div>
-   <p class="small">Les actions disponibles dépendent de vos permissions. Un paiement manuel déclaré reste en attente de confirmation du vendeur pendant 72 heures.</p>
+   <details class="help"><summary>Comprendre le traitement des retraits</summary><p class="small">Les actions proposées correspondent aux accès attribués à votre compte. Après une déclaration de paiement manuel, le vendeur dispose de 72 heures pour confirmer la réception ou signaler un problème.</p></details>
    <div id="listeRetraits">Chargement…</div>
   </section>
   <section id="blocJournal" class="section hidden">
@@ -48,7 +86,7 @@ const P=[
  'paiements.lire','commissions.lire','fonds.lire'
 ];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function money(v){const n=Number(v);return (Number.isFinite(n)?new Intl.NumberFormat('fr-FR').format(n):'—')+' FCFA';}
+function money(v){const n=Number(v);if(!Number.isFinite(n))return '—';return typeof window.fmtMontant==='function'?window.fmtMontant(n):new Intl.NumberFormat('fr-FR').format(n)+' FCFA';}
 function date(v){if(!v)return '—';const d=new Date(v);return isNaN(d)?'—':d.toLocaleString('fr-FR');}
 function show(id,on=true){$(id).classList.toggle('hidden',!on);}
 function message(t,type=''){const e=$('alerte');e.textContent=t;e.className='status '+type;e.classList.remove('hidden');}
