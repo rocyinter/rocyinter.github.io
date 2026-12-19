@@ -9,12 +9,12 @@
 <script src="commun.js?v=8"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#F7F5EF;color:#101C2C;font-family:Arial,sans-serif}
+body{margin:0;background:#F7F5EF;color:#101C2C;font-family:var(--rocy-font-ui,Inter,sans-serif)}
 .wrap{max-width:900px;margin:18px auto;padding:0 14px}
 .head,.panel,.dossier{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(18,32,54,.06)}
 .head{background:#101b2c;color:#fff}
-h1{font-size:22px;margin:0 0 6px}
-h2{font-size:17px;margin:0 0 12px}
+h1{font-family:var(--rocy-font-heading,Manrope,sans-serif);font-size:22px;margin:0 0 6px}
+h2{font-family:var(--rocy-font-heading,Manrope,sans-serif);font-size:17px;margin:0 0 12px}
 p{line-height:1.55}
 .muted{color:#536273;font-size:13px}
 .head .muted{color:#d7deea}
@@ -118,6 +118,7 @@ function esc(v){
 
 function demanderTexte(message, valeur=''){
  return new Promise(resolve=>{
+  const previousFocus=document.activeElement;
   const dlg=document.createElement('dialog');dlg.className='rocy-dialog';
   const long=/contenu|description|justification|motif|note/i.test(message);
   dlg.innerHTML='<form method="dialog" class="rocy-dialog-card"><h2></h2><label class="rocy-dialog-label"></label><div class="rocy-dialog-actions"><button type="button" class="rocy-cancel">Annuler</button><button type="submit" class="rocy-submit">Continuer</button></div></form>';
@@ -125,10 +126,10 @@ function demanderTexte(message, valeur=''){
   const label=dlg.querySelector('.rocy-dialog-label');
   const field=document.createElement(long?'textarea':'input');
   if(long){field.rows=5;field.maxLength=/rapport final/i.test(message)?10000:5000;}else{field.type='text';}
-  field.className='rocy-dialog-field';field.value=valeur??'';field.autocomplete='off';label.appendChild(field);
+  field.className='rocy-dialog-field';field.value=valeur??'';field.autocomplete='off';field.setAttribute('aria-label',message);label.appendChild(field);
   document.body.appendChild(dlg);
   let settled=false;
-  const finish=value=>{if(settled)return;settled=true;dlg.close();dlg.remove();resolve(value);};
+  const finish=value=>{if(settled)return;settled=true;dlg.close();dlg.remove();if(previousFocus?.isConnected)previousFocus.focus();resolve(value);};
   dlg.querySelector('.rocy-cancel').addEventListener('click',()=>finish(null));
   dlg.addEventListener('cancel',e=>{e.preventDefault();finish(null);});
   dlg.querySelector('form').addEventListener('submit',e=>{e.preventDefault();finish(field.value);});
@@ -138,11 +139,12 @@ function demanderTexte(message, valeur=''){
 }
 function demanderConfirmation(message){
  return new Promise(resolve=>{
+  const previousFocus=document.activeElement;
   const dlg=document.createElement('dialog');dlg.className='rocy-dialog';
   dlg.innerHTML='<form method="dialog" class="rocy-dialog-card"><h2></h2><p class="rocy-dialog-message"></p><div class="rocy-dialog-actions"><button type="button" class="rocy-cancel">Annuler</button><button type="submit" class="rocy-submit">Confirmer</button></div></form>';
   dlg.querySelector('h2').textContent='Confirmation';dlg.querySelector('.rocy-dialog-message').textContent=message;
   document.body.appendChild(dlg);let settled=false;
-  const finish=value=>{if(settled)return;settled=true;dlg.close();dlg.remove();resolve(value);};
+  const finish=value=>{if(settled)return;settled=true;dlg.close();dlg.remove();if(previousFocus?.isConnected)previousFocus.focus();resolve(value);};
   dlg.querySelector('.rocy-cancel').addEventListener('click',()=>finish(false));
   dlg.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
   dlg.querySelector('form').addEventListener('submit',e=>{e.preventDefault();finish(true);});
@@ -186,7 +188,7 @@ async function chargerDossiers(){
       return `<article class="dossier">
         <div class="topline">
           <div><strong>${esc(nom)}</strong><div class="meta">${esc(p.email||'Email non renseigné')} · ${esc(p.telephone||'Téléphone non renseigné')}<br>${esc(p.ville||'Ville non renseignée')}</div></div>
-          <span class="status ${statutClass(d.statut)}">${statutLabel(d.statut)}</span>
+          <span class="status ${statutClass(d.statut)}">${esc(statutLabel(d.statut))}</span>
         </div>
         <p class="meta">Pièce : <strong>${esc(type)}</strong><br>Dépôt : ${esc(date)}</p>
         ${d.motif_decision?'<p class="meta">Motif précédent : '+esc(d.motif_decision)+'</p>':''}
