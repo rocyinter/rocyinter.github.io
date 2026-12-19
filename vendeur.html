@@ -144,6 +144,11 @@ html[data-rocy-theme="dark"] #detailBox h2,html[data-rocy-theme="dark"] #detailP
 html[data-rocy-theme="dark"] #detailBox img{background:#0f172a}
 html[data-rocy-theme="dark"] #prerequisRetrait{color:#f6d98b!important}
 @media(max-width:600px){html[data-rocy-theme="dark"] body>.container{background:#151e2d!important}}
+/* Palette ROCYINTER harmonisée */
+:root{--rocy-brand-gold:#D6A928;--rocy-ink:#101C2C;--rocy-sapphire:#123B5D;--rocy-petrol:#347C83;--rocy-ivory:#F7F5EF;--rocy-muted:#536273;--rocy-border:#E3E7EC}
+body{color:var(--rocy-ink)}
+.btn-pro,.btn-jaune{background:var(--rocy-brand-gold);color:var(--rocy-ink)}
+html[data-rocy-theme="dark"] body{color:#F1F5F9}
 </style>
 </head>
 
@@ -560,7 +565,7 @@ async function utiliserBoostProMensuel(id) {
     await chargerProduits();
   } catch (e) {
     console.error("BOOST PRO mensuel :", e);
-    alert(e.message || "Impossible d'utiliser le BOOST PRO gratuit. Vérifie ton abonnement et si le BOOST du mois a déjà été utilisé.");
+    alert("Le BOOST PRO gratuit n’a pas pu être attribué. Vérifie ton abonnement et réessaie.");
   } finally {
     _boostProMensuelEnCours = false;
   }
@@ -680,7 +685,7 @@ async function appliquerSelectionQuota() {
     await chargerProduits();
   } catch (e) {
     console.error("Sélection du quota gratuit :", e);
-    alert(e.message || "Impossible d'enregistrer la sélection.");
+    alert("La sélection n’a pas pu être enregistrée. Réessaie dans quelques instants.");
     if (bouton) {
       bouton.disabled = false;
       bouton.textContent = "Enregistrer ma sélection";
@@ -721,7 +726,7 @@ async function chargerProduits() {
 
   if (res.error) {
     console.error("Erreur produits :", res.error.message);
-    zone.innerHTML = "<p style='font-size:10px;color:#b71c1c'>Impossible de charger les produits : " + echapper(res.error.message) + "</p>";
+    zone.textContent = "Impossible de charger tes produits pour le moment. Réessaie dans quelques instants."
     return;
   }
 
@@ -866,7 +871,7 @@ async function chargerCommandes() {
   if (res.error) {
     console.error("Erreur RPC commandes vendeur :", res.error.message);
     _commandesVendeur = [];
-    zone.innerHTML = "<p style='font-size:10px;color:#b71c1c'>Impossible de charger les commandes : " + echapper(res.error.message) + "</p>";
+    zone.textContent = "Impossible de charger tes commandes pour le moment. Réessaie dans quelques instants."
     mettreAJourStatistiques();
     return;
   }
@@ -1089,7 +1094,7 @@ async function confirmerEnvoi() {
 
     if (res.error) {
       console.error("Erreur déclaration expédition :", res.error);
-      alert("L'expédition n'a pas été enregistrée : " + res.error.message);
+      alert("L’expédition n’a pas pu être enregistrée. Vérifie les informations puis réessaie.");
       return;
     }
 
@@ -1159,7 +1164,7 @@ async function supprimerProduit(id) {
     .eq("vendeur_id", vendeurIdActuel);
 
   if (res.error) {
-    alert("Suppression refusée ou impossible : " + res.error.message);
+    alert("Le produit n’a pas pu être supprimé. Vérifie son statut puis réessaie.");
     return;
   }
 
@@ -1258,7 +1263,7 @@ async function demanderRetrait() {
     return true;
   } catch (error) {
     console.error("Demande de retrait :", error);
-    alert(error && error.message ? error.message : "Impossible d'enregistrer la demande de retrait.");
+    alert("Impossible d’enregistrer la demande de retrait. Vérifie les conditions et réessaie.");
     return false;
   } finally {
     if (bouton) {
@@ -1361,7 +1366,7 @@ async function confirmerReceptionRetrait(retraitId, bouton) {
     await chargerMesRetraits();
   } catch (error) {
     console.error("Confirmation du retrait :", error);
-    alert(error && error.message ? error.message : "Impossible de confirmer ce paiement.");
+    alert("Impossible de confirmer la réception de ce paiement. Réessaie ou contacte le support.");
     if (bouton) {
       bouton.disabled = false;
       bouton.textContent = "Confirmer la réception du paiement";
@@ -1400,7 +1405,7 @@ async function contesterPaiementRetrait(retraitId, bouton) {
     await chargerMesRetraits();
   } catch (error) {
     console.error("Contestation du retrait :", error);
-    alert(error && error.message ? error.message : "Impossible de contester ce paiement.");
+    alert("Impossible d’enregistrer la contestation. Réessaie dans quelques instants.");
     if (bouton) {
       bouton.disabled = false;
       bouton.textContent = "Contester le paiement";
