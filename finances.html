@@ -8,7 +8,7 @@
 <script src="rocy_devise.js?v=15"></script>
 <script src="commun.js?v=8"></script>
 <style>
-:root{--jaune:#f4c400;--noir:#171717;--fond:#f5f6f8;--blanc:#fff;--texte:#242424;--gris:#68707b;--ligne:#e7e8eb;--vert:#16834a;--rouge:#b42318;--ombre:0 8px 28px #1111}
+:root{--jaune:#D6A928;--noir:#101C2C;--fond:#F7F5EF;--blanc:#fff;--texte:#1C2938;--gris:#536273;--ligne:#E3E7EC;--vert:#16834a;--rouge:#b42318;--ombre:0 10px 28px rgba(16,28,44,.07)}
 *{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--texte);font:15px/1.5 Arial,Helvetica,sans-serif}
 .wrap{max-width:1150px;margin:24px auto;padding:0 16px}.hero{background:var(--noir);color:#fff;border-bottom:4px solid var(--jaune);border-radius:14px;padding:19px 20px}.hero h1{margin:0 0 5px;font-size:23px}.hero p{margin:0;color:#ddd;font-size:13px}
 .section{background:#fff;border:1px solid var(--ligne);border-radius:15px;padding:18px;margin:16px 0;box-shadow:0 3px 14px #11108}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.section h2{font-size:19px;margin:0 0 12px}
@@ -20,7 +20,7 @@ button{border:0;border-radius:9px;padding:10px 14px;background:var(--noir);color
 @media(max-width:600px){.wrap{margin:14px auto}.section{padding:13px}.hero h1{font-size:20px}}
 
 /* ROCYINTER — présentation harmonisée */
-:root{--jaune:#f4c400;--noir:#171717;--fond:#f5f6f8;--blanc:#fff;--texte:#202533;--gris:#68707b;--ligne:#e5e8ef;--vert:#16834a;--rouge:#b42318;--ombre:0 10px 28px rgba(20,28,45,.07)}
+:root{--jaune:#D6A928;--noir:#101C2C;--fond:#F7F5EF;--blanc:#fff;--texte:#1C2938;--gris:#536273;--ligne:#E3E7EC;--vert:#16834a;--rouge:#b42318;--ombre:0 10px 28px rgba(16,28,44,.07)}
 html,body{min-height:100%;width:100%}
 body{font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);background:var(--fond);color:var(--texte);line-height:1.55}
 .wrap{width:min(1200px,calc(100% - 32px));margin:26px auto;padding:0}
@@ -33,7 +33,7 @@ button{min-height:42px;border-radius:10px;font:600 14px/1.35 var(--rocy-font-ui,
 button.yellow{background:var(--jaune);color:#171717}
 button:hover{filter:brightness(.96)}button:active{transform:translateY(1px)}
 .field input,.field select,.field textarea{min-height:44px;border-radius:10px}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #f4c40088;outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #A87500;outline-offset:2px}
 .card,.retrait{border-radius:13px;box-shadow:0 3px 12px rgba(20,28,45,.04)}
 .card h3{font-family:var(--rocy-font-display,Manrope,Arial,sans-serif)}
 .tablewrap{max-width:100%;border:1px solid var(--ligne);border-radius:12px}
@@ -83,14 +83,14 @@ const $=id=>document.getElementById(id);
 const P=[
  'retraits.lire','retraits.refuser','retraits.declarer_paiement_manuel',
  'retraits.preuves.lire','journal_financier.lire',
- 'paiements.lire','commissions.lire','fonds.lire'
+ 'paiements.lire','commissions.lire'
 ];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function money(v){const n=Number(v);if(!Number.isFinite(n))return '—';return typeof window.fmtMontant==='function'?window.fmtMontant(n):new Intl.NumberFormat('fr-FR').format(n)+' FCFA';}
 function date(v){if(!v)return '—';const d=new Date(v);return isNaN(d)?'—':d.toLocaleString('fr-FR');}
 function show(id,on=true){$(id).classList.toggle('hidden',!on);}
 function message(t,type=''){const e=$('alerte');e.textContent=t;e.className='status '+type;e.classList.remove('hidden');}
-async function rpc(name,args={}){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data;}
+async function rpc(name,args={}){const {data,error}=await sb.rpc(name,args);if(error){console.error('Opération financière indisponible :',name,error);throw new Error('Cette opération n’a pas pu être effectuée. Réessaie dans un instant.');}return data;}
 async function verifierAcces(){
  sb=window.RocySupabase||window.supabaseClient;
  if(!sb)throw Error('Le client Supabase central est indisponible.');
@@ -130,7 +130,7 @@ async function chargerTransactions(){
   else html+='<div class="tablewrap"><table><thead><tr><th>Transaction</th><th>Commande</th><th>Acheteur</th><th>Vendeur</th><th>Total</th><th>Commission</th><th>Part vendeur</th><th>Escrow</th><th>Référence FedaPay</th><th>Date paiement</th></tr></thead><tbody>'+data.map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.commande_id||'—')+'</td><td>'+esc(t.acheteur_nom||'Nom indisponible')+'</td><td>'+esc(t.vendeur_nom||'Nom indisponible')+'</td><td>'+money(t.montant_total)+'</td><td>'+money(t.commission_montant)+'<br><span class="pill">'+(t.date_paiement?'date renseignée':'en attente')+'</span></td><td>'+money(t.vendeur_recoit)+'</td><td>'+esc(t.statut_escrow||'—')+'</td><td>'+esc(t.fedapay_transaction_id||'—')+'</td><td>'+date(t.date_paiement)+'</td></tr>').join('')+'</tbody></table></div>';
   html+='<div class="actions"><button class="light" '+(financeOffset<=0?'disabled':'')+' onclick="changerPageTransactions(-1)">Page précédente</button><span class="small">Page '+(Math.floor(financeOffset/50)+1)+' / '+Math.max(1,Math.ceil(financeTotal/50))+'</span><button class="light" '+(financeOffset+50>=financeTotal?'disabled':'')+' onclick="changerPageTransactions(1)">Page suivante</button></div>';
   box.innerHTML=html;
- }catch(e){box.innerHTML='<div class="status error">Impossible de charger les transactions : '+esc(e.message)+'</div>';}
+ }catch(e){console.error('Chargement des transactions impossible.',e);box.textContent='Les transactions ne sont pas disponibles pour le moment.';}
 }
 async function changerPageTransactions(delta){financeOffset=Math.max(0,financeOffset+delta*50);await chargerTransactions();}
 async function chargerRetraits(){
@@ -174,7 +174,7 @@ async function chargerRetraits(){
     (r.date_limite_confirmation?'<br><b>Limite de confirmation :</b> '+date(r.date_limite_confirmation):'')+
     '</div>'+(actions?'<div class="actions">'+actions+'</div>':'')+'</article>';
   }).join('');
- }catch(e){box.innerHTML='<div class="status error">Chargement impossible : '+esc(e.message)+'</div>';}
+ }catch(e){console.error('Chargement des retraits impossible.',e);box.textContent='Les demandes de retrait ne sont pas disponibles pour le moment.';}
 }
 async function ouvrirPreuve(path){
  if(!droits['retraits.preuves.lire']){message('Permission de lecture des preuves absente.','error');return;}
@@ -183,7 +183,7 @@ async function ouvrirPreuve(path){
   if(error)throw error;
   if(!data?.signedUrl)throw Error('Lien temporaire indisponible.');
   window.location.assign(data.signedUrl);
- }catch(e){message('Impossible d’ouvrir la preuve : '+e.message,'error');}
+ }catch(e){console.error('Ouverture de la preuve impossible.',e);message('La preuve ne peut pas être ouverte pour le moment.','error');}
 }
 async function declarerPaiementManuel(id){
  if(!droits['retraits.declarer_paiement_manuel'])return message('Permission de déclaration absente.','error');
@@ -205,7 +205,7 @@ async function declarerPaiementManuel(id){
   await rpc('rocy_admin_declarer_paiement_manuel',{p_retrait_id:id,p_moyen:moyen,p_reference:reference,p_preuve_path:path});
   message('Paiement déclaré. Le vendeur doit confirmer la réception ou ouvrir une contestation sous 72 heures.','ok');
   await chargerRetraits();if(droits['journal_financier.lire'])await chargerJournal();
- }catch(e){message('Déclaration impossible : '+e.message,'error');}
+ }catch(e){console.error('Déclaration du paiement impossible.',e);message('Le paiement n’a pas pu être déclaré. Vérifie les informations et réessaie.','error');}
 }
 async function refuserRetrait(id){
  if(!droits['retraits.refuser'])return message('Permission de refus absente.','error');
@@ -216,7 +216,7 @@ async function refuserRetrait(id){
   await rpc('rocy_financier_refuser_retrait',{p_id:id,p_motif:motif.trim()});
   message('Demande de retrait refusée et réservation financière libérée selon la procédure serveur.','ok');
   await chargerRetraits();if(droits['journal_financier.lire'])await chargerJournal();
- }catch(e){message('Refus impossible : '+e.message,'error');}
+ }catch(e){console.error('Refus du retrait impossible.',e);message('Le retrait n’a pas pu être refusé. Vérifie les informations et réessaie.','error');}
 }
 async function confirmerRetraitFedaPay(id){
  if(!adminPrincipal)return message('Action réservée à l’administrateur principal.','error');
@@ -224,7 +224,7 @@ async function confirmerRetraitFedaPay(id){
  if(!r||r.paiement_verifie_prestataire!==true||!r.reference_prestataire)return message('La vérification du prestataire est absente.','error');
  if(!confirm('Confirmer ce retrait uniquement après vérification effective du paiement FedaPay ?'))return;
  try{await rpc('rocy_admin_confirmer_retrait_paye',{p_id:id,p_reference:r.reference_prestataire});message('Retrait confirmé après vérification prestataire.','ok');await chargerRetraits();if(droits['journal_financier.lire'])await chargerJournal();}
- catch(e){message('Confirmation impossible : '+e.message,'error');}
+ catch(e){console.error('Confirmation du retrait impossible.',e);message('Le retrait n’a pas pu être confirmé.','error');}
 }
 async function resoudreContestationRetrait(id,decision){
  if(!adminPrincipal)return message('Action réservée à l’administrateur principal.','error');
@@ -232,7 +232,7 @@ async function resoudreContestationRetrait(id,decision){
  if(!motif||motif.trim().length<20||motif.trim().length>2000)return message('Le motif doit contenir entre 20 et 2 000 caractères.','error');
  if(!confirm('Confirmer cette décision après examen de la preuve et de la contestation du vendeur ?'))return;
  try{await rpc('rocy_admin_resoudre_contestation_retrait',{p_retrait_id:id,p_decision:decision,p_motif:motif.trim()});message('Contestation résolue.','ok');await chargerRetraits();if(droits['journal_financier.lire'])await chargerJournal();}
- catch(e){message('Décision impossible : '+e.message,'error');}
+ catch(e){console.error('Décision sur la contestation impossible.',e);message('La décision n’a pas pu être enregistrée.','error');}
 }
 async function cloturerRetraitSansConfirmation(id){
  if(!adminPrincipal)return message('Action réservée à l’administrateur principal.','error');
@@ -240,7 +240,7 @@ async function cloturerRetraitSansConfirmation(id){
  if(!motif||motif.trim().length<20||motif.trim().length>2000)return message('Le motif doit contenir entre 20 et 2 000 caractères.','error');
  if(!confirm('La procédure serveur vérifiera elle-même le délai de 72 heures, la preuve et la réservation financière. Continuer ?'))return;
  try{await rpc('rocy_admin_cloturer_retrait_sans_confirmation',{p_retrait_id:id,p_motif:motif.trim()});message('Clôture administrative enregistrée.','ok');await chargerRetraits();if(droits['journal_financier.lire'])await chargerJournal();}
- catch(e){message('Clôture impossible : '+e.message,'error');}
+ catch(e){console.error('Clôture du retrait impossible.',e);message('La clôture n’a pas pu être enregistrée.','error');}
 }
 async function chargerJournal(){
  const box=$('listeJournal');box.textContent='Chargement du journal…';
@@ -251,11 +251,11 @@ async function chargerJournal(){
   box.innerHTML='<div class="tablewrap"><table><thead><tr><th>Action</th><th>Montant</th><th>Résultat</th><th>Date</th></tr></thead><tbody>'+
    data.map(x=>'<tr><td>'+esc(x.action||'—')+'</td><td>'+money(x.montant)+'</td><td>'+esc(x.resultat||'—')+'</td><td>'+date(x.created_at)+'</td></tr>').join('')+
    '</tbody></table></div>';
- }catch(e){box.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}
+ }catch(e){console.error('Lecture du journal financier impossible.',e);box.textContent='Le journal financier n’est pas disponible pour le moment.';}
 }
 document.addEventListener('DOMContentLoaded',async()=>{
  try{await verifierAcces();}
- catch(e){console.error(e);$('chargement').textContent='Accès refusé : '+(e.message||'vérification impossible.');}
+ catch(e){console.error('Vérification des accès financiers impossible.',e);$('chargement').textContent='Accès non disponible. Connectez-vous avec un compte autorisé ou réessayez plus tard.';}
 });
 </script>
 </body>
