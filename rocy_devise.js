@@ -368,6 +368,19 @@
       }
     }
 
+    var langTrigger = h.querySelector(".langBtn");
+    if(langTrigger){
+      langTrigger.setAttribute("aria-controls","langBox");
+      langTrigger.setAttribute("aria-expanded","false");
+      langTrigger.setAttribute("aria-label","Choisir la langue");
+    }
+    var menuTrigger = h.querySelector(".menuBtn");
+    if(menuTrigger){
+      menuTrigger.setAttribute("aria-controls","menuBox");
+      menuTrigger.setAttribute("aria-expanded","false");
+      menuTrigger.setAttribute("aria-label","Ouvrir le menu");
+    }
+
     // Menu des langues.
     if(!document.getElementById("langBox")){
       var langBox = document.createElement("div");
@@ -385,6 +398,12 @@
         '<button type="button" class="lang-option" data-lang="yo" onclick="changerLangue(\'yo\')"><span>Yorùbá</span><span class="lang-check" aria-hidden="true">✓</span></button>';
       document.body.appendChild(langBox);
     }
+    document.querySelectorAll("#langBox [data-lang]").forEach(function(option){
+      var active=option.getAttribute("data-lang")===(window.LANGUE_ACTUELLE||"fr");
+      option.setAttribute("aria-pressed",active?"true":"false");
+      var check=option.querySelector(".lang-check");
+      if(check)check.textContent=active?"✓":"";
+    });
 
     // Menu principal.
     if(!auth && !document.getElementById("menuBox")){
