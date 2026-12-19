@@ -139,14 +139,7 @@ body{
   border-color:#e6c45b;
   box-shadow:0 10px 24px rgba(0,0,0,.09);
 }
-#listeProduits .card img{
-  display:block;
-  width:100%;
-  height:auto;
-  aspect-ratio:4/3;
-  object-fit:cover;
-  background:#eee;
-}
+#listeProduits .card img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#eee;transition:opacity .3s ease}
 #listeProduits .card>div:last-child{padding:11px 12px 13px}
 #listeProduits .card b{
   display:-webkit-box;
@@ -350,6 +343,28 @@ var SUPABASE_URL="https://ahoxxzmdjxqvvpphxeow.supabase.co";
 var SUPABASE_KEY="sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
 
 var tousProduits=[];
+var rotationAccueil=null;
+function photosDuProduit(p){
+  var liste=[];
+  [p.photos,p.images,p.image_urls].forEach(function(source){if(Array.isArray(source))source.forEach(function(url){if(typeof url==='string'&&url.trim())liste.push(url.trim());});});
+  if(!liste.length)[p.photo,p.photo_url,p.image,p.image_url].forEach(function(url){if(typeof url==='string'&&url.trim())liste.push(url.trim());});
+  return Array.from(new Set(liste)).slice(0,3);
+}
+function demarrerRotationAccueil(){
+  if(rotationAccueil)clearInterval(rotationAccueil);
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  rotationAccueil=setInterval(function(){
+    if(document.hidden)return;
+    document.querySelectorAll('#listeProduits .card img[data-photos]').forEach(function(img){
+      var photos=[];try{photos=JSON.parse(decodeURIComponent(img.dataset.photos||'%5B%5D'));}catch(e){}
+      if(photos.length<2)return;
+      var index=(Number(img.dataset.index||0)+1)%photos.length;
+      img.style.opacity='0.35';var next=new Image();
+      next.onload=function(){img.src=photos[index];img.dataset.index=String(index);img.style.opacity='1';};
+      next.onerror=function(){img.style.opacity='1';};next.src=photos[index];
+    });
+  },4200);
+}
 
 function aVraiEmail(){
   var e=localStorage.getItem('email_user')||'';
@@ -435,7 +450,7 @@ async function chargerProduits(force){
 
   try{
     var res=await fetchAvecTimeout(
-      SUPABASE_URL+"/rest/v1/produits?select=id,nom,prix,description,ville,photo,categorie,nom_vendeur,created_at,statut,boost,is_boosted,boost_actif,boost_fin,boost_debut,fin_pro_vendeur&order=created_at.desc&limit=50",
+      SUPABASE_URL+"/rest/v1/produits?select=id,nom,prix,description,ville,photo,photo_url,image,image_url,photos,images,image_urls,categorie,nom_vendeur,created_at,statut,boost,is_boosted,boost_actif,boost_fin,boost_debut,fin_pro_vendeur&order=created_at.desc&limit=50",
       {
         headers:{
           "apikey":SUPABASE_KEY,
@@ -579,7 +594,9 @@ function afficher(produits){
     var catSafe=(p.categorie||'Autre')
       .replace(/"/g,'');
 
-    var imgUrl=p.photo||'';
+    var photosProduit=photosDuProduit(p);
+    var imgUrl=photosProduit[0]||'';
+    var photosEncodees=encodeURIComponent(JSON.stringify(photosProduit));
 
     var badgePro=isPro(p)
       ? '<div class="badge-pro"><span data-original="Vendeur PRO">Vendeur PRO</span></div>'
@@ -599,7 +616,7 @@ function afficher(produits){
     }
 
     return '<div class="card" onclick="voirProduit(\''+p.id+'\')">'+
-      '<img loading="lazy" decoding="async" src="'+imgUrl+'" alt="'+nomSafe+'" onerror="this.src=\'https://via.placeholder.com/400x300?text=Produit\'">'+
+      '<img loading="lazy" decoding="async" data-photos="'+photosEncodees+'" data-index="0" src="'+imgUrl+'" alt="'+nomSafe+'" onerror="this.onerror=null;this.src=\'https://via.placeholder.com/400x300?text=Produit\'">'+
       badgePro+
       badgeBoost+
       '<div>'+
@@ -614,6 +631,8 @@ function afficher(produits){
       '</div>';
 
   }).join('');
+
+  demarrerRotationAccueil();
 
   if(typeof window.RocyConvertirPrixPage==="function"){
     window.RocyConvertirPrixPage();
