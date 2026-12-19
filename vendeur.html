@@ -1177,11 +1177,11 @@ function verifierPrerequisRetrait() {
 
   var message = document.getElementById("prerequisRetrait");
   if (manquants.length) {
-    var texte = "Retrait verrouillé : " + manquants.join(", ") + " requis avant toute demande. Termine la vérification dans ton profil.";
+    var texte = "À compléter dans ton profil : " + manquants.join(", ") + ".";
     if (message) message.textContent = texte;
     return false;
   }
-  if (message) message.textContent = "KYC, email réel et téléphone vérifiés. Le serveur contrôlera encore le solde disponible.";
+  if (message) message.textContent = "Vérifications du compte terminées. Solde contrôlé à la demande.";
   return true;
 }
 
@@ -1189,7 +1189,7 @@ function retirerArgent() {
   var form = document.getElementById("formRetrait");
   if (!form) return;
   if (!verifierPrerequisRetrait()) {
-    alert("Avant de demander un retrait, valide ton KYC, confirme une adresse email réelle et fais vérifier manuellement ton téléphone dans ton profil.");
+    alert("Complète les vérifications indiquées avant de continuer.");
     return;
   }
   form.style.display = "block";
@@ -1216,7 +1216,7 @@ async function demanderRetrait() {
     return false;
   }
   if (!verifierPrerequisRetrait()) {
-    alert("Retrait impossible : le KYC, l'email réel et le téléphone doivent être vérifiés manuellement.");
+    alert("Complète les vérifications indiquées avant de réessayer.");
     return false;
   }
   if (!Number.isSafeInteger(montant) || montant <= 0) {
@@ -1250,7 +1250,7 @@ async function demanderRetrait() {
     if (resultat.success !== true || !resultat.retrait_id) {
       throw new Error(resultat.message || "La demande n'a pas été confirmée par le serveur.");
     }
-    alert("Demande enregistrée. Le montant a été réservé et attend le traitement de l'équipe financière. Aucun paiement n'a encore été effectué.");
+    alert("Demande enregistrée. Suis son statut dans « Mes demandes précédentes ».");
     if (montantInput) montantInput.value = "";
     if (methodeInput) methodeInput.value = "";
     if (numeroInput) numeroInput.value = "";
