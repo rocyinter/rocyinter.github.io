@@ -29,6 +29,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .danger-note{border-left:4px solid var(--jaune);padding:10px 13px;background:#fff9df;border-radius:8px;font-size:13px}
 .loading{padding:50px 20px;text-align:center;color:var(--gris)}
 .aide-details{margin:14px 0;border:1px solid var(--ligne);border-radius:12px;padding:11px 14px;background:#fffdf5;font-size:13px;color:#424956}.aide-details summary{cursor:pointer;font-weight:800;color:#343a46}.aide-details p{margin:8px 0 2px}
+:root{--jaune:#D6A928;--noir:#101C2C;--fond:#F7F5EF;--texte:#1C2938;--gris:#536273;--ligne:#E3E7EC}
+.welcome{background:linear-gradient(130deg,#101C2C,#123B5D)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:#A87500}
 @media(min-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.section{padding:24px}}
 @media(max-width:700px){.wrap{width:calc(100% - 20px);margin:12px auto 22px}.welcome{align-items:flex-start;flex-direction:column;padding:18px}.welcome>button{width:100%}.section{padding:15px}.card{padding:16px}.bar>button{flex:0 0 auto}}
 @media(max-width:420px){.grid{grid-template-columns:1fr}.section{padding:13px}.tablewrap table{min-width:570px}}
@@ -60,7 +63,7 @@ html[data-rocy-theme="dark"] .btn.light,html[data-rocy-theme="dark"] button.ligh
  <section id="sec-finance" class="section hidden"><h2>Espace financier dédié</h2><a class="btn yellow" href="finances.html">Ouvrir l’espace financier</a></section>
  <section id="sec-messages" class="section hidden"><div class="bar"><h2>Messages</h2><button class="light" onclick="chargerMessages()">Actualiser</button></div><div id="messagesContenu">Chargement…</div></section>
  <section id="sec-litiges" class="section hidden"><div class="bar"><h2>Litiges</h2><button class="light" onclick="chargerLitiges()">Actualiser</button></div><div id="litigesContenu">Chargement…</div><div id="dossierLitige" class="hidden"></div></section>
- <section id="sec-reclamations" class="section hidden"><h2>Réclamations</h2><div class="status">Votre compte possède une permission liée aux réclamations. Aucun RPC de consultation/traitement des réclamations n'a été identifié dans les fonctions fournies : cette rubrique reste inactive plutôt que d'appeler une fonction inexistante.</div></section>
+ <section id="sec-reclamations" class="section hidden"><h2>Réclamations</h2><div class="status">Votre compte possède une permission liée aux réclamations. Ce module sera disponible prochainement.</div></section>
 </div></main>
 <script>
 'use strict';
@@ -78,7 +81,7 @@ function msg(t,type=''){const e=$('alerte');e.textContent=t;e.className='status 
 function money(v){const n=Number(v);return (Number.isFinite(n)?new Intl.NumberFormat('fr-FR').format(n):'—')+' FCFA';}
 function date(v){if(!v)return '—';const d=new Date(v);return isNaN(d)?esc(v):d.toLocaleString('fr-FR');}
 function arr(v){if(Array.isArray(v))return v;if(v&&Array.isArray(v.data))return v.data;return [];}
-async function rpc(name,args={}){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data;}
+async function rpc(name,args={}){const {data,error}=await sb.rpc(name,args);if(error){console.error('Échec opération sécurisée :',name,error);throw new Error('Action non effectuée. Vérifiez les informations et réessayez.');}return data;}
 function show(id,on=true){$(id).classList.toggle('hidden',!on);}
 function table(headers,rows){if(!rows.length)return '<div class="empty">Aucun élément à afficher.</div>';return '<div class="tablewrap"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';}
 function roleLabel(r){return ({admin_secondaire:'Administrateur secondaire',gestionnaire_annonces:'Gestionnaire des annonces',gestionnaire_produits:'Gestionnaire des annonces',gestionnaire_commandes:'Gestionnaire des commandes',gestionnaire_financier:'Gestionnaire financier',service_client:'Service client'})[r]||r||'Collaborateur';}
@@ -172,8 +175,7 @@ async function init(){
 
  }catch(e){
   console.error('Erreur espace collaborateur :',e);
-  $('chargement').textContent=
-   'Accès refusé : '+(e.message||'impossible de vérifier les autorisations.');
+  $('chargement').textContent='Impossible de vérifier les autorisations de cet espace. Connectez-vous avec un compte collaborateur actif.';
  }
 }
 
