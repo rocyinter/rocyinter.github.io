@@ -9,28 +9,28 @@
 <script src="commun.js?v=8"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f6fa;color:#172033;font-family:Arial,sans-serif}
+body{margin:0;background:#F7F5EF;color:#101C2C;font-family:Arial,sans-serif}
 .wrap{max-width:900px;margin:18px auto;padding:0 14px}
 .head,.panel,.dossier{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(18,32,54,.06)}
 .head{background:#101b2c;color:#fff}
 h1{font-size:22px;margin:0 0 6px}
 h2{font-size:17px;margin:0 0 12px}
 p{line-height:1.55}
-.muted{color:#6b7280;font-size:13px}
+.muted{color:#536273;font-size:13px}
 .head .muted{color:#d7deea}
-a{color:#b27b00}
+a{color:#654D12}
 .btn{border:0;border-radius:9px;padding:11px 14px;font-weight:700;cursor:pointer}
-.primary{background:#ffc107;color:#171717}
+.primary{background:#D6A928;color:#101C2C}
 .dark{background:#142238;color:#fff}
 .danger{background:#a92b35;color:#fff}
 .btn:disabled{opacity:.55;cursor:wait}
-.dossier{border:1px solid #e6eaf0;box-shadow:none}
+.dossier{border:1px solid #E3E7EC;box-shadow:none}
 .topline{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
-.meta{font-size:13px;line-height:1.7;color:#455066}
+.meta{font-size:13px;line-height:1.7;color:#536273}
 .status{display:inline-block;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:800;background:#edf0f4;color:#4b5563}
-.status.pending{background:#fff2c9;color:#795700}
-.status.verified{background:#e1f4e8;color:#17663a}
-.status.refused{background:#fde7e7;color:#9c2020}
+.status.pending{background:#F8F0D9;color:#654D12}
+.status.verified{background:#E6F3EA;color:#17633B}
+.status.refused{background:#FCE9E9;color:#9C2020}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .motif{width:100%;min-height:74px;border:1px solid #d7dce5;border-radius:9px;padding:10px;margin-top:10px}
 #error{color:#a21e28}
@@ -43,21 +43,21 @@ a{color:#b27b00}
 <style>
 
 /* ROCYINTER — finition KYC */
-body{background:#f4f6fa;color:#172033}
+body{background:#F7F5EF;color:#101C2C}
 .wrap{max-width:1120px;margin:28px auto;padding:0 20px}
-.head{background:linear-gradient(125deg,#111827 0%,#202b3d 70%,#34301b 100%);border:1px solid rgba(255,255,255,.08);border-bottom:4px solid #f4c400;border-radius:22px;padding:clamp(22px,4vw,34px);box-shadow:0 14px 36px rgba(15,23,42,.12)}
+.head{background:linear-gradient(125deg,#111827 0%,#202b3d 70%,#34301b 100%);border:1px solid rgba(255,255,255,.08);border-bottom:4px solid #D6A928;border-radius:22px;padding:clamp(22px,4vw,34px);box-shadow:0 14px 36px rgba(15,23,42,.12)}
 .head h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em}
 .head .muted{font-size:14px;color:#dbe2ed}
 .head>a{display:inline-flex;margin-top:8px;text-decoration:none;font-weight:700}
-.panel{border:1px solid #e5e9f0;border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 8px 28px rgba(15,23,42,.045)}
+.panel{border:1px solid #E3E7EC;border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 8px 28px rgba(15,23,42,.045)}
 .panel h2{font-size:21px;letter-spacing:-.025em}
-.dossier{border:1px solid #e5e9f0;border-radius:17px;padding:18px;margin:12px 0;background:#fff;transition:border-color .18s,box-shadow .18s}
-.dossier:hover{border-color:#e5c64c;box-shadow:0 8px 22px rgba(15,23,42,.055)}
+.dossier{border:1px solid #E3E7EC;border-radius:17px;padding:18px;margin:12px 0;background:#fff;transition:border-color .18s,box-shadow .18s}
+.dossier:hover{border-color:#D6A928;box-shadow:0 8px 22px rgba(15,23,42,.055)}
 .meta{color:#596579;overflow-wrap:anywhere}
 .status{padding:6px 11px;font-size:12px;letter-spacing:.01em}
 .btn{min-height:44px;padding:11px 16px;border-radius:12px;transition:transform .15s,filter .15s}
 .btn:hover{filter:brightness(.97);transform:translateY(-1px)}
-.btn:focus-visible,#refresh:focus-visible{outline:3px solid #d7a900;outline-offset:3px}
+.btn:focus-visible,#refresh:focus-visible{outline:3px solid #B58B18;outline-offset:3px}
 #error{padding:0 2px;font-weight:600}
 .actions{gap:9px}
 html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}
@@ -72,17 +72,17 @@ html[data-rocy-theme="dark"] .status.refused{background:#5b2428;color:#fecaca}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 /* ROCYINTER — formulaires de dialogue accessibles */
-.rocy-dialog{width:min(560px,calc(100% - 28px));max-height:min(88dvh,760px);padding:0;border:1px solid #e5e7eb;border-radius:20px;background:#fff;color:#172033;box-shadow:0 24px 80px rgba(15,23,42,.28)}
+.rocy-dialog{width:min(560px,calc(100% - 28px));max-height:min(88dvh,760px);padding:0;border:1px solid #e5e7eb;border-radius:20px;background:#fff;color:#101C2C;box-shadow:0 24px 80px rgba(15,23,42,.28)}
 .rocy-dialog::backdrop{background:rgba(15,23,42,.62);backdrop-filter:blur(3px)}
 .rocy-dialog-card{padding:22px;display:grid;gap:14px}
 .rocy-dialog-card h2{margin:0;font-size:19px;line-height:1.35;overflow-wrap:anywhere}
 .rocy-dialog-message{margin:0;white-space:pre-wrap;color:#4b5563;max-height:45dvh;overflow:auto}
-.rocy-dialog-label{display:block}.rocy-dialog-field{width:100%;min-height:48px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#172033;font:inherit;resize:vertical}
+.rocy-dialog-label{display:block}.rocy-dialog-field{width:100%;min-height:48px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#101C2C;font:inherit;resize:vertical}
 .rocy-dialog-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .rocy-dialog-actions button{min-height:44px;padding:10px 17px;border-radius:12px;font-weight:700;cursor:pointer}
 .rocy-dialog-actions .rocy-cancel{background:#eef0f3;color:#1f2937}
-.rocy-dialog-actions .rocy-submit{background:#f4c400;color:#171717}
-.rocy-dialog button:focus-visible,.rocy-dialog-field:focus-visible{outline:3px solid #d7a900;outline-offset:2px}
+.rocy-dialog-actions .rocy-submit{background:#D6A928;color:#101C2C}
+.rocy-dialog button:focus-visible,.rocy-dialog-field:focus-visible{outline:3px solid #B58B18;outline-offset:2px}
 html[data-rocy-theme="dark"] .rocy-dialog{background:#1f2937;color:#f9fafb;border-color:#374151}
 html[data-rocy-theme="dark"] .rocy-dialog-message{color:#d1d5db}
 html[data-rocy-theme="dark"] .rocy-dialog-field{background:#111827;color:#f9fafb;border-color:#4b5563}
@@ -96,15 +96,15 @@ html[data-rocy-theme="dark"] .rocy-dialog-actions .rocy-cancel{background:#37415
   <header class="head">
     <h1>Vérification d’identité ROCYINTER</h1>
     <p class="muted">Espace de vérification des identités</p>
-    <a href="collaborateurs.html" style="color:#ffd45b">← Retour</a>
+    <a href="collaborateurs.html" style="color:#F2D77A">← Retour</a>
   </header>
   <section class="panel">
     <div class="topline">
       <div><h2>Dossiers reçus</h2><p class="muted">Consultez les pièces transmises et traitez les dossiers en attente.</p></div>
       <button class="btn dark" id="refresh">Actualiser</button>
     </div>
-    <p id="message" class="muted">Vérification des autorisations…</p>
-    <p id="error"></p>
+    <p id="message" class="muted" role="status" aria-live="polite" aria-atomic="true">Vérification des autorisations…</p>
+    <p id="error" role="alert" aria-live="assertive"></p>
     <div id="dossiers"></div>
   </section>
 </main>
@@ -162,7 +162,7 @@ function statutClass(s){
 let estAdminPrincipal=false;
 async function appeler(body){
   const {data,error}=await sb.functions.invoke('rocy-kyc-admin',{body});
-  if(error)throw new Error(data?.error||error.message||'Erreur du service KYC.');
+  if(error){console.warn('Service KYC :',error);throw new Error('Service KYC temporairement indisponible.');}
   if(data?.error)throw new Error(data.error);
   return data;
 }
@@ -204,7 +204,9 @@ async function chargerDossiers(){
     $('dossiers').querySelectorAll('[data-decrypt]').forEach(b=>b.addEventListener('click',()=>dechiffrerNumero(b.dataset.decrypt,b)));
   }catch(e){
     $('message').textContent='Impossible de charger les dossiers.';
-    $('error').textContent=e.message||'Erreur inconnue.';
+    console.warn('Opération KYC :',e);
+
+    $('error').textContent='Une erreur est survenue. Réessaie plus tard.';
   }
 }
 async function dechiffrerNumero(id,bouton){
@@ -218,7 +220,9 @@ async function dechiffrerNumero(id,bouton){
     const cible=$('dossiers').querySelector('[data-numero="'+CSS.escape(id)+'"]');
     if(cible)cible.textContent='Numéro de pièce : '+data.numero_piece;
   }catch(e){
-    $('error').textContent=e.message||'Déchiffrement refusé.';
+    console.warn('Opération KYC :',e);
+
+    $('error').textContent='Une erreur est survenue. Réessaie plus tard.';
   }finally{if(bouton)bouton.disabled=false;}
 }
 async function ouvrirDocument(id,bouton){
@@ -231,7 +235,9 @@ async function ouvrirDocument(id,bouton){
     else window.location.href=data.signed_url;
   }catch(e){
     if(fenetre)fenetre.close();
-    $('error').textContent=e.message||'Impossible d’ouvrir le document.';
+    console.warn('Opération KYC :',e);
+
+    $('error').textContent='Une erreur est survenue. Réessaie plus tard.';
   }finally{
     if(bouton)bouton.disabled=false;
   }
@@ -254,7 +260,9 @@ async function decider(id,decision,bouton){
     $('message').textContent=decision==='verifie'?'Identité validée.':'Dossier refusé. Le membre pourra déposer un nouveau document.';
     await chargerDossiers();
   }catch(e){
-    $('error').textContent=e.message||'La décision n’a pas été enregistrée.';
+    console.warn('Opération KYC :',e);
+
+    $('error').textContent='Une erreur est survenue. Réessaie plus tard.';
   }finally{
     if(bouton)bouton.disabled=false;
   }
@@ -280,7 +288,9 @@ async function demarrer(){
     await chargerDossiers();
   }catch(e){
     $('message').textContent='Vérification de sécurité impossible.';
-    $('error').textContent=e.message||'Erreur inconnue.';
+    console.warn('Opération KYC :',e);
+
+    $('error').textContent='Une erreur est survenue. Réessaie plus tard.';
   }
 }
 $('refresh').addEventListener('click',chargerDossiers);
