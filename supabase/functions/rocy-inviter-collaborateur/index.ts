@@ -380,13 +380,13 @@ Deno.serve(async (req: Request) => {
       error: profilErreur,
     } = await supabaseAdmin
       .from("profils")
-      .insert({
+      .upsert({
         id: userIdCree,
         nom_complet,
         nom: nom_complet,
         email,
         role: "acheteur",
-      });
+      }, { onConflict: "id" });
 
     if (profilErreur) {
       throw new Error(
