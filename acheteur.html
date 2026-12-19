@@ -8,39 +8,59 @@
 <script src="rocy_devise.js?v=13"></script>
 <script src="commun.js?v=8"></script>
     <style>
+
+:root{color-scheme:light}
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding:0}
-.container{max-width:520px;margin:14px auto;background:white;padding:20px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
-@media(min-width:768px){.container{max-width:680px}}
-@media(min-width:1024px){.container{max-width:820px}}
-.profil{display:flex;gap:12px;align-items:center}
-.avatar{width:50px;height:50px;background:#0a1a2f;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;flex-shrink:0}
-.profil h2{margin:0;font-size:18px;color:#0a1a2f}
-.profil p{margin:4px 0;color:#666;font-size:13px}
-.badge{background:#e8f5e9;color:#2e7d32;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:bold}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}
-.card{background:#f9f9f9;padding:14px;border-radius:10px;text-align:center}
-.card b{display:block;font-size:18px;color:#0a1a2f}
-.card span{font-size:12px;color:#666}
-h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px}
-.btn{width:100%;background:#ff6b00;color:white;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:bold;margin-top:10px;cursor:pointer}
-.commande{display:flex;gap:12px;background:#f9f9f9;padding:12px;border-radius:10px;margin-top:12px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
-.commande img{width:70px;height:70px;object-fit:cover;border-radius:8px;flex-shrink:0}
-.orange{color:#ff6b00;font-weight:bold}
-.green{color:#2e7d32;font-weight:bold}
-.btn-small{background:#0a1a2f;color:white;border:none;padding:9px 10px;border-radius:8px;font-size:12px;font-weight:bold;margin-top:6px;cursor:pointer;display:block;width:100%}
-.green-bg{background:#2e7d32}
-.info{background:#f4f8ff;padding:14px;border-radius:10px;margin-top:10px;line-height:1.8;font-size:14px}
-.commentLink{color:#0066FF;font-weight:900;cursor:pointer;text-decoration:underline;font-size:17px}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:999}
+html,body{width:100%;max-width:100%;margin:0;overflow-x:hidden}
+body{font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);background:#f6f7f9;color:#202938;line-height:1.55}
+.container{width:min(1160px,calc(100% - 40px));margin:30px auto 48px;padding:clamp(22px,3vw,38px);background:#fff;border:1px solid #e8ebef;border-radius:24px;box-shadow:0 14px 42px rgba(20,30,45,.08)}
+.profil{display:flex;gap:16px;align-items:center;padding:4px 2px 20px;border-bottom:1px solid #edf0f3;min-width:0}
+.avatar{width:58px;height:58px;background:#f5c400;color:#302600;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:850;flex-shrink:0}
+.profil h2{margin:0;font-family:var(--rocy-font-display,Manrope,Arial,sans-serif);font-size:clamp(22px,2vw,29px);line-height:1.2;letter-spacing:-.025em;color:#182334;font-weight:800;overflow-wrap:anywhere}
+.profil p{margin:5px 0;color:#657084;font-size:14px}
+.badge{background:#fff6d6;color:#765900;padding:5px 10px;border-radius:30px;font-size:11px;font-weight:800;display:inline-flex}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:24px 0}
+.card{background:#f7f8fa;border:1px solid #e9edf2;padding:20px 14px;border-radius:16px;text-align:center;min-width:0}
+.card b{display:block;font-size:clamp(21px,2vw,28px);color:#202938;font-weight:850;line-height:1.2}
+.card span{display:block;font-size:12px;color:#687386;margin-top:6px;line-height:1.4}
+h3{font-family:var(--rocy-font-display,Manrope,Arial,sans-serif);font-size:clamp(20px,2vw,26px);font-weight:800;color:#182334;margin:30px 0 12px;border-bottom:1px solid #e9edf2;padding-bottom:10px;letter-spacing:-.02em}
+.btn{width:100%;background:#f5c400;color:#282100;border:1px solid #d9ad00;padding:15px 18px;border-radius:12px;font-size:15px;font-weight:850;margin-top:4px;cursor:pointer;box-shadow:0 5px 14px rgba(220,174,0,.16);transition:transform .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(220,174,0,.22)}
+.commande{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid #e7ebf0;padding:16px;border-radius:16px;margin-top:12px;font-size:14px;line-height:1.65;overflow-wrap:anywhere;box-shadow:0 5px 18px rgba(20,30,45,.04);min-width:0}
+.commande>img{width:104px;height:104px;object-fit:cover;border-radius:12px;flex-shrink:0;background:#f1f3f5}
+.commande>div{flex:1;min-width:0}
+.orange{color:#946300;font-weight:800}
+.green{color:#237a43;font-weight:800}
+.btn-small{background:#253246;color:#fff;border:1px solid #253246;padding:12px 16px;border-radius:10px;font-size:12px;font-weight:800;margin:8px 0 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;max-width:100%}
+.green-bg{background:#237a43}
+.info{background:#fff9e8;border:1px solid #f2dfaa;padding:16px;border-radius:14px;margin-top:12px;line-height:1.8;font-size:14px;color:#394252}
+.commentLink{color:#946300;font-weight:850;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.overlay{position:fixed;inset:0;background:rgba(12,18,28,.64);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;backdrop-filter:blur(3px)}
 .overlay.open{display:flex}
-.pop{background:#fff;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
-@media(min-width:768px){.pop{border-radius:16px;margin:20px}}
-.suivi{background:#eef5ff;padding:10px;border-radius:8px;margin-top:9px;font-size:13px}
-.evenement{border-left:3px solid #ff6b00;padding:5px 0 7px 10px;margin:7px 0}
-.preuve{max-width:100%;height:auto;border-radius:8px;margin-top:7px}
+.pop{background:#fff;color:#202938;width:min(100%,720px);max-height:min(88vh,900px);overflow:auto;border:1px solid #e8ebef;border-radius:20px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.22)}
+.suivi{background:#f2f6fc;border:1px solid #dce5f2;padding:12px;border-radius:11px;margin-top:10px;font-size:13px;color:#34445a}
+.evenement{border-left:3px solid #e2b500;padding:6px 0 8px 12px;margin:8px 0}
+.preuve{max-width:100%;height:auto;border-radius:10px;margin-top:8px}
 .btn:disabled,.btn-small:disabled{opacity:.5;cursor:not-allowed}
-.message-financier{background:#fff7ed;border-left:3px solid #ff6b00;padding:10px;margin-top:10px;border-radius:6px;font-size:12px;line-height:1.6;color:#7c3f00}
+.message-financier{background:#fff9e8;border:1px solid #f0dfb0;border-left:4px solid #e2b500;padding:12px;margin-top:12px;border-radius:10px;font-size:12px;line-height:1.65;color:#65501a}
+#listeCommandes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#listeCommandes>p{grid-column:1/-1}
+:focus-visible{outline:3px solid rgba(224,177,0,.55);outline-offset:2px}
+@media(max-width:850px){.container{width:min(760px,calc(100% - 28px));margin:18px auto 32px;padding:clamp(17px,3vw,26px)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}#listeCommandes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.container{width:calc(100% - 20px);margin:12px auto 24px;padding:16px;border-radius:17px}.profil{gap:12px;padding-bottom:16px}.avatar{width:50px;height:50px}.stats{gap:9px;margin:18px 0}.card{padding:15px 8px;border-radius:13px}.card span{font-size:11px}.btn{padding:14px 12px}.commande{gap:11px;padding:12px;font-size:13px}.commande>img{width:76px;height:76px}.btn-small{width:100%}.overlay{padding:0;align-items:flex-end}.pop{width:100%;max-height:90vh;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}h3{margin-top:24px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+html[data-rocy-theme="dark"] body{background:#101722;color:#edf1f7}
+html[data-rocy-theme="dark"] .container,html[data-rocy-theme="dark"] .pop{background:#1b2635;color:#edf1f7;border-color:#344255;box-shadow:0 14px 42px rgba(0,0,0,.28)}
+html[data-rocy-theme="dark"] .profil{border-color:#344255}
+html[data-rocy-theme="dark"] .profil h2,html[data-rocy-theme="dark"] h3,html[data-rocy-theme="dark"] .card b{color:#f5f7fb}
+html[data-rocy-theme="dark"] .profil p,html[data-rocy-theme="dark"] .card span{color:#c1cad7}
+html[data-rocy-theme="dark"] .stats .card,html[data-rocy-theme="dark"] .commande{background:#202d3e;border-color:#3a4a60;color:#edf1f7;box-shadow:none}
+html[data-rocy-theme="dark"] .badge{background:#493d1b;color:#ffe28a}
+html[data-rocy-theme="dark"] .orange,html[data-rocy-theme="dark"] .commentLink{color:#ffd45a}
+html[data-rocy-theme="dark"] .info,html[data-rocy-theme="dark"] .suivi,html[data-rocy-theme="dark"] .message-financier{background:#342f20;border-color:#66572a;color:#f6edcf}
+html[data-rocy-theme="dark"] .btn-small{background:#34445a;border-color:#52647d;color:#fff}
+html[data-rocy-theme="dark"] .evenement{border-color:#e2b500}
+
 </style>
   </head>
   <body>
@@ -80,7 +100,7 @@ h3{color:#0a1a2f;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px
       <button class="btn-small" id="btnActualiserCommandes" onclick="actualiserCommandes()">
         🔄 ACTUALISER MES COMMANDES
       </button>
-      <div id="listeCommandes">
+      <div id="listeCommandes" aria-live="polite" aria-busy="false">
         <p style="font-size:13px;color:#666">Chargement de tes commandes...</p>
       </div>
       <p style="margin-top:22px">
