@@ -1104,7 +1104,7 @@ async function confirmerCreditVendeur(commandeId){
   try{
     const resultat=await appelerRPC("rocy_confirmer_credit_vendeur",{p_commande_id:commandeId});
     const montant=resultat&&resultat.montant!==undefined?fmtSafe(resultat.montant):"";
-    alert("Crédit vendeur rendu disponible"+(montant?" : "+montant+" FCFA":"")+". Les fonds restent bloqués et aucun transfert n’a été effectué.");
+    alert("Crédit vendeur rendu disponible"+(montant?" : "+montant:"")+". Les fonds restent bloqués et aucun transfert n’a été effectué.");
     await chargerAdmin();
   }catch(e){
     erreur("Crédit vendeur non disponible : "+(e.message||"erreur inconnue"));
