@@ -477,7 +477,7 @@ async function chargerCompteur(){
 
     var statutProResultat = await sb.rpc('rocy_mon_statut_pro');
     if(statutProResultat.error){
-        throw new Error("Impossible de vérifier le statut PRO : " + statutProResultat.error.message);
+        throw new Error("Vérification du statut PRO indisponible.");
     }
     isPro = !!(statutProResultat.data && statutProResultat.data.is_pro);
 
