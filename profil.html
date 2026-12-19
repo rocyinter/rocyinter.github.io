@@ -48,6 +48,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .info-attente{background:#fff8df;color:#765600;padding:11px 13px;border-radius:11px;font-size:13px;line-height:1.5;margin-top:10px}
 .aide-details{margin-top:10px;border:1px solid var(--rocy-line);border-radius:11px;padding:10px 13px;background:#fafafa;color:#424956;font-size:13px}
 .aide-details summary{cursor:pointer;font-weight:750;color:#343a46}.aide-details p{margin:8px 0 2px}
+:root{--rocy-yellow:#D6A928;--rocy-ink:#101C2C;--rocy-bg:#F7F5EF;--rocy-line:#E3E7EC;--rocy-muted:#536273}
+.top{background:linear-gradient(135deg,#101C2C,#123B5D)}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline-color:rgba(168,117,0,.55)}
 #popupPaiement>div{width:min(92vw,440px);margin:12vh auto!important;box-shadow:0 20px 60px #0003}
 @media(min-width:760px){.wrap{width:min(100% - 56px,1120px)}.top{padding:34px}.card{padding:26px}.card#cardVendeur,.card#cardAcheteur{display:block}}
 @media(max-width:600px){.wrap{width:calc(100% - 20px);margin:12px auto 20px}.top{padding:22px 14px;border-radius:17px}.card{padding:16px;margin:12px 0;border-radius:15px}.card h2{font-size:18px}.infos-ligne{font-size:13px;gap:10px}.tel-row{grid-template-columns:minmax(105px,.8fr) minmax(0,1.2fr)}.info-attente{font-size:12px}}
@@ -456,7 +459,7 @@ async function ouvrirPaiementPro(){
     window.location.assign(lien.toString());
   }catch(error){
     console.error("Paiement PRO:",error);
-    alert(error.message || "Impossible de préparer le paiement PRO.");
+    alert("Le paiement PRO n’a pas pu être préparé. Réessaie dans un instant.");
   }finally{
     _paiementProEnCours = false;
     if(bouton){ bouton.disabled = false; bouton.textContent = "⭐ Continuer vers le paiement PRO"; }
@@ -609,7 +612,7 @@ el('photoProfilInput').addEventListener('change',async function(e){
       .eq('id',session.user.id);
 
     if(error){
-      alert('Erreur photo : '+error.message);
+      alert('La photo n’a pas pu être enregistrée. Réessaie avec une image valide.');
       return;
     }
 
@@ -696,13 +699,13 @@ async function chargerProfil(){
 
     const {data,error}=await supabaseClient
       .from('profils')
-      .select('nom,nom_complet,email,telephone,ville,photo_profil,kyc_verifie,kyc_statut,email_verifie,tel_verifie,fin_pro,pro_fin,date_fin_pro')
+      .select('nom,nom_complet,role,email,telephone,ville,photo_profil,kyc_verifie,kyc_statut,email_verifie,tel_verifie,fin_pro,pro_fin,date_fin_pro')
       .eq('id',session.user.id)
       .single();
 
     if(error){
       console.error('Erreur profil:',error);
-      alert('Erreur profil : '+error.message);
+      alert('Impossible de charger les informations du profil. Réessaie dans un instant.');
       return;
     }
 
@@ -1086,7 +1089,7 @@ el('btnSauverProfil').addEventListener('click',async function(){
       .eq('id',session.user.id);
 
     if(error){
-      alert('Erreur : '+error.message);
+      alert('Les informations n’ont pas pu être enregistrées. Vérifie les champs et réessaie.');
       return;
     }
 
@@ -1121,7 +1124,7 @@ el('btnDemanderVerificationTel')?.addEventListener('click',async function(){
     texte('msgVerificationTel','Demande enregistrée. Notre équipe vérifiera manuellement le numéro de ton profil.');
     bouton.textContent='Demande envoyée';
   }catch(error){
-    texte('msgVerificationTel',error.message||'Impossible d’enregistrer la demande.');
+    texte('msgVerificationTel','La demande n’a pas pu être enregistrée. Vérifie ton numéro et réessaie.');
     bouton.disabled=false;
   }
 });
