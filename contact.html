@@ -13,12 +13,12 @@
 <script src="rocy_devise.js?v=15"></script>
 <script src="commun.js?v=8"></script>
 <style>
-:root{--page:#f5f6f8;--surface:#fff;--soft:#f8f9fb;--ink:#17202c;--muted:#647084;--line:#e7eaf0;--accent:#ffc107;--radius:20px}
+:root{--page:#F7F5EF;--surface:#fff;--soft:#FBFAF7;--ink:#101C2C;--muted:#536273;--line:#E3E7EC;--accent:#D6A928;--radius:20px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink)}
 .page-shell{width:min(100% - 32px,1120px);margin:28px auto 56px}
 .hero{padding:clamp(26px,5vw,46px);border-radius:26px;background:linear-gradient(125deg,#111827,#202c3d);color:#fff;box-shadow:0 18px 42px rgba(17,24,39,.13)}
-.eyebrow{margin:0 0 12px;color:#fcd34d;font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.eyebrow{margin:0 0 12px;color:#F2D77A;font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
 .hero h1{margin:0 0 12px;color:#fff}
 .hero p:last-child{max-width:720px;margin:0;color:#d7deea}
 .quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
@@ -29,14 +29,14 @@ body{margin:0;background:var(--page);color:var(--ink)}
 .contact-address{display:block;margin-top:12px;color:var(--ink);font-weight:700;overflow-wrap:anywhere}
 .action-link{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:16px;padding:11px 16px;border-radius:12px;text-decoration:none;font-weight:800;transition:transform .18s ease,filter .18s ease}
 .action-link:hover{transform:translateY(-1px);filter:brightness(1.04)}
-.whatsapp{background:#20bd68;color:#fff}
-.email{background:var(--accent);color:#171717}
+.whatsapp{background:#167A49;color:#fff}
+.email{background:var(--accent);color:#101C2C}
 .section-heading{margin:28px 0 12px}
 .section-heading h2{margin:0 0 6px}
 .section-heading p{margin:0;color:var(--muted)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .filters button{min-height:40px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer}
-.filters button[aria-pressed="true"]{background:#fff0b8;border-color:#e8c34e;color:#614800}
+.filters button[aria-pressed="true"]{background:#F8F0D9;border-color:#D6A928;color:#654D12}
 .faq-list{display:grid;gap:10px}
 .faq-item{overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
 .faq-item[hidden]{display:none}
@@ -51,22 +51,22 @@ body{margin:0;background:var(--page);color:var(--ink)}
 .field{display:grid;gap:6px;min-width:0}
 .field.full{grid-column:1/-1}
 .field label{font-weight:600;font-size:.92rem}
-.field input,.field select,.field textarea{width:100%;min-width:0;min-height:46px;padding:11px 13px;border:1px solid #d7dce5;border-radius:11px;background:var(--surface);color:var(--ink);font:inherit}
+.field input,.field select,.field textarea{width:100%;min-width:0;min-height:46px;padding:11px 13px;border:1px solid #E3E7EC;border-radius:11px;background:var(--surface);color:var(--ink);font:inherit}
 .field textarea{min-height:140px;resize:vertical}
-.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid rgba(255,193,7,.28);border-color:#d6a400}
-.send-button{min-height:48px;margin-top:16px;padding:12px 20px;border:0;border-radius:12px;background:var(--accent);color:#171717;font-weight:800;cursor:pointer}
+.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid rgba(214,169,40,.22);border-color:#B58B18}
+.send-button{min-height:48px;margin-top:16px;padding:12px 20px;border:0;border-radius:12px;background:var(--accent);color:#101C2C;font-weight:800;cursor:pointer}
 .send-button:disabled{opacity:.6;cursor:wait}
 .form-status{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:.92rem}
 .form-status:empty{display:none}
-.fallback-link{display:inline-flex;margin-top:10px;color:#775700;font-weight:700}
-:focus-visible{outline:3px solid #d39d00;outline-offset:3px}
+.fallback-link{display:inline-flex;margin-top:10px;color:#654D12;font-weight:700}
+:focus-visible{outline:3px solid #B58B18;outline-offset:3px}
 @media(max-width:720px){.page-shell{width:min(100% - 22px,1120px);margin:16px auto 36px}.quick-grid{gap:11px}.card{padding:18px}}
 @media(max-width:560px){.quick-grid,.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{border-radius:20px}.card,.form-card{border-radius:17px}.action-link{width:100%}}
 html[data-rocy-theme="dark"]{--page:#111827;--surface:#1f2937;--soft:#263244;--ink:#f3f4f6;--muted:#c1cad7;--line:#374151}
 html[data-rocy-theme="dark"] .card,html[data-rocy-theme="dark"] .form-card,html[data-rocy-theme="dark"] .faq-item{box-shadow:none}
 html[data-rocy-theme="dark"] .field input,html[data-rocy-theme="dark"] .field select,html[data-rocy-theme="dark"] .field textarea{background:#111827;border-color:#4b5563;color:#f9fafb}
 html[data-rocy-theme="dark"] .filters button{background:#1f2937;color:#f3f4f6;border-color:#4b5563}
-html[data-rocy-theme="dark"] .filters button[aria-pressed="true"]{background:#4b3d16;border-color:#92711f;color:#ffe28a}
+html[data-rocy-theme="dark"] .filters button[aria-pressed="true"]{background:#4B3D16;border-color:#92711F;color:#FFE28A}
 html[data-rocy-theme="dark"] .fallback-link{color:#fcd34d}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
@@ -118,7 +118,7 @@ html[data-rocy-theme="dark"] .fallback-link{color:#fcd34d}
 </div>
 <div class="field">
 <label for="contact" data-original="Ton numéro ou ton e-mail">Ton numéro ou ton e-mail</label>
-<input id="contact" name="contact" autocomplete="email" maxlength="120" required placeholder="Ex. : 96 00 00 00 ou nom@email.com" data-ph-original="Ex. : 96 00 00 00 ou nom@email.com">
+<input id="contact" name="contact" autocomplete="on" maxlength="120" required placeholder="Ex. : 96 00 00 00 ou nom@email.com" data-ph-original="Ex. : 96 00 00 00 ou nom@email.com">
 </div>
 <div class="field full">
 <label for="sujet" data-original="Sujet">Sujet</label>
