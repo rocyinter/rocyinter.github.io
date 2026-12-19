@@ -76,6 +76,8 @@ h3{color:var(--ri-ink);margin:30px 0 12px;border-bottom:1px solid var(--ri-line)
 .btn-boost:disabled{background:#f2f3f5!important;color:#596273!important;border:1px solid #dfe3e9!important;cursor:not-allowed!important}
 .boost-pro-info{background:#fffdf4;border:1px solid #efdfae;padding:12px;border-radius:12px;font-size:12px;line-height:1.6;color:#66501a;margin:10px 0 0}
 .info-securite{background:#f2f6ff;border:1px solid #dce6fa;padding:16px;border-radius:14px;margin-top:12px;font-size:13px;line-height:1.7;color:#26364d}
+.info-securite summary{cursor:pointer;font-weight:800;list-style-position:inside}
+.info-securite p{margin:10px 0 0}
 .avertissement{background:var(--ri-yellow-soft);border:1px solid #f0dfaa;padding:14px;border-radius:14px;margin-top:12px;font-size:13px;line-height:1.7;color:#684b00}
 .form-envoi{display:none;border:1px solid #edc74d;padding:18px;border-radius:16px;margin-top:16px;background:var(--ri-yellow-soft)}
 .form-envoi label,.form-retrait label{font-size:13px;display:block;margin-top:12px;font-weight:700}
@@ -161,7 +163,6 @@ html[data-rocy-theme="dark"] #prerequisRetrait{color:#f6d98b!important}
     <span id="badgeStatut" class="badge-gratuit">GRATUIT - 0 F</span>
     <p id="finProTexte" style="font-size:11px;color:#666;margin:6px 0 0"></p>
     <p id="boostProMensuelInfo" class="boost-pro-info" style="display:none"></p>
-    <p style="font-size:11px;margin:6px 0 0">GRATUIT : 5 produits maximum. PRO : 2 000 F / mois, sous réserve de paiement vérifié.</p>
     <button class="btn-pro" id="btnPasserPro" onclick="passerPro()" style="display:none">⭐ Passer PRO - 2 000 F / mois</button>
   </div>
 
@@ -180,16 +181,13 @@ html[data-rocy-theme="dark"] #prerequisRetrait{color:#f6d98b!important}
 
   <button class="btn" id="btnPublier" onclick="allerPublier()">+ PUBLIER UN PRODUIT</button>
 
-  <h3>Mes produits - Clique pour voir le détail</h3>
+  <h3>Mes produits</h3>
   <div id="selectionQuotaBox" style="display:none;background:#FFF8E1;border:1px solid #F0D98A;border-radius:10px;padding:12px;margin:10px 0"></div>
   <div id="listeProduits">
     <p style="font-size:10px;color:#666">Chargement de tes produits...</p>
   </div>
 
   <h3>Mes ventes / Commandes reçues</h3>
-  <p style="font-size:10px;color:#666;margin:-5px 0 10px;line-height:1.5">
-    Tu peux déclarer l'expédition uniquement lorsque le paiement de la commande est confirmé par le système sécurisé. La livraison du transporteur et la confirmation de réception de l'acheteur sont deux étapes distinctes.
-  </p>
 
   <div id="listeVentes">
     <p style="font-size:10px;color:#666">Chargement de tes commandes...</p>
@@ -197,8 +195,8 @@ html[data-rocy-theme="dark"] #prerequisRetrait{color:#f6d98b!important}
 
   <div id="formEnvoi" class="form-envoi">
     <b style="font-size:11px">📦 Déclarer l'expédition - <span id="nomProduitEnvoi"></span></b>
-    <p style="color:#666;font-size:10px;line-height:1.5">
-      Indique le transporteur et le numéro de suivi. Pour une preuve photo ou vidéo, utilise un lien sécurisé accessible à l'acheteur. Ne colle pas une image encodée en base64 dans la commande.
+    <p data-original="Ajoute le transporteur et le numéro de suivi. Le lien de preuve est facultatif." style="color:#666;font-size:10px;line-height:1.5">
+      Ajoute le transporteur et le numéro de suivi. Le lien de preuve est facultatif.
     </p>
 
     <label>Transporteur</label>
@@ -229,22 +227,17 @@ html[data-rocy-theme="dark"] #prerequisRetrait{color:#f6d98b!important}
   </div>
 
   <h3>Mon argent et mes retraits</h3>
-  <div class="info-securite">
-    <b>Informations financières</b><br>
-    Les demandes de retrait sont ouvertes aux vendeurs disposant d'un solde confirmé et disponible. Le montant est contrôlé et réservé par le serveur au moment de la demande.
-    <br><br>
-    La confirmation de réception par l'acheteur ne déclenche pas automatiquement un transfert au vendeur. Les fonds restent soumis aux vérifications et au traitement administratif avant paiement réel.
-  </div>
+  <details class="info-securite">
+    <summary data-original="Comprendre les retraits">Comprendre les retraits</summary>
+    <p data-original="Seul le solde confirmé et disponible peut être demandé. La confirmation de réception par l’acheteur ne déclenche pas le paiement au vendeur. Le montant est réservé à l’enregistrement, puis la demande est vérifiée par l’équipe financière avant tout paiement réel.">Seul le solde confirmé et disponible peut être demandé. La confirmation de réception par l’acheteur ne déclenche pas le paiement au vendeur. Le montant est réservé à l’enregistrement, puis la demande est vérifiée par l’équipe financière avant tout paiement réel.</p>
+  </details>
 
   <div class="argent">
     <div>Solde disponible : <b id="soldeDispo">Vérifié au moment de la demande</b></div>
     <div>Fonds en attente ou en séquestre : <b id="soldeEscrow">Non retirables</b></div>
     <button class="btn" type="button" onclick="retirerArgent()">DEMANDER UN RETRAIT</button>
-    <p style="font-size:10px;color:#666;margin-bottom:0">
-      Le serveur vérifie le solde confirmé et réserve le montant avant d'enregistrer la demande. Aucun paiement n'est considéré comme effectué à cette étape.
-    </p>
     <p id="prerequisRetrait" role="status" style="font-size:11px;line-height:1.5;color:#7a4f00;margin:9px 0 0">
-      Un retrait exige un KYC validé et une adresse email réelle confirmée. La vérification manuelle du téléphone est obligatoire.
+      Vérification des conditions de retrait…
     </p>
   </div>
 
@@ -264,7 +257,6 @@ html[data-rocy-theme="dark"] #prerequisRetrait{color:#f6d98b!important}
     <input id="numeroRetrait" type="text" maxlength="200" autocomplete="off" placeholder="Numéro Mobile Money ou coordonnées bancaires">
     <button id="btnDemanderRetrait" class="btn" type="button" onclick="demanderRetrait()">ENREGISTRER LA DEMANDE</button>
     <button class="btn" type="button" style="background:#777;margin-top:6px" onclick="fermerFormulaireRetrait()">ANNULER</button>
-    <p style="font-size:10px;color:#666">Une demande enregistrée réserve le montant disponible. Elle doit ensuite être traitée par l'équipe financière.</p>
     <hr>
     <b style="font-size:11px">Mes demandes précédentes</b>
     <div id="mesRetraits">Chargement…</div>
