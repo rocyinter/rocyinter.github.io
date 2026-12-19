@@ -140,13 +140,13 @@ async function rpc(n,a={}){const {data,error}=await sb.rpc(n,a);if(error)throw e
 function has(p){return principal||perms[p]===true;}
 async function init(){
  sb=window.RocySupabase||window.supabaseClient;
- if(!sb)throw Error('Client Supabase central indisponible.');
+ if(!sb)throw Error('Service temporairement indisponible.');
  if(window.RocyActualiserAcces)await window.RocyActualiserAcces();
  const {data:{user},error}=await sb.auth.getUser();if(error||!user)throw error||Error('Connexion requise.');
  const access=window.RocyAcces||{};principal=access.est_admin_principal===true;
  const needed=['litiges.lire','litiges.instruire','litiges.traiter','remboursements.traiter'];
  for(const p of needed){if(principal){perms[p]=true;continue;}try{perms[p]=await rpc('rocy_a_permission',{p_permission:p})===true}catch(_){perms[p]=false;}}
- if(!needed.slice(0,3).some(has))throw Error('Aucune permission de consultation ou de traitement des litiges.');
+ if(!needed.slice(0,3).some(has))throw Error('Cet espace n’est pas accessible avec ce compte.');
  $('loading').classList.add('hidden');$('app').classList.remove('hidden');
  await chargerLitiges();
  await chargerRapportsLitiges();
