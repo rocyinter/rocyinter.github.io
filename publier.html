@@ -83,7 +83,7 @@ html[data-rocy-theme="dark"] .prix-total{background:#080d17}
 
 <div class="container">
 <h2 id="titrePage">Publier mon produit</h2>
-<p class="sub">Publier est gratuit pour tout le monde.</p>
+<p class="sub" data-original="Ajoute les informations essentielles de ton produit.">Ajoute les informations essentielles de ton produit.</p>
 
 <p id="msgSecurite">
 Pour ta sécurité, ton email n'est pas encore enregistré.
@@ -92,7 +92,7 @@ Va sur Connexion pour ajouter ton vrai email.
 
 <div class="compteur" id="compteurBox">
   <b id="compteurTexte">Tu as 0 / 5 produits</b><br>
-  <span id="compteurDetail">GRATUIT : 5 produits max. PRO : illimité.</span><br>
+  <span id="compteurDetail">Gratuit : jusqu’à 5 annonces en ligne. PRO : annonces illimitées.</span><br>
   <button id="btnPasserProCompteur"
     onclick="location.href='vendeur.html'"
     style="display:none;margin-top:8px;background:#FFC107;border:none;padding:10px 14px;border-radius:8px;font-weight:800;cursor:pointer">
@@ -148,10 +148,8 @@ Va sur Connexion pour ajouter ton vrai email.
 <div class="boost-box" id="boostBox">
 <input type="checkbox" id="boostProduit" onchange="majTotalPublier()">
 <b>⭐ BOOSTER mon produit</b><br>
-<small>BOOST payant : 500 F pour 7 jours. Les vendeurs PRO actifs disposent aussi d’un BOOST gratuit de 7 jours par mois, à utiliser depuis leur espace vendeur.</small>
-<p id="txtBoostInfo" style="font-size:12px;color:#059669;margin:5px 0 0">
-Booster : 500 F / 7 jours
-</p>
+<small data-original="BOOST : 500 F pour 7 jours. PRO actif : 1 BOOST gratuit de 7 jours par mois, depuis ton espace vendeur.">BOOST : 500 F pour 7 jours. PRO actif : 1 BOOST gratuit de 7 jours par mois, depuis ton espace vendeur.</small>
+<p id="txtBoostInfo" aria-live="polite" style="display:none;font-size:12px;color:#059669;margin:5px 0 0"></p>
 </div>
 
 <div class="prix-total">
@@ -160,15 +158,11 @@ Booster : 500 F / 7 jours
 <b id="totalPublier">Total à payer : 0 F</b><br>
 </div>
 
-<p class="secure">Le BOOST est payé sur la page officielle de FedaPay. Il n'est activé qu'après confirmation du paiement.</p>
+<p class="secure" data-original="Le BOOST est payé via FedaPay et activé après confirmation du paiement.">Le BOOST est payé via FedaPay et activé après confirmation du paiement.</p>
 
 <button class="btn" id="btnPublier" type="button" onclick="publierProduit()">
-Publier gratuitement - Paiement sécurisé
+Publier gratuitement
 </button>
-
-<p class="secure">
-Paiement sécurisé - FedaPay / Stripe / PayPal - Escrow - Mondial
-</p>
 </div>
 
 <script>
@@ -451,9 +445,9 @@ async function chargerProduitAModifier(){
             (1000*60*60*24)
         );
 
-        document.getElementById('txtBoostInfo').innerText =
-            "Ce produit est déjà BOOSTÉ. Reste " +
-            reste + " jour(s).";
+        var infoBoost = document.getElementById('txtBoostInfo');
+        infoBoost.innerText = "Ce produit est déjà BOOSTÉ. Reste " + reste + " jour(s).";
+        infoBoost.style.display = 'block';
     }
 
     calculerCommissionPublier();
@@ -571,7 +565,7 @@ function majTotalPublier(){
     }else{
         btn.innerText = boost
             ? 'Publier + Demander un BOOST'
-            : 'Publier gratuitement - Paiement sécurisé';
+            : 'Publier gratuitement';
     }
 
     return prixBoost;
