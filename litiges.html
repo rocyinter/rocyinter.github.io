@@ -6,13 +6,13 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="rocy_devise.js?v=15"></script><script src="commun.js?v=8"></script>
 <style>
-:root{--jaune:#f4c400;--noir:#171717;--fond:#f5f6f8;--ligne:#e7e8eb;--gris:#68707b;--rouge:#b42318;--vert:#16834a}
-*{box-sizing:border-box}body{margin:0;background:var(--fond);color:#242424;font:15px/1.5 Arial,sans-serif}
+:root{--jaune:#D6A928;--noir:#101C2C;--fond:#F7F5EF;--ligne:#E3E7EC;--gris:#536273;--rouge:#b42318;--vert:#16834a}
+*{box-sizing:border-box}body{margin:0;background:var(--fond);color:#101C2C;font:15px/1.5 Arial,sans-serif}
 .wrap{max-width:1050px;margin:24px auto;padding:0 15px}.hero{background:var(--noir);color:white;border-bottom:4px solid var(--jaune);border-radius:14px;padding:20px}.hero h1{margin:0 0 5px;font-size:23px}.hero p{margin:0;color:#ddd;font-size:13px}
 .section{background:#fff;border:1px solid var(--ligne);border-radius:14px;padding:17px;margin:15px 0}.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h2{font-size:18px;margin:0 0 12px}
-button,select,input,textarea{font:inherit}button{border:0;border-radius:9px;padding:10px 13px;background:var(--noir);color:#fff;font-weight:700;cursor:pointer}button.yellow{background:var(--jaune);color:#171717}button.light{background:#f0f1f3;color:#222}button.danger{background:var(--rouge)}button:disabled{opacity:.5;cursor:not-allowed}
-select,input,textarea{width:100%;padding:10px;border:1px solid #d8dbe0;border-radius:9px;background:#fff}.field{margin:9px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.item,.note{border:1px solid var(--ligne);border-radius:11px;padding:13px;margin:10px 0;background:#fff}.muted,.small{color:var(--gris);font-size:13px}.pill{display:inline-block;border-radius:30px;background:#f0f1f3;padding:3px 8px;font-size:12px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #eee}.line span{color:#555}.status{padding:11px;border-radius:9px;background:#f0f1f3;margin:12px 0}.status.error{background:#fff0ee;color:var(--rouge)}.status.ok{background:#eaf7ef;color:var(--vert)}.hidden{display:none!important}.detail h3{margin:16px 0 6px;font-size:16px}.loading{text-align:center;padding:35px}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:9px;padding:10px 13px;background:var(--noir);color:#fff;font-weight:700;cursor:pointer}button.yellow{background:var(--jaune);color:#101C2C}button.light{background:#EEF1F4;color:#222}button.danger{background:var(--rouge)}button:disabled{opacity:.5;cursor:not-allowed}
+select,input,textarea{width:100%;padding:10px;border:1px solid #E3E7EC;border-radius:9px;background:#fff}.field{margin:9px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.item,.note{border:1px solid var(--ligne);border-radius:11px;padding:13px;margin:10px 0;background:#fff}.muted,.small{color:var(--gris);font-size:13px}.pill{display:inline-block;border-radius:30px;background:#EEF1F4;padding:3px 8px;font-size:12px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #eee}.line span{color:#555}.status{padding:11px;border-radius:9px;background:#EEF1F4;margin:12px 0}.status.error{background:#FCE9E9;color:var(--rouge)}.status.ok{background:#E6F3EA;color:var(--vert)}.hidden{display:none!important}.detail h3{margin:16px 0 6px;font-size:16px}.loading{text-align:center;padding:35px}
 @media(max-width:600px){.wrap{margin:12px auto}.section{padding:13px}.hero h1{font-size:20px}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,10 +22,10 @@ select,input,textarea{width:100%;padding:10px;border:1px solid #d8dbe0;border-ra
 <style>
 
 /* ROCYINTER — finition espace litiges */
-:root{--jaune:#f4c400;--noir:#111827;--fond:#f4f6fa;--ligne:#e5e9f0;--gris:#647084;--rouge:#b42318;--vert:#16834a}
-body{background:var(--fond);color:#172033;font-family:var(--rocy-font-ui,Inter,sans-serif)}
+:root{--jaune:#D6A928;--noir:#101C2C;--fond:#F7F5EF;--ligne:#E3E7EC;--gris:#536273;--rouge:#b42318;--vert:#16834a}
+body{background:var(--fond);color:#101C2C;font-family:var(--rocy-font-ui,Inter,sans-serif)}
 .wrap{max-width:1180px;margin:28px auto;padding:0 20px}
-.hero{background:linear-gradient(125deg,#111827 0%,#202b3d 72%,#34301b 100%);border:1px solid rgba(255,255,255,.08);border-bottom:4px solid var(--jaune);border-radius:22px;padding:clamp(22px,4vw,34px);box-shadow:0 14px 36px rgba(15,23,42,.12)}
+.hero{background:linear-gradient(125deg,#101C2C 0%,#202b3d 72%,#34301b 100%);border:1px solid rgba(255,255,255,.08);border-bottom:4px solid var(--jaune);border-radius:22px;padding:clamp(22px,4vw,34px);box-shadow:0 14px 36px rgba(15,23,42,.12)}
 .hero h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em}.hero p{font-size:14px;line-height:1.6;color:#dbe2ed}
 .section{border:1px solid var(--ligne);border-radius:19px;padding:clamp(16px,3vw,24px);box-shadow:0 8px 28px rgba(15,23,42,.04);margin:16px 0}
 .section h2{font-size:21px;letter-spacing:-.025em}
@@ -33,15 +33,15 @@ body{background:var(--fond);color:#172033;font-family:var(--rocy-font-ui,Inter,s
 .item:hover{border-color:#e5c64c}
 button{min-height:43px;padding:10px 15px;border-radius:12px;transition:transform .15s,filter .15s}
 button:hover:not(:disabled){filter:brightness(.97);transform:translateY(-1px)}
-button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #d7a900;outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #B58B18;outline-offset:2px}
 select,input,textarea{min-height:45px;border:1px solid #cbd5e1;border-radius:11px;padding:11px 13px}
 .field{margin:10px 0}.field label{font-size:13px;color:#344054}
-.line{gap:14px;border-color:#e9edf2;align-items:flex-start}.line span{color:#647084;flex:0 0 38%}.line b{text-align:right;overflow-wrap:anywhere;min-width:0}
+.line{gap:14px;border-color:#e9edf2;align-items:flex-start}.line span{color:#536273;flex:0 0 38%}.line b{text-align:right;overflow-wrap:anywhere;min-width:0}
 .pill{background:#f4f5f7;color:#475467;padding:5px 10px;font-weight:700}
 .status{border:1px solid transparent;border-radius:12px;padding:13px 15px}
 .loading{padding:54px 18px;color:#667085}
 #detail{scroll-margin-top:18px}
-html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}
+html[data-rocy-theme="dark"] body{background:#101C2C;color:#f3f4f6}
 html[data-rocy-theme="dark"] .hero{background:linear-gradient(125deg,#030712,#1f2937 72%,#332d14)}
 html[data-rocy-theme="dark"] .section,html[data-rocy-theme="dark"] .item,html[data-rocy-theme="dark"] .note{background:#1f2937;color:#f3f4f6;border-color:#374151}
 html[data-rocy-theme="dark"] .muted,html[data-rocy-theme="dark"] .small,html[data-rocy-theme="dark"] .line span,html[data-rocy-theme="dark"] .field label{color:#cbd5e1}
@@ -50,26 +50,26 @@ html[data-rocy-theme="dark"] .pill{background:#374151;color:#e5e7eb}
 html[data-rocy-theme="dark"] .status{background:#273449;color:#e5e7eb}
 html[data-rocy-theme="dark"] .status.error{background:#4b2024;color:#fecaca}
 html[data-rocy-theme="dark"] .status.ok{background:#16452f;color:#bbf7d0}
-html[data-rocy-theme="dark"] select,html[data-rocy-theme="dark"] input,html[data-rocy-theme="dark"] textarea{background:#111827;color:#f9fafb;border-color:#4b5563}
+html[data-rocy-theme="dark"] select,html[data-rocy-theme="dark"] input,html[data-rocy-theme="dark"] textarea{background:#101C2C;color:#f9fafb;border-color:#4b5563}
 html[data-rocy-theme="dark"] button.light{background:#374151;color:#f9fafb}
 @media(max-width:650px){.wrap{margin:14px auto;padding:0 12px}.hero,.section{padding:17px;border-radius:17px}.item,.note{padding:14px}.line{display:grid;grid-template-columns:1fr;gap:3px}.line b{text-align:left}.line span{flex:auto}.bar{align-items:flex-start}.bar h2{flex:1 1 100%}.grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 /* ROCYINTER — formulaires de dialogue accessibles */
-.rocy-dialog{width:min(560px,calc(100% - 28px));max-height:min(88dvh,760px);padding:0;border:1px solid #e5e7eb;border-radius:20px;background:#fff;color:#172033;box-shadow:0 24px 80px rgba(15,23,42,.28)}
+.rocy-dialog{width:min(560px,calc(100% - 28px));max-height:min(88dvh,760px);padding:0;border:1px solid #e5e7eb;border-radius:20px;background:#fff;color:#101C2C;box-shadow:0 24px 80px rgba(15,23,42,.28)}
 .rocy-dialog::backdrop{background:rgba(15,23,42,.62);backdrop-filter:blur(3px)}
 .rocy-dialog-card{padding:22px;display:grid;gap:14px}
 .rocy-dialog-card h2{margin:0;font-size:19px;line-height:1.35;overflow-wrap:anywhere}
 .rocy-dialog-message{margin:0;white-space:pre-wrap;color:#4b5563;max-height:45dvh;overflow:auto}
-.rocy-dialog-label{display:block}.rocy-dialog-field{width:100%;min-height:48px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#172033;font:inherit;resize:vertical}
+.rocy-dialog-label{display:block}.rocy-dialog-field{width:100%;min-height:48px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#101C2C;font:inherit;resize:vertical}
 .rocy-dialog-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .rocy-dialog-actions button{min-height:44px;padding:10px 17px;border-radius:12px;font-weight:700;cursor:pointer}
 .rocy-dialog-actions .rocy-cancel{background:#eef0f3;color:#1f2937}
-.rocy-dialog-actions .rocy-submit{background:#f4c400;color:#171717}
-.rocy-dialog button:focus-visible,.rocy-dialog-field:focus-visible{outline:3px solid #d7a900;outline-offset:2px}
+.rocy-dialog-actions .rocy-submit{background:#D6A928;color:#101C2C}
+.rocy-dialog button:focus-visible,.rocy-dialog-field:focus-visible{outline:3px solid #B58B18;outline-offset:2px}
 html[data-rocy-theme="dark"] .rocy-dialog{background:#1f2937;color:#f9fafb;border-color:#374151}
 html[data-rocy-theme="dark"] .rocy-dialog-message{color:#d1d5db}
-html[data-rocy-theme="dark"] .rocy-dialog-field{background:#111827;color:#f9fafb;border-color:#4b5563}
+html[data-rocy-theme="dark"] .rocy-dialog-field{background:#101C2C;color:#f9fafb;border-color:#4b5563}
 html[data-rocy-theme="dark"] .rocy-dialog-actions .rocy-cancel{background:#374151;color:#f9fafb}
 @media(max-width:600px){.rocy-dialog-card{padding:18px}.rocy-dialog-actions{display:grid;grid-template-columns:1fr 1fr}.rocy-dialog-actions button{width:100%}}
 
@@ -79,7 +79,7 @@ html[data-rocy-theme="dark"] .rocy-dialog-actions .rocy-cancel{background:#37415
 <div id="loading" class="loading">Vérification de vos accès…</div>
 <div id="app" class="hidden">
 <section class="hero"><h1>Espace litiges</h1><p>Suivi et traitement des demandes de résolution.</p></section>
-<div id="alert" class="status hidden" role="status"></div>
+<div id="alert" class="status hidden" role="status" role="status" aria-live="polite" aria-atomic="true"></div>
 <section class="section">
 <div class="bar"><h2>Dossiers de litige</h2><button class="light" onclick="chargerLitiges()">Actualiser</button></div>
 <div class="grid"><div class="field"><label for="filtre">Filtrer par statut</label><select id="filtre" onchange="chargerLitiges()"><option value="">Tous les statuts</option><option value="ouvert">Ouvert</option><option value="en_examen">En examen</option><option value="resolu">Résolu</option><option value="ferme">Fermé</option></select></div></div>
@@ -158,7 +158,7 @@ async function chargerLitiges(){
   litiges=Array.isArray(rows)?rows:[];
   if(!litiges.length){box.innerHTML='<div class="note">Aucun litige pour ce filtre.</div>';return;}
   box.innerHTML=litiges.map(x=>{const l=x.litige||{},c=x.commande||{};return '<article class="item"><b>Litige '+esc(String(l.id||'').slice(0,8))+'</b> <span class="pill">'+esc(l.statut||'—')+'</span><br>Commande : '+esc(c.nom_produit||c.nom||l.commande_id||'—')+'<br>Motif : '+esc(l.motif||'—')+'<br><span class="small">Ouvert le '+esc(date(l.created_at))+'</span><div class="row"><button onclick="ouvrirDossier(\''+esc(l.id)+'\')">Ouvrir le dossier</button></div></article>';}).join('');
- }catch(e){box.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}
+ }catch(e){console.warn('Chargement du dossier litige :',e);box.innerHTML='<div class="status error">Impossible de charger ces informations pour le moment.</div>';}
 }
 async function chargerRapportsLitiges(){
  const box=$('listeRapports');
@@ -182,7 +182,8 @@ async function chargerRapportsLitiges(){
    '</article>';
   }).join('');
  }catch(e){
-  box.innerHTML='<div class="status error">'+esc(e.message||'Impossible de charger les rapports.')+'</div>';
+  console.warn('Chargement des rapports de litige :',e);
+   box.innerHTML='<div class="status error">Impossible de charger les rapports pour le moment.</div>';
  }
 }
 async function ouvrirDossier(id){
@@ -218,9 +219,9 @@ async function ouvrirDossier(id){
    if(has('litiges.traiter'))html+='<button class="yellow" onclick="traiterLitige(\''+esc(id)+'\')">Enregistrer la décision</button>';
   }else html+='<p class="muted">Dossier déjà résolu ou fermé.</p>';
   box.innerHTML=html;
- }catch(e){box.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}
+ }catch(e){console.warn('Chargement du dossier litige :',e);box.innerHTML='<div class="status error">Impossible de charger ces informations pour le moment.</div>';}
 }
-async function demarrerInstruction(id){if(!await demanderConfirmation('Passer ce litige au statut en_examen ?'))return;try{await rpc('rocy_demarrer_instruction_litige',{p_litige_id:id});await chargerLitiges();await ouvrirDossier(id);}catch(e){msg('Instruction impossible : '+e.message,'error');}}
+async function demarrerInstruction(id){if(!await demanderConfirmation('Passer ce litige au statut en_examen ?'))return;try{await rpc('rocy_demarrer_instruction_litige',{p_litige_id:id});await chargerLitiges();await ouvrirDossier(id);}catch(e){console.warn('Instruction litige :',e);msg('Impossible de démarrer cette instruction. Vérifie tes droits ou réessaie.','error');}}
 async function ajouterInstruction(id){
  const type=await demanderTexte('Type : note_enquete, demande_preuve, reponse_partie, preuve_examinee, rapport_final, proposition_solution ou complement','note_enquete');
  const types=['note_enquete','demande_preuve','reponse_partie','preuve_examinee','rapport_final','proposition_solution','complement'];if(!types.includes(type)){msg('Type d’instruction invalide.','error');return;}
@@ -244,7 +245,7 @@ async function ajouterInstruction(id){
   }
   await chargerRapportsLitiges();
   await ouvrirDossier(id);
- }catch(e){msg('Ajout impossible : '+e.message,'error');}
+ }catch(e){console.warn('Ajout instruction litige :',e);msg('Impossible d’enregistrer cette instruction. Vérifie tes droits ou réessaie.','error');}
 }
 async function traiterLitige(id){
  const decision=await demanderTexte('Décision : acheteur_favorise, vendeur_favorise ou accord_amiable');
@@ -274,7 +275,7 @@ async function traiterLitige(id){
   await chargerLitiges();
   await chargerRapportsLitiges();
   await ouvrirDossier(id);
- }catch(e){msg('Traitement impossible : '+e.message,'error');}
+ }catch(e){console.warn('Traitement litige :',e);msg('Impossible d’enregistrer cette décision. Vérifie tes droits ou réessaie.','error');}
 }
 function choisirFichier(){return new Promise(resolve=>{const i=document.createElement('input');i.type='file';i.accept='image/jpeg,image/png,image/webp,application/pdf';i.onchange=()=>resolve(i.files?.[0]||null);i.click();});}
 async function televerserPreuve(id,type,file){
@@ -287,7 +288,7 @@ async function televerserPreuve(id,type,file){
  const {error:upError}=await sb.storage.from('preuves_litiges').upload(path,file,{upsert:false,contentType:file.type});if(upError)throw upError;return path;
 }
 async function ouvrirPreuve(path){
- try{const {data,error}=await sb.storage.from('preuves_litiges').createSignedUrl(path,60);if(error||!data?.signedUrl)throw error||Error('Lien temporaire indisponible.');window.location.assign(data.signedUrl);}catch(e){msg('Ouverture impossible : '+e.message,'error');}
+ try{const {data,error}=await sb.storage.from('preuves_litiges').createSignedUrl(path,60);if(error||!data?.signedUrl)throw error||Error('Lien temporaire indisponible.');window.location.assign(data.signedUrl);}catch(e){console.warn('Ouverture preuve litige :',e);msg('Impossible d’ouvrir cette preuve pour le moment.','error');}
 }
 async function enregistrerRemboursement(id){
  if(!has('remboursements.traiter'))return;
@@ -295,7 +296,7 @@ async function enregistrerRemboursement(id){
  const note=await demanderTexte('Description vérifiable du paiement (10 caractères minimum) :');if(!note||note.trim().length<10)return;
  const file=await choisirFichier();if(!file){msg('Le justificatif est obligatoire.','error');return;}
  if(!await demanderConfirmation('Téléverser le justificatif privé et déclarer que le remboursement a réellement été exécuté ?'))return;
- try{const path=await televerserPreuve(id,'remboursement',file);await rpc('rocy_enregistrer_remboursement_litige',{p_litige_id:id,p_reference_remboursement:ref.trim(),p_preuve_remboursement:note.trim(),p_preuve_path:path});msg('Déclaration enregistrée. La vérification du prestataire reste manuelle.','ok');await ouvrirDossier(id);}catch(e){msg('Déclaration impossible : '+e.message,'error');}
+ try{const path=await televerserPreuve(id,'remboursement',file);await rpc('rocy_enregistrer_remboursement_litige',{p_litige_id:id,p_reference_remboursement:ref.trim(),p_preuve_remboursement:note.trim(),p_preuve_path:path});msg('Déclaration enregistrée. La vérification du prestataire reste manuelle.','ok');await ouvrirDossier(id);}catch(e){console.warn('Déclaration remboursement litige :',e);msg('Impossible d’enregistrer la déclaration. Vérifie les informations et réessaie.','error');}
 }
 async function enregistrerRetour(id){
  if(!has('litiges.traiter'))return;
@@ -303,7 +304,7 @@ async function enregistrerRetour(id){
  const note=await demanderTexte('Description vérifiable confirmant que le vendeur a récupéré la marchandise (10 caractères minimum) :');if(!note||note.trim().length<10)return;
  const file=await choisirFichier();if(!file){msg('La preuve de réception est obligatoire.','error');return;}
  if(!await demanderConfirmation('Téléverser le justificatif privé et confirmer la réception réelle de la marchandise par le vendeur ?'))return;
- try{const path=await televerserPreuve(id,'retour',file);await rpc('rocy_enregistrer_retour_marchandise_litige',{p_litige_id:id,p_reference_retour:ref.trim(),p_preuve_retour:note.trim(),p_preuve_path:path});msg('Réception du retour enregistrée avec son justificatif privé.','ok');await ouvrirDossier(id);}catch(e){msg('Confirmation impossible : '+e.message,'error');}
+ try{const path=await televerserPreuve(id,'retour',file);await rpc('rocy_enregistrer_retour_marchandise_litige',{p_litige_id:id,p_reference_retour:ref.trim(),p_preuve_retour:note.trim(),p_preuve_path:path});msg('Réception du retour enregistrée avec son justificatif privé.','ok');await ouvrirDossier(id);}catch(e){console.warn('Confirmation retour litige :',e);msg('Impossible d’enregistrer la confirmation. Vérifie les informations et réessaie.','error');}
 }
-document.addEventListener('DOMContentLoaded',async()=>{try{await init();}catch(e){$('loading').textContent='Accès refusé : '+(e.message||'vérification impossible.');}});
+document.addEventListener('DOMContentLoaded',async()=>{try{await init();}catch(e){console.warn('Initialisation espace litiges :',e);$('loading').textContent='Cet espace est indisponible avec ce compte ou momentanément inaccessible.';}});
 </script></body></html>
