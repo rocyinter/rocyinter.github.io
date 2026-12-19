@@ -113,7 +113,7 @@ html[data-rocy-theme="dark"] .info-attente{background:#3b3218;color:#fde68a}html
 
     <label>Email</label>
     <input type="email" id="emailProfilInput" placeholder="Ex: toi@gmail.com">
-    <details class="aide-details"><summary>À propos du changement d’email</summary><p>La nouvelle adresse doit être confirmée via Supabase Auth. Une adresse technique @rocyinter.bj n’est pas considérée comme un email personnel vérifié.</p></details>
+    <details class="aide-details"><summary>À propos du changement d’email</summary><p>La nouvelle adresse doit être confirmée. Une adresse technique @rocyinter.bj n’est pas considérée comme un email personnel vérifié.</p></details>
 
     <label>Téléphone</label>
     <div class="tel-row">
@@ -204,7 +204,7 @@ html[data-rocy-theme="dark"] .info-attente{background:#3b3218;color:#fde68a}html
 
 <div class="card" id="cardKYC">
   <h2>🛡️ KYC - Vérification d'identité</h2>
-  <p id="texteKYC">La vérification protège ton compte et sécurise les opérations sensibles.</p>
+  <p id="texteKYC">Vérifie ton identité pour accéder aux opérations qui le nécessitent.</p>
   <div id="kycVue" style="display:none"></div>
   <div id="kycForm">
     <label>Type de pièce</label>
@@ -217,9 +217,9 @@ html[data-rocy-theme="dark"] .info-attente{background:#3b3218;color:#fde68a}html
     <input type="text" id="numeroPiece" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Numéro figurant sur la pièce" required>
     <label>Document à transmettre</label>
     <input type="file" id="photoPiece" accept="image/jpeg,image/png,image/webp,application/pdf">
-    <button class="btn" id="btnEnvoyerKYC">Déposer mon document en toute sécurité</button>
+    <button class="btn" id="btnEnvoyerKYC">Envoyer mon document</button>
     <p id="msgKYC" role="status"></p>
-    <p class="small">JPG, PNG, WEBP ou PDF · 6 Mo maximum.</p><details class="aide-details"><summary>Confidentialité et documents</summary><p>Pour une pièce recto-verso, regroupe les deux faces dans un seul PDF. Le document reste privé et le numéro de pièce est chiffré avant son stockage.</p></details>
+    <p class="small">JPG, PNG, WEBP ou PDF · 6 Mo maximum. Pour une pièce recto-verso, regroupe les deux faces dans un seul PDF.</p>
   </div>
 </div>
 
