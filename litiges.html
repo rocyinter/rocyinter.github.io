@@ -96,7 +96,7 @@ html[data-rocy-theme="dark"] .rocy-dialog-actions .rocy-cancel{background:#37415
 'use strict';
 let sb=null,perms={},principal=false,dossier=null,litiges=[];
 
-function demanderTexte(message, valeur=''){
+function await demanderTexte(message, valeur=''){
  return new Promise(resolve=>{
   const dlg=document.createElement('dialog');dlg.className='rocy-dialog';
   const long=/contenu|description|justification|motif|note/i.test(message);
@@ -116,7 +116,7 @@ function demanderTexte(message, valeur=''){
   dlg.showModal();field.focus();
  });
 }
-function demanderConfirmation(message){
+function await demanderConfirmation(message){
  return new Promise(resolve=>{
   const dlg=document.createElement('dialog');dlg.className='rocy-dialog';
   dlg.innerHTML='<form method="dialog" class="rocy-dialog-card"><h2></h2><p class="rocy-dialog-message"></p><div class="rocy-dialog-actions"><button type="button" class="rocy-cancel">Annuler</button><button type="submit" class="rocy-submit">Confirmer</button></div></form>';
@@ -132,7 +132,7 @@ function demanderConfirmation(message){
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=v=>new Intl.NumberFormat('fr-FR').format(Number(v)||0)+' FCFA';
+const money=v=>typeof window.fmtMontant==='function'?window.fmtMontant(Number(v)||0):new Intl.NumberFormat('fr-FR').format(Number(v)||0)+' FCFA';
 const date=v=>v?new Date(v).toLocaleString('fr-FR'):'—';
 function msg(t,type=''){const e=$('alert');e.textContent=t;e.className='status '+type;e.classList.remove('hidden');}
 function parse(v){if(typeof v==='string'){try{return JSON.parse(v)}catch(_){}}return v;}
@@ -220,23 +220,23 @@ async function ouvrirDossier(id){
   box.innerHTML=html;
  }catch(e){box.innerHTML='<div class="status error">'+esc(e.message)+'</div>';}
 }
-async function demarrerInstruction(id){if(!demanderConfirmation('Passer ce litige au statut en_examen ?'))return;try{await rpc('rocy_demarrer_instruction_litige',{p_litige_id:id});await chargerLitiges();await ouvrirDossier(id);}catch(e){msg('Instruction impossible : '+e.message,'error');}}
+async function demarrerInstruction(id){if(!await demanderConfirmation('Passer ce litige au statut en_examen ?'))return;try{await rpc('rocy_demarrer_instruction_litige',{p_litige_id:id});await chargerLitiges();await ouvrirDossier(id);}catch(e){msg('Instruction impossible : '+e.message,'error');}}
 async function ajouterInstruction(id){
- const type=demanderTexte('Type : note_enquete, demande_preuve, reponse_partie, preuve_examinee, rapport_final, proposition_solution ou complement','note_enquete');
+ const type=await demanderTexte('Type : note_enquete, demande_preuve, reponse_partie, preuve_examinee, rapport_final, proposition_solution ou complement','note_enquete');
  const types=['note_enquete','demande_preuve','reponse_partie','preuve_examinee','rapport_final','proposition_solution','complement'];if(!types.includes(type)){msg('Type d’instruction invalide.','error');return;}
  if(type==='rapport_final'&&(!dossier||String(dossier.litige?.id)!==String(id)||dossier.litige?.statut!=='en_examen')){msg('Un rapport final ne peut être soumis que lorsque le dossier est en examen.','error');return;}
  const rapport=type==='rapport_final';
- const contenu=demanderTexte(rapport?'Contenu du rapport final (20 à 10000 caractères) :':'Contenu de la note (3 caractères minimum) :');
+ const contenu=await demanderTexte(rapport?'Contenu du rapport final (20 à 10000 caractères) :':'Contenu de la note (3 caractères minimum) :');
  if(!contenu||contenu.trim().length<(rapport?20:3)|| (rapport&&contenu.trim().length>10000)){msg(rapport?'Le rapport doit contenir entre 20 et 10000 caractères.':'La note doit contenir au moins 3 caractères.','error');return;}
  let solution=null;
  if(type==='proposition_solution'||rapport){
-  solution=demanderTexte('Solution proposée : acheteur_favorise, vendeur_favorise, accord_amiable ou aucune',rapport?'acheteur_favorise':'aucune');
+  solution=await demanderTexte('Solution proposée : acheteur_favorise, vendeur_favorise, accord_amiable ou aucune',rapport?'acheteur_favorise':'aucune');
   if(!['acheteur_favorise','vendeur_favorise','accord_amiable','aucune'].includes(solution)){msg('Une solution valide est obligatoire.','error');return;}
  }
- let refs=[];const raw=demanderTexte('Références des preuves en JSON (tableau), ou vide :','[]');if(raw){try{refs=JSON.parse(raw);if(!Array.isArray(refs))throw Error();}catch(_){msg('Références invalides : tableau JSON attendu.','error');return;}}
+ let refs=[];const raw=await demanderTexte('Références des preuves en JSON (tableau), ou vide :','[]');if(raw){try{refs=JSON.parse(raw);if(!Array.isArray(refs))throw Error();}catch(_){msg('Références invalides : tableau JSON attendu.','error');return;}}
  try{
   if(rapport){
-   if(!demanderConfirmation('Soumettre officiellement ce rapport final pour décision ? Il sera marqué « soumis_pour_decision » et un second rapport soumis sera refusé.'))return;
+   if(!await demanderConfirmation('Soumettre officiellement ce rapport final pour décision ? Il sera marqué « soumis_pour_decision » et un second rapport soumis sera refusé.'))return;
    await rpc('rocy_soumettre_rapport_litige',{p_litige_id:id,p_contenu:contenu.trim(),p_solution_proposee:solution,p_references_preuves:refs});
    msg('Rapport final transmis pour décision.','ok');
   }else{
@@ -247,12 +247,12 @@ async function ajouterInstruction(id){
  }catch(e){msg('Ajout impossible : '+e.message,'error');}
 }
 async function traiterLitige(id){
- const decision=demanderTexte('Décision : acheteur_favorise, vendeur_favorise ou accord_amiable');
+ const decision=await demanderTexte('Décision : acheteur_favorise, vendeur_favorise ou accord_amiable');
  if(!['acheteur_favorise','vendeur_favorise','accord_amiable'].includes(decision)){msg('Décision invalide.','error');return;}
- const note=demanderTexte('Justification (10 caractères minimum) :');if(!note||note.trim().length<10){msg('Justification trop courte.','error');return;}
+ const note=await demanderTexte('Justification (10 caractères minimum) :');if(!note||note.trim().length<10){msg('Justification trop courte.','error');return;}
  try{
   if(decision==='vendeur_favorise'){
-   if(!demanderConfirmation('Le vendeur est favorisé. Le circuit habituel continue et la commission initiale reste applicable. Aucun transfert automatique ne sera effectué.'))return;
+   if(!await demanderConfirmation('Le vendeur est favorisé. Le circuit habituel continue et la commission initiale reste applicable. Aucun transfert automatique ne sera effectué.'))return;
    await rpc('rocy_traiter_litige',{p_litige_id:id,p_decision:decision,p_note_resolution:note.trim()});
    msg('Décision enregistrée. Les fonds restent soumis aux contrôles de séquestre.','ok');
   }else{
@@ -261,13 +261,13 @@ async function traiterLitige(id){
    const c=d.commande||{},t=d.transaction||{};
    const prix=Number(t.montant_articles??c.montant_articles??(Number(c.prix)*Number(c.qty||1))),taux=Number(t.commission_taux||0),commission=Number(t.commission_montant||0);
    if(!Number.isSafeInteger(prix)||prix<=0||!Number.isFinite(taux)||taux<=0)throw Error('Prix ou taux de commission absent.');
-   const mode=demanderTexte('Retenue ROCYINTER : commission ou frais_gestion','frais_gestion');if(!['commission','frais_gestion'].includes(mode))return;
+   const mode=await demanderTexte('Retenue ROCYINTER : commission ou frais_gestion','frais_gestion');if(!['commission','frais_gestion'].includes(mode))return;
    const retenue=mode==='commission'?commission:Math.ceil(prix*taux/200);if(!Number.isSafeInteger(retenue)||retenue<0||retenue>prix)throw Error('Montant de retenue invalide.');
-   const retourTexte=demanderTexte('La marchandise doit-elle retourner au vendeur ? Répondre oui ou non.','non');if(!['oui','non'].includes(String(retourTexte||'').toLowerCase()))return;
+   const retourTexte=await demanderTexte('La marchandise doit-elle retourner au vendeur ? Répondre oui ou non.','non');if(!['oui','non'].includes(String(retourTexte||'').toLowerCase()))return;
    const retour=String(retourTexte).toLowerCase()==='oui';let remboursement=0,vendeur=0;
-   if(retour){remboursement=prix-retenue;vendeur=0;}else{const brut=demanderTexte('Montant à rembourser à l’acheteur (FCFA, maximum '+(prix-retenue)+') :','0');if(brut===null||!/^[0-9]+$/.test(brut.trim()))return;remboursement=Number(brut);if(!Number.isSafeInteger(remboursement)||remboursement<0||remboursement>prix-retenue)throw Error('Remboursement invalide.');vendeur=prix-retenue-remboursement;}
+   if(retour){remboursement=prix-retenue;vendeur=0;}else{const brut=await demanderTexte('Montant à rembourser à l’acheteur (FCFA, maximum '+(prix-retenue)+') :','0');if(brut===null||!/^[0-9]+$/.test(brut.trim()))return;remboursement=Number(brut);if(!Number.isSafeInteger(remboursement)||remboursement<0||remboursement>prix-retenue)throw Error('Remboursement invalide.');vendeur=prix-retenue-remboursement;}
    const resume='Décision : '+decision+'\nPrix : '+money(prix)+'\nRetenue ('+mode+') : '+money(retenue)+'\nRemboursement acheteur : '+money(remboursement)+'\nPart vendeur : '+money(vendeur)+'\nRetour au vendeur : '+(retour?'Oui':'Non')+'\n\nAucun remboursement n’est exécuté automatiquement.';
-   if(!demanderConfirmation(resume+'\n\nConfirmer ?'))return;
+   if(!await demanderConfirmation(resume+'\n\nConfirmer ?'))return;
    await rpc('rocy_traiter_litige_avec_reglement',{p_litige_id:id,p_decision:decision,p_note_resolution:note.trim(),p_mode_retenue:mode,p_remboursement_acheteur:remboursement,p_montant_vendeur:vendeur,p_retour_marchandise:retour});
    msg('Décision et répartition enregistrées. Le remboursement reste manuel et les fonds demeurent bloqués.','ok');
   }
@@ -291,18 +291,18 @@ async function ouvrirPreuve(path){
 }
 async function enregistrerRemboursement(id){
  if(!has('remboursements.traiter'))return;
- const ref=demanderTexte('Référence réelle du remboursement exécuté chez le prestataire :');if(!ref||ref.trim().length<3)return;
- const note=demanderTexte('Description vérifiable du paiement (10 caractères minimum) :');if(!note||note.trim().length<10)return;
+ const ref=await demanderTexte('Référence réelle du remboursement exécuté chez le prestataire :');if(!ref||ref.trim().length<3)return;
+ const note=await demanderTexte('Description vérifiable du paiement (10 caractères minimum) :');if(!note||note.trim().length<10)return;
  const file=await choisirFichier();if(!file){msg('Le justificatif est obligatoire.','error');return;}
- if(!demanderConfirmation('Téléverser le justificatif privé et déclarer que le remboursement a réellement été exécuté ?'))return;
+ if(!await demanderConfirmation('Téléverser le justificatif privé et déclarer que le remboursement a réellement été exécuté ?'))return;
  try{const path=await televerserPreuve(id,'remboursement',file);await rpc('rocy_enregistrer_remboursement_litige',{p_litige_id:id,p_reference_remboursement:ref.trim(),p_preuve_remboursement:note.trim(),p_preuve_path:path});msg('Déclaration enregistrée. La vérification du prestataire reste manuelle.','ok');await ouvrirDossier(id);}catch(e){msg('Déclaration impossible : '+e.message,'error');}
 }
 async function enregistrerRetour(id){
  if(!has('litiges.traiter'))return;
- const ref=demanderTexte('Référence de retour ou de livraison au vendeur :');if(!ref||ref.trim().length<3)return;
- const note=demanderTexte('Description vérifiable confirmant que le vendeur a récupéré la marchandise (10 caractères minimum) :');if(!note||note.trim().length<10)return;
+ const ref=await demanderTexte('Référence de retour ou de livraison au vendeur :');if(!ref||ref.trim().length<3)return;
+ const note=await demanderTexte('Description vérifiable confirmant que le vendeur a récupéré la marchandise (10 caractères minimum) :');if(!note||note.trim().length<10)return;
  const file=await choisirFichier();if(!file){msg('La preuve de réception est obligatoire.','error');return;}
- if(!demanderConfirmation('Téléverser le justificatif privé et confirmer la réception réelle de la marchandise par le vendeur ?'))return;
+ if(!await demanderConfirmation('Téléverser le justificatif privé et confirmer la réception réelle de la marchandise par le vendeur ?'))return;
  try{const path=await televerserPreuve(id,'retour',file);await rpc('rocy_enregistrer_retour_marchandise_litige',{p_litige_id:id,p_reference_retour:ref.trim(),p_preuve_retour:note.trim(),p_preuve_path:path});msg('Réception du retour enregistrée avec son justificatif privé.','ok');await ouvrirDossier(id);}catch(e){msg('Confirmation impossible : '+e.message,'error');}
 }
 document.addEventListener('DOMContentLoaded',async()=>{try{await init();}catch(e){$('loading').textContent='Accès refusé : '+(e.message||'vérification impossible.');}});
