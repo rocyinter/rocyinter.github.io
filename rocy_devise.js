@@ -343,6 +343,7 @@
         n.type = "button";
         n.className = "notifBtn";
         n.setAttribute("onclick","rocyOuvrirMessages()");
+        n.setAttribute("aria-label","Notifications");n.setAttribute("title","Notifications");
         n.textContent = "🔔";
         zone.insertBefore(n,zone.firstChild);
       }
