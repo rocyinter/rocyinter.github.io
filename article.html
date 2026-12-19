@@ -841,7 +841,7 @@ async function enregistrerCommande(){
       {body:{commande_id:String(commandeId)}}
     );
     if(paiementError){
-      let message=paiementError.message||"Erreur de préparation du paiement.";
+      let message="La préparation du paiement a échoué.";
       if(paiementError.context&&typeof paiementError.context.json==="function"){
         try{const detail=await paiementError.context.json();if(detail&&detail.error)message=detail.error;}catch(_){}
       }
@@ -862,14 +862,14 @@ async function enregistrerCommande(){
     if(commandeCreee){
       alert(
         "Ta commande #"+commandeIdCreee+" est bien enregistrée, mais le paiement n'a pas abouti.\n\n"+
-        (e.message || "Réessaie depuis la page Mes commandes.")+
+        "Consultez votre espace de commande pour reprendre le paiement."+
         "\n\nTu vas retrouver ta commande et son bouton de paiement."
       );
       window.location.href = "acheteur.html";
     }else{
       alert(
         "Impossible d'enregistrer la commande.\n\n" +
-        (e.message || "Une erreur est survenue.")
+        "Vérifiez votre connexion et réessayez."
       );
     }
 
@@ -1225,10 +1225,7 @@ async function chargerMessages(){
       box.replaceChildren();
 
       const erreur = document.createElement("small");
-      erreur.textContent =
-        "Lecture des messages refusée : " +
-        (error.message || "Erreur inconnue") +
-        (error.code ? " (code " + error.code + ")" : "");
+      erreur.textContent = "Impossible de charger les messages pour le moment.";
 
       box.appendChild(erreur);
       afficherStatutChat("Impossible de charger les messages.","erreur");
@@ -1474,8 +1471,7 @@ async function envoyerMsg(){
 
     afficherStatutChat(
       "Le message n'a pas été envoyé : " +
-      (e.message || "Erreur inconnue") +
-      (e.code ? " (code " + e.code + ")" : ""),
+      "Vérifiez votre connexion et réessayez.",
       "erreur"
     );
 
