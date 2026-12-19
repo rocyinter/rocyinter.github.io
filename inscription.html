@@ -282,7 +282,18 @@ async function inscrire(e){
   try{
     const { data, error } = await supabaseClient.auth.signUp({
       email: email,
-      password: mdp
+      password: mdp,
+      options: {
+        data: {
+          nom_complet: nom,
+          nom: nom,
+          telephone: tel,
+          role: roleChoisi,
+          pays: pays,
+          ville: ville,
+          conditions_acceptees: true
+        }
+      }
     });
 
     if(error){
@@ -301,28 +312,8 @@ async function inscrire(e){
       return;
     }
 
-    const { error: errorProfil } = await supabaseClient
-      .from('profils')
-      .insert([{
-        id: userId,
-        nom_complet: nom,
-        nom: nom,
-        email: email,
-        telephone: tel,
-        role: roleChoisi,
-        pays: pays,
-        ville: ville,
-        conditions_acceptees: true,
-        // Les statuts, soldes et avantages sont définis exclusivement par Supabase.
-      }]);
-
-    if(errorProfil){
-      console.error("Profil non finalisé après création du compte :", errorProfil);
-      afficherErreur("Le compte a été créé, mais sa configuration n'a pas pu être terminée. Ne recommence pas l'inscription ; contacte le service client.");
-      btn.disabled=false;
-      btn.textContent="CRÉER MON COMPTE →";
-      return;
-    }
+    // Le profil est créé côté Supabase par le déclencheur sécurisé sur auth.users.
+    // Il ne dépend donc pas d'une session immédiate ni de la confirmation email.
 
     localStorage.setItem('user_id', userId);
     localStorage.setItem('nom_user', nom);
