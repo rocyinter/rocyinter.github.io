@@ -261,6 +261,7 @@ serve(async (req) => {
           },
           body: JSON.stringify({
             description: `ROCYINTER - Commande ${commandeId}`,
+            callback_url: `https://rocyinter.com/acheteur.html?retour_fedapay=1&commande_id=${encodeURIComponent(commandeId)}`,
             amount: montant,
             currency: { iso: "XOF" },
             custom_metadata: {
