@@ -162,38 +162,43 @@ function choisir(role){
   }
 }
 
+const ROCY_PAYS_PAR_INDICATIF = {
+  '+229':'Bénin','+228':'Togo','+234':'Nigeria','+233':'Ghana','+225':'Cote-Ivoire',
+  '+221':'Sénégal','+226':'Burkina','+227':'Niger','+223':'Mali','+33':'France',
+  '+1':'USA','+44':'Royaume-Uni','+49':'Allemagne','+34':'Espagne','+351':'Portugal',
+  '+32':'Belgique','+41':'Suisse','+39':'Italie','+31':'Pays-Bas','+212':'Maroc',
+  '+213':'Algérie','+216':'Tunisie','+20':'Égypte','+27':'Afrique du Sud','+254':'Kenya',
+  '+256':'Ouganda','+255':'Tanzanie','+250':'Rwanda','+237':'Cameroun','+241':'Gabon',
+  '+242':'Congo','+243':'République démocratique du Congo','+224':'Guinée',
+  '+245':'Guinée-Bissau','+232':'Sierra Leone','+231':'Liberia','+220':'Gambie',
+  '+222':'Mauritanie','+235':'Tchad','+236':'Centrafrique','+251':'Éthiopie',
+  '+252':'Somalie','+249':'Soudan','+966':'Arabie saoudite','+971':'Émirats arabes unis',
+  '+974':'Qatar','+90':'Turquie','+91':'Inde','+92':'Pakistan','+880':'Bangladesh',
+  '+86':'Chine','+81':'Japon','+82':'Corée du Sud','+65':'Singapour','+60':'Malaisie',
+  '+62':'Indonésie','+66':'Thaïlande','+63':'Philippines','+61':'Australie',
+  '+64':'Nouvelle-Zélande','+55':'Brésil','+54':'Argentine','+52':'Mexique',
+  '+57':'Colombie','+56':'Chili','+51':'Pérou','+1876':'Jamaïque','+509':'Haïti',
+  '+1809':'République dominicaine','+7':'Russie','+380':'Ukraine','+48':'Pologne',
+  '+46':'Suède','+47':'Norvège','+45':'Danemark','+358':'Finlande','+353':'Irlande',
+  '+43':'Autriche','+30':'Grèce','+352':'Luxembourg','+354':'Islande'
+};
+
 function changerPaysDepuisIndicatif(){
-  var ind = document.getElementById('indicatif').value;
+  var ind = document.getElementById('indicatif');
   var pays = document.getElementById('pays');
-  if(!pays) return;
-  if(ind === '+229') pays.value = 'Bénin';
-  if(ind === '+228') pays.value = 'Togo';
-  if(ind === '+234') pays.value = 'Nigeria';
-  if(ind === '+233') pays.value = 'Ghana';
-  if(ind === '+225') pays.value = 'Cote-Ivoire';
-  if(ind === '+221') pays.value = 'Sénégal';
-  if(ind === '+226') pays.value = 'Burkina';
-  if(ind === '+227') pays.value = 'Niger';
-  if(ind === '+223') pays.value = 'Mali';
-  if(ind === '+33') pays.value = 'France';
-  if(ind === '+1') pays.value = 'USA';
+  if(ind && pays && ROCY_PAYS_PAR_INDICATIF[ind.value]){
+    pays.value = ROCY_PAYS_PAR_INDICATIF[ind.value];
+  }
 }
 
 function changerIndicatifDepuisPays(){
-  var pays = document.getElementById('pays').value;
+  var pays = document.getElementById('pays');
   var ind = document.getElementById('indicatif');
-  if(!ind) return;
-  if(pays === 'Bénin') ind.value = '+229';
-  if(pays === 'Togo') ind.value = '+228';
-  if(pays === 'Nigeria') ind.value = '+234';
-  if(pays === 'Ghana') ind.value = '+233';
-  if(pays === 'Cote-Ivoire') ind.value = '+225';
-  if(pays === 'Sénégal') ind.value = '+221';
-  if(pays === 'Burkina') ind.value = '+226';
-  if(pays === 'Niger') ind.value = '+227';
-  if(pays === 'Mali') ind.value = '+223';
-  if(pays === 'France') ind.value = '+33';
-  if(pays === 'USA') ind.value = '+1';
+  if(!pays || !ind) return;
+  var entree = Object.entries(ROCY_PAYS_PAR_INDICATIF).find(function(item){
+    return item[1] === pays.value;
+  });
+  if(entree) ind.value = entree[0];
 }
 
 function getTelephoneComplet(){
