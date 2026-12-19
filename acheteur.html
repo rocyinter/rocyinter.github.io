@@ -33,6 +33,7 @@ h3{font-family:var(--rocy-font-display,Manrope,Arial,sans-serif);font-size:clamp
 .green{color:#237a43;font-weight:800}
 .btn-small{background:#253246;color:#fff;border:1px solid #253246;padding:12px 16px;border-radius:10px;font-size:12px;font-weight:800;margin:8px 0 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;max-width:100%}
 .green-bg{background:#237a43}
+.info[hidden]{display:none}
 .info{background:#fff9e8;border:1px solid #f2dfaa;padding:16px;border-radius:14px;margin-top:12px;line-height:1.8;font-size:14px;color:#394252}
 .commentLink{color:#805A08;font-weight:850;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:15px;background:transparent;border:0;padding:0;font:inherit}
 .overlay{position:fixed;inset:0;background:rgba(12,18,28,.64);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;backdrop-filter:blur(3px)}
@@ -83,6 +84,7 @@ html[data-rocy-theme="dark"] .btn{background:#D6A928;color:#101C2C}
           <span class="badge" id="badgeAcheteur">Compte vérifié</span>
         </div>
       </div>
+      <div id="noticeRetourFedaPay" class="info" role="status" aria-live="polite" hidden></div>
       <div class="stats">
         <div class="card">
           <b id="statCommandes">0</b>
@@ -182,6 +184,38 @@ let suivisCommandes={};
 let confirmationsCommandes={};
 let litigesSignalesSession={};
 let chargementEnCours=false;
+
+// Le retour FedaPay est uniquement un signal d'interface.
+// Les paramètres transmis par le navigateur ne prouvent jamais un paiement.
+const retourFedaPayURL = new URL(window.location.href);
+const retourFedaPayDetecte = retourFedaPayURL.searchParams.get("retour_fedapay") === "1";
+const retourFedaPayCommande = retourFedaPayURL.searchParams.get("commande_id") || "";
+if (retourFedaPayDetecte) {
+  retourFedaPayURL.searchParams.delete("retour_fedapay");
+  retourFedaPayURL.searchParams.delete("commande_id");
+  retourFedaPayURL.searchParams.delete("id");
+  retourFedaPayURL.searchParams.delete("status");
+  window.history.replaceState({}, document.title,
+    retourFedaPayURL.pathname + retourFedaPayURL.search + retourFedaPayURL.hash);
+}
+
+function afficherRetourFedaPay() {
+  if (!retourFedaPayDetecte) return;
+  const zone = document.getElementById("noticeRetourFedaPay");
+  if (!zone) return;
+  const commande = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(retourFedaPayCommande)
+    ? commandesAcheteur.find(c => String(c.id).toLowerCase() === retourFedaPayCommande.toLowerCase())
+    : null;
+  const statut = commande ? normaliserStatut(commande.statut) : "";
+  if (statut === "paiement_confirme") {
+    zone.textContent = "Paiement confirmé. Ta commande est maintenant enregistrée.";
+  } else if (statut === "en_attente_paiement") {
+    zone.textContent = "Retour de FedaPay reçu. La confirmation du paiement est en cours de vérification. Actualise tes commandes dans quelques instants.";
+  } else {
+    zone.textContent = "Retour de FedaPay reçu. Consulte le statut de ta commande après actualisation. Seule la confirmation sécurisée du serveur fait foi.";
+  }
+  zone.hidden = false;
+}
 
 // =====================================================
 // OUTILS
@@ -418,6 +452,7 @@ async function chargerAcheteur(){
 
     afficherCommandes();
     mettreAJourStatistiques();
+    afficherRetourFedaPay();
 
     if(typeof window.RocyConvertirPrixPage==="function"){
       window.RocyConvertirPrixPage();
