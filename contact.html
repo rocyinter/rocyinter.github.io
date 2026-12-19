@@ -3,64 +3,217 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Contact / Aide - RocyInter</title>
+<meta name="theme-color" content="#111827">
+<title>Contact et aide | ROCYINTER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="rocy_design_system.css?v=20261219">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="rocy_devise.js?v=13"></script>
 <script src="commun.js?v=8"></script>
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f6f7fb;margin:0;padding:0;color:#111}
-.container{max-width:520px;margin:14px auto;background:#fff;padding:20px;border-radius:12px}
-h1{font-size:22px;margin:0 0 8px}.subtitle{color:#666;font-size:14px;line-height:1.5}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
-.card{background:#f9f9f9;border:1px solid #eee;border-radius:12px;padding:16px}.card p{color:#666;font-size:13px}
-.card button{margin-top:12px;width:100%;padding:12px;border:none;border-radius:10px;font-weight:800;cursor:pointer}
-.btn-whatsapp{background:#25D366;color:#fff}.btn-mail{background:#FFC107;color:#111}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{padding:9px 14px;border-radius:20px;border:1px solid #ddd;background:#fff;cursor:pointer}.tabs button.active{background:#FFC107;font-weight:800}
-.faq-item{background:#f9f9f9;border:1px solid #eee;border-radius:12px;margin-bottom:8px}.faq-q{padding:14px;cursor:pointer;font-weight:700;display:flex;justify-content:space-between}.faq-a{display:none;padding:0 14px 14px;color:#666;font-size:13px}.faq-item.open .faq-a{display:block}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:8px 0;font-size:14px;box-sizing:border-box}
-.btn-send{width:100%;padding:14px;background:#FFC107;border:none;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;margin-top:10px}
-.success{display:none;background:#e8f5e9;border:1px solid #25D366;padding:12px;border-radius:10px;margin-top:12px;color:#2e7d32;text-align:center}
-@media(max-width:600px){.cards{grid-template-columns:1fr}}
+:root{--page:#f5f6f8;--surface:#fff;--soft:#f8f9fb;--ink:#17202c;--muted:#647084;--line:#e7eaf0;--accent:#ffc107;--radius:20px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink)}
+.page-shell{width:min(100% - 32px,1120px);margin:28px auto 56px}
+.hero{padding:clamp(26px,5vw,46px);border-radius:26px;background:linear-gradient(125deg,#111827,#202c3d);color:#fff;box-shadow:0 18px 42px rgba(17,24,39,.13)}
+.eyebrow{margin:0 0 12px;color:#fcd34d;font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.hero h1{margin:0 0 12px;color:#fff}
+.hero p:last-child{max-width:720px;margin:0;color:#d7deea}
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
+.card,.form-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgba(17,24,39,.045)}
+.card{padding:22px}
+.card h2,.form-card h2{margin:0 0 8px;font-size:1.12rem}
+.card p,.section-intro{margin:0;color:var(--muted);font-size:.94rem}
+.contact-address{display:block;margin-top:12px;color:var(--ink);font-weight:700;overflow-wrap:anywhere}
+.action-link{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:16px;padding:11px 16px;border-radius:12px;text-decoration:none;font-weight:800;transition:transform .18s ease,filter .18s ease}
+.action-link:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.whatsapp{background:#20bd68;color:#fff}
+.email{background:var(--accent);color:#171717}
+.section-heading{margin:28px 0 12px}
+.section-heading h2{margin:0 0 6px}
+.section-heading p{margin:0;color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.filters button{min-height:40px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer}
+.filters button[aria-pressed="true"]{background:#fff0b8;border-color:#e8c34e;color:#614800}
+.faq-list{display:grid;gap:10px}
+.faq-item{overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.faq-item[hidden]{display:none}
+.faq-item summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;cursor:pointer;font-weight:700;list-style:none}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:"+";font-size:1.3rem;color:#9a7400}
+.faq-item[open] summary:after{content:"−"}
+.faq-answer{padding:0 18px 17px;color:var(--muted)}
+.form-card{margin-top:22px;padding:clamp(20px,4vw,30px)}
+.form-card>p{margin:0 0 18px;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:grid;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-weight:600;font-size:.92rem}
+.field input,.field select,.field textarea{width:100%;min-width:0;min-height:46px;padding:11px 13px;border:1px solid #d7dce5;border-radius:11px;background:var(--surface);color:var(--ink);font:inherit}
+.field textarea{min-height:140px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid rgba(255,193,7,.28);border-color:#d6a400}
+.send-button{min-height:48px;margin-top:16px;padding:12px 20px;border:0;border-radius:12px;background:var(--accent);color:#171717;font-weight:800;cursor:pointer}
+.send-button:disabled{opacity:.6;cursor:wait}
+.form-status{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:.92rem}
+.form-status:empty{display:none}
+.fallback-link{display:inline-flex;margin-top:10px;color:#775700;font-weight:700}
+:focus-visible{outline:3px solid #d39d00;outline-offset:3px}
+@media(max-width:720px){.page-shell{width:min(100% - 22px,1120px);margin:16px auto 36px}.quick-grid{gap:11px}.card{padding:18px}}
+@media(max-width:560px){.quick-grid,.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{border-radius:20px}.card,.form-card{border-radius:17px}.action-link{width:100%}}
+html[data-rocy-theme="dark"]{--page:#111827;--surface:#1f2937;--soft:#263244;--ink:#f3f4f6;--muted:#c1cad7;--line:#374151}
+html[data-rocy-theme="dark"] .card,html[data-rocy-theme="dark"] .form-card,html[data-rocy-theme="dark"] .faq-item{box-shadow:none}
+html[data-rocy-theme="dark"] .field input,html[data-rocy-theme="dark"] .field select,html[data-rocy-theme="dark"] .field textarea{background:#111827;border-color:#4b5563;color:#f9fafb}
+html[data-rocy-theme="dark"] .filters button{background:#1f2937;color:#f3f4f6;border-color:#4b5563}
+html[data-rocy-theme="dark"] .filters button[aria-pressed="true"]{background:#4b3d16;border-color:#92711f;color:#ffe28a}
+html[data-rocy-theme="dark"] .fallback-link{color:#fcd34d}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="container">
-<h1 id="titre" data-original="Contact / Aide 🤝">Contact / Aide 🤝</h1>
-<p class="subtitle" id="sousTitre" data-original="Un problème avec un achat, une vente, un paiement ou un retrait ? On t'aide. Réponse rapide, 7j/7.">Un problème avec un achat, une vente, un paiement ou un retrait ? On t'aide. Réponse rapide, 7j/7.</p>
-<div class="cards">
-<div class="card"><h3 data-original="💬 WhatsApp - Rapide">💬 WhatsApp - Rapide</h3><p data-original="Le plus rapide pour un problème urgent : commande bloquée, paiement, livraison.">Le plus rapide pour un problème urgent : commande bloquée, paiement, livraison.</p><button class="btn-whatsapp" onclick="ouvrirWhatsApp()" data-original="Ouvrir WhatsApp">Ouvrir WhatsApp</button></div>
-<div class="card"><h3 data-original="📧 Email - Officiel">📧 Email - Officiel</h3><p data-original="Pour plainte, remboursement, KYC, problème de compte.">Pour plainte, remboursement, KYC, problème de compte.</p><p style="color:#FFC107;font-weight:700">rocyinter@gmail.com</p><button class="btn-mail" onclick="ouvrirMail()" data-original="Envoyer un Email">Envoyer un Email</button></div>
+<main class="page-shell">
+<header class="hero">
+<p class="eyebrow" data-original="Centre d’aide ROCYINTER">Centre d’aide ROCYINTER</p>
+<h1 data-original="Comment pouvons-nous t’aider ?">Comment pouvons-nous t’aider ?</h1>
+<p data-original="Choisis un canal de contact ou consulte les réponses aux questions les plus fréquentes.">Choisis un canal de contact ou consulte les réponses aux questions les plus fréquentes.</p>
+</header>
+
+<section class="quick-grid" aria-label="Canaux de contact">
+<article class="card">
+<h2 data-original="WhatsApp">WhatsApp</h2>
+<p data-original="Pour une question sur une commande, un paiement, une livraison ou un retrait.">Pour une question sur une commande, un paiement, une livraison ou un retrait.</p>
+<a class="action-link whatsapp" href="https://wa.me/22991478460?text=Bonjour%20ROCYINTER%2C%20j%E2%80%99ai%20besoin%20d%E2%80%99aide." target="_blank" rel="noopener noreferrer" data-original="Contacter sur WhatsApp">Contacter sur WhatsApp</a>
+</article>
+<article class="card">
+<h2 data-original="E-mail">E-mail</h2>
+<p data-original="Pour une demande détaillée, une réclamation ou une question liée à ton compte.">Pour une demande détaillée, une réclamation ou une question liée à ton compte.</p>
+<span class="contact-address">rocyinter@gmail.com</span>
+<a class="action-link email" href="mailto:rocyinter@gmail.com?subject=Contact%20ROCYINTER" data-original="Écrire un e-mail">Écrire un e-mail</a>
+</article>
+</section>
+
+<section aria-labelledby="faqTitle">
+<div class="section-heading">
+<h2 id="faqTitle" data-original="Questions fréquentes">Questions fréquentes</h2>
+<p data-original="Retrouve rapidement les informations utiles.">Retrouve rapidement les informations utiles.</p>
 </div>
-<h2 data-original="❓ Questions fréquentes">❓ Questions fréquentes</h2>
-<div class="tabs"><button class="active" onclick="filtrerFaq('tout',this)" data-original="Tout">Tout</button><button onclick="filtrerFaq('acheteur',this)" data-original="Acheteur">Acheteur</button><button onclick="filtrerFaq('vendeur',this)" data-original="Vendeur">Vendeur</button><button onclick="filtrerFaq('paiement',this)" data-original="Paiement / Retrait">Paiement / Retrait</button></div>
-<div id="faqList"></div>
-<div style="background:#f9f9f9;border:1px solid #eee;border-radius:12px;padding:16px;margin-top:20px">
-<h2 data-original="✉️ Nous écrire">✉️ Nous écrire</h2>
-<label data-original="Ton nom *">Ton nom *</label><input id="nom" data-ph-original="Ex: Jean K." placeholder="Ex: Jean K.">
-<label data-original="Ton WhatsApp / Email *">Ton WhatsApp / Email *</label><input id="contact" data-ph-original="Ex: 96 00 00 00 ou ton email" placeholder="Ex: 96 00 00 00 ou ton email">
-<label data-original="Sujet *">Sujet *</label><select id="sujet"><option data-original="Commande / Livraison">Commande / Livraison</option><option data-original="Paiement">Paiement</option><option data-original="Retrait vendeur">Retrait vendeur</option><option data-original="Compte / KYC">Compte / KYC</option><option data-original="Signaler une arnaque">Signaler une arnaque</option><option data-original="Autre">Autre</option></select>
-<label data-original="Ton message *">Ton message *</label><textarea id="message" data-ph-original="Explique ce qui s'est passé..." placeholder="Explique ce qui s'est passé..."></textarea>
-<button class="btn-send" onclick="envoyerMessage()" data-original="Envoyer →">Envoyer →</button>
-<div id="success" class="success" data-original="✅ Message envoyé ! On te répond très vite sur WhatsApp / Email.">✅ Message envoyé ! On te répond très vite sur WhatsApp / Email.</div>
+<div class="filters" role="group" aria-label="Filtrer les questions">
+<button type="button" class="active" aria-pressed="true" data-filter="tout" data-original="Tout">Tout</button>
+<button type="button" aria-pressed="false" data-filter="acheteur" data-original="Acheteur">Acheteur</button>
+<button type="button" aria-pressed="false" data-filter="vendeur" data-original="Vendeur">Vendeur</button>
+<button type="button" aria-pressed="false" data-filter="paiement" data-original="Paiement et retrait">Paiement et retrait</button>
+</div>
+<div class="faq-list" id="faqList"></div>
+</section>
+
+<section class="form-card" aria-labelledby="contactFormTitle">
+<h2 id="contactFormTitle" data-original="Préparer un message WhatsApp">Préparer un message WhatsApp</h2>
+<p data-original="Renseigne les informations ci-dessous. Ton message sera préparé dans WhatsApp ; tu devras le vérifier puis l’envoyer depuis l’application.">Renseigne les informations ci-dessous. Ton message sera préparé dans WhatsApp ; tu devras le vérifier puis l’envoyer depuis l’application.</p>
+<form id="contactForm">
+<div class="form-grid">
+<div class="field">
+<label for="nom" data-original="Ton nom">Ton nom</label>
+<input id="nom" name="nom" autocomplete="name" maxlength="100" required placeholder="Ex. : Jean K." data-ph-original="Ex. : Jean K.">
+</div>
+<div class="field">
+<label for="contact" data-original="Ton numéro ou ton e-mail">Ton numéro ou ton e-mail</label>
+<input id="contact" name="contact" autocomplete="email" maxlength="120" required placeholder="Ex. : 96 00 00 00 ou nom@email.com" data-ph-original="Ex. : 96 00 00 00 ou nom@email.com">
+</div>
+<div class="field full">
+<label for="sujet" data-original="Sujet">Sujet</label>
+<select id="sujet" name="sujet">
+<option value="Commande / Livraison" data-original="Commande / Livraison">Commande / Livraison</option>
+<option value="Paiement" data-original="Paiement">Paiement</option>
+<option value="Retrait vendeur" data-original="Retrait vendeur">Retrait vendeur</option>
+<option value="Compte / Vérification d’identité" data-original="Compte / Vérification d’identité">Compte / Vérification d’identité</option>
+<option value="Signaler un problème" data-original="Signaler un problème">Signaler un problème</option>
+<option value="Autre" data-original="Autre">Autre</option>
+</select>
+</div>
+<div class="field full">
+<label for="message" data-original="Ton message">Ton message</label>
+<textarea id="message" name="message" maxlength="3000" required placeholder="Décris brièvement ta demande…" data-ph-original="Décris brièvement ta demande…"></textarea>
 </div>
 </div>
+<button class="send-button" id="sendButton" type="submit" data-original="Continuer vers WhatsApp">Continuer vers WhatsApp</button>
+<p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+<a class="fallback-link" id="waFallback" href="#" target="_blank" rel="noopener noreferrer" hidden data-original="Ouvrir WhatsApp pour envoyer le message">Ouvrir WhatsApp pour envoyer le message</a>
+</form>
+</section>
+</main>
+
 <script>
-// ===== CONTACT.HTML - CONTENU SEUL - TOUT LE RESTE VIENT DE rocy_devise.js V7 =====
+"use strict";
 var faqs=[
-{q:"Comment acheter en sécurité ?",a:"Tu paies sur RocyInter. L'argent est bloqué (Escrow). Ne paie JAMAIS en dehors.",c:"acheteur"},
-{q:"J'ai payé mais je n'ai pas reçu ?",a:"Vérifie ton Tableau Acheteur, contacte le vendeur, sinon écris-nous ici.",c:"acheteur"},
-{q:"Comment publier un article ?",a:"Publier > Photos, titre, prix. Publier est gratuit. GRATUIT : 5 produits max. PRO : 2 000 F / mois, illimité.",c:"vendeur"},
-{q:"Combien je gagne ?",a:"Commission : 8,5% jusqu'à 500 000 F, 7,5% jusqu'à 2 000 000 F, 6,5% au-delà. Frais : vendeur 25%, ROCYINTER 75%.",c:"vendeur"},
-{q:"Quand je reçois mon argent ?",a:"Après COLIS REÇU. Puis Retirer mon argent : MTN MoMo, Moov, Wave.",c:"paiement"},
-{q:"Pourquoi KYC ?",a:"Vérification d'identité obligatoire avant le 1er retrait.",c:"paiement"},
-{q:"Comment signaler une arnaque ?",a:"Ne paie jamais en dehors. Signale ici avec nom + captures.",c:"acheteur"}
+{q:"Comment acheter en sécurité ?",a:"Passe ta commande et règle-la uniquement depuis le parcours de paiement proposé sur ROCYINTER. Ne transfère pas d’argent directement à un vendeur en dehors de la plateforme.",c:"acheteur"},
+{q:"J’ai payé, mais ma commande n’a pas avancé.",a:"Consulte le suivi dans ton espace Acheteur. Si le statut ne correspond pas à la situation, contacte le support en indiquant la référence de ta commande.",c:"acheteur"},
+{q:"Comment publier un produit ?",a:"Ouvre l’espace Publier et complète les informations demandées. L’offre gratuite permet jusqu’à 5 produits publiés simultanément ; l’offre PRO permet de dépasser cette limite.",c:"vendeur"},
+{q:"Quelle commission est appliquée à une vente ?",a:"La commission dépend du montant de la commande : 8,5 % jusqu’à 500 000 XOF, 7,5 % jusqu’à 2 000 000 XOF et 6,5 % au-delà. Le montant applicable est présenté dans le parcours de commande.",c:"vendeur"},
+{q:"Quand le vendeur reçoit-il son crédit ?",a:"La confirmation de réception par l’acheteur n’entraîne pas, à elle seule, le déblocage des fonds. Une validation administrative est requise ; le crédit vendeur suit ensuite les contrôles et le délai de sécurité prévus.",c:"paiement"},
+{q:"Quelles vérifications sont nécessaires pour un retrait ?",a:"Le compte doit satisfaire aux conditions de retrait : adresse e-mail vérifiée, identité validée et numéro de téléphone vérifié manuellement par ROCYINTER.",c:"paiement"},
+{q:"Comment signaler un problème ou une arnaque ?",a:"Utilise le signalement depuis la commande ou contacte le support. Ajoute les éléments utiles et évite tout paiement en dehors de ROCYINTER.",c:"acheteur"}
 ];
-function afficherFaq(f){var list=document.getElementById("faqList");list.innerHTML="";faqs.filter(function(x){return f==="tout"||x.c===f}).forEach(function(x){list.innerHTML+='<div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle(\'open\')"><span data-original="'+x.q+'">'+x.q+'</span><span>+</span></div><div class="faq-a" data-original="'+x.a+'">'+x.a+'</div></div>';});if(typeof window.traduireTouteLaPage==="function")window.traduireTouteLaPage();}
-function filtrerFaq(c,b){document.querySelectorAll(".tabs button").forEach(function(x){x.classList.remove("active")});b.classList.add("active");afficherFaq(c);}
-function ouvrirWhatsApp(){window.open("https://wa.me/22991478460?text="+encodeURIComponent("Bonjour RocyInter, j'ai besoin d'aide."),"_blank");}
-function ouvrirMail(){window.location.href="mailto:rocyinter@gmail.com?subject=Aide RocyInter";}
-function envoyerMessage(){var n=document.getElementById("nom").value.trim();var co=document.getElementById("contact").value.trim();var s=document.getElementById("sujet").value;var m=document.getElementById("message").value.trim();if(!n||!co||!m){alert("Remplis ton nom, ton contact et ton message.");return;}document.getElementById("success").style.display="block";document.getElementById("message").value="";setTimeout(function(){window.open("https://wa.me/22991478460?text="+encodeURIComponent("Bonjour RocyInter\nNom: "+n+"\nContact: "+co+"\nSujet: "+s+"\nMessage: "+m),"_blank")},800);}
-document.addEventListener("DOMContentLoaded",function(){afficherFaq("tout");});
+
+function afficherFaq(categorie){
+  var liste=document.getElementById("faqList");
+  liste.replaceChildren();
+  faqs.filter(function(item){return categorie==="tout"||item.c===categorie;}).forEach(function(item,index){
+    var details=document.createElement("details");
+    details.className="faq-item";
+    details.dataset.category=item.c;
+    var summary=document.createElement("summary");
+    summary.textContent=item.q;
+    summary.setAttribute("data-original",item.q);
+    summary.id="faq-question-"+index;
+    var answer=document.createElement("div");
+    answer.className="faq-answer";
+    answer.textContent=item.a;
+    answer.setAttribute("data-original",item.a);
+    details.setAttribute("aria-labelledby",summary.id);
+    details.append(summary,answer);
+    liste.appendChild(details);
+  });
+  if(typeof window.traduireTouteLaPage==="function") window.traduireTouteLaPage();
+}
+
+document.querySelectorAll("[data-filter]").forEach(function(button){
+  button.addEventListener("click",function(){
+    document.querySelectorAll("[data-filter]").forEach(function(other){
+      var active=other===button;
+      other.classList.toggle("active",active);
+      other.setAttribute("aria-pressed",String(active));
+    });
+    afficherFaq(button.dataset.filter);
+  });
+});
+
+document.getElementById("contactForm").addEventListener("submit",function(event){
+  event.preventDefault();
+  var form=event.currentTarget;
+  if(!form.reportValidity()) return;
+  var nom=document.getElementById("nom").value.trim();
+  var contact=document.getElementById("contact").value.trim();
+  var sujet=document.getElementById("sujet").value;
+  var message=document.getElementById("message").value.trim();
+  if(!nom||!contact||!message) return;
+  var texte=[
+    "Bonjour ROCYINTER, j’ai besoin d’aide.",
+    "Nom : "+nom,
+    "Contact : "+contact,
+    "Sujet : "+sujet,
+    "Message : "+message
+  ].join("\n");
+  var url="https://wa.me/22991478460?text="+encodeURIComponent(texte);
+  var secours=document.getElementById("waFallback");
+  secours.href=url;
+  secours.hidden=false;
+  document.getElementById("formStatus").textContent="Ton message est prêt. Vérifie-le dans WhatsApp puis appuie sur Envoyer. Il n’a pas encore été transmis à ROCYINTER.";
+  var fenetre=window.open(url,"_blank");
+  if(fenetre) fenetre.opener=null;
+});
+
+afficherFaq("tout");
 </script>
 </body>
 </html>
