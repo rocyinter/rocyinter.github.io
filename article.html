@@ -598,6 +598,7 @@ function afficherPhotoGalerie(index){
   prechargement.src=url;
   const miniatures=el("miniaturesProduit");miniatures.replaceChildren();
   photosProduit.forEach((photo,i)=>{
+    if(i===indexPhotoProduit)return;
     const bouton=document.createElement("button");bouton.type="button";
     bouton.className="miniature-produit"+(i===indexPhotoProduit?" active":"");
     bouton.setAttribute("aria-label","Afficher la photo "+(i+1));
