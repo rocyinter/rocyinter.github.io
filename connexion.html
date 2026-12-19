@@ -11,21 +11,21 @@
 <script src="commun.js?v=8"></script>
 
 <style>
-:root{--auth-yellow:#f4c900;--auth-ink:#172033;--auth-muted:#657084;--auth-border:#e5e9f0;--auth-surface:#fff;--auth-shadow:0 24px 70px rgba(24,35,55,.10)}
+:root{--auth-yellow:#D6A928;--auth-ink:#101C2C;--auth-muted:#536273;--auth-border:#E3E7EC;--auth-surface:#fff;--auth-shadow:0 24px 70px rgba(16,28,44,.10)}
 *{box-sizing:border-box}html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{min-height:100vh;min-height:100svh;width:100%;min-width:0;margin:0;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow-x:hidden;background:radial-gradient(circle at 12% 8%,rgba(244,201,0,.18),transparent 28%),linear-gradient(145deg,#fff 0%,#f7f8fb 58%,#fff9db 100%);color:var(--auth-ink);font-family:var(--rocy-font-ui,Inter,Arial,sans-serif)}
+body{min-height:100vh;min-height:100svh;width:100%;min-width:0;margin:0;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow-x:hidden;background:radial-gradient(circle at 12% 8%,rgba(214,169,40,.18),transparent 28%),linear-gradient(145deg,#fff 0%,#f7f8fb 58%,#fff9db 100%);color:var(--auth-ink);font-family:var(--rocy-font-ui,Inter,Arial,sans-serif)}
 .container{position:relative;isolation:isolate;display:block;box-sizing:border-box;width:min(calc(100% - 48px),680px);max-width:680px;min-width:0;margin:clamp(22px,4vh,42px) auto 28px;padding:clamp(26px,4vw,44px);background:var(--auth-surface);border:1px solid rgba(224,229,237,.95);border-radius:26px;box-shadow:var(--auth-shadow);flex:0 0 auto;overflow:hidden}
-.container:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#e8b900,#ffe56a,#f4c900)}
+.container:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#D6A928,#F2D77A,#D6A928)}
 .auth-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 22px;color:var(--auth-ink);font-weight:800;letter-spacing:.12em;font-size:13px}
-.auth-brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--auth-yellow);color:#191919;font-size:17px;letter-spacing:0;box-shadow:0 5px 14px rgba(244,201,0,.28)}
+.auth-brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--auth-yellow);color:#101C2C;font-size:17px;letter-spacing:0;box-shadow:0 5px 14px rgba(214,169,40,.22)}
 .auth-brand-name{font-family:var(--rocy-font-display,Manrope,sans-serif);font-size:15px}
 h2{margin:0 0 8px;text-align:center;color:var(--auth-ink);font-family:var(--rocy-font-display,Manrope,sans-serif);font-size:clamp(25px,4vw,31px);font-weight:800;line-height:1.16;letter-spacing:-.035em}
 p.sub{margin:0 auto 24px;max-width:42ch;text-align:center;color:var(--auth-muted);font-size:14px;line-height:1.65}
 label{display:block;margin:16px 0 7px;color:#283247;font-size:13px;font-weight:650;line-height:1.4}
 input,select{width:100%;min-width:0;min-height:48px;margin-top:0;padding:12px 14px;border:1px solid var(--auth-border);border-radius:12px;background:#fff;color:var(--auth-ink);font:500 16px/1.4 var(--rocy-font-ui,Inter,Arial,sans-serif);outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
-input::placeholder{color:#98a1b1;font-weight:400}input:focus,select:focus{border-color:#d8b000;box-shadow:0 0 0 4px rgba(244,201,0,.18)}
+input::placeholder{color:#98a1b1;font-weight:400}input:focus,select:focus{border-color:#B58B18;box-shadow:0 0 0 4px rgba(214,169,40,.18)}
 input[type=checkbox]{width:18px;min-height:18px;height:18px;accent-color:#d6ad00}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:22px;padding:13px 18px;border:1px solid #e0b800;border-radius:13px;background:var(--auth-yellow);color:#191919;font:800 14px/1.3 var(--rocy-font-ui,Inter,Arial,sans-serif);letter-spacing:.035em;cursor:pointer;box-shadow:0 8px 18px rgba(213,173,0,.18);transition:transform .18s,box-shadow .18s,background .18s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:22px;padding:13px 18px;border:1px solid #e0b800;border-radius:13px;background:var(--auth-yellow);color:#101C2C;font:800 14px/1.3 var(--rocy-font-ui,Inter,Arial,sans-serif);letter-spacing:.035em;cursor:pointer;box-shadow:0 8px 18px rgba(213,173,0,.18);transition:transform .18s,box-shadow .18s,background .18s}
 .btn:hover{background:#ffda35;box-shadow:0 11px 22px rgba(213,173,0,.24);transform:translateY(-1px)}.btn:focus-visible,.choice button:focus-visible,a:focus-visible{outline:3px solid rgba(193,151,0,.55);outline-offset:3px}
 .btn:disabled{background:#e5e7eb;border-color:#d1d5db;color:#6b7280;box-shadow:none;cursor:not-allowed;transform:none}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-size:13px}
@@ -111,8 +111,12 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}body>#rocyHeader{position:
 
       <button
         type="button"
+        id="toggleMdp"
+        class="password-toggle"
+        aria-label="Afficher le mot de passe"
+        aria-controls="mdp"
+        aria-pressed="false"
         onclick="voirMdp()"
-        style="position:absolute;right:8px;top:12px;border:none;background:none;cursor:pointer;font-size:16px"
       >👁️</button>
 
     </div>
@@ -179,8 +183,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}body>#rocyHeader{position:
 // CLIENT SUPABASE PARTAGE AVEC ROCY_DEVISE.JS
 // ================================================
 
-const EMAIL_ADMIN = "rocyinter@gmail.com";
-
 var supabaseClient = null;
 
 
@@ -232,8 +234,12 @@ function voirMdp(){
 
   if(c){
     c.type = c.type === "password" ? "text" : "password";
-    var toggle = document.querySelector(".password-toggle");
-    if(toggle) toggle.setAttribute("aria-pressed", c.type === "text" ? "true" : "false");
+    var toggle = document.getElementById("toggleMdp");
+    if(toggle){
+      var visible = c.type === "text";
+      toggle.setAttribute("aria-pressed", visible ? "true" : "false");
+      toggle.setAttribute("aria-label", visible ? "Masquer le mot de passe" : "Afficher le mot de passe");
+    }
   }
 
 }
@@ -243,33 +249,18 @@ function voirMdp(){
 // ADMIN PRINCIPAL
 // --------------------------------
 
-function estAdmin(email){
-
-  return (email || "").trim().toLowerCase() ===
-    EMAIL_ADMIN.trim().toLowerCase();
-
-}
-
-
 // --------------------------------
 // REDIRECTION APRÈS CONNEXION
 // --------------------------------
 
-function redirigerSelonRole(email,role){
+function redirigerSelonRole(role){
 
   // Ces valeurs sont conservées uniquement pour
   // compatibilité avec les anciennes pages.
   // Elles ne donnent aucun droit d'accès.
 
-  if(estAdmin(email)){
-
-    localStorage.setItem("role_user","admin");
-
-  }else{
-
-    localStorage.setItem("role_user",role || "acheteur");
-
-  }
+  // Valeur de compatibilité uniquement ; les droits viennent de Supabase.
+  localStorage.setItem("role_user",role || "acheteur");
 
   localStorage.removeItem("retour_apres_connexion");
 
@@ -442,8 +433,7 @@ async function connecter(e){
     );
   } else {
     afficherErreur(
-      "Erreur Supabase : " + messageErreur +
-      (erreurAuth.status ? " (HTTP " + erreurAuth.status + ")" : "")
+      "Connexion impossible pour le moment. Vérifie tes identifiants ou réessaie plus tard."
     );
   }
 
@@ -554,14 +544,14 @@ async function connecter(e){
 
     alert("Bienvenue ! Tu es connecté !");
 
-    redirigerSelonRole(email,role);
+    redirigerSelonRole(role);
 
   }catch(err){
 
     console.error("Erreur connexion ROCYINTER :",err);
 
     afficherErreur(
-      "Erreur : " + (err.message || "Connexion impossible.")
+      "Connexion impossible pour le moment. Réessaie dans quelques instants."
     );
 
     if(btn){
@@ -628,7 +618,8 @@ async function motDePasseOublie(){
 
     if(resultat.error){
 
-      alert(resultat.error.message);
+      console.warn("Demande de récupération non aboutie :", resultat.error);
+      alert("Impossible d'envoyer le lien pour le moment. Vérifie l'adresse ou réessaie plus tard.");
 
       return;
 
@@ -640,9 +631,8 @@ async function motDePasseOublie(){
 
   }catch(err){
 
-    alert(
-      "Erreur : " + (err.message || "Impossible d'envoyer le lien.")
-    );
+    console.warn("Récupération du mot de passe :", err);
+    alert("Impossible d'envoyer le lien pour le moment. Réessaie plus tard.");
 
   }
 
@@ -706,7 +696,8 @@ async function enregistrerNouveauMotDePasse(){
       if(btn){ btn.disabled = false; btn.textContent = "ENREGISTRER LE MOT DE PASSE"; }
     },1800);
   }catch(err){
-    if(message) message.textContent = err.message || "Impossible de modifier le mot de passe.";
+    console.warn("Modification du mot de passe :", err);
+    if(message) message.textContent = "Impossible de modifier le mot de passe pour le moment. Réessaie.";
     if(btn){ btn.disabled = false; btn.textContent = "RÉESSAYER"; }
   }
 }
