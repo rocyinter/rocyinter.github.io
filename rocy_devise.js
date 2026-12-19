@@ -211,7 +211,7 @@
   #menuBox a[aria-current="page"]{background:#F8F0D9;color:#594300;font-weight:700}
   #menuBox .menuLink#rocyThemeToggle{margin:0 0 8px;background:#f5f6f8;font-weight:650}
   #menuBox .menuLink.rouge{margin-top:8px;background:#fff5f3;color:#a52b20;font-weight:700}
-  #menuFermer{width:100%;min-height:46px;margin-top:12px;padding:12px 16px;border:1px solid #e5e8ed;border-radius:12px;#rocy-menu-ink;color:#fff;font:700 14px/1.3 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer}
+  #menuFermer{width:100%;min-height:46px;margin-top:12px;padding:12px 16px;border:1px solid #e5e8ed;border-radius:12px;background:var(--rocy-menu-ink);color:#fff;font:700 14px/1.3 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer}
   footer{background:var(--rocy-ink);color:#F7F5EF;padding:26px clamp(18px,4vw,48px);margin-top:36px;font-size:14px;line-height:1.6;font-weight:500}
   footer .rocy-footer-inner{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}
   footer .rocy-footer-brand{font:800 16px/1.2 var(--rocy-font-display,Manrope,sans-serif);letter-spacing:.035em;color:#fff}
@@ -221,16 +221,16 @@
   footer a:hover{text-decoration:underline;text-underline-offset:3px}
   footer a:focus-visible{outline:2px solid var(--rocy-brand-gold);outline-offset:3px;border-radius:3px}
   footer .rocy-footer-copy{width:100%;margin:4px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);color:#D4DCE5;font-size:12px}
-  html[data-rocy-theme="dark"] #menuBox{background:#1f2937;color:#f9fafb;border-color:#374151}
-  html[data-rocy-theme="dark"] #menuBox .menuHead b,html[data-rocy-theme="dark"] #menuBox a,html[data-rocy-theme="dark"] #menuBox .menuLink{color:#f9fafb}
+  html[data-rocy-theme="dark"] #menuBox{background:#1B2A3B;color:#F8FAFC;border-color:#34465A}
+  html[data-rocy-theme="dark"] #menuBox .menuHead b,html[data-rocy-theme="dark"] #menuBox a,html[data-rocy-theme="dark"] #menuBox .menuLink{color:#F8FAFC}
   html[data-rocy-theme="dark"] #menuBox .menuBonjour{background:#403719;color:#F8E7B0}
-  html[data-rocy-theme="dark"] #menuBox a:hover,html[data-rocy-theme="dark"] #menuBox .menuLink:hover{background:#374151}
-  html[data-rocy-theme="dark"] #menuBox .menuLink#rocyThemeToggle{background:#374151}
+  html[data-rocy-theme="dark"] #menuBox a:hover,html[data-rocy-theme="dark"] #menuBox .menuLink:hover{background:#34465A}
+  html[data-rocy-theme="dark"] #menuBox .menuLink#rocyThemeToggle{background:#34465A}
   html[data-rocy-theme="dark"] #menuBox .menuLink.rouge{background:#492b2b;color:#fecaca}
   html[data-rocy-theme="dark"] #menuFermer{background:#D6A928;color:#101C2C;border-color:#D6A928}
-  html[data-rocy-theme="dark"] #langBox{background:#1f2937;border-color:#374151}
+  html[data-rocy-theme="dark"] #langBox{background:#1B2A3B;border-color:#34465A}
   html[data-rocy-theme="dark"] #langBox .lang-option{color:#f9fafb}
-  html[data-rocy-theme="dark"] #langBox .lang-option:hover{background:#374151}
+  html[data-rocy-theme="dark"] #langBox .lang-option:hover{background:#34465A}
   html[data-rocy-theme="dark"] #langBox .lang-option[aria-pressed="true"]{background:#51451e;color:#ffe58a}
   html[dir="rtl"] #menuBox{right:auto;left:0;border-left:0;border-right:1px solid #e8ebf0;border-radius:0 22px 22px 0;transform:translateX(-102%)}
   html[dir="rtl"] #menuBox.open{transform:translateX(0)}
@@ -265,8 +265,13 @@
       fonts.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap";
       document.head.appendChild(fonts);
     }
-    if(!document.getElementById("rocyDesignSystem")){
-      var design = document.createElement("link");
+    var design = document.getElementById("rocyDesignSystem") ||
+      document.querySelector('link[href*="rocy_design_system.css"]');
+    if(design){
+      design.id = "rocyDesignSystem";
+      design.href = "rocy_design_system.css?v=4";
+    }else{
+      design = document.createElement("link");
       design.id = "rocyDesignSystem";
       design.rel = "stylesheet";
       design.href = "rocy_design_system.css?v=4";
