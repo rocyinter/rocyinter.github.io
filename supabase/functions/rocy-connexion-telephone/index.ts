@@ -20,20 +20,38 @@ function telephoneCandidates(value: unknown): string[] {
   if (raw.startsWith("00")) digits = digits.slice(2);
   if (!digits || digits.length < 8 || digits.length > 15) return [];
 
-  if (raw.startsWith("+") || raw.startsWith("00")) {
-    if (digits.startsWith("229")) {
-      const national = digits.slice(3);
-      if (national.length === 10 && national.startsWith("0")) {
-        return [...new Set(["+229" + national, "+229" + national.slice(1)])];
-      }
+  if (digits.startsWith("229")) {
+    const national = digits.slice(3);
+    if (national.length === 10 && national.startsWith("01")) {
+      return [...new Set(["+229" + national, "+229" + national.slice(2)])];
     }
-    return ["+" + digits];
+    if (national.length === 9 && national.startsWith("1")) {
+      return [...new Set(["+229" + national, "+229" + national.slice(1)])];
+    }
+    if (national.length === 8) return ["+22901" + national, "+229" + national];
   }
-  if (digits.length === 10 && digits.startsWith("0")) {
-    return [...new Set(["+229" + digits.slice(1), "+229" + digits])];
+
+  if (raw.startsWith("+") || raw.startsWith("00")) return ["+" + digits];
+  if (digits.length === 10 && digits.startsWith("01")) {
+    return [...new Set(["+229" + digits, "+229" + digits.slice(2)])];
   }
-  if (digits.length === 8 || digits.length === 9) return ["+229" + digits];
+  if (digits.length === 9 && digits.startsWith("1")) {
+    return [...new Set(["+2290" + digits, "+229" + digits.slice(1)])];
+  }
+  if (digits.length === 8) return [...new Set(["+22901" + digits, "+229" + digits])];
   return ["+" + digits];
+}
+
+async function hmacHex(secret: string, value: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(signature)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 Deno.serve(async (req: Request) => {
@@ -57,6 +75,23 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+
+    const ip = req.headers.get("cf-connecting-ip") ||
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") || "unknown";
+    const ipHash = await hmacHex(serviceKey, "ip:" + ip);
+    const identifierHash = await hmacHex(serviceKey, "phone:" + candidates.slice().sort().join("|"));
+    const { data: allowed, error: rateError } = await admin.rpc("rocy_auth_rate_limit", {
+      p_action: "login",
+      p_ip_hash: ipHash,
+      p_identifier_hash: identifierHash,
+    });
+    if (rateError) {
+      console.error("Limitation connexion téléphone indisponible:", rateError);
+      return response({ error: "Connexion temporairement indisponible. Réessaie plus tard." }, 503);
+    }
+    if (allowed !== true) return response({ error: "Trop de tentatives. Réessaie plus tard." }, 429);
+
     const auth = createClient(url, anonKey, {
       global: { headers: { "X-Forwarded-For": req.headers.get("x-forwarded-for") || "" } },
       auth: { persistSession: false, autoRefreshToken: false },
