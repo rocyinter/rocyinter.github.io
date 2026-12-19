@@ -150,3 +150,13 @@ html[data-rocy-theme="dark"] #rocyHeader {
   body :where(input,select,textarea,button) { max-width: 100%; }
   body :where(.container,.conteneur,.page-container) { width: 100%; }
 }
+
+
+/* Navigation ROCYINTER — composants communs */
+:root{--rocy-nav-accent:#f4c900;--rocy-nav-ink:#172033;--rocy-nav-surface:#fff}
+#rocyHeader button,#menuBox a,#menuBox button,#langBox button{-webkit-tap-highlight-color:transparent}
+#rocyHeader button:focus-visible,#menuBox a:focus-visible,#menuBox button:focus-visible,#langBox button:focus-visible{outline:3px solid var(--rocy-nav-accent);outline-offset:3px}
+html[dir="rtl"] #rocyHeader .hr{direction:rtl}
+html[dir="rtl"] #menuBox a,html[dir="rtl"] #menuBox button,html[dir="rtl"] #langBox button{text-align:right}
+html[data-rocy-theme="dark"] #menuBox a[aria-current="page"],html[data-rocy-theme="dark"] #langBox .lang-option[aria-pressed="true"]{background:#51451e!important;color:#ffe58a!important}
+@media(prefers-reduced-motion:reduce){#rocyHeader *,#menuBox *,#langBox *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
