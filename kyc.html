@@ -261,7 +261,7 @@ async function decider(id,decision,bouton){
 }
 async function demarrer(){
   if(!sb){
-    $('message').textContent='Client Supabase central indisponible.';
+    $('message').textContent='Service temporairement indisponible.';
     return;
   }
   try{
@@ -273,7 +273,7 @@ async function demarrer(){
     const {data:access,error:accessError}=await sb.rpc('rocy_mes_acces');
     const {data:canManage,error:permissionError}=await sb.rpc('rocy_a_permission',{p_permission:'kyc.gerer'});
     if(accessError||permissionError||access?.connecte!==true||access?.actif!==true||canManage!==true){
-      $('message').textContent='Accès refusé : permission de gestion KYC requise.';
+      $('message').textContent='Cet espace n’est pas accessible avec ce compte.';
       return;
     }
     estAdminPrincipal=access.est_admin_principal===true;
