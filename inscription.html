@@ -9,21 +9,21 @@
 <script src="rocy_devise.js?v=15"></script>
 <script src="commun.js?v=8"></script>
 <style>
-:root{--auth-yellow:#f4c900;--auth-ink:#172033;--auth-muted:#657084;--auth-border:#e5e9f0;--auth-surface:#fff;--auth-shadow:0 24px 70px rgba(24,35,55,.10)}
+:root{--auth-yellow:#D6A928;--auth-ink:#101C2C;--auth-muted:#536273;--auth-border:#E3E7EC;--auth-surface:#fff;--auth-shadow:0 24px 70px rgba(16,28,44,.10)}
 *{box-sizing:border-box}html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{min-height:100vh;min-height:100svh;width:100%;min-width:0;margin:0;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow-x:hidden;background:radial-gradient(circle at 12% 8%,rgba(244,201,0,.18),transparent 28%),linear-gradient(145deg,#fff 0%,#f7f8fb 58%,#fff9db 100%);color:var(--auth-ink);font-family:var(--rocy-font-ui,Inter,Arial,sans-serif)}
+body{min-height:100vh;min-height:100svh;width:100%;min-width:0;margin:0;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow-x:hidden;background:radial-gradient(circle at 12% 8%,rgba(214,169,40,.18),transparent 28%),linear-gradient(145deg,#fff 0%,#f7f8fb 58%,#fff9db 100%);color:var(--auth-ink);font-family:var(--rocy-font-ui,Inter,Arial,sans-serif)}
 .container{position:relative;isolation:isolate;display:block;box-sizing:border-box;width:min(calc(100% - 48px),680px);max-width:680px;min-width:0;margin:clamp(22px,4vh,42px) auto 28px;padding:clamp(26px,4vw,44px);background:var(--auth-surface);border:1px solid rgba(224,229,237,.95);border-radius:26px;box-shadow:var(--auth-shadow);flex:0 0 auto;overflow:hidden}
-.container:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#e8b900,#ffe56a,#f4c900)}
+.container:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#D6A928,#F2D77A,#D6A928)}
 .auth-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 22px;color:var(--auth-ink);font-weight:800;letter-spacing:.12em;font-size:13px}
-.auth-brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--auth-yellow);color:#191919;font-size:17px;letter-spacing:0;box-shadow:0 5px 14px rgba(244,201,0,.28)}
+.auth-brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--auth-yellow);color:#101C2C;font-size:17px;letter-spacing:0;box-shadow:0 5px 14px rgba(214,169,40,.22)}
 .auth-brand-name{font-family:var(--rocy-font-display,Manrope,sans-serif);font-size:15px}
 h2{margin:0 0 8px;text-align:center;color:var(--auth-ink);font-family:var(--rocy-font-display,Manrope,sans-serif);font-size:clamp(25px,4vw,31px);font-weight:800;line-height:1.16;letter-spacing:-.035em}
 p.sub{margin:0 auto 24px;max-width:42ch;text-align:center;color:var(--auth-muted);font-size:14px;line-height:1.65}
 label{display:block;margin:16px 0 7px;color:#283247;font-size:13px;font-weight:650;line-height:1.4}
 input,select{width:100%;min-width:0;min-height:48px;margin-top:0;padding:12px 14px;border:1px solid var(--auth-border);border-radius:12px;background:#fff;color:var(--auth-ink);font:500 16px/1.4 var(--rocy-font-ui,Inter,Arial,sans-serif);outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
-input::placeholder{color:#98a1b1;font-weight:400}input:focus,select:focus{border-color:#d8b000;box-shadow:0 0 0 4px rgba(244,201,0,.18)}
+input::placeholder{color:#98a1b1;font-weight:400}input:focus,select:focus{border-color:#B58B18;box-shadow:0 0 0 4px rgba(214,169,40,.18)}
 input[type=checkbox]{width:18px;min-height:18px;height:18px;accent-color:#d6ad00}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:22px;padding:13px 18px;border:1px solid #e0b800;border-radius:13px;background:var(--auth-yellow);color:#191919;font:800 14px/1.3 var(--rocy-font-ui,Inter,Arial,sans-serif);letter-spacing:.035em;cursor:pointer;box-shadow:0 8px 18px rgba(213,173,0,.18);transition:transform .18s,box-shadow .18s,background .18s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:22px;padding:13px 18px;border:1px solid #e0b800;border-radius:13px;background:var(--auth-yellow);color:#101C2C;font:800 14px/1.3 var(--rocy-font-ui,Inter,Arial,sans-serif);letter-spacing:.035em;cursor:pointer;box-shadow:0 8px 18px rgba(213,173,0,.18);transition:transform .18s,box-shadow .18s,background .18s}
 .btn:hover{background:#ffda35;box-shadow:0 11px 22px rgba(213,173,0,.24);transform:translateY(-1px)}.btn:focus-visible,.choice button:focus-visible,a:focus-visible{outline:3px solid rgba(193,151,0,.55);outline-offset:3px}
 .btn:disabled{background:#e5e7eb;border-color:#d1d5db;color:#6b7280;box-shadow:none;cursor:not-allowed;transform:none}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-size:13px}
@@ -56,7 +56,7 @@ html[data-rocy-theme="dark"] #recoveryPanel p{color:#d1d5db}
 .choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}
 .choice button{min-width:0;padding:16px 12px;border:1px solid var(--auth-border);border-radius:15px;background:#fff;color:#283247;font:750 14px/1.45 var(--rocy-font-ui,Inter,Arial,sans-serif);transition:border-color .18s,background .18s,transform .18s}
 .choice button span{display:inline-block;margin-top:3px;color:#7b8494;font-size:12px;font-weight:500}
-.choice button.active{border:2px solid #d8b000;background:#fffbea;color:#6b5300;box-shadow:0 6px 16px rgba(213,173,0,.10)}
+.choice button.active{border:2px solid #B58B18;background:#fffbea;color:#6b5300;box-shadow:0 6px 16px rgba(213,173,0,.10)}
 .info-vendeur,.info-acheteur{display:none;margin:12px 0 16px;padding:13px 15px;border:1px solid #f0df9a;border-radius:13px;background:#fffdf2;color:#665414;font-size:13px;line-height:1.6}
 .phone-fields{display:grid;grid-template-columns:minmax(112px,.36fr) minmax(0,1fr);gap:10px}
 .errInline,.okInline{margin:6px 0 0;font-size:12px;font-weight:650}.errInline{color:#b42318}.okInline{color:#18794e}
@@ -86,8 +86,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}body>#rocyHeader{position:
 <span data-original="GRATUIT : 5 produits max. PRO : 2 000 F / mois, illimité, badge doré. Tu pourras passer PRO plus tard.">GRATUIT : 5 produits max. PRO : 2 000 F / mois, illimité, badge doré. Tu pourras passer PRO plus tard.</span>
 </div>
 <div class="choice" role="group" aria-label="Choix du type de compte">
-<button type="button" id="btnVendeur" onclick="choisir('vendeur')">🛍️ <span data-original="Je suis VENDEUR">Je suis VENDEUR</span><br><span data-original="Je veux vendre">Je veux vendre</span></button>
-<button type="button" id="btnAcheteur" onclick="choisir('acheteur')">🛒 <span data-original="Je suis ACHETEUR">Je suis ACHETEUR</span><br><span data-original="Je veux acheter">Je veux acheter</span></button>
+<button type="button" id="btnVendeur" aria-pressed="true" onclick="choisir('vendeur')">🛍️ <span data-original="Je suis VENDEUR">Je suis VENDEUR</span><br><span data-original="Je veux vendre">Je veux vendre</span></button>
+<button type="button" id="btnAcheteur" aria-pressed="false" onclick="choisir('acheteur')">🛒 <span data-original="Je suis ACHETEUR">Je suis ACHETEUR</span><br><span data-original="Je veux acheter">Je veux acheter</span></button>
 </div>
 <div id="infoVendeur" class="info-vendeur" data-original="Compte VENDEUR : Tu pourras publier tes produits, vendre, recevoir les commandes et envoyer les preuves en toutes sécurités.">Compte VENDEUR : Tu pourras publier tes produits, vendre, recevoir les commandes et envoyer les preuves en toutes sécurités.</div>
 <div id="infoAcheteur" class="info-acheteur" data-original="Compte ACHETEUR : Tu pourras commander sur le site en toutes sécurités, discuter logistique, suivre ton colis et cliquer sur &quot;Colis reçu&quot;.">Compte ACHETEUR : Tu pourras commander sur le site en toutes sécurités, discuter logistique, suivre ton colis et cliquer sur "Colis reçu".</div>
@@ -144,6 +144,8 @@ function choisir(role){
   btnA.classList.remove('active');
   if(infoV) infoV.style.display = 'none';
   if(infoA) infoA.style.display = 'none';
+  btnV.setAttribute('aria-pressed', role === 'vendeur' ? 'true' : 'false');
+  btnA.setAttribute('aria-pressed', role === 'acheteur' ? 'true' : 'false');
   if(role==='vendeur'){
     btnV.classList.add('active');
     if(infoV) infoV.style.display = 'block';
@@ -284,7 +286,8 @@ async function inscrire(e){
     });
 
     if(error){
-      afficherErreur('Erreur : ' + error.message);
+      console.warn("Inscription Supabase :", error);
+      afficherErreur("Impossible de créer le compte pour le moment. Vérifie les informations ou réessaie plus tard.");
       btn.disabled=false;
       btn.textContent="CRÉER MON COMPTE →";
       return;
@@ -314,7 +317,8 @@ async function inscrire(e){
       }]);
 
     if(errorProfil){
-      afficherErreur('Compte créé mais profil non sauvé : ' + errorProfil.message);
+      console.error("Profil non finalisé après création du compte :", errorProfil);
+      afficherErreur("Le compte a été créé, mais sa configuration n'a pas pu être terminée. Ne recommence pas l'inscription ; contacte le service client.");
       btn.disabled=false;
       btn.textContent="CRÉER MON COMPTE →";
       return;
@@ -351,7 +355,8 @@ async function inscrire(e){
     window.location.href='connexion.html';
 
   }catch(er){
-    afficherErreur('Erreur : '+er.message);
+    console.error("Inscription ROCYINTER :", er);
+    afficherErreur("Impossible de terminer l'inscription pour le moment. Réessaie plus tard.");
     btn.disabled=false;
     btn.textContent="CRÉER MON COMPTE →";
   }
