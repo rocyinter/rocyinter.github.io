@@ -63,7 +63,7 @@ html[data-rocy-theme="dark"] .notice{background:#3a3217;color:#fff1b8}
  <div id="chargement" class="loading">Vérification sécurisée de votre session…</div>
  <div id="app" class="hidden">
   <section class="hero"><h1>Espace financier</h1><p>Suivi des transactions, retraits et opérations financières.</p></section>
-  <div id="alerte" class="status hidden" role="status"></div>
+  <div id="alerte" class="status hidden" role="status" aria-live="polite" aria-atomic="true"></div>
   <section id="blocTransactions" class="section hidden"><div class="bar"><h2>Transactions et commissions</h2><button class="light" onclick="chargerTransactions()">Actualiser</button></div><div id="listeTransactions">Chargement…</div></section>
   <section id="blocRetraits" class="section hidden">
    <div class="bar"><h2>Demandes de retrait</h2><button class="light" onclick="chargerRetraits()">Actualiser</button></div>
@@ -81,8 +81,7 @@ html[data-rocy-theme="dark"] .notice{background:#3a3217;color:#fff1b8}
 let sb=null,user=null,acces={},droits={},retraits=[],financeOffset=0,financeTotal=0,adminPrincipal=false;
 const $=id=>document.getElementById(id);
 const P=[
- 'retraits.lire','retraits.refuser','retraits.declarer_paiement_manuel',
- 'retraits.preuves.lire','journal_financier.lire',
+ 'retraits.lire','journal_financier.lire',
  'paiements.lire','commissions.lire'
 ];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
