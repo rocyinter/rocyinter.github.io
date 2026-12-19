@@ -47,11 +47,10 @@ html[data-rocy-theme="dark"] .btn.light,html[data-rocy-theme="dark"] button.ligh
 </style></head>
 <body>
 <main class="wrap">
-<div id="chargement" class="loading">Vérification sécurisée de votre session…</div>
+<div id="chargement" class="loading">Chargement…</div>
 <div id="app" class="hidden">
- <div class="welcome"><div><div class="small" style="font-weight:700;margin-bottom:4px">Espace sécurisé des collaborateurs</div><h1>Bonjour, <span id="nomUtilisateur">collaborateur</span></h1><div class="muted" id="emailUtilisateur"></div><div style="margin-top:9px"><span class="role" id="roleUtilisateur">Accès vérifié</span></div></div><button class="light" onclick="deconnexion()">Se déconnecter</button></div>
+ <div class="welcome"><div><div class="small" style="font-weight:700;margin-bottom:4px">Espace collaborateurs</div><h1>Bonjour, <span id="nomUtilisateur">collaborateur</span></h1><div class="muted" id="emailUtilisateur"></div><div style="margin-top:9px"><span class="role" id="roleUtilisateur">Accès vérifié</span></div></div><button class="light" onclick="deconnexion()">Se déconnecter</button></div>
  <div id="alerte" class="status hidden"></div>
- <details class="aide-details"><summary>Règles de sécurité</summary><p>Les rubriques et actions dépendent des permissions confirmées par Supabase. Les contrôles sensibles restent côté serveur. Cet espace ne débloque jamais automatiquement les fonds.</p></details>
  <div id="resume" class="grid"></div>
  <section id="sec-kyc" class="section hidden"><h2>Vérification KYC</h2><p class="muted">Consulter et traiter les dossiers autorisés.</p><a class="btn yellow" href="kyc.html">Ouvrir les dossiers KYC</a></section>
  <section id="sec-telephones" class="section hidden"><div class="bar"><h2>Vérification manuelle des téléphones</h2><button class="light" onclick="chargerVerificationsTelephone()">Actualiser</button></div><div id="telephonesContenu">Chargement…</div></section>
@@ -181,7 +180,7 @@ async function init(){
 function construireInterface(){const modules=[];const has=k=>!!droits[k];
  const add=(title,desc,sec)=>{modules.push(`<article class="card"><h2>${title}</h2><p>${desc}</p><span class="pill">Accès autorisé</span></article>`);show(sec);};
  if(has('produits.lire'))add('Annonces','Consultation des annonces et permissions associées.','sec-produits');
- if(has('kyc.gerer')){show('sec-kyc');add('Dossiers KYC','Gestion des dossiers d’identité sans accès aux numéros déchiffrés.','sec-kyc');}
+ if(has('kyc.gerer')){show('sec-kyc');add('Dossiers KYC','Gestion des dossiers d’identité.','sec-kyc');}
  if(has('telephones.verifier')){show('sec-telephones');add('Vérification téléphonique','Contrôle manuel des numéros déclarés par les vendeurs.','sec-telephones');chargerVerificationsTelephone();}
  if(has('commandes.lire'))add('Commandes','Consultation des commandes.','sec-commandes');
  if(has('livraisons.lire'))add('Livraisons','Consultation du suivi logistique.','sec-livraisons');
