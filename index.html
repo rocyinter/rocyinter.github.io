@@ -255,6 +255,28 @@ html[data-rocy-theme="dark"] #popupComment .etape{
   color:#f3f4f6;
   border-color:#66551f;
 }
+
+.hero{background:linear-gradient(145deg,#fff 0%,#F7F5EF 100%);border-color:#E8DFC6}
+.hero h1{color:#101C2C}
+.hero .btn-jaune{background:#D6A928;color:#101C2C;border-color:#B88C1F;box-shadow:0 4px 14px rgba(16,28,44,.12)}
+.hero .btn-jaune:hover{background:#E4BB4F}
+.hero input#recherche{border-color:#D8DEE7!important;color:#101C2C}
+.btn-comment{color:#123B5D}
+.btn-retry,.btn-retour{background:#101C2C}
+#listeProduits .card{border-color:#E3E7EC;border-radius:16px;box-shadow:0 5px 18px rgba(16,28,44,.055)}
+#listeProduits .card:hover{border-color:#D6A928}
+#listeProduits .card .prix{color:#123B5D}
+.badge-pro,.badge-boost{display:inline-flex;margin:6px 0 0 8px;padding:4px 9px;border-radius:999px;background:#F8F0D9;color:#594300;font-size:11px;font-weight:750}
+.badge-boost{background:#E8F0F4;color:#123B5D}
+#popupComment .etape{background:#F7F5EF;border-color:#E6DFC9;color:#26384A}
+html[data-rocy-theme="dark"] .hero{background:#1B2A3B;border-color:#34465A}
+html[data-rocy-theme="dark"] .hero h1{color:#F1F5F9}
+html[data-rocy-theme="dark"] .hero .btn-jaune{background:#D6A928;color:#101C2C}
+html[data-rocy-theme="dark"] #listeProduits .card{background:#1B2A3B;border-color:#34465A}
+html[data-rocy-theme="dark"] #listeProduits .card .prix{color:#F0CB67}
+html[data-rocy-theme="dark"] #popupComment .etape{background:#243449;border-color:#40536A;color:#E8EEF5}
+html[data-rocy-theme="dark"] .badge-pro{background:#4A3D1B;color:#F8E7B0}
+html[data-rocy-theme="dark"] .badge-boost{background:#203D50;color:#D9EDF8}
 </style>
 </head>
 
@@ -262,13 +284,13 @@ html[data-rocy-theme="dark"] #popupComment .etape{
 
 <div class="hero">
 <h1 class="hero-title" id="titreHero" data-original="Acheter et vendre partout dans le monde, en toute confiance.">Acheter et vendre partout dans le monde, en toute confiance.</h1>
-<p id="sousHero" data-original="Paiement sécurisé - Escrow - Livraison vérifiée">Paiement sécurisé - Escrow - Livraison vérifiée</p><br>
+<p id="sousHero" data-original="Découvrez des produits et des vendeurs, au-delà des frontières.">Découvrez des produits et des vendeurs, au-delà des frontières.</p>
 
-<a class="btn-jaune" href="#" onclick="allerPublier(); return false;" style="display:block;text-align:center;padding:11px;border-radius:8px;font-weight:800" data-original="Publier mes produits">Publier mes produits</a>
+<a class="btn-jaune" href="#" onclick="allerPublier(); return false;" data-original="Publier un produit">Publier un produit</a>
 
-<p class="offre" data-original="GRATUIT : 5 produits - PRO : 2 000 F / mois, illimité - Boost : 500 F / 7 jours">GRATUIT : 5 produits - PRO : 2 000 F / mois, illimité - Boost : 500 F / 7 jours</p>
+<p class="offre" data-original="Compte gratuit : jusqu'à 5 produits · Offre PRO : 2 000 F/mois · Boost : 500 F/7 jours">Compte gratuit : jusqu'à 5 produits · Offre PRO : 2 000 F/mois · Boost : 500 F/7 jours</p>
 
-<input type="search" id="recherche" aria-label="Rechercher un produit" data-ph-original="Rechercher : iPhone, chaise, robe..." placeholder="Rechercher : iPhone, chaise, robe..." style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;margin-top:8px;font-size:12px" oninput="filtrerProduits()">
+<input type="search" id="recherche" aria-label="Rechercher un produit" data-ph-original="Rechercher un produit..." placeholder="Rechercher un produit..." oninput="filtrerProduits()">
 
 <button class="btn-comment" onclick="ouvrirComment()">
 <span id="titreComment" data-original="Comment ça marche ?">Comment ça marche ?</span>
@@ -287,26 +309,26 @@ html[data-rocy-theme="dark"] #popupComment .etape{
 </div>
 
 <div id="overlayComment" onclick="fermerComment()">
-<div id="popupComment" onclick="event.stopPropagation()">
+<div id="popupComment" role="dialog" aria-modal="true" aria-labelledby="titrePopupComment" tabindex="-1" onclick="event.stopPropagation()">
 <h3 id="titrePopupComment" data-original="Comment ça marche ?">Comment ça marche ?</h3>
 
 <div class="etape">
 <b>1.</b>
-<span id="etape1" data-original="Acheteur commande → Argent bloqué (Escrow)">Acheteur commande → Argent bloqué (Escrow)</span>
+<span id="etape1" data-original="Choisissez un produit et passez votre commande.">Acheteur commande → Argent bloqué (Escrow)</span>
 </div>
 
 <div class="etape">
 <b>2.</b>
-<span id="etape2" data-original="Vendeur envoie + met sa preuve (photo / numéro DHL / Bus / STM)">Vendeur envoie + met sa preuve (photo / numéro DHL / Bus / STM)</span>
+<span id="etape2" data-original="Effectuez le paiement et suivez les informations de livraison.">Vendeur envoie + met sa preuve (photo / numéro DHL / Bus / STM)</span>
 </div>
 
 <div class="etape">
 <b>3.</b>
-<span id="etape3" data-original="Acheteur confirme la réception → 48 h pour signaler un problème → autorisation administrative avant disponibilité du crédit vendeur.">Acheteur confirme la réception → 48 h pour signaler un problème → autorisation administrative avant disponibilité du crédit vendeur.</span>
+<span id="etape3" data-original="Confirmez la réception. Vous disposez ensuite de 48 h pour signaler un problème.">Acheteur confirme la réception → 48 h pour signaler un problème → autorisation administrative avant disponibilité du crédit vendeur.</span>
 </div>
 
 <p style="text-align:center;font-size:11px">
-<span id="txtLitige" data-original="Problème ? Litige 48h, paiement bloqué.">Problème ? Litige 48h, paiement bloqué.</span>
+<span id="txtLitige" data-original="Besoin d'aide ? Signalez un problème depuis votre espace de commande.">Problème ? Litige 48h, paiement bloqué.</span>
 </p>
 
 <button class="btn-retour" onclick="fermerComment()">← <span id="txtRetour" data-original="Retour à l'accueil">Retour à l'accueil</span></button>
@@ -455,14 +477,14 @@ async function chargerProduits(force){
     }
 
     if(statut){
-      statut.textContent="Erreur réseau ("+err.message+")";
+      statut.textContent="Les produits ne peuvent pas être chargés pour le moment.";
     }
 
     if(zone){
       zone.style.display='block';
 
       var txtE=document.getElementById('txtErreur');
-      if(txtE) txtE.textContent="Erreur réseau - ";
+      if(txtE) txtE.textContent="Un problème est survenu. ";
 
       var btn=document.getElementById('btnRetry');
       if(btn) btn.textContent="Réessayer";
@@ -560,11 +582,11 @@ function afficher(produits){
     var imgUrl=p.photo||'';
 
     var badgePro=isPro(p)
-      ? '<div style="background:#FFC107;color:#111;padding:3px 8px;border-radius:10px;font-weight:900;font-size:10px;display:inline-block;margin:6px 0 0 6px"><span data-original="⭐ PRO - Vendeur Vérifié">⭐ PRO - Vendeur Vérifié</span></div>'
+      ? '<div style="background:#FFC107;color:#111;padding:3px 8px;border-radius:10px;font-weight:900;font-size:10px;display:inline-block;margin:6px 0 0 6px"><span data-original="Vendeur PRO">Vendeur PRO</span></div>'
       : '';
 
     var badgeBoost=isBooste(p)
-      ? '<div style="background:#FFD700;color:#000;padding:3px 8px;border-radius:10px;font-weight:bold;font-size:10px;display:inline-block;margin:6px 0 0 6px"><span data-original="BOOSTÉ">BOOSTÉ</span></div>'
+      ? '<div style="background:#FFD700;color:#000;padding:3px 8px;border-radius:10px;font-weight:bold;font-size:10px;display:inline-block;margin:6px 0 0 6px"><span data-original="À la une">À la une</span></div>'
       : '';
 
     // CORRECTION : format de secours si fmtMontant n'est pas disponible
@@ -587,7 +609,7 @@ function afficher(produits){
       '<br>'+
       '<small><span data-original="'+villeSafe+'">'+villeSafe+'</span> - <span data-original="'+vendeurSafe+'">'+vendeurSafe+'</span></small>'+
       '<br>'+
-      '<small><span data-original="'+catSafe+'">'+catSafe+'</span> - <span data-original="'+descSafe.slice(0,60)+'">'+descSafe.slice(0,60)+'</span></small>'+
+      '<small><span data-original="'+catSafe+'">'+catSafe+'</span> - <span data-original="'+descSafe.slice(0,0)+'">'+descSafe.slice(0,60)+'</span></small>'+
       '</div>'+
       '</div>';
 
