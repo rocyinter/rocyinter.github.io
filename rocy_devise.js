@@ -181,22 +181,22 @@
   // ========== 1. CSS COMMUN ==========
 
   var css = `
-  :root{--rocy-header-bg:#111827;--rocy-header-ink:#f9fafb;--rocy-menu-surface:#fff;--rocy-menu-ink:#172033;--rocy-menu-line:#edf0f4;--rocy-menu-accent:#f4c900;--rocy-menu-shadow:0 24px 70px rgba(15,23,42,.22)}
+  :root{--rocy-brand-gold:#D6A928;--rocy-ink:#101C2C;--rocy-sapphire:#123B5D;--rocy-petrol:#347C83;--rocy-ivory:#F7F5EF;--rocy-muted:#536273;--rocy-header-bg:var(--rocy-ink);--rocy-header-ink:#fff;--rocy-menu-surface:#fff;--rocy-menu-ink:var(--rocy-ink);--rocy-menu-line:#E7EAF0;--rocy-menu-accent:var(--rocy-brand-gold);--rocy-menu-shadow:0 24px 70px rgba(16,28,44,.18)}
   #rocyHeader{position:sticky;top:0;z-index:1200;width:100%;min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px clamp(16px,3vw,32px);box-sizing:border-box;background:var(--rocy-header-bg);color:var(--rocy-header-ink);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(15,23,42,.12)}
   #rocyHeader>a{display:inline-flex;align-items:center;min-width:0;color:#fff;text-decoration:none;font-family:var(--rocy-font-display,Manrope,sans-serif);font-size:clamp(17px,1.5vw,20px);font-weight:800;letter-spacing:.045em;white-space:nowrap}
-  #rocyHeader a .inter{color:#f4c900}
+  #rocyHeader a .inter{color:var(--rocy-brand-gold)}
   #rocyHeader .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px}
   #rocyHeader .langBtn,#rocyHeader .menuBtn,#rocyHeader .notifBtn{min-width:42px;min-height:42px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.09);color:#fff;font:600 13px/1.2 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
   #rocyHeader .langBtn{min-width:116px;justify-content:space-between}
   #rocyHeader .menuBtn{width:44px;padding:0;font-size:20px}
   #rocyHeader .notifBtn{font-size:17px}
-  #rocyHeader .langBtn:hover,#rocyHeader .menuBtn:hover,#rocyHeader .notifBtn:hover,#rocyHeader button[aria-expanded="true"]{background:rgba(244,201,0,.17);border-color:rgba(244,201,0,.65)}
-  #rocyHeader button:focus-visible,#langBox button:focus-visible,#menuBox button:focus-visible,#menuBox a:focus-visible{outline:3px solid #e4b900;outline-offset:3px}
+  #rocyHeader .langBtn:hover,#rocyHeader .menuBtn:hover,#rocyHeader .notifBtn:hover,#rocyHeader button[aria-expanded="true"]{background:rgba(214,169,40,.18);border-color:rgba(214,169,40,.72)}
+  #rocyHeader button:focus-visible,#langBox button:focus-visible,#menuBox button:focus-visible,#menuBox a:focus-visible{outline:3px solid #D6A928;outline-offset:3px}
   .popMenu#langBox{display:none;position:fixed;top:74px;right:clamp(12px,2.5vw,28px);width:min(270px,calc(100vw - 24px));max-height:min(72vh,480px);overflow:auto;z-index:1300;padding:9px;background:var(--rocy-menu-surface);color:var(--rocy-menu-ink);border:1px solid #e8ebf0;border-radius:18px;box-shadow:var(--rocy-menu-shadow)}
   #langBox .lang-option{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:var(--rocy-menu-ink);text-align:start;font:500 14px/1.4 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer;transition:background .16s ease,color .16s ease}
   #langBox .lang-option:hover{background:#f5f6f8}
-  #langBox .lang-option[aria-pressed="true"]{background:#fff7d6;color:#604b00;font-weight:700}
-  #langBox .lang-check{width:20px;text-align:center;color:#8a6900;font-weight:800}
+  #langBox .lang-option[aria-pressed="true"]{background:#F8F0D9;color:#594300;font-weight:700}
+  #langBox .lang-check{width:20px;text-align:center;color:#765900;font-weight:800}
   #menuOverlay{display:none;position:fixed;inset:0;z-index:1400;background:rgba(9,15,26,.56);backdrop-filter:blur(3px);opacity:0;transition:opacity .2s ease}
   #menuOverlay.open{display:block;opacity:1}
   #menuBox{display:none;position:fixed;top:0;right:0;z-index:1401;width:min(410px,calc(100vw - 24px));height:100vh;height:100dvh;flex-direction:column;gap:4px;overflow-y:auto;overscroll-behavior:contain;padding:24px 20px max(20px,env(safe-area-inset-bottom));box-sizing:border-box;background:var(--rocy-menu-surface);color:var(--rocy-menu-ink);border-left:1px solid #e8ebf0;border-radius:22px 0 0 22px;box-shadow:var(--rocy-menu-shadow);transform:translateX(102%);transition:transform .24s cubic-bezier(.2,.75,.25,1)}
@@ -204,24 +204,30 @@
   #menuBox[hidden],#menuBox [hidden]{display:none!important}
   #menuBox .menuHead{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 18px;border-bottom:1px solid var(--rocy-menu-line)}
   #menuBox .menuHead b{color:var(--rocy-menu-ink);font:800 21px/1.2 var(--rocy-font-display,Manrope,sans-serif);letter-spacing:.035em}
-  #menuBox .inter{color:#d6a900}
-  #menuBox .menuBonjour{margin:8px 2px 10px;padding:12px 13px;border-radius:12px;background:#fff9e6;color:#695313;font-size:13px;font-weight:600;line-height:1.45}
+  #menuBox .inter{color:var(--rocy-brand-gold)}
+  #menuBox .menuBonjour{margin:8px 2px 10px;padding:12px 13px;border-radius:12px;background:#F8F0D9;color:#594300;font-size:13px;font-weight:600;line-height:1.45}
   #menuBox a,#menuBox .menuLink{width:100%;min-height:46px;display:flex;align-items:center;gap:10px;padding:11px 13px;border:0;border-radius:11px;background:transparent;color:var(--rocy-menu-ink);text-align:start;text-decoration:none;font:550 14px/1.35 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer;transition:background .16s ease,color .16s ease}
   #menuBox a:hover,#menuBox .menuLink:hover{background:#f5f6f8}
-  #menuBox a[aria-current="page"]{background:#fff7d6;color:#594600;font-weight:700}
+  #menuBox a[aria-current="page"]{background:#F8F0D9;color:#594300;font-weight:700}
   #menuBox .menuLink#rocyThemeToggle{margin:0 0 8px;background:#f5f6f8;font-weight:650}
   #menuBox .menuLink.rouge{margin-top:8px;background:#fff5f3;color:#a52b20;font-weight:700}
-  #menuFermer{width:100%;min-height:46px;margin-top:12px;padding:12px 16px;border:1px solid #e5e8ed;border-radius:12px;background:#172033;color:#fff;font:700 14px/1.3 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer}
-  footer{background:#111827;color:#fff;text-align:center;padding:12px;font-size:10px;line-height:1.5;margin-top:12px;font-weight:500}
-  footer a{color:#f4c900;text-decoration:none;font-weight:700;font-size:10px}
-  footer p{margin:2px 0}
+  #menuFermer{width:100%;min-height:46px;margin-top:12px;padding:12px 16px;border:1px solid #e5e8ed;border-radius:12px;#rocy-menu-ink;color:#fff;font:700 14px/1.3 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer}
+  footer{background:var(--rocy-ink);color:#F7F5EF;padding:26px clamp(18px,4vw,48px);margin-top:36px;font-size:14px;line-height:1.6;font-weight:500}
+  footer .rocy-footer-inner{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}
+  footer .rocy-footer-brand{font:800 16px/1.2 var(--rocy-font-display,Manrope,sans-serif);letter-spacing:.035em;color:#fff}
+  footer .rocy-footer-brand span{color:var(--rocy-brand-gold)}
+  footer .rocy-footer-contact{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0}
+  footer a{color:#F0CB67;text-decoration:none;font-weight:650;font-size:14px}
+  footer a:hover{text-decoration:underline;text-underline-offset:3px}
+  footer a:focus-visible{outline:2px solid var(--rocy-brand-gold);outline-offset:3px;border-radius:3px}
+  footer .rocy-footer-copy{width:100%;margin:4px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);color:#D4DCE5;font-size:12px}
   html[data-rocy-theme="dark"] #menuBox{background:#1f2937;color:#f9fafb;border-color:#374151}
   html[data-rocy-theme="dark"] #menuBox .menuHead b,html[data-rocy-theme="dark"] #menuBox a,html[data-rocy-theme="dark"] #menuBox .menuLink{color:#f9fafb}
-  html[data-rocy-theme="dark"] #menuBox .menuBonjour{background:#3b321b;color:#fce7a1}
+  html[data-rocy-theme="dark"] #menuBox .menuBonjour{background:#403719;color:#F8E7B0}
   html[data-rocy-theme="dark"] #menuBox a:hover,html[data-rocy-theme="dark"] #menuBox .menuLink:hover{background:#374151}
   html[data-rocy-theme="dark"] #menuBox .menuLink#rocyThemeToggle{background:#374151}
   html[data-rocy-theme="dark"] #menuBox .menuLink.rouge{background:#492b2b;color:#fecaca}
-  html[data-rocy-theme="dark"] #menuFermer{background:#f4c900;color:#172033;border-color:#f4c900}
+  html[data-rocy-theme="dark"] #menuFermer{background:#D6A928;color:#101C2C;border-color:#D6A928}
   html[data-rocy-theme="dark"] #langBox{background:#1f2937;border-color:#374151}
   html[data-rocy-theme="dark"] #langBox .lang-option{color:#f9fafb}
   html[data-rocy-theme="dark"] #langBox .lang-option:hover{background:#374151}
@@ -263,7 +269,7 @@
       var design = document.createElement("link");
       design.id = "rocyDesignSystem";
       design.rel = "stylesheet";
-      design.href = "rocy_design_system.css?v=3";
+      design.href = "rocy_design_system.css?v=4";
       document.head.appendChild(design);
     }
   }
@@ -342,7 +348,7 @@
         var n = document.createElement("button");
         n.type = "button";
         n.className = "notifBtn";
-        n.setAttribute("onclick","rocyOuvrirMessages()");
+        n.setAttribute("onclick","rocyOuvrirNotifications()");
         n.setAttribute("aria-label","Notifications");n.setAttribute("title","Notifications");
         n.textContent = "🔔";
         zone.insertBefore(n,zone.firstChild);
@@ -506,11 +512,14 @@
       var f = document.createElement("footer");
 
       f.innerHTML =
-        '<p>Email : <a href="mailto:rocyinter@gmail.com">rocyinter@gmail.com</a> ' +
-        '&nbsp;|&nbsp; Tél : ' +
-        '<a href="tel:+2290148270448">+229 01 48 27 04 48</a> / ' +
-        '<a href="tel:+2290191478460">01 91 47 84 60</a> ' +
-        '&nbsp;|&nbsp; Rocyinter@2026</p>';
+        '<div class="rocy-footer-inner">' +
+        '<div class="rocy-footer-brand">ROCY<span>INTER</span></div>' +
+        '<div class="rocy-footer-contact">' +
+        '<span><span data-original="Email">Email</span> : <a href="mailto:rocyinter@gmail.com">rocyinter@gmail.com</a></span>' +
+        '<span><span data-original="Téléphone">Téléphone</span> : <a href="tel:+2290148270448">+229 01 48 27 04 48</a> / <a href="tel:+2290191478460">01 91 47 84 60</a></span>' +
+        '</div>' +
+        '<p class="rocy-footer-copy">© 2026 ROCYINTER</p>' +
+        '</div>';
 
       document.body.appendChild(f);
     }
