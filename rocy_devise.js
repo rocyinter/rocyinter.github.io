@@ -215,6 +215,7 @@
   footer{background:var(--rocy-ink);color:#F7F5EF;padding:26px clamp(18px,4vw,48px);margin-top:36px;font-size:14px;line-height:1.6;font-weight:500}
   footer .rocy-footer-inner{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}
   footer .rocy-footer-brand{font:800 16px/1.2 var(--rocy-font-display,Manrope,sans-serif);letter-spacing:.035em;color:#fff}
+  footer .rocy-footer-brand{font-family:var(--rocy-font-display,Manrope,sans-serif)!important}
   footer .rocy-footer-brand span{color:var(--rocy-brand-gold)}
   footer .rocy-footer-contact{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0}
   footer a{color:#F0CB67;text-decoration:none;font-weight:650;font-size:14px}
