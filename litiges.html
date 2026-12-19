@@ -98,6 +98,7 @@ let sb=null,perms={},principal=false,dossier=null,litiges=[];
 
 function demanderTexte(message, valeur=''){
  return new Promise(resolve=>{
+  const previousFocus=document.activeElement;
   const dlg=document.createElement('dialog');dlg.className='rocy-dialog';
   const long=/contenu|description|justification|motif|note/i.test(message);
   dlg.innerHTML='<form method="dialog" class="rocy-dialog-card"><h2></h2><label class="rocy-dialog-label"></label><div class="rocy-dialog-actions"><button type="button" class="rocy-cancel">Annuler</button><button type="submit" class="rocy-submit">Continuer</button></div></form>';
@@ -105,10 +106,10 @@ function demanderTexte(message, valeur=''){
   const label=dlg.querySelector('.rocy-dialog-label');
   const field=document.createElement(long?'textarea':'input');
   if(long){field.rows=5;field.maxLength=/rapport final/i.test(message)?10000:5000;}else{field.type='text';}
-  field.className='rocy-dialog-field';field.value=valeur??'';field.autocomplete='off';label.appendChild(field);
+  field.className='rocy-dialog-field';field.value=valeur??'';field.autocomplete='off';field.setAttribute('aria-label',message);label.appendChild(field);
   document.body.appendChild(dlg);
   let settled=false;
-  const finish=value=>{if(settled)return;settled=true;dlg.close();dlg.remove();resolve(value);};
+  const finish=value=>{if(settled)return;settled=true;dlg.close();dlg.remove();if(previousFocus?.isConnected)previousFocus.focus();resolve(value);};
   dlg.querySelector('.rocy-cancel').addEventListener('click',()=>finish(null));
   dlg.addEventListener('cancel',e=>{e.preventDefault();finish(null);});
   dlg.querySelector('form').addEventListener('submit',e=>{e.preventDefault();finish(field.value);});
@@ -118,11 +119,12 @@ function demanderTexte(message, valeur=''){
 }
 function demanderConfirmation(message){
  return new Promise(resolve=>{
+  const previousFocus=document.activeElement;
   const dlg=document.createElement('dialog');dlg.className='rocy-dialog';
   dlg.innerHTML='<form method="dialog" class="rocy-dialog-card"><h2></h2><p class="rocy-dialog-message"></p><div class="rocy-dialog-actions"><button type="button" class="rocy-cancel">Annuler</button><button type="submit" class="rocy-submit">Confirmer</button></div></form>';
   dlg.querySelector('h2').textContent='Confirmation';dlg.querySelector('.rocy-dialog-message').textContent=message;
   document.body.appendChild(dlg);let settled=false;
-  const finish=value=>{if(settled)return;settled=true;dlg.close();dlg.remove();resolve(value);};
+  const finish=value=>{if(settled)return;settled=true;dlg.close();dlg.remove();if(previousFocus?.isConnected)previousFocus.focus();resolve(value);};
   dlg.querySelector('.rocy-cancel').addEventListener('click',()=>finish(false));
   dlg.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
   dlg.querySelector('form').addEventListener('submit',e=>{e.preventDefault();finish(true);});
