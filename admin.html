@@ -1385,7 +1385,7 @@ async function chargerHistoriqueAvantages(){
       '</tbody></table></div>';
   }catch(e){
     console.error(e);
-    box.innerHTML='<p class="note">Lecture de l’historique des avantages impossible : '+esc(e.message||"erreur")+'</p>';
+    console.error("Lecture de l’historique des avantages impossible.",e);box.textContent='L’historique des avantages n’est pas disponible pour le moment.';
   }
 }
 
@@ -1417,7 +1417,7 @@ async function chargerHistoriqueAdministratif(){
       '</div>';
     }).join("");
   }catch(e){
-    box.innerHTML='<p class="note">Lecture de l’historique impossible : '+esc(e.message||"erreur")+'</p>';
+    console.error("Lecture de l’historique administratif impossible.",e);box.textContent='L’historique administratif n’est pas disponible pour le moment.';
   }
 }
 
