@@ -3,49 +3,137 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Notifications - ROCYINTER</title>
+<meta name="theme-color" content="#111827">
+<title>Notifications | ROCYINTER</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="rocy_devise.js?v=13"></script>
 <script src="commun.js?v=8"></script>
+<link rel="stylesheet" href="rocy_design_system.css?v=2">
 <style>
+:root{
+  --notif-yellow:#ffc107;
+  --notif-ink:#171717;
+  --notif-muted:#697386;
+  --notif-line:#e9edf2;
+  --notif-surface:#fff;
+  --notif-soft:#f7f8fa;
+  --notif-shadow:0 18px 48px rgba(17,24,39,.07);
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f5f5f5;color:#171717;font-family:Arial,sans-serif}
-.wrap{max-width:760px;margin:18px auto;padding:0 12px 30px}
-.panel{background:#fff;border-radius:14px;padding:18px;box-shadow:0 3px 16px rgba(0,0,0,.06)}
-.head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
-h1{font-size:23px;margin:0}
-.sub{color:#666;font-size:13px;line-height:1.5}
-button{border:0;border-radius:9px;padding:10px 13px;background:#111;color:#fff;font-weight:700;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-#status{margin:12px 0;font-size:13px}
-.item{padding:14px 2px;border-bottom:1px solid #eee;display:flex;gap:12px;align-items:flex-start}
-.item:last-child{border-bottom:0}
-.dot{width:9px;height:9px;border-radius:50%;background:#d6d6d6;margin-top:6px;flex-shrink:0}
-.item.unread .dot{background:#e0a900}
+body{margin:0;background:#f5f6f8;color:var(--notif-ink)}
+.page-shell{width:min(100% - 32px,900px);margin:clamp(24px,5vw,54px) auto 56px}
+.hero{position:relative;overflow:hidden;padding:clamp(24px,5vw,42px);border-radius:24px;background:linear-gradient(130deg,#111827 0%,#202a3b 100%);color:#fff;box-shadow:var(--notif-shadow)}
+.hero:after{content:"";position:absolute;width:230px;height:230px;right:-72px;top:-112px;border:1px solid rgba(255,193,7,.32);border-radius:50%;box-shadow:0 0 0 28px rgba(255,193,7,.045),0 0 0 58px rgba(255,193,7,.035);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;color:#fcd34d;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.eyebrow:before{content:"";width:20px;height:2px;background:var(--notif-yellow);border-radius:9px}
+.hero h1{position:relative;z-index:1;margin:0;color:#fff;font-size:clamp(27px,4vw,38px);letter-spacing:-.04em}
+.hero-copy{position:relative;z-index:1;max-width:560px;margin:12px 0 0;color:#d1d5db;font-size:14px;line-height:1.7}
+.panel{margin-top:18px;padding:clamp(18px,3.5vw,30px);border:1px solid rgba(17,24,39,.055);border-radius:22px;background:var(--notif-surface);box-shadow:var(--notif-shadow)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--notif-line)}
+.toolbar-title{margin:0;font-size:17px;font-weight:750;letter-spacing:-.02em}
+.toolbar-hint{margin:4px 0 0;color:var(--notif-muted);font-size:12px}
+#refresh{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 16px;border:1px solid #202a3b;border-radius:12px;background:#202a3b;color:#fff;font:700 13px/1.3 var(--rocy-font-ui);cursor:pointer;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+#refresh:hover:not(:disabled){transform:translateY(-1px);background:#111827;border-color:#111827}
+#refresh:disabled{opacity:.55;cursor:wait}
+#refresh:focus-visible,.mark:focus-visible{outline:3px solid rgba(255,193,7,.65);outline-offset:3px}
+#status{display:flex;align-items:center;gap:9px;min-height:48px;margin:0;padding:13px 2px;color:var(--notif-muted);font-size:12px;font-weight:600}
+.status-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#aab2bf}
+.status-dot.live{background:#d5a000}
+.status-dot.error-dot{background:#c24141}
+#list{display:grid;gap:10px}
+.item{position:relative;display:flex;align-items:flex-start;gap:14px;min-width:0;padding:17px 16px;border:1px solid var(--notif-line);border-radius:16px;background:#fff;transition:border-color .18s ease,background .18s ease}
+.item.unread{border-color:rgba(224,169,0,.34);background:linear-gradient(105deg,rgba(255,247,218,.56),#fff 48%)}
+.item.unread:before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:3px;border-radius:0 5px 5px 0;background:var(--notif-yellow)}
+.item-indicator{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:#f2f4f7;color:#6b7280;font-size:16px}
+.item.unread .item-indicator{background:#fff0bd;color:#7b5a00}
 .content{min-width:0;flex:1}
-.content h3{font-size:15px;margin:0 0 5px}
-.content p{font-size:14px;line-height:1.5;margin:0 0 7px;white-space:pre-wrap;overflow-wrap:anywhere}
-.meta{font-size:11px;color:#777}
-.mark{background:#fff;color:#111;border:1px solid #ddd;padding:7px 9px;font-size:12px;white-space:nowrap}
-.empty{padding:28px 8px;text-align:center;color:#666;font-size:14px}
-.error{color:#a40000;background:#fff0f0;padding:10px;border-radius:9px}
-@media(max-width:480px){.item{gap:8px}.mark{padding:7px;font-size:11px}}
+.content-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 5px}
+.content h2{margin:0;color:#202938;font-size:14px;font-weight:750;line-height:1.4}
+.state-label{padding:3px 7px;border-radius:20px;background:#fff2c7;color:#755600;font-size:10px;font-weight:750;letter-spacing:.01em}
+.content p{margin:0 0 8px;color:#505b6b;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{color:#8992a0;font-size:11px;font-weight:500}
+.mark{flex:0 0 auto;align-self:center;padding:8px 11px;border:1px solid #e6c45a;border-radius:10px;background:#fff;color:#594300;font:700 11px/1.35 var(--rocy-font-ui);cursor:pointer;transition:background .18s ease,border-color .18s ease}
+.mark:hover:not(:disabled){background:#fff4ce;border-color:#d7ad27}
+.mark:disabled{opacity:.55;cursor:wait}
+.empty{display:grid;justify-items:center;gap:9px;padding:42px 16px;text-align:center;border:1px dashed #dfe4eb;border-radius:16px;background:var(--notif-soft)}
+.empty-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:#fff0bd;font-size:22px}
+.empty strong{color:#273244;font-size:14px}
+.empty p{max-width:340px;margin:0;color:var(--notif-muted);font-size:12px;line-height:1.6}
+.error{display:block;width:100%;padding:11px 13px;border:1px solid #f1cccc;border-radius:11px;background:#fff4f4;color:#9b3030;font-size:12px;line-height:1.5}
+.skeleton{height:88px;border:1px solid var(--notif-line);border-radius:16px;background:linear-gradient(90deg,#f3f5f7 25%,#fafbfc 38%,#f3f5f7 62%);background-size:400% 100%;animation:shimmer 1.4s ease infinite}
+@keyframes shimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+@media(max-width:600px){
+  .page-shell{width:min(100% - 22px,900px);margin:18px auto 36px}
+  .hero{border-radius:19px;padding:25px 21px}
+  .panel{margin-top:12px;padding:17px 13px;border-radius:18px}
+  .toolbar{align-items:flex-start}
+  #refresh{width:100%}
+  .item{gap:10px;padding:14px 11px}
+  .item-indicator{width:31px;height:31px;flex-basis:31px;border-radius:10px}
+  .mark{align-self:flex-start;margin-top:2px;padding:7px 8px;font-size:10px}
+  .content h2{font-size:13px}
+  .content p{font-size:12px}
+}
+@media(max-width:390px){
+  .item{flex-wrap:wrap}
+  .content{flex-basis:calc(100% - 44px)}
+  .mark{margin-left:41px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+html[data-rocy-theme="dark"] body{background:#111827}
+html[data-rocy-theme="dark"] .panel{background:#1f2937;border-color:#374151}
+html[data-rocy-theme="dark"] .toolbar{border-color:#374151}
+html[data-rocy-theme="dark"] .toolbar-title{color:#f3f4f6}
+html[data-rocy-theme="dark"] .toolbar-hint,html[data-rocy-theme="dark"] #status{color:#c1c9d4}
+html[data-rocy-theme="dark"] .item{background:#202b3a;border-color:#3b4656}
+html[data-rocy-theme="dark"] .item.unread{background:linear-gradient(105deg,rgba(120,91,14,.25),#202b3a 55%);border-color:#786222}
+html[data-rocy-theme="dark"] .content h2{color:#f3f4f6}
+html[data-rocy-theme="dark"] .content p{color:#d0d7e2}
+html[data-rocy-theme="dark"] .meta{color:#9ca8b8}
+html[data-rocy-theme="dark"] .item-indicator{background:#344154;color:#d1d5db}
+html[data-rocy-theme="dark"] .item.unread .item-indicator{background:#594719;color:#ffe08a}
+html[data-rocy-theme="dark"] .state-label{background:#594719;color:#ffe08a}
+html[data-rocy-theme="dark"] .mark{background:#3b321b;border-color:#786222;color:#ffe08a}
+html[data-rocy-theme="dark"] .mark:hover:not(:disabled){background:#51421d}
+html[data-rocy-theme="dark"] .empty{background:#202b3a;border-color:#465367}
+html[data-rocy-theme="dark"] .empty strong{color:#f3f4f6}
+html[data-rocy-theme="dark"] .empty p{color:#c1c9d4}
+html[data-rocy-theme="dark"] .error{background:#3b2025;border-color:#713b43;color:#fecaca}
+html[data-rocy-theme="dark"] .skeleton{border-color:#3b4656;background:linear-gradient(90deg,#263244 25%,#303d50 38%,#263244 62%);background-size:400% 100%}
 </style>
 </head>
 <body>
-<main class="wrap">
-  <section class="panel">
-    <div class="head">
+<main class="page-shell">
+  <header class="hero">
+    <p class="eyebrow">Votre espace personnel</p>
+    <h1>Notifications</h1>
+    <p class="hero-copy">Retrouvez au même endroit les informations importantes liées à votre compte et à vos activités sur ROCYINTER.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="notifications-heading">
+    <div class="toolbar">
       <div>
-        <h1>🔔 Mes notifications</h1>
-        <p class="sub">Les informations importantes concernant ton compte et tes opérations ROCYINTER.</p>
+        <h2 class="toolbar-title" id="notifications-heading">Votre activité récente</h2>
+        <p class="toolbar-hint">Les dernières informations, classées de la plus récente à la plus ancienne.</p>
       </div>
-      <button id="refresh" type="button">Actualiser</button>
+      <button id="refresh" type="button">
+        <span aria-hidden="true">↻</span>
+        <span>Actualiser</span>
+      </button>
     </div>
-    <div id="status" role="status">Chargement des notifications…</div>
-    <div id="list"></div>
+    <div id="status" role="status" aria-live="polite" aria-atomic="true">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>Chargement des notifications…</span>
+    </div>
+    <div id="list" aria-live="polite">
+      <div class="skeleton" aria-hidden="true"></div>
+      <div class="skeleton" aria-hidden="true"></div>
+    </div>
   </section>
 </main>
+
 <script>
 (function(){
   "use strict";
@@ -57,13 +145,25 @@ button:disabled{opacity:.5;cursor:not-allowed}
     return Number.isNaN(d.getTime())?"":d.toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"});
   };
   let client=null;
+  let chargementEnCours=false;
+
+  function afficherStatut(message,type){
+    const dotClass=type==="error"?"error-dot":type==="live"?"live":"";
+    $("status").innerHTML='<span class="status-dot '+dotClass+'" aria-hidden="true"></span><span>'+esc(message)+'</span>';
+  }
+
   async function charger(){
-    $("status").textContent="Chargement des notifications…";
-    $("list").replaceChildren();
+    if(chargementEnCours)return;
+    chargementEnCours=true;
+    const refresh=$("refresh");
+    refresh.disabled=true;
+    refresh.setAttribute("aria-busy","true");
+    afficherStatut("Chargement des notifications…","loading");
+    $("list").innerHTML='<div class="skeleton" aria-hidden="true"></div><div class="skeleton" aria-hidden="true"></div>';
     try{
       if(window.RocyActualiserAcces) await window.RocyActualiserAcces();
       client=window.RocySupabase||window.supabaseClient;
-      if(!client)throw new Error("Connexion sécurisée à Supabase indisponible.");
+      if(!client)throw new Error("service");
       const session=await client.auth.getUser();
       if(session.error||!session.data||!session.data.user){
         location.href="connexion.html";
@@ -73,40 +173,51 @@ button:disabled{opacity:.5;cursor:not-allowed}
       if(result.error)throw result.error;
       const data=result.data||{};
       const rows=Array.isArray(data.notifications)?data.notifications:[];
-      $("status").textContent=Number(data.non_lues||0)+" notification(s) non lue(s) · "+rows.length+" affichée(s)";
+      const unreadCount=Math.max(0,Number(data.non_lues)||0);
+      afficherStatut(unreadCount+" notification(s) non lue(s) · "+rows.length+" affichée(s)",unreadCount?"live":"");
       if(!rows.length){
-        $("list").innerHTML='<div class="empty">Tu n’as aucune notification pour le moment.</div>';
+        $("list").innerHTML='<div class="empty"><span class="empty-icon" aria-hidden="true">🔔</span><strong>Vous êtes à jour</strong><p>Aucune notification pour le moment. Les nouvelles informations apparaîtront ici.</p></div>';
         return;
       }
       $("list").innerHTML=rows.map(n=>{
         const unread=!n.lu_at;
         return '<article class="item '+(unread?"unread":"")+'">'+
-          '<span class="dot" aria-hidden="true"></span>'+
-          '<div class="content"><h3>'+esc(n.titre||"Notification ROCYINTER")+'</h3>'+
+          '<span class="item-indicator" aria-hidden="true">'+(unread?"●":"✓")+'</span>'+
+          '<div class="content"><div class="content-head"><h2>'+esc(n.titre||"Notification ROCYINTER")+'</h2>'+
+          (unread?'<span class="state-label">Non lue</span>':'')+'</div>'+
           '<p>'+esc(n.message||"")+'</p>'+
           '<div class="meta">'+esc(dateText(n.created_at))+'</div></div>'+
-          (unread?'<button class="mark" type="button" data-mark="'+esc(n.id)+'">Marquer comme lue</button>':'')+
+          (unread?'<button class="mark" type="button" data-mark="'+esc(n.id)+'" aria-label="Marquer comme lue : '+esc(n.titre||"notification")+'">Marquer comme lue</button>':'')+
           '</article>';
       }).join("");
       $("list").querySelectorAll("[data-mark]").forEach(button=>{
         button.addEventListener("click",()=>marquerLue(button.dataset.mark,button));
       });
     }catch(error){
-      $("status").innerHTML='<span class="error">'+esc(error&&error.message||"Impossible de charger les notifications.")+'</span>';
+      afficherStatut("Impossible de charger les notifications. Réessayez dans un instant.","error");
+      $("list").innerHTML='<div class="empty"><span class="empty-icon" aria-hidden="true">!</span><strong>Chargement indisponible</strong><p>Vos notifications n’ont pas pu être récupérées. Vous pouvez réessayer.</p></div>';
+    }finally{
+      chargementEnCours=false;
+      refresh.disabled=false;
+      refresh.removeAttribute("aria-busy");
     }
   }
+
   async function marquerLue(id,button){
-    if(!client||!id)return;
+    if(!client||!id||button.disabled)return;
     button.disabled=true;
+    button.setAttribute("aria-busy","true");
     try{
       const result=await client.rpc("rocy_notification_marquer_lue",{p_notification_id:id});
       if(result.error)throw result.error;
       await charger();
     }catch(error){
       button.disabled=false;
-      $("status").innerHTML='<span class="error">'+esc(error&&error.message||"Impossible de mettre à jour la notification.")+'</span>';
+      button.removeAttribute("aria-busy");
+      afficherStatut("Cette notification n’a pas pu être mise à jour. Réessayez.","error");
     }
   }
+
   $("refresh").addEventListener("click",charger);
   charger();
 })();
