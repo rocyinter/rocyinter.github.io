@@ -57,7 +57,7 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
 @media(max-width:420px){.permission-grid{grid-template-columns:1fr}.ligneProfil{font-size:12px}}
 
 /* ROCYINTER — harmonisation visuelle */
-:root{--ri-yellow:#f4c400;--ri-ink:#171717;--ri-bg:#f5f6f8;--ri-card:#fff;--ri-text:#202533;--ri-muted:#68707b;--ri-line:#e5e8ef;--ri-shadow:0 10px 28px rgba(20,28,45,.07)}
+:root{--ri-yellow:#D6A928;--ri-ink:#101C2C;--ri-bg:#F7F5EF;--ri-card:#fff;--ri-text:#1C2938;--ri-muted:#536273;--ri-line:#E3E7EC;--ri-shadow:0 10px 28px rgba(16,28,44,.07)}
 html,body{min-height:100%;width:100%;margin:0}
 body{background:var(--ri-bg);color:var(--ri-text);font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);line-height:1.55}
 .wrap{width:min(1240px,calc(100% - 32px));max-width:1240px;margin:26px auto;padding:0}
@@ -77,7 +77,7 @@ button,.btnNoir,.btnOrange,.btnVert,.btnRouge,.btnBilan{min-height:42px;border-r
 button:hover{filter:brightness(.96)}
 button:active{transform:translateY(1px)}
 input,select,textarea{min-height:44px;border:1px solid var(--ri-line);border-radius:10px;padding:10px 12px;background:var(--ri-card);color:var(--ri-text);font:inherit}
-input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f4c40088;outline-offset:2px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #A87500;outline-offset:2px}
 table{min-width:720px;font-size:13px}
 th{background:#20242b;color:#fff;white-space:nowrap}
 td{overflow-wrap:anywhere}
@@ -405,7 +405,8 @@ async function chargerVerificationsTelephoneAdmin(){
       b.addEventListener("click",function(){traiterVerificationTelephoneAdmin(b.dataset.telAdminNo,"refuse",b);});
     });
   }catch(e){
-    box.innerHTML='<p class="note" style="color:#c0392b">Impossible de charger les demandes : '+esc(e.message||"erreur")+'</p>';
+    console.error("Chargement des vérifications téléphoniques impossible.",e);
+    box.textContent='Impossible de charger les demandes pour le moment.';
   }
 }
 async function traiterVerificationTelephoneAdmin(id,decision,bouton){
@@ -473,7 +474,8 @@ function erreur(message){
 }
 
 function formatErreur(prefix,error){
-  return prefix+(error&&error.message?error.message:"Erreur inconnue");
+  console.error(prefix||"Opération impossible.",error);
+  return (prefix||"Opération impossible : ")+"réessaie dans un instant.";
 }
 
 function fmtSafe(v){
@@ -678,7 +680,8 @@ async function rechercherComptesCollaborateurs(){
 
   }catch(e){
     console.error(e);
-    box.innerHTML='<p style="color:#c0392b">Erreur : '+esc(e.message)+'</p>';
+    console.error("Recherche des comptes collaborateurs impossible.",e);
+    box.textContent='Impossible de rechercher les comptes pour le moment.';
   }finally{
     rechercheEnCours=false;
   }
@@ -814,17 +817,8 @@ async function inviterNouveauCollaborateur(){
     );
 
     if(error){
-      let detail=error.message||"Erreur lors de l'appel à la fonction.";
-
-      if(error.context&&typeof error.context.json==="function"){
-        try{
-          const body=await error.context.json();
-          if(body&&body.message)detail=body.message;
-          else if(body&&body.error)detail=body.error;
-        }catch(e){}
-      }
-
-      throw new Error(detail);
+      console.error("Invitation du collaborateur impossible.",error);
+      throw new Error("Invitation indisponible. Vérifie les informations et réessaie.");
     }
 
     if(!data||data.success!==true){
@@ -850,7 +844,8 @@ async function inviterNouveauCollaborateur(){
   }catch(e){
     console.error("Invitation collaborateur :",e);
     message.style.color="#c0392b";
-    message.textContent="❌ "+(e.message||"Impossible d'inviter ce collaborateur.");
+    console.error("Invitation du collaborateur impossible.",e);
+    message.textContent="L’invitation n’a pas pu être envoyée. Vérifie les informations et réessaie.";
   }finally{
     invitationEnCours=false;
     bouton.disabled=false;
@@ -901,7 +896,7 @@ async function chargerCollaborateurs(){
 
   }catch(e){
     console.error(e);
-    box.innerHTML='<p style="color:#c0392b">Erreur de chargement : '+esc(e.message)+'</p>';
+    console.error("Chargement des collaborateurs impossible.",e);box.textContent='Impossible de charger les collaborateurs pour le moment.';
   }
 }
 
@@ -958,7 +953,7 @@ async function chargerTracesTechniques(){
       '</div>';
     }).join("");
   }catch(e){
-    box.innerHTML='<p class="note">Lecture des traces impossible : '+esc(e.message||"erreur")+'</p>';
+    console.error("Lecture des traces impossible.",e);box.textContent='Les informations ne sont pas disponibles pour le moment.';
   }
 }
 
@@ -1094,7 +1089,7 @@ async function debloquerCommande(commandeId){
     alert("Autorisation administrative enregistrée. Les fonds restent bloqués ; aucun transfert n’a été effectué.");
     await chargerAdmin();
   }catch(e){
-    erreur("Autorisation refusée : "+(e.message||"erreur inconnue"));
+    console.error("Autorisation administrative refusée.",e);erreur("Cette action n’a pas pu être autorisée.");
   }
 }
 
@@ -1107,7 +1102,7 @@ async function confirmerCreditVendeur(commandeId){
     alert("Crédit vendeur rendu disponible"+(montant?" : "+montant:"")+". Les fonds restent bloqués et aucun transfert n’a été effectué.");
     await chargerAdmin();
   }catch(e){
-    erreur("Crédit vendeur non disponible : "+(e.message||"erreur inconnue"));
+    console.error("Crédit vendeur non disponible.",e);erreur("Le crédit vendeur n’a pas pu être rendu disponible.");
   }
 }
 /* =========================================================
@@ -1130,7 +1125,7 @@ async function chargerLitiges(){
         '<br>Ouvert le : '+esc(l.created_at?new Date(l.created_at).toLocaleString("fr-FR"):"—")+
         '<br><button class="btnVert" onclick="ouvrirDossierLitige(\''+esc(l.id)+'\')">Ouvrir le dossier complet</button></div>';
     }).join("");
-  }catch(e){box.innerHTML='<p style="color:#b42318">Chargement impossible : '+esc(e.message)+'</p>';}
+  }catch(e){console.error("Chargement administratif impossible.",e);box.textContent='Les informations ne sont pas disponibles pour le moment.';}
 }
 
 async function ouvrirDossierLitige(id){
@@ -1184,7 +1179,7 @@ async function ouvrirDossierLitige(id){
         '<button class="btnOrange" onclick="traiterLitige(\''+esc(id)+'\')">Enregistrer la décision et le règlement</button></div>':
         '<p class="note">Dossier déjà résolu ou fermé.</p>')+
       '<button class="btnNoir" style="background:#777" onclick="document.getElementById(\'detailLitige\').classList.add(\'hidden\')">Fermer le dossier</button>';
-  }catch(e){box.innerHTML='<b>Erreur de lecture :</b> '+esc(e.message);}
+  }catch(e){console.error("Lecture administrative impossible.",e);box.textContent='Impossible de lire ces informations pour le moment.';}
 }
 async function demarrerInstructionLitige(id){
   if(!confirm("Passer ce litige au statut en_examen ?"))return;
@@ -1437,7 +1432,7 @@ async function voirSuiviCommande(id){
     box.innerHTML='<b>Suivi de la commande</b>'+
       (liste.length?liste.map(x=>'<div style="border-top:1px solid #eee;padding:7px 0"><b>'+esc(x.statut_suivi||"")+'</b> — '+esc(x.created_at?new Date(x.created_at).toLocaleString("fr-FR"):"")+'<br>'+esc(x.note||"")+(x.preuve_livraison?'<br>Preuve : '+esc(x.preuve_livraison):"")+'</div>').join(""):'<p class="note">Aucun suivi de livraison.</p>')+
       '<button class="btnNoir" onclick="document.getElementById(\'detailSuiviCommande\').classList.add(\'hidden\')">Fermer</button>';
-  }catch(e){box.innerHTML='<b>Suivi indisponible :</b> '+esc(e.message);}
+  }catch(e){console.error("Suivi de commande indisponible.",e);box.textContent='Le suivi de cette commande est momentanément indisponible.';}
 }
 
 /* =========================================================
@@ -1471,7 +1466,7 @@ async function chargerAlertes(){
     });
   }catch(e){
     console.warn("Alertes admin non consultables :",e);
-    html+='<p class="note">Impossible de charger les signalements enregistrés : '+esc(e.message||"erreur de consultation")+'</p>';
+    console.error("Chargement des signalements impossible.",e);html+='<p class="note">Les signalements ne sont pas disponibles pour le moment.</p>';
   }
   box.innerHTML=html||'<p class="note">Aucune alerte enregistrée.</p>';
   if(typeof window.traduireTouteLaPage==="function")window.traduireTouteLaPage();
@@ -1509,7 +1504,7 @@ async function chargerArchivesMessages(){
     }).join("");
   }catch(e){
     console.error("Archives des messages non consultables :",e);
-    box.innerHTML='<p class="note">Impossible de charger les archives : '+esc(e.message||"erreur de consultation")+'</p>';
+    console.error("Chargement des archives impossible.",e);box.textContent='Les archives ne sont pas disponibles pour le moment.';
   }
   if(typeof window.traduireTouteLaPage==="function")window.traduireTouteLaPage();
 }
@@ -1827,7 +1822,7 @@ async function envoyerLienMotDePasse(){
   });
 
   if(res.error){
-    if(msg)msg.textContent="Erreur : "+res.error.message;
+    console.error("Envoi du lien de réinitialisation impossible.",res.error);if(msg)msg.textContent="Le lien n’a pas pu être envoyé. Réessaie dans un instant.";
   }else{
     if(msg)msg.textContent="✅ Lien envoyé à "+profilOuvert.email+". Dis à la personne de vérifier sa boîte mail et ses spams.";
   }
