@@ -18,32 +18,6 @@ function extractObject(data: any) {
   return data?.["v1/transaction"] ?? data?.transaction ?? data;
 }
 
-// FedaPay API attend un numéro national numérique sans indicatif +229.
-// Le Bénin utilise désormais 10 chiffres. Les anciens numéros à 8 chiffres
-// reçoivent le préfixe officiel "01".
-function normaliserTelephoneBenin(value: unknown) {
-  const brut = String(value ?? "").trim();
-  if (!brut) return null;
-  let chiffres = brut.replace(/\D/g, "");
-  if (chiffres.startsWith("00229")) {
-    chiffres = chiffres.slice(5);
-  } else if (chiffres.startsWith("229")) {
-    chiffres = chiffres.slice(3);
-  }
-  if (chiffres.length === 8) {
-    chiffres = "01" + chiffres;
-  }
-  if (!/^01\d{8}$/.test(chiffres) || chiffres.length !== 10) {
-    throw new Error(
-      "Pour le Bénin, enregistrer un numéro à 10 chiffres, avec ou sans +229."
-    );
-  }
-  return {
-    number: Number(chiffres),
-    country: "bj",
-  };
-}
-
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -135,16 +109,10 @@ serve(async (req) => {
     // Informations du client récupérées depuis son profil.
     const { data: profil, error: profilError } = await admin
       .from("profils")
-      .select("nom_complet, nom, email, telephone")
+      .select("nom_complet, nom, email")
       .eq("id", userId)
       .maybeSingle();
     if (profilError) throw profilError;
-
-    // Vérifier le téléphone du profil lorsqu'il est renseigné.
-    // Le champ reste facultatif pour la création de la transaction.
-    const telephoneFedaPay = profil?.telephone
-      ? normaliserTelephoneBenin(profil.telephone)
-      : null;
 
     const nomClient = profil?.nom_complet || profil?.nom || "Acheteur";
     const morceauxNom = nomClient.trim().split(/\s+/);
