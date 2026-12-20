@@ -90,7 +90,7 @@ Deno.serve(async (req: Request) => {
     const action = body?.action;
     const documentType = String(body?.document_type || "");
 
-    if (!ALLOWED_TYPES.has(documentType)) return reply(req, { error: "Type de pièce non accepté." }, 400);
+    if (action !== "annuler" && !ALLOWED_TYPES.has(documentType)) return reply(req, { error: "Type de pièce non accepté." }, 400);
 
     if (action === "initier") {
       const mime = String(body?.document_mime || "");
