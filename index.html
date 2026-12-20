@@ -515,7 +515,7 @@ async function chargerProduits(force){
     console.error("Erreur chargement catalogue :",err);
     if(statut&&tousProduits.length===0)statut.textContent="Les articles ne peuvent pas être chargés pour le moment.";
     if(zone&&tousProduits.length===0)zone.style.display="block";
-    if(statut&&tousProduits.length)statut.textContent=tousProduits.length+" article(s) affiché(s) — chargement suivant indisponible.";
+    if(statut&&tousProduits.length)statut.textContent=tousProduits.length+" article(s) affiché(s)";
   }finally{
     if(requestId===pageCatalogue.requestId)pageCatalogue.loading=false;
     mettreAJourPagination();
@@ -572,7 +572,9 @@ function afficher(produits,updateStatus){
     var vendeur=echapperHTML(p.nom_vendeur||"Vendeur ROCYINTER");
     var categorie=echapperHTML(p.categorie||"Autres articles");
     var photos=photosSansBase64(p),photo=photos[0]||"";
-    var prix=typeof window.fmtMontant==="function"?window.fmtMontant(prixFCFA):prixFCFA.toLocaleString("fr-FR")+" F CFA";
+    var prix;
+    try{prix=typeof window.fmtMontant==="function"?window.fmtMontant(prixFCFA):prixFCFA.toLocaleString("fr-FR")+" F CFA";}
+    catch(e){console.warn("Conversion de devise indisponible :",e);prix=prixFCFA.toLocaleString("fr-FR")+" F CFA";}
     var badges=(isPro(p)?'<span class="badge-pro">PRO</span>':"")+(isBooste(p)?'<span class="badge-boost">À la une</span>':"");
     var photoAttr=encodeURIComponent(JSON.stringify(photos));
     var image=photo?'<img loading="lazy" decoding="async" data-photos="'+photoAttr+'" data-index="0" src="'+echapperHTML(photo)+'" alt="'+nom+'" onerror="this.onerror=null;this.src=\'https://placehold.co/640x640/F1F3F5/647184?text=ROCYINTER\'">':'<div class="card-no-image">ROCYINTER</div>';
@@ -584,9 +586,9 @@ function afficher(produits,updateStatus){
       '<span class="card-category">'+categorie+'</span>'+
       '<span class="card-seller">'+vendeur+'</span></div></a>';
   }).join("");
-  demarrerRotationAccueil();
-  if(typeof window.RocyConvertirPrixPage==="function")window.RocyConvertirPrixPage();
-  if(typeof window.traduireTouteLaPage==="function")window.traduireTouteLaPage();
+  try{demarrerRotationAccueil();}catch(e){console.warn("Rotation des photos indisponible :",e);}
+  try{if(typeof window.RocyConvertirPrixPage==="function")window.RocyConvertirPrixPage();}catch(e){console.warn("Conversion des prix différée :",e);}
+  try{if(typeof window.traduireTouteLaPage==="function")window.traduireTouteLaPage();}catch(e){console.warn("Traduction du catalogue différée :",e);}
 }
 window.chargerProduits=chargerProduits;
 
