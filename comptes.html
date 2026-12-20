@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comptes inscrits · ROCYINTER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="rocy_devise.js?v=18"></script>
+<script src="commun.js?v=8"></script>
+<style>
+:root{--ri-gold:#D6A928;--ri-ink:#101C2C;--ri-sapphire:#123B5D;--ri-petrol:#347C83;--ri-ivory:#F7F5EF;--ri-white:#fff;--ri-muted:#536273;--ri-line:#E3E7EC;--ri-shadow:0 10px 28px rgba(16,28,44,.07)}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:var(--ri-ivory);color:var(--ri-ink);font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);line-height:1.55}
+.wrap{width:min(1440px,calc(100% - 32px));margin:24px auto 40px}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+h1,h2,h3{font-family:var(--rocy-font-display,Manrope,Arial,sans-serif);letter-spacing:-.02em}
+h1{font-size:clamp(24px,3vw,32px);margin:0;color:var(--ri-ink)}
+.sub{margin:5px 0 0;color:var(--ri-muted);font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:42px;padding:10px 14px;border-radius:10px;border:1px solid transparent;font:600 14px/1.35 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer}
+.btn-gold{background:var(--ri-gold);color:var(--ri-ink)}
+.btn-dark{background:var(--ri-ink);color:#fff}
+.btn-light{background:#fff;color:var(--ri-ink);border-color:var(--ri-line)}
+.btn:disabled{opacity:.55;cursor:wait}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0}
+.stat{background:#fff;border:1px solid var(--ri-line);border-radius:16px;padding:16px;box-shadow:var(--ri-shadow);min-height:108px;position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--ri-gold)}
+.stat .label{display:block;color:var(--ri-muted);font-size:13px;font-weight:600}
+.stat strong{display:block;font:800 28px/1.25 var(--rocy-font-display,Manrope,sans-serif);margin-top:7px;color:var(--ri-ink);font-variant-numeric:tabular-nums}
+.stat small{display:block;color:var(--ri-muted);font-size:12px;margin-top:3px}
+.box{background:#fff;border:1px solid var(--ri-line);border-radius:16px;padding:18px;box-shadow:var(--ri-shadow);margin:14px 0}
+.toolbar{display:grid;grid-template-columns:minmax(220px,2fr) repeat(4,minmax(140px,1fr));gap:10px;align-items:end}
+.field label{display:block;font-size:13px;font-weight:650;margin:0 0 5px;color:var(--ri-muted)}
+input,select{width:100%;min-height:44px;border:1px solid var(--ri-line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ri-ink);font:inherit}
+input:focus,select:focus,button:focus-visible{outline:3px solid #A87500;outline-offset:2px}
+.table-wrap{overflow:auto;margin-top:14px;border:1px solid var(--ri-line);border-radius:12px}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:1420px;font-size:13px}
+th,td{padding:11px 10px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--ri-line)}
+th{background:var(--ri-sapphire);color:#fff;white-space:nowrap;font-weight:700;position:sticky;top:0}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#FCF8EC}
+.name{font-weight:700;color:var(--ri-ink)}
+.muted{color:var(--ri-muted)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:30px;font-size:12px;font-weight:700;white-space:nowrap}
+.ok{background:#E6F3EC;color:#17633B}.no{background:#FCEBE8;color:#A33329}.pending{background:#FFF3D7;color:#775400}.neutral{background:#EEF1F5;color:#465568}
+.btn-view{min-height:36px;padding:7px 11px;background:var(--ri-ink);color:#fff;border:0;border-radius:8px;font:600 13px var(--rocy-font-ui,Inter,sans-serif);cursor:pointer}
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}
+#pageInfo{font-size:13px;color:var(--ri-muted)}
+.kyc-breakdown{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.modal{display:none;position:fixed;inset:0;z-index:1500;background:rgba(9,15,26,.58);padding:18px;overflow:auto;backdrop-filter:blur(4px)}
+.modal.open{display:block}
+.modal-card{width:min(620px,100%);margin:5vh auto;background:#fff;border:1px solid var(--ri-line);border-radius:18px;padding:20px;box-shadow:0 24px 70px rgba(16,28,44,.2)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-head h2{margin:0;font-size:20px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin:12px 0}
+.detail{padding:10px 0;border-bottom:1px solid var(--ri-line);min-width:0}
+.detail b{display:block;font-size:12px;color:var(--ri-muted);margin-bottom:3px}
+.detail span{overflow-wrap:anywhere;font-size:14px}
+.notice{padding:12px 14px;border:1px solid #E8D8A7;background:#FBF6E8;border-radius:12px;color:#5F4A13;font-size:13px;margin-top:12px}
+.status{padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--ri-line);color:var(--ri-muted);margin:12px 0}
+.error{color:#A33329}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.wrap{width:calc(100% - 20px);margin:14px auto 28px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px;min-height:100px}.stat strong{font-size:25px}.toolbar{grid-template-columns:1fr}.box{padding:13px}.detail-grid{grid-template-columns:1fr}.page-head{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+html[data-rocy-theme="dark"] body{background:#111827;color:#F3F4F6}
+html[data-rocy-theme="dark"] .stat,html[data-rocy-theme="dark"] .box,html[data-rocy-theme="dark"] .modal-card,html[data-rocy-theme="dark"] .status{background:#1F2937;color:#F3F4F6;border-color:#374151}
+html[data-rocy-theme="dark"] .stat strong,html[data-rocy-theme="dark"] h1,html[data-rocy-theme="dark"] .name{color:#F9FAFB}
+html[data-rocy-theme="dark"] .sub,html[data-rocy-theme="dark"] .stat .label,html[data-rocy-theme="dark"] .stat small,html[data-rocy-theme="dark"] .muted{color:#CBD5E1}
+html[data-rocy-theme="dark"] input,html[data-rocy-theme="dark"] select{background:#111827;color:#F9FAFB;border-color:#4B5563}
+html[data-rocy-theme="dark"] td{border-color:#374151}
+</style>
+</head>
+<body>
+<main class="wrap" id="comptesApp">
+  <header class="page-head">
+    <div><h1>Comptes inscrits</h1><p class="sub">Suivi des comptes, des vérifications et des dossiers d’identité.</p></div>
+    <div class="actions"><button class="btn btn-light" type="button" onclick="location.href='admin.html'">Retour à l’administration</button><button class="btn btn-gold" id="refreshBtn" type="button">Actualiser</button></div>
+  </header>
+  <section class="stats" aria-label="Statistiques des comptes">
+    <article class="stat"><span class="label">Personnes inscrites</span><strong id="statTotal">—</strong><small>Tous les comptes</small></article>
+    <article class="stat"><span class="label">Comptes vérifiés</span><strong id="statVerified">—</strong><small>Email ou téléphone confirmé</small></article>
+    <article class="stat"><span class="label">Comptes non vérifiés</span><strong id="statUnverified">—</strong><small>Aucune vérification confirmée</small></article>
+    <article class="stat"><span class="label">KYC validés</span><strong id="statKycOk">—</strong><small>Identité approuvée</small></article>
+    <article class="stat"><span class="label">KYC non validés</span><strong id="statKycNo">—</strong><small>En attente, refusés ou non soumis</small></article>
+  </section>
+  <section class="box">
+    <div class="page-head" style="margin-bottom:12px"><div><h2 style="font-size:19px;margin:0">Répertoire des comptes</h2><p class="sub">Les résultats et statistiques proviennent directement de Supabase.</p></div><span class="muted" id="lastUpdated" style="font-size:12px"></span></div>
+    <div class="toolbar">
+      <div class="field"><label for="search">Recherche</label><input id="search" type="search" placeholder="Nom, email, téléphone ou ville"></div>
+      <div class="field"><label for="roleFilter">Rôle</label><select id="roleFilter"><option value="tous">Tous les rôles</option><option value="acheteur">Acheteur</option><option value="vendeur">Vendeur</option><option value="admin">Administrateur</option></select></div>
+      <div class="field"><label for="emailFilter">Email</label><select id="emailFilter"><option value="tous">Tous</option><option value="verifie">Vérifié</option><option value="non_verifie">Non vérifié</option></select></div>
+      <div class="field"><label for="phoneFilter">Téléphone</label><select id="phoneFilter"><option value="tous">Tous</option><option value="verifie">Vérifié</option><option value="non_verifie">Non vérifié</option></select></div>
+      <div class="field"><label for="kycFilter">KYC</label><select id="kycFilter"><option value="tous">Tous les statuts</option><option value="verifie">Validé</option><option value="en_attente">En attente</option><option value="refuse">Refusé</option><option value="non_soumis">Non soumis</option></select></div>
+    </div>
+    <div class="kyc-breakdown" aria-label="Détail des statuts KYC">
+      <span class="pill pending">En attente : <b id="statKycPending">—</b></span>
+      <span class="pill no">Refusés : <b id="statKycRefused">—</b></span>
+      <span class="pill neutral">Non soumis : <b id="statKycMissing">—</b></span>
+    </div>
+    <div class="status" id="statusMsg" role="status">Chargement des comptes…</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nom et prénom</th><th>Email</th><th>Email vérifié</th><th>Téléphone</th><th>Téléphone vérifié</th><th>Rôle</th><th>Ville</th><th>Inscription</th><th>Statut KYC</th><th>Type de pièce</th><th>Numéro de pièce</th><th>Date de validation</th><th>Validé par</th><th>Action</th></tr></thead>
+        <tbody id="accountRows"><tr><td colspan="14">Chargement…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="pagination"><span id="pageInfo">—</span><div class="actions"><button class="btn btn-light" id="prevBtn" type="button">Précédent</button><button class="btn btn-light" id="nextBtn" type="button">Suivant</button></div></div>
+  </section>
+</main>
+<div class="modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+  <div class="modal-card">
+    <div class="modal-head"><h2 id="profileTitle">Profil du compte</h2><button class="btn btn-light" id="closeModal" type="button">Fermer</button></div>
+    <div class="detail-grid" id="profileDetails"></div>
+    <div class="actions"><button class="btn btn-gold" id="resetPasswordBtn" type="button">Envoyer un lien de changement de mot de passe</button></div>
+    <p class="sub" id="profileMessage" role="status"></p>
+  </div>
+</div>
+<script>
+"use strict";
+const sb=window.RocySupabase||window.supabaseClient;
+const $=id=>document.getElementById(id);
+let currentPage=1,pageSize=50,totalFiltered=0,adminPrincipal=false,currentRows=[],searchTimer=null;
+const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dateText=value=>value?new Date(value).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"}):"—";
+const yesNo=value=>value?'<span class="pill ok">Vérifié</span>':'<span class="pill no">Non vérifié</span>';
+const kycLabel=value=>({verifie:"Validé",en_attente:"En attente",refuse:"Refusé",non_soumis:"Non soumis"})[value]||value||"Non soumis";
+const kycClass=value=>value==="verifie"?"ok":value==="en_attente"?"pending":value==="refuse"?"no":"neutral";
+function showError(message){$("statusMsg").textContent=message;$("statusMsg").classList.add("error");}
+function setStats(stats){
+  stats=stats||{};
+  $("statTotal").textContent=stats.total??"0";
+  $("statVerified").textContent=stats.comptes_verifies??"0";
+  $("statUnverified").textContent=stats.comptes_non_verifies??"0";
+  $("statKycOk").textContent=stats.kyc_valides??"0";
+  $("statKycNo").textContent=stats.kyc_non_valides??"0";
+  $("statKycPending").textContent=stats.kyc_en_attente??"0";
+  $("statKycRefused").textContent=stats.kyc_refuses??"0";
+  $("statKycMissing").textContent=stats.kyc_non_soumis??"0";
+}
+async function loadAccounts(){
+  $("refreshBtn").disabled=true;
+  $("statusMsg").classList.remove("error");
+  $("statusMsg").textContent="Actualisation des données…";
+  try{
+    const {data,error}=await sb.rpc("rocy_admin_comptes_inscrits",{
+      p_page:currentPage,p_page_size:pageSize,p_search:$("search").value.trim()||null,
+      p_role:$("roleFilter").value,p_email_status:$("emailFilter").value,
+      p_phone_status:$("phoneFilter").value,p_kyc_status:$("kycFilter").value
+    });
+    if(error)throw error;
+    const result=typeof data==="string"?JSON.parse(data):data;
+    currentRows=result.comptes||[];
+    totalFiltered=Number(result.total_filtre||0);
+    setStats(result.stats);
+    renderRows();
+    $("lastUpdated").textContent="Mis à jour à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+    $("statusMsg").textContent=totalFiltered+" compte(s) correspondant(s) aux filtres.";
+  }catch(error){
+    console.error("Comptes inscrits:",error);
+    showError("Impossible de charger les comptes. Vérifie tes autorisations et réessaie.");
+    $("accountRows").innerHTML='<tr><td colspan="14">Données momentanément indisponibles.</td></tr>';
+  }finally{$("refreshBtn").disabled=false;}
+}
+function renderRows(){
+  if(!currentRows.length){$("accountRows").innerHTML='<tr><td colspan="14">Aucun compte correspondant.</td></tr>';}
+  else $("accountRows").innerHTML=currentRows.map(u=>{
+    const kyc=u.kyc_statut||"non_soumis";
+    const idCell=u.numero_piece_affiche?esc(u.numero_piece_affiche):"—";
+    const numberAction=adminPrincipal&&u.dossier_id&&u.numero_piece_chiffre_disponible===true?
+      '<button class="btn-view" data-decrypt="'+esc(u.dossier_id)+'" type="button">Consulter</button>':"";
+    return '<tr>'+
+      '<td><span class="name">'+esc(u.nom||"Sans nom")+'</span></td>'+
+      '<td>'+esc(u.email||"—")+'</td><td>'+yesNo(u.email_verifie)+'</td>'+
+      '<td>'+esc(u.telephone||"—")+'</td><td>'+yesNo(u.tel_verifie)+'</td>'+
+      '<td>'+esc(u.role||"—")+'</td><td>'+esc(u.ville||"—")+'</td>'+
+      '<td>'+esc(dateText(u.created_at))+'</td>'+
+      '<td><span class="pill '+kycClass(kyc)+'">'+esc(kycLabel(kyc))+'</span></td>'+
+      '<td>'+esc(u.document_type||"—")+'</td><td>'+idCell+' '+numberAction+'</td>'+
+      '<td>'+esc(dateText(u.date_decision))+'</td><td>'+esc(u.decide_par_nom||"—")+'</td>'+
+      '<td><button class="btn-view" data-profile="'+esc(u.id)+'" type="button">Voir</button></td></tr>';
+  }).join("");
+  $("accountRows").querySelectorAll("[data-profile]").forEach(b=>b.addEventListener("click",()=>openProfile(b.dataset.profile)));
+  $("accountRows").querySelectorAll("[data-decrypt]").forEach(b=>b.addEventListener("click",()=>decryptNumber(b.dataset.decrypt,b)));
+  const pages=Math.max(1,Math.ceil(totalFiltered/pageSize));
+  $("pageInfo").textContent="Page "+currentPage+" sur "+pages+" · "+totalFiltered+" compte(s)";
+  $("prevBtn").disabled=currentPage<=1;$("nextBtn").disabled=currentPage>=pages;
+}
+function openProfile(id){
+  const u=currentRows.find(row=>String(row.id)===String(id));
+  if(!u)return;
+  const details=[
+    ["Nom complet",u.nom],["Email",u.email],["Email vérifié",u.email_verifie?"Oui":"Non"],
+    ["Téléphone",u.telephone],["Téléphone vérifié",u.tel_verifie?"Oui":"Non"],
+    ["Rôle",u.role],["Ville",u.ville],["Inscription",dateText(u.created_at)],
+    ["Statut KYC",kycLabel(u.kyc_statut)],["Type de pièce",u.document_type],
+    ["Date de décision",dateText(u.date_decision)],["Décision prise par",u.decide_par_nom]
+  ];
+  $("profileDetails").innerHTML=details.map(([label,value])=>'<div class="detail"><b>'+esc(label)+'</b><span>'+esc(value||"—")+'</span></div>').join("");
+  $("profileMessage").textContent="";
+  $("resetPasswordBtn").dataset.email=u.email||"";
+  $("resetPasswordBtn").disabled=!u.email||String(u.email).endsWith("@rocyinter.bj");
+  $("profileModal").classList.add("open");
+}
+async function decryptNumber(id,button){
+  const legal_reference=prompt("Référence légale officielle justifiant cet accès :");
+  if(legal_reference===null)return;
+  const justification=prompt("Justification détaillée (10 caractères minimum) :");
+  if(justification===null)return;
+  button.disabled=true;
+  try{
+    const {data,error}=await sb.functions.invoke("rocy-kyc-admin",{body:{action:"dechiffrer_numero",dossier_id:id,legal_reference,justification}});
+    if(error||data?.error)throw new Error(data?.error||"Consultation impossible.");
+    const row=button.closest("tr");
+    const cell=button.parentElement;
+    cell.textContent=data.numero_piece;
+    const target=currentRows.find(r=>r.dossier_id===id);
+    if(target)target.numero_piece_affiche=data.numero_piece;
+  }catch(e){alert(e.message||"Le numéro n'a pas pu être consulté.");button.disabled=false;}
+}
+$("closeModal").addEventListener("click",()=>$("profileModal").classList.remove("open"));
+$("profileModal").addEventListener("click",e=>{if(e.target===$("profileModal"))$("profileModal").classList.remove("open");});
+$("resetPasswordBtn").addEventListener("click",async()=>{
+  const email=$("resetPasswordBtn").dataset.email;
+  if(!email)return;
+  if(!confirm("Envoyer un lien de changement de mot de passe à "+email+" ?"))return;
+  $("profileMessage").textContent="Envoi en cours…";
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/reset.html"});
+  $("profileMessage").textContent=error?"Le lien n'a pas pu être envoyé. Réessaie.":"Lien envoyé. La personne peut consulter sa boîte mail.";
+});
+$("refreshBtn").addEventListener("click",()=>loadAccounts());
+$("prevBtn").addEventListener("click",()=>{if(currentPage>1){currentPage--;loadAccounts();}});
+$("nextBtn").addEventListener("click",()=>{if(currentPage*pageSize<totalFiltered){currentPage++;loadAccounts();}});
+["roleFilter","emailFilter","phoneFilter","kycFilter"].forEach(id=>$(id).addEventListener("change",()=>{currentPage=1;loadAccounts();}));
+$("search").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{currentPage=1;loadAccounts();},300);});
+async function start(){
+  if(!sb){showError("Service de connexion indisponible.");return;}
+  try{
+    const {data:{user},error:userError}=await sb.auth.getUser();
+    if(userError||!user){location.href="connexion.html";return;}
+    if(window.RocyActualiserAcces)await window.RocyActualiserAcces();
+    const access=window.RocyAcces||{};
+    adminPrincipal=access.est_admin_principal===true;
+    if(!access.connecte||!access.actif||(!adminPrincipal&&access.role!=="service_client")){
+      $("statusMsg").textContent="Cette page est réservée à l'administrateur principal et au service clients.";
+      return;
+    }
+    await loadAccounts();
+  }catch(e){console.error(e);showError("Vérification des accès impossible.");}
+}
+start();
+</script>
+</body>
+</html>
