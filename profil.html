@@ -1222,6 +1222,7 @@ el('btnEnvoyerKYC').addEventListener('click',async function(){
   bouton.textContent='Transmission sécurisée...';
   texte('msgKYC','Préparation du dépôt privé…');
 
+  let kycObjectPath=null;
   try{
     const {data:{user},error:userError}=await supabaseClient.auth.getUser();
     if(userError || !user) throw new Error('Ta session a expiré. Reconnecte-toi.');
@@ -1237,6 +1238,7 @@ el('btnEnvoyerKYC').addEventListener('click',async function(){
     if(initError || !init?.path || !init?.token){
       throw new Error(init?.error || initError?.message || 'Impossible de préparer le dépôt sécurisé.');
     }
+    kycObjectPath=init.path;
 
     const {error:uploadError}=await supabaseClient.storage
       .from('rocy-kyc-documents')
@@ -1260,6 +1262,15 @@ el('btnEnvoyerKYC').addEventListener('click',async function(){
     texte('msgKYC','Document transmis de manière sécurisée. Ton dossier est en attente de vérification.');
     await chargerProfil();
   }catch(error){
+    if(kycObjectPath){
+      try{
+        await supabaseClient.functions.invoke('rocy-kyc-soumettre',{
+          body:{action:'annuler',object_path:kycObjectPath}
+        });
+      }catch(cleanupError){
+        console.warn('Nettoyage différé du dépôt KYC :',cleanupError);
+      }
+    }
     console.error('Soumission KYC :',error);
     texte('msgKYC','Le document n’a pas pu être transmis. Vérifie le fichier et réessaie.');
   }finally{
