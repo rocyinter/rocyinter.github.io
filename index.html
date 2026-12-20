@@ -280,6 +280,7 @@ html[data-rocy-theme="dark"] .badge-boost{background:#203D50;color:#D9EDF8}
 #listeProduits.grid{width:min(100% - 36px,1440px);grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:0 auto 20px}
 #listeProduits .card{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid #e3e8ef;border-radius:17px;background:#fff;box-shadow:0 5px 18px rgba(16,28,44,.055);overflow:hidden;color:inherit;text-decoration:none}
 #listeProduits .card:hover{transform:translateY(-3px);border-color:#d6a928;box-shadow:0 12px 28px rgba(16,28,44,.11)}
+#listeProduits .card-no-image{display:flex;width:100%;height:100%;align-items:center;justify-content:center;color:#758194;font-size:13px;font-weight:800;letter-spacing:.08em;background:linear-gradient(145deg,#f5f6f7,#e9edf1)}
 #listeProduits .card-media{position:relative;overflow:hidden;background:#f1f3f5;aspect-ratio:1/1}
 #listeProduits .card img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;background:#f1f3f5}
 #listeProduits .card-body{display:flex;flex:1;flex-direction:column;gap:6px;padding:12px 13px 14px!important}
@@ -296,6 +297,7 @@ html[data-rocy-theme="dark"] .badge-boost{background:#203D50;color:#D9EDF8}
 html[data-rocy-theme="dark"] .catalogue-outils select{background:#1b2a3b;border-color:#40536a;color:#f1f5f9}
 html[data-rocy-theme="dark"] #listeProduits .card{background:#1b2a3b;border-color:#34465a}
 html[data-rocy-theme="dark"] #listeProduits .card-title{color:#f1f5f9}
+html[data-rocy-theme="dark"] #listeProduits .card-no-image{background:#172334;color:#c1cad7}
 html[data-rocy-theme="dark"] #listeProduits .card-location,html[data-rocy-theme="dark"] #listeProduits .card-seller{color:#c1cad7}
 html[data-rocy-theme="dark"] #listeProduits .card-category{background:#26394d;color:#dce5ee}
 html[data-rocy-theme="dark"] #btnChargerPlus{background:#d6a928;color:#101c2c}
@@ -430,12 +432,12 @@ function photosSansBase64(p){
 }
 function afficherCacheImmediat(){
   try{
-    var cache=localStorage.getItem("rocy_produits_cache");
+    var cache=localStorage.getItem("rocy_produits_cache_v2");
     if(!cache)return false;
     var data=JSON.parse(cache);
     if(!Array.isArray(data)||!data.length)return false;
     if(data.some(function(p){return [p.photo].concat(Array.isArray(p.photos)?p.photos:[]).some(function(v){return typeof v==="string"&&v.indexOf("data:image/")===0;});})){
-      localStorage.removeItem("rocy_produits_cache");return false;
+      localStorage.removeItem("rocy_produits_cache_v2");return false;
     }
     tousProduits=data;
     afficher(data,false);
@@ -501,10 +503,10 @@ async function chargerProduits(force){
     pageCatalogue.hasMore=rows.length>pageCatalogue.limit;
     var page=rows.slice(0,pageCatalogue.limit);
     if(page.length)pageCatalogue.cursor={created_at:page[page.length-1].created_at,id:page[page.length-1].id};
-    tousProduits=force?page:tousProduits.concat(page);
+    tousProduits=pageCatalogue.cursor&& !force?tousProduits.concat(page):page;
     actualiserCategories(tousProduits);
     if(!pageCatalogue.search&&!pageCatalogue.category&&pageCatalogue.cursor&&tousProduits.length<=pageCatalogue.limit){
-      try{localStorage.setItem("rocy_produits_cache",JSON.stringify(page));}catch(e){}
+      try{localStorage.setItem("rocy_produits_cache_v2",JSON.stringify(page));}catch(e){}
     }
     afficher(tousProduits,true);
     mettreAJourPagination();
