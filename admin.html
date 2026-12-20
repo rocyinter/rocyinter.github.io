@@ -233,46 +233,7 @@ html[data-rocy-theme="dark"] .permission-item{background:#142235;border-color:#3
               <p class="note">Chargement...</p>
             </div>
           </div>
-          <div class="grid">
-            <div class="carte">
-              <b id="nbTotal">0</b>
-              <span>Total inscrits</span>
-            </div>
-            <div class="carte">
-              <b id="nbVendeurs">0</b>
-              <span>Vendeurs</span>
-            </div>
-            <div class="carte">
-              <b id="nbAcheteurs">0</b>
-              <span>Acheteurs</span>
-            </div>
-            <div class="carte">
-              <b id="nbVisites">0</b>
-              <span>Visites connectées parmi les 500 journaux récents</span>
-            </div>
-          </div>
           <details class="rocy-help"><summary>Comprendre les données affichées</summary><p class="note">Les montants proviennent des opérations enregistrées. Une décision de litige ne déclenche pas, à elle seule, un transfert de fonds.</p></details>
-          <div class="box" id="blocTracesTechniques">
-            <h3>Activité du système</h3>
-            <div id="listeTracesTechniques"><p class="note">Chargement des traces...</p></div>
-            <button type="button" onclick="chargerTracesTechniques()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer">Actualiser les traces</button>
-          </div>
-          <div class="box">
-            <h3 data-original="🚨 Alertes à traiter">🚨 Alertes à traiter</h3>
-            <p style="font-size:12px;color:#666">Alertes issues des messages et signalements enregistrés. Les litiges sont suivis dans leur dossier dédié.</p>
-            <div id="listeAlertes">
-              <p style="font-size:13px;color:#666">Chargement des alertes...</p>
-            </div>
-            <button onclick="chargerAlertes()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer">🔄 Actualiser les alertes</button>
-          </div>
-          <div class="box">
-            <h3 data-original="🗄️ Archives des messages">🗄️ Archives des messages</h3>
-            <p style="font-size:12px;color:#666">Consultation réservée à l’administrateur principal. Les messages archivés restent conservés même après leur suppression de la messagerie.</p>
-            <div id="listeMessagesArchives">
-              <p style="font-size:13px;color:#666">Chargement des archives...</p>
-            </div>
-            <button onclick="chargerArchivesMessages()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer">🔄 Actualiser les archives</button>
-          </div>
           <div class="box" id="blocLitiges">
             <h3>⚖️ Gestion des litiges</h3>
             <details class="rocy-help"><summary>Règles de traitement des litiges</summary><p class="note">Toute décision doit préciser la répartition financière retenue. Les remboursements sont exécutés séparément et les justificatifs sont enregistrés avant la suite du traitement. Les fonds suivent le circuit de séquestre prévu.</p></details>
@@ -289,13 +250,10 @@ html[data-rocy-theme="dark"] .permission-item{background:#142235;border-color:#3
             <div id="detailLitige" class="alerte hidden">
             </div>
           </div>
-          <div class="box" id="blocHistoriqueAdministratif">
-            <h3>🗂️ Historique administratif</h3>
-            <details class="rocy-help"><summary>À propos de cet historique</summary><p class="note">Retrouve les créations, modifications et désactivations de collaborateurs. Cet historique est distinct du journal financier.</p></details>
-            <button class="btnVert" onclick="chargerHistoriqueAdministratif()">Actualiser l'historique</button>
-            <div id="tableHistoriqueAdministratif" style="margin-top:10px">
-              <p class="note">Chargement...</p>
-            </div>
+          <div class="box">
+            <h3>Centre administratif</h3>
+            <p class="note">Activité du système, alertes, archives des messages et historique administratif.</p>
+            <a href="centre_admin.html" class="btnNoir" style="display:block;text-align:center;text-decoration:none">Ouvrir le centre administratif</a>
           </div>
           <div class="box">
             <h3>⭐ Suivi PRO des vendeurs</h3>
@@ -932,40 +890,6 @@ async function modifierEtatCollaborateur(userId,nouvelEtat){
 /* =========================================================
    TRACES TECHNIQUES
 ========================================================= */
-async function chargerTracesTechniques(){
-  const box=document.getElementById("listeTracesTechniques");
-  if(!box)return;
-  box.innerHTML='<p class="note">Chargement des traces...</p>';
-  try{
-    const liste=await appelerRPC("rocy_admin_lister_traces_principal",{p_limite:100});
-    const traces=Array.isArray(liste)?liste:[];
-    if(!traces.length){
-      box.innerHTML='<p class="note">Aucune trace technique enregistrée.</p>';
-      return;
-    }
-    box.innerHTML=traces.map(function(t){
-      const date=t.date_action?new Date(t.date_action).toLocaleString("fr-FR"):"—";
-      const niveau=String(t.niveau||"info").toUpperCase();
-      const details=t.details&&typeof t.details==="object"?t.details:{};
-      const ligne=details.ligne?(" · ligne "+esc(details.ligne)):"";
-      const fichier=details.fichier?('<br>Fichier : '+esc(details.fichier)+ligne):"";
-      const ressource=details.ressource?('<br>Ressource : '+esc(details.ressource)):"";
-      const statut=details.http_status?('<br>HTTP : '+esc(details.http_status)):"";
-      const request=t.request_id?('<br>Référence : '+esc(t.request_id)):"";
-      return '<div class="alerte">'+
-        '<b>'+esc(niveau)+' · '+esc(t.type_evenement||"événement")+'</b>'+
-        '<br><small>'+esc(date)+' · Page : '+esc(t.source||"—")+'</small>'+
-        '<p style="margin:6px 0"><b>Erreur :</b> '+esc(t.message||"—")+'</p>'+
-        (fichier||ressource||statut?'<small>Diagnostic : '+fichier+ressource+statut+'</small>':"")+
-        (request?'<small>'+request+'</small>':"")+
-        (Object.keys(details).length?'<details><summary>Détails techniques</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(details,null,2))+'</pre></details>':"")+
-      '</div>';
-    }).join("");
-  }catch(e){
-    console.error("Lecture des traces impossible.",e);box.textContent='Les informations ne sont pas disponibles pour le moment.';
-  }
-}
-
 /* =========================================================
    STATISTIQUES
 ========================================================= */
@@ -974,30 +898,24 @@ async function chargerTracesTechniques(){
 ========================================================= */
 async function chargerAdmin(){
   try{
-    const [resUsers,resLogs,resCmd]=await Promise.all([
+    const [resUsers,resCmd]=await Promise.all([
       appelerRPC("rocy_admin_liste_profils"),
-      appelerRPC("rocy_admin_lister_logs_principal"),
       appelerRPC("rocy_admin_lister_commandes_autorisees")
     ]);
     tousUsers=Array.isArray(resUsers)?resUsers.map(parseJsonSiBesoin):[];
-    document.getElementById("nbTotal").textContent=tousUsers.length;
-    document.getElementById("nbVendeurs").textContent=tousUsers.filter(u=>u.role==="vendeur").length;
-    document.getElementById("nbAcheteurs").textContent=tousUsers.filter(u=>u.role==="acheteur").length;
-    document.getElementById("nbVisites").textContent=Array.isArray(resLogs)?resLogs.filter(l=>l && l.action==="visite_page").length:"—";
-
-    afficherProImpaye();
+    afficherProImpayé();
     toutesCommandes=Array.isArray(resCmd)?resCmd:[];
     afficherCommandes(toutesCommandes);
     await Promise.allSettled([
-      chargerAlertes(),chargerArchivesMessages(),chargerCollaborateurs(),
-      chargerLitiges(),chargerHistoriqueAdministratif(),chargerHistoriqueAvantages(),chargerTracesTechniques()
+      chargerCollaborateurs(),
+      chargerLitiges(),
+      chargerHistoriqueAvantages()
     ]);
   }catch(e){
     console.error(e);
     erreur(formatErreur("Erreur de chargement de l'administration : ",e));
   }
 }
-
 /* =========================================================
    COMMANDES
 ========================================================= */
@@ -1353,38 +1271,6 @@ async function chargerHistoriqueAvantages(){
   }
 }
 
-async function chargerHistoriqueAdministratif(){
-  const box=document.getElementById("tableHistoriqueAdministratif");
-  if(!box)return;
-  box.innerHTML='<p class="note">Chargement de l’historique administratif...</p>';
-  try{
-    const data=await appelerRPC("rocy_lire_historique_administratif",{p_limite:200});
-    const liste=Array.isArray(data)?data:[];
-    if(!liste.length){
-      box.innerHTML='<p class="note">Aucun événement administratif enregistré.</p>';
-      return;
-    }
-    const libelles={
-      collaborateur_cree:"Collaborateur créé",
-      collaborateur_modifie:"Collaborateur modifié",
-      collaborateur_desactive:"Collaborateur désactivé"
-    };
-    box.innerHTML=liste.map(function(e){
-      const date=e.created_at?new Date(e.created_at).toLocaleString("fr-FR"):"—";
-      return '<div class="alerte">'+
-        '<b>'+esc(libelles[e.action]||e.action||"Événement administratif")+'</b>'+
-        '<br><small>'+esc(date)+' · Source : '+esc(e.source||"—")+'</small>'+
-        '<p style="margin:6px 0">Collaborateur : '+esc(e.collaborateur_id||"—")+
-        ' · Administrateur : '+esc(e.acteur_id||"—")+'</p>'+
-        '<details><summary>Détails</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+
-        esc(JSON.stringify(e.details||{},null,2))+'</pre></details>'+
-      '</div>';
-    }).join("");
-  }catch(e){
-    console.error("Lecture de l’historique administratif impossible.",e);box.textContent='L’historique administratif n’est pas disponible pour le moment.';
-  }
-}
-
 /* =========================================================
    SUIVI LIVRAISON COMMANDE
 ========================================================= */
@@ -1402,126 +1288,6 @@ async function voirSuiviCommande(id){
 /* =========================================================
    ALERTES
 ========================================================= */
-async function chargerAlertes(){
-  const box=document.getElementById("listeAlertes");
-  if(!box)return;
-  let html="";
-  try{
-    const msgs=await appelerRPC("rocy_admin_lister_messages_autorises");
-    (Array.isArray(msgs)?msgs:[]).forEach(function(m){
-      const contenu=String(m.contenu||"");
-      if(/(?:\+?\d[\d\s().-]{7,}\d)/.test(contenu)){
-        html+='<div class="alerte" style="background:#fff7e6">📱 <b>Numéro potentiel détecté dans le chat</b> — '+
-          esc(m.auteur_nom||m.auteur_email||m.auteur_id||"Utilisateur")+
-          '<br>Vérifie le contexte avant toute sanction.'+
-          (m.auteur_id?'<br><button class="btnVert" onclick="avertirUser(\''+esc(m.auteur_id)+'\')">Avertir</button> <button class="btnRouge" onclick="bannirUser(\''+esc(m.auteur_id)+'\')">Bloquer</button>':"")+
-        '</div>';
-      }
-    });
-  }catch(e){console.warn("Messages non consultables :",e);}
-  try{
-    const {data,error}=await supabaseAdmin.rpc("rocy_admin_lister_alertes_admin",{p_limite:100});
-    if(error)throw error;
-    (Array.isArray(data)?data:[]).forEach(function(a){
-      html+='<div class="alerte"><b>'+esc(a.type||"Signalement")+'</b> — '+esc(a.statut||"à vérifier")+
-        '<br>'+esc(a.message_masque||"")+
-        '<br><small>Signalements : '+esc(a.nombre_signal||0)+' · '+esc(a.auteur_email||a.email||"")+
-        (a.produit_id?' · Produit : '+esc(a.produit_id):"")+'</small></div>';
-    });
-  }catch(e){
-    console.warn("Alertes admin non consultables :",e);
-    console.error("Chargement des signalements impossible.",e);html+='<p class="note">Les signalements ne sont pas disponibles pour le moment.</p>';
-  }
-  box.innerHTML=html||'<p class="note">Aucune alerte enregistrée.</p>';
-  if(typeof window.traduireTouteLaPage==="function")window.traduireTouteLaPage();
-}
-
-async function chargerArchivesMessages(){
-  const box=document.getElementById("listeMessagesArchives");
-  if(!box)return;
-  box.innerHTML='<p class="note">Chargement des archives...</p>';
-  try{
-    const {data,error}=await supabaseAdmin.rpc("rocy_admin_lister_messages_archive",{p_limite:100});
-    if(error)throw error;
-    const archives=Array.isArray(data)?data:[];
-    if(!archives.length){
-      box.innerHTML='<p class="note">Aucun message archivé pour le moment.</p>';
-      return;
-    }
-    box.innerHTML=archives.map(function(a){
-      const date=a.date_originale||a.date_suppression_tentative||a.created_at;
-      const dateTexte=date?new Date(date).toLocaleString("fr-FR"):"Date inconnue";
-      const medias=[];
-      [a.audio_url,a.media_url].forEach(function(url){
-        const u=String(url||"").trim();
-        if(/^https:\/\//i.test(u))medias.push('<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Ouvrir le média</a>');
-      });
-      return '<article class="alerte" style="margin-bottom:10px;overflow-wrap:anywhere">'+
-        '<b>Message archivé</b> · '+esc(dateTexte)+
-        '<br><small>Expéditeur : '+esc(a.auteur_email||"Non renseigné")+
-        ' · Destinataire : '+esc(a.destinataire_email||"Non renseigné")+'</small>'+
-        (a.produit_id?'<br><small>Produit : '+esc(a.produit_id)+'</small>':"")+
-        '<p style="white-space:pre-wrap;margin:8px 0">'+esc(a.contenu||"Contenu textuel absent")+'</p>'+
-        (medias.length?'<div>'+medias.join(" · ")+'</div>':"")+
-        '<small>Suppression tentée par : '+esc(a.supprime_par||"Non renseigné")+
-        ' · ID archive : '+esc(a.id||"")+'</small></article>';
-    }).join("");
-  }catch(e){
-    console.error("Archives des messages non consultables :",e);
-    console.error("Chargement des archives impossible.",e);box.textContent='Les archives ne sont pas disponibles pour le moment.';
-  }
-  if(typeof window.traduireTouteLaPage==="function")window.traduireTouteLaPage();
-}
-
-/* =========================================================
-   AVERTISSEMENT ET BANNISSEMENT
-========================================================= */
-async function avertirUser(userId){
-  if(!userId){
-    erreur("ID utilisateur introuvable.");
-    return;
-  }
-
-  const motif="avertissement_numero_chat_1er_signal";
-
-  if(!confirm("Enregistrer un avertissement pour cet utilisateur ?"))return;
-
-  try{
-    await appelerRPC("rocy_admin_avertir_utilisateur",{
-      p_user_id:userId,
-      p_motif:motif
-    });
-
-    alert("⚠️ Avertissement enregistré.");
-  }catch(e){
-    console.error(e);
-    erreur(formatErreur("Impossible d'enregistrer l'avertissement : ",e));
-  }
-}
-
-async function bannirUser(userId){
-  if(!userId){
-    erreur("ID utilisateur introuvable.");
-    return;
-  }
-
-  if(!confirm("Marquer cet utilisateur comme bloqué ? Cette action sera enregistrée dans les journaux."))return;
-
-  try{
-    await appelerRPC("rocy_admin_bannir_utilisateur",{
-      p_user_id:userId,
-      p_motif:"bannissement_numero_chat_2eme_signal"
-    });
-
-    alert("⛔ Compte marqué comme bloqué et action enregistrée.");
-    await chargerAdmin();
-
-  }catch(e){
-    console.error(e);
-    erreur(formatErreur("Impossible de bloquer cet utilisateur : ",e));
-  }
-}
-
 /* =========================================================
    ABONNEMENTS PRO
 ========================================================= */
