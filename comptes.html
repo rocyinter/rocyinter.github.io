@@ -167,7 +167,7 @@ function renderRows(){
   else $("accountRows").innerHTML=currentRows.map(u=>{
     const kyc=u.kyc_statut||"non_soumis";
     const idCell=u.numero_piece_affiche?esc(u.numero_piece_affiche):"—";
-    const numberAction=adminPrincipal&&u.dossier_id&&(!u.numero_piece_affiche||u.numero_piece_affiche==="••••")?
+    const numberAction=adminPrincipal&&u.dossier_id&&u.numero_piece_chiffre_disponible===true?
       '<button class="btn-view" data-decrypt="'+esc(u.dossier_id)+'" type="button">Consulter</button>':"";
     return '<tr>'+
       '<td><span class="name">'+esc(u.nom||"Sans nom")+'</span></td>'+
