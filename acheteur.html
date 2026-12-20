@@ -72,6 +72,40 @@ html[data-rocy-theme="dark"] .evenement{border-color:#D6A928}
 html[data-rocy-theme="dark"] .container,html[data-rocy-theme="dark"] .pop{background:#1B2A3B;border-color:#34465A}
 html[data-rocy-theme="dark"] .stats .card,html[data-rocy-theme="dark"] .commande{background:#202D3E;border-color:#3A4A60}
 html[data-rocy-theme="dark"] .btn{background:#D6A928;color:#101C2C}
+
+/* Ajustements ciblés — palette ROCYINTER et petits écrans. Tailles de texte existantes inchangées. */
+:root{--rocy-brand-gold:#D6A928;--rocy-ink:#101C2C;--rocy-sapphire:#123B5D;--rocy-petrol:#347C83;--rocy-ivory:#F7F5EF;--rocy-muted:#536273;--rocy-border:#E3E7EC}
+body{background:var(--rocy-ivory);color:var(--rocy-ink)}
+.container{background:#fff;border-color:var(--rocy-border)}
+.profil h2,h3{color:var(--rocy-ink)}
+.profil p,.card span{color:var(--rocy-muted)}
+.card{background:var(--rocy-ivory);border-color:var(--rocy-border)}
+.btn{background:var(--rocy-brand-gold);color:var(--rocy-ink);border-color:#B88916}
+.btn-small{background:var(--rocy-sapphire);border-color:var(--rocy-sapphire);color:#fff}
+.orange,.commentLink{color:var(--rocy-sapphire)}
+.info,.message-financier{background:#FBF6E8;border-color:#E9D9A8;color:var(--rocy-ink)}
+.suivi{background:#EDF3F7;border-color:#D5E1EA;color:var(--rocy-sapphire)}
+.overlay{background:rgba(16,28,44,.68)}
+@media(max-width:560px){
+ .container{width:calc(100% - 20px);margin:12px auto 22px;padding:16px}
+ .profil,.stats,#listeCommandes{min-width:0}
+ .commande{min-width:0;overflow-wrap:anywhere}
+ .commande>div{min-width:0}
+ .pop{width:100%;max-width:100%;overflow-x:hidden}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ .container{width:calc(100% - 16px);padding:13px}
+ .commande{gap:9px;padding:10px}
+ .commande>img{width:64px;height:64px}
+ .profil{flex-wrap:wrap}
+}
+html[data-rocy-theme="dark"] body{background:#101C2C;color:#EDF1F7}
+html[data-rocy-theme="dark"] .card{background:#202D3E;border-color:#3A4A60}
+html[data-rocy-theme="dark"] .info,html[data-rocy-theme="dark"] .message-financier{background:#302A1B;border-color:#66572A;color:#F6EDCF}
+html[data-rocy-theme="dark"] .suivi{background:#1C2B43;border-color:#344B70;color:#D7E4F7}
+html[data-rocy-theme="dark"] .btn-small{background:#123B5D;border-color:#123B5D;color:#fff}
+
 </style>
   </head>
   <body>
