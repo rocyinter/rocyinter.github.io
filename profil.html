@@ -63,6 +63,43 @@ html[data-rocy-theme="dark"] input,html[data-rocy-theme="dark"] select,html[data
 html[data-rocy-theme="dark"] button.btn-light{background:#273244;color:#f9fafb;border-color:#4b5563}
 html[data-rocy-theme="dark"] .aide-details{background:#111827;color:#e5e7eb;border-color:#374151}html[data-rocy-theme="dark"] .aide-details summary{color:#f9fafb}
 html[data-rocy-theme="dark"] .info-attente{background:#3b3218;color:#fde68a}html[data-rocy-theme="dark"] .kyc-ok{background:#123524;color:#bbf7d0}
+
+/* Harmonisation ROCYINTER — palette et confort mobile ; tailles typographiques existantes conservées. */
+:root{
+  --rocy-yellow:#D6A928;
+  --rocy-ink:#101C2C;
+  --rocy-sapphire:#123B5D;
+  --rocy-petrol:#347C83;
+  --rocy-bg:#F7F5EF;
+  --rocy-card:#FFFFFF;
+  --rocy-line:#E3E7EC;
+  --rocy-muted:#536273;
+}
+body{background:var(--rocy-bg);color:#1C2938}
+.top{background:linear-gradient(135deg,var(--rocy-ink),var(--rocy-sapphire))}
+.top:after{background:rgba(214,169,40,.16)}
+button.btn,button.btn-light{border-color:var(--rocy-line)}
+button.btn{background:var(--rocy-ink)}
+button.btn-pro,.btn-photo,button.btn-small,#badgeRole,#badgeKYC,#badgeStatut{background:var(--rocy-yellow);color:var(--rocy-ink)}
+button.btn-light{background:#fff;color:var(--rocy-ink)}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline-color:rgba(214,169,40,.65)}
+.verif-box{background:#fff}
+.aide-details{background:#F7F5EF;color:#1C2938}
+@media(max-width:600px){
+  .wrap{width:calc(100% - 20px);margin:10px auto 18px}
+  .top{padding:18px 13px}
+  .card{padding:14px;margin:10px 0}
+  .infos-ligne{align-items:flex-start;gap:8px}
+  .infos-ligne span{flex:0 0 42%}
+  .infos-ligne b{min-width:0;flex:1}
+  .tel-row{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+  #photoProfilImg{max-width:100%;height:auto;aspect-ratio:1}
+  #popupPaiement>div{width:calc(100% - 28px);margin:12vh auto!important}
+}
+html[data-rocy-theme="dark"] .top{background:linear-gradient(135deg,#0B1522,#123B5D)}
+html[data-rocy-theme="dark"] .verif-box{background:#1B2A3B}
+html[data-rocy-theme="dark"] .aide-details{background:#142235;color:#E5E7EB}
+
 </style>
 </head>
 <body>
