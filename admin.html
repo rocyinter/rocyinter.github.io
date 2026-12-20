@@ -1752,10 +1752,10 @@ async function voirProfil(userId){
       htmlAct+=prods.map(function(p){
         return '<div style="background:#f8f8f8;padding:8px;border-radius:8px;margin-bottom:6px;font-size:13px">'+
           '🛍️ <b>'+esc(p.nom||p.titre||"")+'</b> - '+esc(fmtSafe(p.prix||0))+
-          '<br>Publication : '+esc(String(p.statut||"non renseigné").replace(/_/g," "))+
-          ' · Paiement annonce : '+esc(({non_requis:"non requis",en_attente:"en attente",confirme:"confirmé",echoue:"échoué",annule:"annulé"})[String(p.statut_paiement||"non_requis").toLowerCase()]||"non renseigné")+
-          '<br>Frais demandés : '+esc(fmtSafe(p.frais_annonce||0))+
-          ' · Frais réellement payés : '+esc(fmtSafe(p.total_paye||0))+
+          '<br><span data-original="'+esc("Publication : "+String(p.statut||"non renseigné").replace(/_/g," "))+'">Publication : '+esc(String(p.statut||"non renseigné").replace(/_/g," "))+'</span>'+
+          ' · <span data-original="'+esc("Paiement annonce : "+(({non_requis:"non requis",en_attente:"en attente",confirme:"confirmé",echoue:"échoué",annule:"annulé"})[String(p.statut_paiement||"non_requis").toLowerCase()]||"non renseigné"))+'">Paiement annonce : '+esc(({non_requis:"non requis",en_attente:"en attente",confirme:"confirmé",echoue:"échoué",annule:"annulé"})[String(p.statut_paiement||"non_requis").toLowerCase()]||"non renseigné")+'</span>'+
+          '<br><span data-original="'+esc("Frais demandés : "+fmtSafe(p.frais_annonce||0))+'">Frais demandés : '+esc(fmtSafe(p.frais_annonce||0))+'</span>'+
+          ' · <span data-original="'+esc("Frais réellement payés : "+fmtSafe(p.total_paye||0))+'">Frais réellement payés : '+esc(fmtSafe(p.total_paye||0))+'</span>'+
           (Number(p.total_a_payer||0)>0?' · Reste à payer : '+esc(fmtSafe(p.total_a_payer)):"")+
         '</div>';
       }).join("");
