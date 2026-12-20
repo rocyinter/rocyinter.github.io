@@ -388,7 +388,7 @@ var SUPABASE_KEY="sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
 
 var tousProduits=[];
 var rotationAccueil=null;
-var pageCatalogue={limit:24,cursor:null,hasMore:false,loading:false,search:"",category:"",requestId:0};
+var pageCatalogue={limit:24,cursor:null,hasMore:false,loading:false,pendingReset:false,search:"",category:"",requestId:0};
 var rechercheTimer=null;
 function photosDuProduit(p){
   var liste=[];
@@ -484,7 +484,7 @@ function construireURLCatalogue(){
   return SUPABASE_URL+"/rest/v1/produits?"+params.toString();
 }
 async function chargerProduits(force){
-  if(pageCatalogue.loading)return;
+  if(pageCatalogue.loading){if(force)pageCatalogue.pendingReset=true;return;}
   if(force){
     pageCatalogue.cursor=null;pageCatalogue.hasMore=false;pageCatalogue.requestId++;
     tousProduits=[];document.getElementById("listeProduits").innerHTML="";
@@ -519,6 +519,7 @@ async function chargerProduits(force){
   }finally{
     if(requestId===pageCatalogue.requestId)pageCatalogue.loading=false;
     mettreAJourPagination();
+    if(pageCatalogue.pendingReset&&!pageCatalogue.loading){pageCatalogue.pendingReset=false;chargerProduits(true);}
   }
 }
 function mettreAJourPagination(){
