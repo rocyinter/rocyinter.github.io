@@ -5,20 +5,14 @@ on:
     branches:
       - work/kyc-lots-1-2
     paths:
+      - "profil.html"
+      - "supabase/config.toml"
+      - "supabase/migrations/**"
+      - "supabase/sql/**"
       - "supabase/functions/_shared/kyc-security.ts"
       - "supabase/functions/_shared/kyc-security_test.ts"
       - "supabase/functions/_shared/kyc-hmac.ts"
       - "supabase/functions/_shared/kyc-hmac_test.ts"
-      - "supabase/config.toml"
-      - "supabase/migrations/**"
-      - "supabase/sql/**"
-      - "profil.html"
-      - "supabase/functions/_shared/kyc-hmac.ts"
-      - "supabase/functions/_shared/kyc-hmac_test.ts"
-      - "supabase/config.toml"
-      - "supabase/migrations/**"
-      - "supabase/sql/**"
-      - "profil.html"
       - "supabase/functions/rocy-kyc-admin/**"
       - "supabase/functions/rocy-kyc-soumettre/**"
       - ".github/workflows/kyc-validation.yml"
@@ -26,8 +20,14 @@ on:
     branches:
       - main
     paths:
+      - "profil.html"
+      - "supabase/config.toml"
+      - "supabase/migrations/**"
+      - "supabase/sql/**"
       - "supabase/functions/_shared/kyc-security.ts"
       - "supabase/functions/_shared/kyc-security_test.ts"
+      - "supabase/functions/_shared/kyc-hmac.ts"
+      - "supabase/functions/_shared/kyc-hmac_test.ts"
       - "supabase/functions/rocy-kyc-admin/**"
       - "supabase/functions/rocy-kyc-soumettre/**"
 
