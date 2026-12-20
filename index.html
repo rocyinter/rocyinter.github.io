@@ -451,6 +451,39 @@ html[data-rocy-theme="dark"] #popupComment h3{color:#F1F5F9}
 }
 @media(prefers-reduced-motion:reduce){#listeProduits .card{transition:none}}
 
+
+/* Mobile : affichage compact pour voir le catalogue dès l’arrivée sur la page. */
+@media(max-width:760px){
+  .hero{width:calc(100% - 20px);margin:8px auto 8px;padding:14px 14px;border-radius:15px}
+  .hero h1{font-size:clamp(1.18rem,4.8vw,1.48rem);line-height:1.16;margin-bottom:5px}
+  .hero p{font-size:.78rem;line-height:1.32;margin:4px auto}
+  .hero .btn-jaune{min-height:38px;margin:7px auto 1px;padding:8px 14px!important;font-size:12px}
+  .hero .offre{font-size:.66rem;line-height:1.3;margin:5px auto 0}
+  .hero input#recherche{min-height:39px;margin:8px auto 0!important;padding:8px 12px!important;font-size:12px!important}
+  .btn-comment{margin:3px 0 0;padding:4px 8px;font-size:11px}
+  .barre-prix{width:calc(100% - 20px);margin:7px auto 5px}
+  .barre-prix .compteur{font-size:11px}
+  #listeProduits.grid{width:calc(100% - 20px);gap:8px;margin-bottom:16px}
+  #listeProduits .card{border-radius:12px}
+  #listeProduits .card-body{gap:4px;padding:8px!important}
+  #listeProduits .card-title{min-height:2.4em;font-size:.78rem;line-height:1.22}
+  #listeProduits .prix{font-size:.88rem;margin:1px 0}
+  #listeProduits .card-location{font-size:10px}
+  #listeProduits .card-category{font-size:9px;padding:3px 6px}
+  #listeProduits .card-seller{font-size:9px}
+  #listeProduits .card-badges{top:6px;left:6px;gap:4px}
+  #listeProduits .badge-pro,#listeProduits .badge-boost{font-size:9px;padding:4px 6px}
+}
+@media(max-width:380px){
+  .hero{padding:12px 11px}
+  .hero h1{font-size:1.15rem}
+  .hero p{font-size:.74rem}
+  #listeProduits.grid{gap:7px}
+  #listeProduits .card-body{padding:7px!important}
+  #listeProduits .card-title{font-size:.75rem}
+  #listeProduits .prix{font-size:.84rem}
+}
+
 </style>
 </head>
 
@@ -472,14 +505,7 @@ html[data-rocy-theme="dark"] #popupComment h3{color:#F1F5F9}
 </div>
 
 <div class="barre-prix">
-  <span class="compteur" id="statut" data-original="Chargement des produits...">Chargement des produits...</span>
-</div>
-<div class="catalogue-outils" aria-label="Filtres du catalogue">
-  <label class="sr-only" for="filtreCategorie">Catégorie</label>
-  <select id="filtreCategorie" onchange="filtrerProduits()" aria-label="Filtrer par catégorie">
-    <option value="" data-original="Toutes les catégories">Toutes les catégories</option>
-  </select>
-  <span id="compteurCatalogue" class="catalogue-note"></span>
+  <span class="compteur" id="statut" aria-live="polite"></span>
 </div>
 <div class="grid" id="listeProduits" aria-live="polite"></div>
 <div id="zonePagination" class="pagination-zone" style="display:none">
@@ -534,7 +560,7 @@ var SUPABASE_KEY="sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
 
 var tousProduits=[];
 var rotationAccueil=null;
-var pageCatalogue={limit:24,cursor:null,hasMore:false,loading:false,pendingReset:false,search:"",category:"",requestId:0};
+var pageCatalogue={limit:24,cursor:null,hasMore:false,loading:false,pendingReset:false,search:"",requestId:0};
 var rechercheTimer=null;
 function photosDuProduit(p){
   var liste=[];
@@ -616,22 +642,11 @@ async function fetchCatalogueAvecReessais(url,options){
   }
   throw derniereErreur||new Error("Connexion au catalogue indisponible");
 }
-function actualiserCategories(produits){
-  var select=document.getElementById("filtreCategorie");
-  if(!select)return;
-  var valeurs=Array.from(new Set(produits.map(function(p){return String(p.categorie||"").trim();}).filter(Boolean))).sort(function(a,b){return a.localeCompare(b);});
-  valeurs.forEach(function(v){
-    if(Array.from(select.options).some(function(o){return o.value===v;}))return;
-    var option=document.createElement("option");option.value=v;option.textContent=v;select.appendChild(option);
-  });
-  select.value=pageCatalogue.category;
-}
 function construireURLCatalogue(){
   var params=new URLSearchParams();
   params.set("select","id,nom,prix,description,ville,photo,photos,categorie,nom_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue");
   params.set("order","priorite_catalogue.asc,created_at.desc,id.desc");
   params.set("limit",String(pageCatalogue.limit+1));
-  if(pageCatalogue.category)params.set("categorie","eq."+pageCatalogue.category);
   var filtres=[];
   if(pageCatalogue.search){
     var terme=pageCatalogue.search.replace(/[(),.*%_]/g," ").trim().replace(/\\s+/g," ");
@@ -657,7 +672,6 @@ async function chargerProduits(force){
   if(!force&&tousProduits.length===0)afficherCacheImmediat();
   var statut=document.getElementById("statut"),zone=document.getElementById("zoneRetry");
   if(zone)zone.style.display="none";
-  if(statut&&tousProduits.length===0)statut.textContent="Chargement des produits...";
   pageCatalogue.loading=true;
   var requestId=++pageCatalogue.requestId;
   var etaitPageSuivante=!!pageCatalogue.cursor;
@@ -670,8 +684,7 @@ async function chargerProduits(force){
     var page=rows.slice(0,pageCatalogue.limit);
     if(page.length)pageCatalogue.cursor={priorite_catalogue:page[page.length-1].priorite_catalogue,created_at:page[page.length-1].created_at,id:page[page.length-1].id};
     tousProduits=etaitPageSuivante?tousProduits.concat(page):page;
-    actualiserCategories(tousProduits);
-    if(!pageCatalogue.search&&!pageCatalogue.category&&pageCatalogue.cursor&&tousProduits.length<=pageCatalogue.limit){
+    if(!pageCatalogue.search&&pageCatalogue.cursor&&tousProduits.length<=pageCatalogue.limit){
       try{localStorage.setItem("rocy_produits_cache_v3",JSON.stringify(page));}catch(e){}
     }
     afficher(tousProduits,true);
@@ -696,9 +709,8 @@ function mettreAJourPagination(){
 }
 function chargerPageSuivante(){if(pageCatalogue.hasMore&&!pageCatalogue.loading)chargerProduits(false);}
 function filtrerProduits(){
-  var input=document.getElementById("recherche"),select=document.getElementById("filtreCategorie");
+  var input=document.getElementById("recherche");
   pageCatalogue.search=input?input.value.trim():"";
-  pageCatalogue.category=select?select.value:"";
   if(rechercheTimer)clearTimeout(rechercheTimer);
   rechercheTimer=setTimeout(function(){chargerProduits(true);},320);
 }
@@ -759,7 +771,7 @@ document.addEventListener("DOMContentLoaded",function(){
   var cacheAffiche=afficherCacheImmediat();
   if(cacheAffiche){
     var statut=document.getElementById("statut");
-    if(statut)statut.textContent=tousProduits.length+" article(s) affiché(s) · Actualisation...";
+    if(statut)statut.textContent=tousProduits.length+" article(s) affiché(s)";
   }
   chargerProduits(false);
 });
