@@ -49,7 +49,7 @@ begin
         when d.document_number_ciphertext is not null then '••••'
         else null
       end as numero_piece_affiche,
-      d.id as dossier_id, case when d.id is null then p.kyc_date else d.date_decision end as date_decision, d.decide_par,
+      d.id as dossier_id, coalesce(d.document_number_ciphertext is not null, false) as numero_piece_chiffre_disponible, case when d.id is null then p.kyc_date else d.date_decision end as date_decision, d.decide_par,
       case when d.decide_par is not null
         then coalesce(nullif(admin_profile.nom_complet, ''), nullif(admin_profile.nom, ''), 'Administrateur')
         else null
@@ -101,7 +101,7 @@ begin
       'id', id, 'nom', nom, 'email', email, 'telephone', telephone, 'role', role,
       'ville', ville, 'created_at', created_at, 'email_verifie', email_verifie,
       'tel_verifie', tel_verifie, 'kyc_statut', kyc_statut, 'document_type', document_type,
-      'numero_piece_affiche', numero_piece_affiche, 'dossier_id', dossier_id,
+      'numero_piece_affiche', numero_piece_affiche, 'numero_piece_chiffre_disponible', numero_piece_chiffre_disponible, 'dossier_id', dossier_id,
       'date_decision', date_decision, 'decide_par', decide_par, 'decide_par_nom', decide_par_nom
     ) order by created_at desc nulls last, id) from page_rows), '[]'::jsonb),
     'total_filtre', (select count(*) from filtered),
