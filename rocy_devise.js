@@ -1578,6 +1578,39 @@
     if(window.__rocyTraceHandlersInstalled) return;
     window.__rocyTraceHandlersInstalled = true;
 
+    function nettoyerTexteTrace(value){
+      return String(value == null ? "" : value)
+        .replace(/Bearer\\s+[A-Za-z0-9._~+/=-]+/gi,"Bearer [masqué]")
+        .replace(/(access_token|refresh_token|apikey|api_key|password|mot_de_passe)=([^&\\s]+)/gi,"$1=[masqué]")
+        .slice(0,1200);
+    }
+    function nettoyerDetailsTrace(value,depth){
+      depth=depth||0;
+      if(depth>3)return "[profondeur limitée]";
+      if(value===null||value===undefined)return value;
+      if(typeof value==="string")return nettoyerTexteTrace(value).slice(0,500);
+      if(typeof value==="number"||typeof value==="boolean")return value;
+      if(Array.isArray(value))return value.slice(0,15).map(function(v){return nettoyerDetailsTrace(v,depth+1);});
+      if(typeof value==="object"){
+        var out={},keys=Object.keys(value).slice(0,30);
+        keys.forEach(function(key){
+          if(/token|secret|password|mot.?de.?passe|authorization|apikey|api.?key|cookie|email|telephone|phone/i.test(key)){
+            out[key]="[masqué]";
+          }else{
+            out[key]=nettoyerDetailsTrace(value[key],depth+1);
+          }
+        });
+        return out;
+      }
+      return String(value).slice(0,200);
+    }
+    function urlTraceSecurisee(value){
+      try{
+        var u=new URL(String(value||""),window.location.origin);
+        return (u.origin===window.location.origin?u.pathname:u.origin+u.pathname).slice(0,300);
+      }catch(e){return String(value||"").split("?")[0].slice(0,300);}
+    }
+
     window.RocyEnregistrerTrace = async function(niveau,type,message,details){
       try{
         var client = obtenirClientSupabase();
@@ -1588,8 +1621,8 @@
           p_niveau: niveau || "error",
           p_type_evenement: type || "diagnostic",
           p_source: window.location.pathname || "/",
-          p_message: String(message || "Erreur technique").slice(0,1200),
-          p_details: details && typeof details === "object" ? details : {},
+          p_message: nettoyerTexteTrace(message || "Erreur technique"),
+          p_details: nettoyerDetailsTrace(details && typeof details === "object" ? details : {}),
           p_request_id: null
         });
         if(result && result.error) console.warn("Trace technique non enregistrée :",result.error.message);
@@ -1599,19 +1632,56 @@
     };
 
     window.addEventListener("error",function(event){
-      if(!event || !event.message) return;
-      window.RocyEnregistrerTrace("error","js_error",event.message,{
-        fichier:String(event.filename || "").slice(0,300),
-        ligne:Number(event.lineno || 0),
-        colonne:Number(event.colno || 0)
-      });
-    });
+      if(event && event.message){
+        window.RocyEnregistrerTrace("error","js_error",event.message,{
+          fichier:urlTraceSecurisee(event.filename),
+          ligne:Number(event.lineno || 0),
+          colonne:Number(event.colno || 0)
+        });
+        return;
+      }
+      var target=event&&event.target;
+      if(target&&target!==window&&(target.src||target.href)){
+        window.RocyEnregistrerTrace("warning","network_error","Ressource impossible à charger",{
+          ressource:urlTraceSecurisee(target.src||target.href),
+          element:String(target.tagName||"").slice(0,20)
+        });
+      }
+    },true);
 
     window.addEventListener("unhandledrejection",function(event){
       var reason = event && event.reason;
       var message = reason && reason.message ? reason.message : String(reason || "Promesse rejetée sans détail");
       window.RocyEnregistrerTrace("error","unhandled_rejection",message,{});
     });
+
+    window.addEventListener("offline",function(){
+      window.RocyEnregistrerTrace("warning","network_error","Connexion réseau perdue",{etat_navigateur:"offline"});
+    });
+
+    if(!window.__rocyFetchTraceInstalled&&window.fetch){
+      window.__rocyFetchTraceInstalled=true;
+      var fetchOriginal=window.fetch;
+      window.fetch=function(){
+        var args=arguments;
+        var url=typeof args[0]==="string"?args[0]:(args[0]&&args[0].url)||"";
+        var urlSafe=urlTraceSecurisee(url);
+        if(urlSafe.indexOf("/rest/v1/rpc/rocy_enregistrer_trace")!==-1)return fetchOriginal.apply(this,args);
+        return fetchOriginal.apply(this,args).then(function(response){
+          if(response&&response.status>=500){
+            window.RocyEnregistrerTrace("error","network_error","Le serveur a répondu avec une erreur HTTP",{
+              ressource:urlSafe,http_status:Number(response.status)
+            });
+          }
+          return response;
+        },function(error){
+          window.RocyEnregistrerTrace("error","network_error",error&&error.message?error.message:"Échec de connexion réseau",{
+            ressource:urlSafe
+          });
+          throw error;
+        });
+      };
+    }
   }
 
   installerTracesTechniques();
