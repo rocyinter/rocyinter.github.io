@@ -270,6 +270,39 @@ html[data-rocy-theme="dark"] #listeProduits .card .prix{color:#F0CB67}
 html[data-rocy-theme="dark"] #popupComment .etape{background:#243449;border-color:#40536A;color:#E8EEF5}
 html[data-rocy-theme="dark"] .badge-pro{background:#4A3D1B;color:#F8E7B0}
 html[data-rocy-theme="dark"] .badge-boost{background:#203D50;color:#D9EDF8}
+ 
+/* Catalogue international : cartes lisibles et grille qui grandit proprement. */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.barre-prix{width:min(100% - 36px,1440px);margin:28px auto 8px}
+.catalogue-outils{display:flex;align-items:center;gap:12px;width:min(100% - 36px,1440px);margin:0 auto 14px}
+.catalogue-outils select{min-height:42px;max-width:100%;padding:9px 34px 9px 12px;border:1px solid #d8dee7;border-radius:11px;background:#fff;color:#172538;font:inherit;font-size:13px}
+.catalogue-note{color:#647184;font-size:12px}
+#listeProduits.grid{width:min(100% - 36px,1440px);grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:0 auto 20px}
+#listeProduits .card{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid #e3e8ef;border-radius:17px;background:#fff;box-shadow:0 5px 18px rgba(16,28,44,.055);overflow:hidden;color:inherit;text-decoration:none}
+#listeProduits .card:hover{transform:translateY(-3px);border-color:#d6a928;box-shadow:0 12px 28px rgba(16,28,44,.11)}
+#listeProduits .card-media{position:relative;overflow:hidden;background:#f1f3f5;aspect-ratio:1/1}
+#listeProduits .card img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;background:#f1f3f5}
+#listeProduits .card-body{display:flex;flex:1;flex-direction:column;gap:6px;padding:12px 13px 14px!important}
+#listeProduits .card-title{display:-webkit-box;min-height:2.55em;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:clamp(.9rem,.86rem + .18vw,1.04rem);font-weight:750;line-height:1.28;color:#172538}
+#listeProduits .prix{margin:2px 0;color:#123b5d!important;font-size:clamp(1.03rem,.96rem + .22vw,1.22rem);font-weight:850}
+#listeProduits .card-location{display:block;overflow:hidden;color:#5e6b7b;font-size:12px;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
+#listeProduits .card-category{align-self:flex-start;max-width:100%;overflow:hidden;padding:4px 8px;border-radius:999px;background:#f4f6f8;color:#536273;font-size:10px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+#listeProduits .card-seller{display:block;overflow:hidden;color:#788392;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+#listeProduits .card-badges{position:absolute;z-index:2;top:9px;left:9px;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - 18px)}
+#listeProduits .badge-pro,#listeProduits .badge-boost{display:inline-flex;margin:0;padding:5px 8px;border-radius:999px;font-size:10px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.pagination-zone{display:flex;justify-content:center;padding:8px 18px 38px}
+#btnChargerPlus{min-width:min(100%,260px);min-height:46px;padding:11px 22px;border:1px solid #c9a13a;border-radius:12px;background:#d6a928;color:#101c2c;font:inherit;font-weight:800;cursor:pointer}
+#btnChargerPlus:disabled{opacity:.55;cursor:wait}
+html[data-rocy-theme="dark"] .catalogue-outils select{background:#1b2a3b;border-color:#40536a;color:#f1f5f9}
+html[data-rocy-theme="dark"] #listeProduits .card{background:#1b2a3b;border-color:#34465a}
+html[data-rocy-theme="dark"] #listeProduits .card-title{color:#f1f5f9}
+html[data-rocy-theme="dark"] #listeProduits .card-location,html[data-rocy-theme="dark"] #listeProduits .card-seller{color:#c1cad7}
+html[data-rocy-theme="dark"] #listeProduits .card-category{background:#26394d;color:#dce5ee}
+html[data-rocy-theme="dark"] #btnChargerPlus{background:#d6a928;color:#101c2c}
+@media(min-width:600px){#listeProduits.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media(min-width:920px){#listeProduits.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
+@media(min-width:1360px){#listeProduits.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}}
+@media(max-width:420px){.barre-prix,.catalogue-outils,#listeProduits.grid{width:calc(100% - 24px)}#listeProduits.grid{gap:9px}#listeProduits .card-body{padding:10px!important}#listeProduits .card-location{font-size:11px}}
 </style>
 </head>
 
@@ -291,10 +324,19 @@ html[data-rocy-theme="dark"] .badge-boost{background:#203D50;color:#D9EDF8}
 </div>
 
 <div class="barre-prix">
-<span class="compteur" id="statut" data-original="Chargement des produits...">Chargement des produits...</span>
+  <span class="compteur" id="statut" data-original="Chargement des produits...">Chargement des produits...</span>
 </div>
-
+<div class="catalogue-outils" aria-label="Filtres du catalogue">
+  <label class="sr-only" for="filtreCategorie">Catégorie</label>
+  <select id="filtreCategorie" onchange="filtrerProduits()" aria-label="Filtrer par catégorie">
+    <option value="" data-original="Toutes les catégories">Toutes les catégories</option>
+  </select>
+  <span id="compteurCatalogue" class="catalogue-note"></span>
+</div>
 <div class="grid" id="listeProduits" aria-live="polite"></div>
+<div id="zonePagination" class="pagination-zone" style="display:none">
+  <button id="btnChargerPlus" type="button" onclick="chargerPageSuivante()" data-original="Afficher plus d’articles">Afficher plus d’articles</button>
+</div>
 
 <div id="zoneRetry" style="text-align:center;padding:0 12px 16px;display:none">
 <span id="txtErreur" style="font-size:11px;color:#666" data-original="Erreur réseau">Erreur réseau</span>
@@ -344,6 +386,8 @@ var SUPABASE_KEY="sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
 
 var tousProduits=[];
 var rotationAccueil=null;
+var pageCatalogue={limit:24,cursor:null,hasMore:false,loading:false,search:"",category:"",requestId:0};
+var rechercheTimer=null;
 function photosDuProduit(p){
   var liste=[];
   if(Array.isArray(p.photos))p.photos.forEach(function(url){if(typeof url==='string'&&url.trim())liste.push(url.trim());});
@@ -359,163 +403,136 @@ function demarrerRotationAccueil(){
       var photos=[];try{photos=JSON.parse(decodeURIComponent(img.dataset.photos||'%5B%5D'));}catch(e){}
       if(photos.length<2)return;
       var index=(Number(img.dataset.index||0)+1)%photos.length;
-      img.style.opacity='0.35';var next=new Image();
-      next.onload=function(){img.src=photos[index];img.dataset.index=String(index);img.style.opacity='1';};
-      next.onerror=function(){img.style.opacity='1';};next.src=photos[index];
+      var next=new Image();
+      next.onload=function(){img.src=photos[index];img.dataset.index=String(index);};
+      next.src=photos[index];
     });
-  },4200);
+  },4800);
 }
-
 function aVraiEmail(){
   var e=localStorage.getItem('email_user')||'';
-  if(!e) return false;
-  if(e.indexOf('@rocyinter.bj')!==-1) return false;
-  if(e.indexOf('@')===-1) return false;
-  return true;
+  if(!e)return false;
+  if(e.indexOf('@rocyinter.bj')!==-1)return false;
+  return e.indexOf('@')!==-1;
 }
-
 function allerPublier(){
-  if(aVraiEmail()){
-    window.location.href="publier.html";
-    return;
-  }
-
-  var v=confirm("Pour publier, ajoute ton vrai email avant.\n\nOK = Aller ajouter mon email\nAnnuler = Continuer à voir les produits");
-
-  if(v){
-    localStorage.setItem('retour_apres_connexion','publier.html');
-    window.location.href="connexion.html";
-  }
+  if(aVraiEmail()){window.location.href="publier.html";return;}
+  var v=confirm("Pour publier, ajoute ton vrai email avant.\\n\\nOK = Aller ajouter mon email\\nAnnuler = Continuer à voir les produits");
+  if(v){localStorage.setItem('retour_apres_connexion','publier.html');window.location.href="connexion.html";}
 }
-
-function voirProduit(id){
-  window.location.href="article.html?id="+id;
+function voirProduit(id){window.location.href="article.html?id="+encodeURIComponent(id);}
+function echapperHTML(v){
+  return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});
 }
-
+function photosSansBase64(p){
+  var photos=photosDuProduit(p);
+  return photos.filter(function(url){return !/^data:image\\//i.test(url);});
+}
 function afficherCacheImmediat(){
   try{
     var cache=localStorage.getItem("rocy_produits_cache");
-
-    if(cache){
-      var data=JSON.parse(cache);
-
-      if(data && data.length){
-        var ancienCacheBase64=data.some(function(p){
-          var champs=[p.photo,p.photo_url,p.image,p.image_url];
-          [p.photos,p.images,p.image_urls].forEach(function(a){if(Array.isArray(a))champs=champs.concat(a);});
-          return champs.some(function(v){return typeof v==='string'&&v.indexOf('data:image/')===0;});
-        });
-        if(ancienCacheBase64){
-          localStorage.removeItem("rocy_produits_cache");
-          return false;
-        }
-        tousProduits=data;
-        afficher(data);
-        return true;
-      }
+    if(!cache)return false;
+    var data=JSON.parse(cache);
+    if(!Array.isArray(data)||!data.length)return false;
+    if(data.some(function(p){return [p.photo].concat(Array.isArray(p.photos)?p.photos:[]).some(function(v){return typeof v==="string"&&v.indexOf("data:image/")===0;});})){
+      localStorage.removeItem("rocy_produits_cache");return false;
     }
-  }catch(e){
-    console.warn("Cache produits indisponible :",e);
-  }
-
-  return false;
+    tousProduits=data;
+    afficher(data,false);
+    return true;
+  }catch(e){console.warn("Cache catalogue indisponible :",e);return false;}
 }
-
 async function fetchAvecTimeout(url,options,ms){
-  var ctrl=new AbortController();
-
-  var timer=setTimeout(function(){
-    ctrl.abort();
-  },ms);
-
-  try{
-    var r=await fetch(
-      url,
-      Object.assign({},options,{signal:ctrl.signal})
-    );
-
-    clearTimeout(timer);
-    return r;
-
-  }catch(e){
-    clearTimeout(timer);
-    throw e;
-  }
+  var ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort();},ms);
+  try{var r=await fetch(url,Object.assign({},options,{signal:ctrl.signal}));clearTimeout(timer);return r;}
+  catch(e){clearTimeout(timer);throw e;}
 }
-
-async function chargerProduits(force){
-  var statut=document.getElementById('statut');
-  var zone=document.getElementById('zoneRetry');
-
-  if(zone) zone.style.display='none';
-
-  if(!force && tousProduits.length===0){
-    afficherCacheImmediat();
+function actualiserCategories(produits){
+  var select=document.getElementById("filtreCategorie");
+  if(!select)return;
+  var valeurs=Array.from(new Set(produits.map(function(p){return String(p.categorie||"").trim();}).filter(Boolean))).sort(function(a,b){return a.localeCompare(b);});
+  valeurs.forEach(function(v){
+    if(Array.from(select.options).some(function(o){return o.value===v;}))return;
+    var option=document.createElement("option");option.value=v;option.textContent=v;select.appendChild(option);
+  });
+  select.value=pageCatalogue.category;
+}
+function construireURLCatalogue(){
+  var params=new URLSearchParams();
+  params.set("select","id,nom,prix,description,ville,photo,photos,categorie,nom_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur");
+  params.set("statut","eq.en_ligne");
+  params.set("order","created_at.desc,id.desc");
+  params.set("limit",String(pageCatalogue.limit+1));
+  if(pageCatalogue.category)params.set("categorie","eq."+pageCatalogue.category);
+  if(pageCatalogue.search){
+    var terme=pageCatalogue.search.replace(/[(),.*%_]/g," ").trim().replace(/\\s+/g," ");
+    if(terme)params.set("or","(nom.ilike.*"+terme+"*,description.ilike.*"+terme+"*,ville.ilike.*"+terme+"*)");
   }
-
-  if(statut && tousProduits.length===0){
-    statut.textContent="Chargement des produits...";
-  }
-
-  try{
-    var res=await fetchAvecTimeout(
-      SUPABASE_URL+"/rest/v1/produits?select=id,nom,prix,description,ville,photo,photos,categorie,nom_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur&order=created_at.desc&limit=50",
-      {
-        headers:{
-          "apikey":SUPABASE_KEY,
-          "Authorization":"Bearer "+SUPABASE_KEY
-        }
-      },
-      15000
-    );
-
-    if(!res.ok){
-      var txtErr="";
-
-      try{
-        txtErr=await res.text();
-      }catch(e){}
-
-      throw new Error("HTTP "+res.status+" "+txtErr.slice(0,120));
-    }
-
-    tousProduits=await res.json();
-
-    try{
-      localStorage.setItem(
-        "rocy_produits_cache",
-        JSON.stringify(tousProduits)
-      );
-    }catch(e){}
-
-    afficher(tousProduits);
-
-  }catch(err){
-    console.error("Erreur chargement produits :",err);
-
-    if(tousProduits.length){
-      if(statut){
-        statut.textContent=tousProduits.length+" produit(s) trouvé(s)";
+  if(pageCatalogue.cursor){
+    var date=pageCatalogue.cursor.created_at;
+    var id=pageCatalogue.cursor.id;
+    params.set("or","(created_at.lt."+date+",and(created_at.eq."+date+",id.lt."+id+"))");
+    if(pageCatalogue.search){
+      var termeRecherche=pageCatalogue.search.replace(/[(),.*%_]/g," ").trim().replace(/\\s+/g," ");
+      if(termeRecherche){
+        params.set("and","(or(nom.ilike.*"+termeRecherche+"*,description.ilike.*"+termeRecherche+"*,ville.ilike.*"+termeRecherche+"*))");
       }
-      return;
-    }
-
-    if(statut){
-      statut.textContent="Les produits ne peuvent pas être chargés pour le moment.";
-    }
-
-    if(zone){
-      zone.style.display='block';
-
-      var txtE=document.getElementById('txtErreur');
-      if(txtE) txtE.textContent="Un problème est survenu. ";
-
-      var btn=document.getElementById('btnRetry');
-      if(btn) btn.textContent="Réessayer";
     }
   }
+  return SUPABASE_URL+"/rest/v1/produits?"+params.toString();
 }
-
+async function chargerProduits(force){
+  if(pageCatalogue.loading)return;
+  if(force){
+    pageCatalogue.cursor=null;pageCatalogue.hasMore=false;pageCatalogue.requestId++;
+    tousProduits=[];document.getElementById("listeProduits").innerHTML="";
+  }
+  if(!force&&tousProduits.length===0)afficherCacheImmediat();
+  var statut=document.getElementById("statut"),zone=document.getElementById("zoneRetry");
+  if(zone)zone.style.display="none";
+  if(statut&&tousProduits.length===0)statut.textContent="Chargement des produits...";
+  pageCatalogue.loading=true;
+  var requestId=++pageCatalogue.requestId;
+  try{
+    var res=await fetchAvecTimeout(construireURLCatalogue(),{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}},15000);
+    if(!res.ok)throw new Error("HTTP "+res.status+" "+(await res.text()).slice(0,140));
+    var rows=await res.json();
+    if(requestId!==pageCatalogue.requestId)return;
+    pageCatalogue.hasMore=rows.length>pageCatalogue.limit;
+    var page=rows.slice(0,pageCatalogue.limit);
+    if(page.length)pageCatalogue.cursor={created_at:page[page.length-1].created_at,id:page[page.length-1].id};
+    tousProduits=force?page:tousProduits.concat(page);
+    actualiserCategories(tousProduits);
+    if(!pageCatalogue.search&&!pageCatalogue.category&&pageCatalogue.cursor&&tousProduits.length<=pageCatalogue.limit){
+      try{localStorage.setItem("rocy_produits_cache",JSON.stringify(page));}catch(e){}
+    }
+    afficher(tousProduits,true);
+    mettreAJourPagination();
+  }catch(err){
+    console.error("Erreur chargement catalogue :",err);
+    if(statut&&tousProduits.length===0)statut.textContent="Les articles ne peuvent pas être chargés pour le moment.";
+    if(zone&&tousProduits.length===0)zone.style.display="block";
+    if(statut&&tousProduits.length)statut.textContent=tousProduits.length+" article(s) affiché(s) — chargement suivant indisponible.";
+  }finally{
+    if(requestId===pageCatalogue.requestId)pageCatalogue.loading=false;
+    mettreAJourPagination();
+  }
+}
+function mettreAJourPagination(){
+  var zone=document.getElementById("zonePagination"),btn=document.getElementById("btnChargerPlus");
+  if(!zone||!btn)return;
+  zone.style.display=pageCatalogue.hasMore?"flex":"none";
+  btn.disabled=pageCatalogue.loading;
+  btn.textContent=pageCatalogue.loading?"Chargement...":"Afficher plus d’articles";
+}
+function chargerPageSuivante(){if(pageCatalogue.hasMore&&!pageCatalogue.loading)chargerProduits(false);}
+function filtrerProduits(){
+  var input=document.getElementById("recherche"),select=document.getElementById("filtreCategorie");
+  pageCatalogue.search=input?input.value.trim():"";
+  pageCatalogue.category=select?select.value:"";
+  if(rechercheTimer)clearTimeout(rechercheTimer);
+  rechercheTimer=setTimeout(function(){chargerProduits(true);},320);
+}
 function isPro(p){
   var fin = p.fin_pro_vendeur ? new Date(p.fin_pro_vendeur).getTime() : 0;
   return Number.isFinite(fin) && fin > Date.now();
@@ -529,147 +546,44 @@ function isBooste(p){
   return Number.isFinite(fin) && fin > maintenant && (!debut || (Number.isFinite(debut) && debut <= maintenant));
 }
 
-function afficher(produits){
-  var liste=document.getElementById('listeProduits');
-  var statut=document.getElementById('statut');
-
-  if(!liste) return;
-
+function afficher(produits,updateStatus){
+  var liste=document.getElementById("listeProduits"),statut=document.getElementById("statut");
+  if(!liste)return;
   if(!produits.length){
-    if(statut){
-      statut.textContent="Aucun produit pour le moment. Sois le premier à publier !";
-    }
-
-    liste.innerHTML="";
-    return;
+    if(statut)statut.textContent="Aucun article ne correspond à votre recherche.";
+    liste.innerHTML="";return;
   }
-
-  if(statut){
-    statut.textContent=produits.length+" produit(s) trouvé(s)";
-  }
-
+  if(statut)statut.textContent=produits.length+" article(s) affiché(s)";
   var tries=produits.slice().sort(function(a,b){
-    var ba=isBooste(a)?0:1;
-    var bb=isBooste(b)?0:1;
-
-    if(ba!==bb) return ba-bb;
-
-    var pa=isPro(a)?0:1;
-    var pb=isPro(b)?0:1;
-
-    if(pa!==pb) return pa-pb;
-
+    var ba=isBooste(a)?0:1,bb=isBooste(b)?0:1;
+    if(ba!==bb)return ba-bb;
+    var pa=isPro(a)?0:1,pb=isPro(b)?0:1;
+    if(pa!==pb)return pa-pb;
     return new Date(b.created_at||0)-new Date(a.created_at||0);
   });
-
   liste.innerHTML=tries.map(function(p){
-
     var prixFCFA=Number(p.prix||0);
-
-    if(p.devise && p.devise!=='XOF' && p.taux_publication){
-      prixFCFA=Math.round(
-        Number(p.prix||0)*Number(p.taux_publication)
-      );
-
-    }else if(p.devise && p.devise!=='XOF'){
-
-      var tauxSecours={
-        EUR:656,
-        USD:590,
-        NGN:0.39,
-        GHS:47.6,
-        GBP:760
-      };
-
-      prixFCFA=Math.round(
-        Number(p.prix||0)*(tauxSecours[p.devise]||1)
-      );
-    }
-
-    var nomSafe=(p.nom||'Sans nom')
-      .replace(/"/g,'')
-      .replace(/</g,'');
-
-    var descSafe=(p.description||'')
-      .replace(/"/g,'')
-      .replace(/</g,'');
-
-    var villeSafe=(p.ville||'')
-      .replace(/"/g,'');
-
-    var vendeurSafe=(p.nom_vendeur||'')
-      .replace(/"/g,'');
-
-    var catSafe=(p.categorie||'Autre')
-      .replace(/"/g,'');
-
-    var photosProduit=photosDuProduit(p);
-    var imgUrl=photosProduit[0]||'';
-    var photosEncodees=encodeURIComponent(JSON.stringify(photosProduit));
-
-    var badgePro=isPro(p)
-      ? '<div class="badge-pro"><span data-original="Vendeur PRO">Vendeur PRO</span></div>'
-      : '';
-
-    var badgeBoost=isBooste(p)
-      ? '<div class="badge-boost"><span data-original="À la une">À la une</span></div>'
-      : '';
-
-    // CORRECTION : format de secours si fmtMontant n'est pas disponible
-    var prixFormate;
-
-    if(typeof window.fmtMontant==="function"){
-      prixFormate=window.fmtMontant(prixFCFA);
-    }else{
-      prixFormate=prixFCFA.toLocaleString("fr-FR")+" F";
-    }
-
-    return '<div class="card" onclick="voirProduit(\''+p.id+'\')">'+
-      '<img loading="lazy" decoding="async" data-photos="'+photosEncodees+'" data-index="0" src="'+imgUrl+'" alt="'+nomSafe+'" onerror="this.onerror=null;this.src=\'https://via.placeholder.com/400x300?text=Produit\'">'+
-      badgePro+
-      badgeBoost+
-      '<div>'+
-      '<b data-original="'+nomSafe+'">'+nomSafe+'</b>'+
-      '<br>'+
-      '<span class="prix" data-prix="'+prixFCFA+'">'+prixFormate+'</span>'+
-      '<br>'+
-      '<small><span data-original="'+villeSafe+'">'+villeSafe+'</span> - <span data-original="'+vendeurSafe+'">'+vendeurSafe+'</span></small>'+
-      '<br>'+
-      '<small><span data-original="'+catSafe+'">'+catSafe+'</span></small>'+
-      '</div>'+
-      '</div>';
-
-  }).join('');
-
+    var nom=echapperHTML(p.nom||"Article sans titre");
+    var ville=echapperHTML(p.ville||"Localisation non précisée");
+    var vendeur=echapperHTML(p.nom_vendeur||"Vendeur ROCYINTER");
+    var categorie=echapperHTML(p.categorie||"Autres articles");
+    var photos=photosSansBase64(p),photo=photos[0]||"";
+    var prix=typeof window.fmtMontant==="function"?window.fmtMontant(prixFCFA):prixFCFA.toLocaleString("fr-FR")+" F CFA";
+    var badges=(isPro(p)?'<span class="badge-pro">PRO</span>':"")+(isBooste(p)?'<span class="badge-boost">À la une</span>':"");
+    var photoAttr=encodeURIComponent(JSON.stringify(photos));
+    var image=photo?'<img loading="lazy" decoding="async" data-photos="'+photoAttr+'" data-index="0" src="'+echapperHTML(photo)+'" alt="'+nom+'" onerror="this.onerror=null;this.src=\'https://placehold.co/640x640/F1F3F5/647184?text=ROCYINTER\'">':'<div class="card-no-image">ROCYINTER</div>';
+    return '<a class="card" href="article.html?id='+encodeURIComponent(p.id)+'">'+
+      '<div class="card-media">'+image+(badges?'<div class="card-badges">'+badges+'</div>':"")+'</div>'+
+      '<div class="card-body"><span class="card-title">'+nom+'</span>'+
+      '<span class="prix" data-prix="'+prixFCFA+'">'+echapperHTML(prix)+'</span>'+
+      '<span class="card-location">⌖ '+ville+'</span>'+
+      '<span class="card-category">'+categorie+'</span>'+
+      '<span class="card-seller">'+vendeur+'</span></div></a>';
+  }).join("");
   demarrerRotationAccueil();
-
-  if(typeof window.RocyConvertirPrixPage==="function"){
-    window.RocyConvertirPrixPage();
-  }
-
-  if(typeof window.traduireTouteLaPage==="function"){
-    window.traduireTouteLaPage();
-  }
+  if(typeof window.RocyConvertirPrixPage==="function")window.RocyConvertirPrixPage();
+  if(typeof window.traduireTouteLaPage==="function")window.traduireTouteLaPage();
 }
-
-function filtrerProduits(){
-  var input=document.getElementById('recherche');
-
-  if(!input) return;
-
-  var mot=input.value.toLowerCase();
-
-  afficher(
-    tousProduits.filter(function(p){
-      return (
-        ((p.nom||'').toLowerCase().indexOf(mot)!==-1) ||
-        ((p.description||'').toLowerCase().indexOf(mot)!==-1) ||
-        ((p.ville||'').toLowerCase().indexOf(mot)!==-1)
-      );
-    })
-  );
-}
-
 window.chargerProduits=chargerProduits;
 
 document.addEventListener("DOMContentLoaded",function(){
