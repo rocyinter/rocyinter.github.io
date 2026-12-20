@@ -106,3 +106,55 @@ end;
 $function$;
 revoke all on function public.rocy_kyc_enregistrer_soumission_chiffree_v2(uuid,text,text,text,bigint,text,text,text) from public, anon, authenticated;
 grant execute on function public.rocy_kyc_enregistrer_soumission_chiffree_v2(uuid,text,text,text,bigint,text,text,text) to service_role;
+
+-- Annulation atomique d'un dépôt : empêche une annulation concurrente de supprimer
+-- le fichier au moment où une soumission le rattache à un dossier.
+create or replace function public.rocy_kyc_prendre_depot_pour_annulation(
+  p_user_id uuid,
+  p_object_path text
+)
+returns text
+language plpgsql security definer
+set search_path = pg_catalog, public, pg_temp
+as $function$
+declare v_depot_id uuid;
+begin
+  if auth.role() is distinct from 'service_role' then
+    raise exception 'Accès service interne uniquement.';
+  end if;
+  if p_user_id is null or p_object_path is null
+     or p_object_path !~ ('^' || p_user_id::text || '/[0-9a-fA-F-]{36}/piece\\.(jpg|png|webp|pdf)$') then
+    raise exception 'Chemin de dépôt invalide.';
+  end if;
+
+  select d.id into v_depot_id
+    from public.rocy_kyc_depots d
+   where d.user_id = p_user_id and d.object_path = p_object_path
+   for update;
+
+  if v_depot_id is null then
+    return 'absent';
+  end if;
+
+  if exists (
+    select 1 from public.rocy_dossiers_kyc d
+     where d.user_id = p_user_id and d.document_path = p_object_path
+  ) then
+    update public.rocy_kyc_depots
+       set statut = 'consomme', updated_at = now()
+     where id = v_depot_id and statut in ('en_attente', 'nettoyage_en_cours');
+    return 'consomme';
+  end if;
+
+  update public.rocy_kyc_depots
+     set statut = 'nettoyage_en_cours', updated_at = now()
+   where id = v_depot_id and statut = 'en_attente';
+
+  if found then
+    return 'annulation_autorisee';
+  end if;
+  return 'non_annulable';
+end;
+$function$;
+revoke all on function public.rocy_kyc_prendre_depot_pour_annulation(uuid,text) from public, anon, authenticated;
+grant execute on function public.rocy_kyc_prendre_depot_pour_annulation(uuid,text) to service_role;
