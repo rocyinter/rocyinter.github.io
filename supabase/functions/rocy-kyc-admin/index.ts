@@ -43,13 +43,17 @@ Deno.serve(async (req: Request) => {
       const { data: deniedDossier } = /^[0-9a-fA-F-]{36}$/.test(deniedId)
         ? await admin.from("rocy_dossiers_kyc").select("id").eq("id", deniedId).maybeSingle()
         : { data: null };
-      await admin.from("rocy_kyc_acces_identite_audit").insert({
+      const { error: deniedIdentityAuditError } = await admin.from("rocy_kyc_acces_identite_audit").insert({
         dossier_id: deniedDossier?.id || null,
         acteur_id: user.id,
         legal_reference: typeof body?.legal_reference === "string" ? body.legal_reference.trim().slice(0, 300) : null,
         justification: typeof body?.justification === "string" ? body.justification.trim().slice(0, 1000) : null,
         resultat: "refuse",
       });
+      if (deniedIdentityAuditError) {
+        console.error("Journal du refus de déchiffrement indisponible:", deniedIdentityAuditError.message);
+        return reply(req, { error: "Le refus ne peut pas être journalisé. Accès toujours refusé." }, 503);
+      }
       return reply(req, { error: "Le déchiffrement est réservé à l'administrateur principal." }, 403);
     }
     const { data: canManageKyc, error: accessError } = await caller.rpc("rocy_a_permission", { p_permission: "kyc.gerer" });
@@ -58,18 +62,25 @@ Deno.serve(async (req: Request) => {
         const deniedId = String(body?.dossier_id || "");
         const validId = /^[0-9a-fA-F-]{36}$/.test(deniedId);
         const { error: deniedAuditError } = await admin.from("rocy_kyc_document_acces_audit").insert({ dossier_id: validId ? deniedId : null, acteur_id: user.id, action: "ouverture_document", resultat: "refuse" });
-        if (deniedAuditError) console.error("Journal KYC refusé indisponible:", deniedAuditError.message);
+        if (deniedAuditError) {
+          console.error("Journal KYC refusé indisponible:", deniedAuditError.message);
+          return reply(req, { error: "Le refus d'accès ne peut pas être journalisé. Accès toujours refusé." }, 503);
+        }
       }
       if (action === "dechiffrer_numero") {
         const deniedId = String(body?.dossier_id || "");
         const { data: deniedDossier } = /^[0-9a-fA-F-]{36}$/.test(deniedId)
           ? await admin.from("rocy_dossiers_kyc").select("id").eq("id", deniedId).maybeSingle()
           : { data: null };
-        await admin.from("rocy_kyc_acces_identite_audit").insert({
+        const { error: deniedIdentityAuditError } = await admin.from("rocy_kyc_acces_identite_audit").insert({
           dossier_id: deniedDossier?.id || null,
           acteur_id: user.id,
           resultat: "refuse",
         });
+        if (deniedIdentityAuditError) {
+          console.error("Journal du refus d'identité indisponible:", deniedIdentityAuditError.message);
+          return reply(req, { error: "Le refus ne peut pas être journalisé. Accès toujours refusé." }, 503);
+        }
       }
       return reply(req, { error: "Permission de gestion KYC requise." }, 403);
     }
