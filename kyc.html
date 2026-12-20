@@ -89,6 +89,53 @@ html[data-rocy-theme="dark"] .rocy-dialog-field{background:#111827;color:#f9fafb
 html[data-rocy-theme="dark"] .rocy-dialog-actions .rocy-cancel{background:#374151;color:#f9fafb}
 @media(max-width:600px){.rocy-dialog-card{padding:18px}.rocy-dialog-actions{display:grid;grid-template-columns:1fr 1fr}.rocy-dialog-actions button{width:100%}}
 
+
+/* Harmonisation visuelle ROCYINTER — tailles typographiques existantes inchangées. */
+:root{--kyc-ink:#101C2C;--kyc-sapphire:#123B5D;--kyc-petrol:#347C83;--kyc-gold:#D6A928;--kyc-line:#E3E7EC;--kyc-ivory:#F7F5EF}
+body{background:var(--kyc-ivory);color:var(--kyc-ink)}
+.head{background:linear-gradient(125deg,#101C2C 0%,#123B5D 72%,#347C83 130%);border:1px solid rgba(18,59,93,.18);border-bottom:4px solid var(--kyc-gold);box-shadow:0 14px 36px rgba(16,28,44,.12)}
+.panel{border-color:var(--kyc-line);box-shadow:0 8px 28px rgba(16,28,44,.045)}
+.dossier{border-color:var(--kyc-line);background:#fff}
+.dossier:hover{border-color:var(--kyc-petrol);box-shadow:0 8px 22px rgba(16,28,44,.06)}
+a{color:var(--kyc-sapphire)}
+.btn{border-radius:11px}
+.primary{background:var(--kyc-gold);color:var(--kyc-ink)}
+.dark{background:var(--kyc-sapphire);color:#fff}
+.status.pending{background:#FBF1D1;color:#765A10}
+.status.verified{background:#E6F3EA;color:#17633B}
+.status.refused{background:#FCE9E9;color:#9C2020}
+.motif{border-color:#CBD4DE;background:#fff;color:var(--kyc-ink)}
+.rocy-dialog{border-color:var(--kyc-line)}
+.rocy-dialog-actions .rocy-submit{background:var(--kyc-gold);color:var(--kyc-ink)}
+@media(max-width:600px){
+ .wrap{width:100%;max-width:100%;box-sizing:border-box;padding:0 10px}
+ .head,.panel{padding:15px;border-radius:17px}
+ .dossier{padding:13px}
+ .topline{align-items:flex-start;flex-wrap:wrap}
+ .actions{display:flex;flex-wrap:wrap;gap:8px}
+ .actions .btn{min-width:0;flex:1 1 135px}
+ .dossier,.panel{min-width:0;overflow-wrap:anywhere}
+ .meta{overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+ .wrap{padding:0 7px}
+ .head,.panel{padding:13px}
+ .dossier{padding:11px}
+ .actions .btn{flex-basis:100%}
+}
+html[data-rocy-theme="dark"] body{background:#101C2C;color:#F3F6FA}
+html[data-rocy-theme="dark"] .head{background:linear-gradient(125deg,#0B1522,#123B5D 78%,#1C4D57);border-bottom-color:#D6A928}
+html[data-rocy-theme="dark"] .panel,html[data-rocy-theme="dark"] .dossier{background:#1B2A3B;color:#F3F6FA;border-color:#40536A}
+html[data-rocy-theme="dark"] .meta,html[data-rocy-theme="dark"] .muted{color:#C5D0DE}
+html[data-rocy-theme="dark"] .motif{background:#101C2C;color:#F3F6FA;border-color:#52677D}
+html[data-rocy-theme="dark"] a{color:#E8C65C}
+html[data-rocy-theme="dark"] .status.pending{background:#51431F;color:#F4D982}
+html[data-rocy-theme="dark"] .status.verified{background:#194A35;color:#BCE8CC}
+html[data-rocy-theme="dark"] .status.refused{background:#572A31;color:#FFD0D0}
+html[data-rocy-theme="dark"] .rocy-dialog{background:#1B2A3B;color:#F3F6FA;border-color:#40536A}
+html[data-rocy-theme="dark"] .rocy-dialog-message{color:#D0D9E5}
+html[data-rocy-theme="dark"] .rocy-dialog-field{background:#101C2C;color:#F3F6FA;border-color:#52677D}
+
 </style>
 </head>
 <body>
