@@ -188,7 +188,7 @@
   #rocyHeader>a{flex:0 1 auto;height:44px;max-width:132px;overflow:hidden}
   #rocyHeader .rocyLogoHeader{display:block;width:100%;height:100%;max-height:44px;object-fit:contain;object-position:left center}
   #menuBox .menuHead{min-height:66px}
-  #menuBox .menuLogoWrap{display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border-radius:10px;background:#101C2C}
+  #menuBox .menuLogoWrap{display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:0;background:transparent}
   #menuBox .rocyLogoMenu{display:block;width:146px;height:49px;max-width:100%;object-fit:contain}
   #rocyHeader .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px}
   #rocyHeader .langBtn,#rocyHeader .menuBtn,#rocyHeader .notifBtn{min-width:42px;min-height:42px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.09);color:#fff;font:600 13px/1.2 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
@@ -207,7 +207,7 @@
   #menuBox{display:none;position:fixed;top:0;right:0;z-index:1401;width:min(410px,calc(100vw - 24px));height:100vh;height:100dvh;flex-direction:column;gap:4px;overflow-y:auto;overscroll-behavior:contain;padding:24px 20px max(20px,env(safe-area-inset-bottom));box-sizing:border-box;background:var(--rocy-menu-surface);color:var(--rocy-menu-ink);border-left:1px solid #e8ebf0;border-radius:22px 0 0 22px;box-shadow:var(--rocy-menu-shadow);transform:translateX(102%);transition:transform .24s cubic-bezier(.2,.75,.25,1)}
   #menuBox.open{display:flex;transform:translateX(0)}
   #menuBox[hidden],#menuBox [hidden]{display:none!important}
-  #menuBox .menuHead{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 18px;border-bottom:1px solid var(--rocy-menu-line)}
+  #menuBox .menuHead{display:flex;align-items:center;justify-content:center;min-height:76px;margin:-24px -20px 0;padding:14px 20px 16px;background:#101C2C;border:0}
   #menuBox .menuHead b{color:var(--rocy-menu-ink);font:800 21px/1.2 var(--rocy-font-display,Manrope,sans-serif);letter-spacing:.035em}
   #menuBox .inter{color:var(--rocy-brand-gold)}
   #menuBox .menuBonjour{margin:8px 2px 10px;padding:12px 13px;border-radius:12px;background:#F8F0D9;color:#594300;font-size:13px;font-weight:600;line-height:1.45}
@@ -242,7 +242,7 @@
   html[dir="rtl"] #menuBox.open{transform:translateX(0)}
   html[dir="rtl"] #langBox{right:auto;left:clamp(12px,2.5vw,28px)}
   html[dir="rtl"] #menuBox .menuBonjour{text-align:right}
-  @media(max-width:600px){#rocyHeader>a{height:40px;max-width:120px}#rocyHeader .rocyLogoHeader{max-height:40px}#menuBox .rocyLogoMenu{width:138px;height:46px}#rocyHeader{min-height:60px;padding:8px 12px}#rocyHeader .hr{gap:6px}#rocyHeader .langBtn{min-width:98px;min-height:40px;padding:0 9px;font-size:12px}#rocyHeader .menuBtn,#rocyHeader .notifBtn{min-width:40px;min-height:40px}.popMenu#langBox{top:68px;right:10px;width:min(260px,calc(100vw - 20px))}#menuBox{width:min(390px,calc(100vw - 16px));padding:20px 16px max(18px,env(safe-area-inset-bottom))}}
+  @media(max-width:600px){#menuBox .menuHead{margin:-20px -16px 0;padding:12px 16px 14px}#rocyHeader>a{height:40px;max-width:120px}#rocyHeader .rocyLogoHeader{max-height:40px}#menuBox .rocyLogoMenu{width:138px;height:46px}#rocyHeader{min-height:60px;padding:8px 12px}#rocyHeader .hr{gap:6px}#rocyHeader .langBtn{min-width:98px;min-height:40px;padding:0 9px;font-size:12px}#rocyHeader .menuBtn,#rocyHeader .notifBtn{min-width:40px;min-height:40px}.popMenu#langBox{top:68px;right:10px;width:min(260px,calc(100vw - 20px))}#menuBox{width:min(390px,calc(100vw - 16px));padding:20px 16px max(18px,env(safe-area-inset-bottom))}}
   @media(prefers-reduced-motion:reduce){#rocyHeader button,#langBox .lang-option,#menuBox,#menuOverlay{transition:none!important}}
   `;
 
