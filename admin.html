@@ -101,6 +101,46 @@ html[data-rocy-theme="dark"] th{background:#030712}
 html[data-rocy-theme="dark"] td,html[data-rocy-theme="dark"] .ligneProfil,html[data-rocy-theme="dark"] .ligneBilan{border-color:#374151}
 html[data-rocy-theme="dark"] .rocy-help,html[data-rocy-theme="dark"] .permission-item{background:#111827;border-color:#374151}
 
+
+/* Ajustements ciblés — palette ROCYINTER et petits écrans (tailles typographiques conservées). */
+:root{
+  --ri-sapphire:#123B5D;
+  --ri-petrol:#347C83;
+  --ri-yellow:#D6A928;
+  --ri-ink:#101C2C;
+}
+body{background:var(--ri-bg);color:var(--ri-text)}
+.btnVert{background:var(--ri-petrol);color:#fff}
+.btnOrange{background:var(--ri-yellow);color:var(--ri-ink)}
+.btnNoir{background:var(--ri-ink);color:#fff}
+.btnBilan.actif,.mode-collab button.actif{background:var(--ri-sapphire);border-color:var(--ri-sapphire);color:#fff}
+.badge-vendeur{background:var(--ri-yellow);color:var(--ri-ink)}
+.badge-acheteur{background:var(--ri-sapphire);color:#fff}
+.badge-admin{background:var(--ri-ink);color:#fff}
+.permission-item{background:color-mix(in srgb,var(--ri-sapphire) 6%,var(--ri-card));border-color:var(--ri-line)}
+th{background:var(--ri-sapphire);color:#fff}
+tr:hover{background:color-mix(in srgb,var(--ri-yellow) 12%,var(--ri-card))}
+.btnVert:hover,.btnNoir:hover,.btnOrange:hover,.btnRouge:hover{filter:brightness(.96)}
+@media(max-width:700px){
+  .wrap{width:calc(100% - 20px);margin:12px auto}
+  .box,.carte{min-width:0}
+  .grid{gap:9px}
+  .permission-grid{grid-template-columns:1fr}
+  .ligneProfil{min-width:0}
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #modalProfil{padding:10px}
+  #modalProfil .contenu{width:100%;max-width:100%;margin:10px auto}
+}
+@media(max-width:380px){
+  .wrap{width:calc(100% - 16px)}
+  .grid{grid-template-columns:1fr}
+  .mode-collab{grid-template-columns:1fr}
+}
+html[data-rocy-theme="dark"] .btnBilan.actif,
+html[data-rocy-theme="dark"] .mode-collab button.actif{background:var(--ri-sapphire);border-color:var(--ri-sapphire);color:#fff}
+html[data-rocy-theme="dark"] th{background:#123B5D}
+html[data-rocy-theme="dark"] .permission-item{background:#142235;border-color:#374151}
+
 </style>
   </head>
   <body>
