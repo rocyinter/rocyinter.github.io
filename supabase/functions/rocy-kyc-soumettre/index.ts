@@ -22,7 +22,8 @@ async function chiffrerNumeroPiece(value: string): Promise<{ ciphertext: string;
     throw new Error("Clé de chiffrement KYC invalide.");
   }
   if (rawKey.length !== 32) throw new Error("Clé de chiffrement KYC invalide.");
-  const key = await crypto.subtle.importKey("raw", rawKey, { name: "AES-GCM" }, false, ["encrypt"]);
+  const rawKeyBuffer = new Uint8Array(rawKey).buffer;
+  const key = await crypto.subtle.importKey("raw", rawKeyBuffer, { name: "AES-GCM" }, false, ["encrypt"]);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const plaintext = new TextEncoder().encode(value);
   const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
