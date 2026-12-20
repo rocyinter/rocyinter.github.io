@@ -23,7 +23,8 @@ h1{font-size:clamp(24px,3vw,32px);margin:0;color:var(--ri-ink)}
 .btn-dark{background:var(--ri-ink);color:#fff}
 .btn-light{background:#fff;color:var(--ri-ink);border-color:var(--ri-line)}
 .btn:disabled{opacity:.55;cursor:wait}
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+[hidden]{display:none!important}
 .stat{background:#fff;border:1px solid var(--ri-line);border-radius:16px;padding:16px;box-shadow:var(--ri-shadow);min-height:108px;position:relative;overflow:hidden}
 .stat:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--ri-gold)}
 .stat .label{display:block;color:var(--ri-muted);font-size:13px;font-weight:600}
@@ -79,6 +80,9 @@ html[data-rocy-theme="dark"] td{border-color:#374151}
   </header>
   <section class="stats" aria-label="Statistiques des comptes">
     <article class="stat"><span class="label">Personnes inscrites</span><strong id="statTotal">—</strong><small>Tous les comptes</small></article>
+    <article class="stat"><span class="label">Vendeurs</span><strong id="statVendeurs">—</strong><small>Comptes avec le rôle vendeur</small></article>
+    <article class="stat"><span class="label">Acheteurs</span><strong id="statAcheteurs">—</strong><small>Comptes avec le rôle acheteur</small></article>
+    <article class="stat" id="statVisitesCard" hidden><span class="label">Visites connectées</span><strong id="statVisites">—</strong><small>Parmi les 500 journaux récents</small></article>
     <article class="stat"><span class="label">Comptes vérifiés</span><strong id="statVerified">—</strong><small>Email ou téléphone confirmé</small></article>
     <article class="stat"><span class="label">Comptes non vérifiés</span><strong id="statUnverified">—</strong><small>Aucune vérification confirmée</small></article>
     <article class="stat"><span class="label">KYC validés</span><strong id="statKycOk">—</strong><small>Identité approuvée</small></article>
@@ -130,6 +134,10 @@ function showError(message){$("statusMsg").textContent=message;$("statusMsg").cl
 function setStats(stats){
   stats=stats||{};
   $("statTotal").textContent=stats.total??"0";
+  $("statVendeurs").textContent=stats.vendeurs??"0";
+  $("statAcheteurs").textContent=stats.acheteurs??"0";
+  $("statVisites").textContent=stats.visites_connectees_500??"—";
+  $("statVisitesCard").hidden=!adminPrincipal;
   $("statVerified").textContent=stats.comptes_verifies??"0";
   $("statUnverified").textContent=stats.comptes_non_verifies??"0";
   $("statKycOk").textContent=stats.kyc_valides??"0";
@@ -241,6 +249,7 @@ async function start(){
     if(window.RocyActualiserAcces)await window.RocyActualiserAcces();
     const access=window.RocyAcces||{};
     adminPrincipal=access.est_admin_principal===true;
+    $("statVisitesCard").hidden=!adminPrincipal;
     if(!access.connecte||!access.actif||(!adminPrincipal&&access.role!=="service_client")){
       $("statusMsg").textContent="Cette page est réservée à l'administrateur principal et au service clients.";
       return;
