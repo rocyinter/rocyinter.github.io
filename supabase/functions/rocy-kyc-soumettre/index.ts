@@ -37,6 +37,19 @@ function reply(req: Request, data: Record<string, unknown>, status = 200) {
   });
 }
 
+async function verifierSignatureNettoyage(timestamp: string, signature: string): Promise<boolean> {
+  if (!/^\\d{10}$/.test(timestamp) || !/^[0-9a-f]{64}$/i.test(signature)) return false;
+  const seconds = Number(timestamp);
+  if (!Number.isSafeInteger(seconds) || Math.abs(Date.now() / 1000 - seconds) > 300) return false;
+  const secret = Deno.env.get("KYC_CLEANUP_HMAC_SECRET") || "";
+  if (secret.length < 32) return false;
+  const keyBytes = new TextEncoder().encode(secret);
+  const key = await crypto.subtle.importKey("raw", new Uint8Array(keyBytes).buffer, { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+  const signatureBytes = new Uint8Array(signature.match(/.{2}/g)!.map((part) => parseInt(part, 16)));
+  const signedMessage = new TextEncoder().encode(timestamp + ".rocy-kyc-nettoyage-v1");
+  return await crypto.subtle.verify("HMAC", key, new Uint8Array(signatureBytes).buffer, new Uint8Array(signedMessage).buffer);
+}
+
 function detectMime(bytes: Uint8Array): string | null {
   if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
   if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
@@ -80,8 +93,6 @@ Deno.serve(async (req: Request) => {
 
   try {
     const authorization = req.headers.get("Authorization") || "";
-    if (!authorization.startsWith("Bearer ")) return reply(req, { error: "Session requise." }, 401);
-
     const url = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -93,13 +104,18 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    // Appel réservé au planificateur interne : le JWT service_role n'est jamais exposé au navigateur.
+    // Appel planifié authentifié par HMAC horodaté ; aucun JWT administratif dans la file pg_net.
     if (action === "nettoyer") {
-      if (authorization !== "Bearer " + serviceKey) return reply(req, { error: "Accès interne refusé." }, 403);
+      const timestamp = req.headers.get("x-rocy-kyc-timestamp") || "";
+      const signature = req.headers.get("x-rocy-kyc-signature") || "";
+      if (!await verifierSignatureNettoyage(timestamp, signature)) {
+        return reply(req, { error: "Authentification du nettoyage refusée." }, 403);
+      }
       const nettoyage = await nettoyerDepotsExpires(admin);
       return reply(req, { ok: !nettoyage.erreur && nettoyage.echecs === 0, nettoyage }, nettoyage.erreur ? 503 : 200);
     }
 
+    if (!authorization.startsWith("Bearer ")) return reply(req, { error: "Session requise." }, 401);
     const caller = createClient(url, anonKey, {
       global: { headers: { Authorization: authorization } },
       auth: { persistSession: false, autoRefreshToken: false },
