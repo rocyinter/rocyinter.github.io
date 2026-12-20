@@ -452,6 +452,8 @@
 
         '<a href="comptes.html" data-original="Comptes inscrits" data-menu="comptes">Comptes inscrits</a>' +
 
+        '<a href="centre_admin.html" data-original="Centre administratif" data-menu="centre_admin">Centre administratif</a>' +
+
         '<a href="collaborateurs.html" data-original="Espace collaborateur" data-menu="collaborateur">Espace collaborateur</a>' +
 
         '<a href="finances.html" data-original="Espace financier" data-menu="finances">Espace financier</a>' +
@@ -1057,6 +1059,7 @@
     afficherLienMenu("acheteur",false);
     afficherLienMenu("admin",false);
     afficherLienMenu("comptes",false);
+    afficherLienMenu("centre_admin",false);
     afficherLienMenu("collaborateur",false);
     afficherLienMenu("finances",false);
     afficherLienMenu("litiges",false);
@@ -1081,6 +1084,7 @@
         afficherLienMenu("acheteur",true);
         afficherLienMenu("admin",true);
         afficherLienMenu("comptes",true);
+        afficherLienMenu("centre_admin",true);
         afficherLienMenu("collaborateur",true);
         afficherLienMenu("litiges",true);
         afficherLienMenu("profil",true);
