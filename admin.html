@@ -1796,6 +1796,7 @@ async function voirProfil(userId){
   }
 
   document.getElementById("activiteProfil").innerHTML=htmlAct;
+  if(window.traduireTouteLaPage) window.traduireTouteLaPage();
 
   if(u.email&&!String(u.email).endsWith("@rocyinter.bj")){
     document.getElementById("actionsProfil").innerHTML=
