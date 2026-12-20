@@ -91,6 +91,8 @@ html[data-rocy-theme="dark"] .retour{color:#f6d98b}
   <b>Publication et paiement</b>
   <div id="statutPublicationAnnonce">Publication : gratuite, sans expiration automatique.</div>
   <div id="statutPaiementAnnonce">Paiement de l’annonce : non requis.</div>
+  <div id="fraisAnnonceAffiches">Frais demandés : 0 F · Frais réellement payés : 0 F.</div>
+  <div id="resteAnnonceAffiche" style="display:none"></div>
   <small style="display:block;margin-top:5px;color:#647184">L’abonnement PRO et le BOOST sont des avantages distincts, suivis séparément.</small>
 </div>
 
@@ -416,6 +418,17 @@ async function chargerProduitAModifier(){
             annule:'Annulé'
         };
         statutPaiement.textContent = 'Paiement de l’annonce : ' + (libellesPaiement[paiement] || 'Non renseigné') + '.';
+    }
+    var fraisAnnonce = document.getElementById('fraisAnnonceAffiches');
+    if(fraisAnnonce){
+        fraisAnnonce.textContent = 'Frais demandés : ' + fmt(p.frais_annonce || 0) +
+            ' · Frais réellement payés : ' + fmt(p.total_paye || 0) + '.';
+    }
+    var resteAnnonce = document.getElementById('resteAnnonceAffiche');
+    if(resteAnnonce){
+        var reste = Number(p.total_a_payer || 0);
+        resteAnnonce.style.display = reste > 0 ? 'block' : 'none';
+        resteAnnonce.textContent = reste > 0 ? 'Reste à payer : ' + fmt(reste) + '.' : '';
     }
 
     /* Contrôle explicite du propriétaire */
