@@ -62,7 +62,7 @@ async function nettoyerDepotsExpires(admin: any) {
 Deno.serve(async (req: Request) => {
   if (!isAllowedOrigin(req)) return new Response("Origin non autorisée.", { status: 403 });
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeadersFor(req) });
-  if (req.method !== "POST") return reply(req, req, { error: "Méthode non autorisée." }, 405);
+  if (req.method !== "POST") return reply(req, { error: "Méthode non autorisée." }, 405);
 
   try {
     const authorization = req.headers.get("Authorization") || "";
