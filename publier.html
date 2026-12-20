@@ -407,6 +407,7 @@ async function chargerProduitAModifier(){
             archivee:'Archivée'
         };
         statutPublication.textContent = 'Publication : ' + (libellesPublication[publication] || publication.replace(/_/g,' ')) + '.';
+        statutPublication.setAttribute('data-original', statutPublication.textContent);
     }
     if(statutPaiement){
         var paiement = String(p.statut_paiement || 'non_requis').toLowerCase();
