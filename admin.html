@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - Rocyinter</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=16"></script>
+<script src="rocy_devise.js?v=17"></script>
 <script src="commun.js?v=8"></script>
     <style>
 *{box-sizing:border-box}
@@ -945,11 +945,19 @@ async function chargerTracesTechniques(){
     box.innerHTML=traces.map(function(t){
       const date=t.date_action?new Date(t.date_action).toLocaleString("fr-FR"):"—";
       const niveau=String(t.niveau||"info").toUpperCase();
+      const details=t.details&&typeof t.details==="object"?t.details:{};
+      const ligne=details.ligne?(" · ligne "+esc(details.ligne)):"";
+      const fichier=details.fichier?('<br>Fichier : '+esc(details.fichier)+ligne):"";
+      const ressource=details.ressource?('<br>Ressource : '+esc(details.ressource)):"";
+      const statut=details.http_status?('<br>HTTP : '+esc(details.http_status)):"";
+      const request=t.request_id?('<br>Référence : '+esc(t.request_id)):"";
       return '<div class="alerte">'+
         '<b>'+esc(niveau)+' · '+esc(t.type_evenement||"événement")+'</b>'+
-        '<br><small>'+esc(date)+' · '+esc(t.source||"—")+' · utilisateur : '+esc(t.user_id||"—")+'</small>'+
-        '<p style="margin:6px 0">'+esc(t.message||"—")+'</p>'+
-        (t.details&&Object.keys(t.details).length?'<details><summary>Détails techniques</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(t.details,null,2))+'</pre></details>':"")+
+        '<br><small>'+esc(date)+' · Page : '+esc(t.source||"—")+'</small>'+
+        '<p style="margin:6px 0"><b>Erreur :</b> '+esc(t.message||"—")+'</p>'+
+        (fichier||ressource||statut?'<small>Diagnostic : '+fichier+ressource+statut+'</small>':"")+
+        (request?'<small>'+request+'</small>':"")+
+        (Object.keys(details).length?'<details><summary>Détails techniques</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(details,null,2))+'</pre></details>':"")+
       '</div>';
     }).join("");
   }catch(e){
