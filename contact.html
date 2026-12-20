@@ -69,6 +69,52 @@ html[data-rocy-theme="dark"] .filters button{background:#1f2937;color:#f3f4f6;bo
 html[data-rocy-theme="dark"] .filters button[aria-pressed="true"]{background:#4B3D16;border-color:#92711F;color:#FFE28A}
 html[data-rocy-theme="dark"] .fallback-link{color:#fcd34d}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Harmonisation visuelle ROCYINTER — tailles typographiques existantes inchangées. */
+:root{--page:#F7F5EF;--surface:#fff;--soft:#FBF6E8;--ink:#101C2C;--muted:#536273;--line:#E3E7EC;--accent:#D6A928;--rocy-sapphire:#123B5D;--rocy-petrol:#347C83;--radius:20px}
+body{background:var(--page);color:var(--ink)}
+.hero{background:linear-gradient(125deg,#101C2C 0%,#123B5D 76%,#347C83 130%);box-shadow:0 18px 42px rgba(16,28,44,.13)}
+.eyebrow{color:#E8C65C}
+.card,.form-card,.faq-item{border-color:var(--line);box-shadow:0 8px 24px rgba(16,28,44,.045)}
+.contact-address{color:var(--rocy-sapphire)}
+.whatsapp{background:#167A49;color:#fff}
+.email{background:var(--accent);color:var(--ink)}
+.filters button{border-color:var(--line);color:var(--ink)}
+.filters button[aria-pressed="true"]{background:#FBF1D1;border-color:var(--accent);color:#765A10}
+.faq-item summary:after{color:#9A7400}
+.field input,.field select,.field textarea{border-color:#CBD4DE}
+.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid rgba(52,124,131,.16);border-color:var(--rocy-petrol)}
+.send-button{background:var(--accent);color:var(--ink);border:1px solid #B88916}
+.send-button:hover{filter:brightness(.97)}
+.form-status{background:#EEF3F6;border:1px solid #DCE5EC}
+.fallback-link{color:var(--rocy-sapphire)}
+:focus-visible{outline-color:var(--rocy-petrol)}
+@media(max-width:720px){
+ .page-shell{width:calc(100% - 20px);margin:12px auto 28px}
+ .hero{padding:22px 18px;border-radius:19px}
+ .quick-grid{grid-template-columns:1fr;gap:10px}
+ .card{padding:17px}
+}
+@media(max-width:560px){
+ .form-card{padding:18px 14px}
+ .form-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .field.full{grid-column:auto}
+ .action-link{width:100%;justify-content:center}
+}
+@media(max-width:360px){
+ .page-shell{width:calc(100% - 14px)}
+ .hero{padding:18px 14px}
+ .card,.form-card{padding:14px 12px}
+}
+html[data-rocy-theme="dark"] .hero{background:linear-gradient(125deg,#0B1522 0%,#123B5D 80%,#1C4D57 130%)}
+html[data-rocy-theme="dark"] .card,html[data-rocy-theme="dark"] .form-card,html[data-rocy-theme="dark"] .faq-item{background:#1B2A3B;border-color:#40536A}
+html[data-rocy-theme="dark"] .contact-address{color:#E3EDF5}
+html[data-rocy-theme="dark"] .filters button{background:#202F41;color:#F3F6FA;border-color:#52677D}
+html[data-rocy-theme="dark"] .filters button[aria-pressed="true"]{background:#51431F;border-color:#92711F;color:#FFE28A}
+html[data-rocy-theme="dark"] .field input,html[data-rocy-theme="dark"] .field select,html[data-rocy-theme="dark"] .field textarea{background:#101C2C;border-color:#52677D;color:#F3F6FA}
+html[data-rocy-theme="dark"] .form-status{background:#202F41;border-color:#40566D;color:#F3F6FA}
+html[data-rocy-theme="dark"] .fallback-link{color:#E8C65C}
+
 </style>
 </head>
 <body>
