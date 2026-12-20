@@ -425,6 +425,7 @@ async function chargerProduitAModifier(){
     if(fraisAnnonce){
         fraisAnnonce.textContent = 'Frais demandés : ' + fmt(p.frais_annonce || 0) +
             ' · Frais réellement payés : ' + fmt(p.total_paye || 0) + '.';
+        fraisAnnonce.setAttribute('data-original', fraisAnnonce.textContent);
     }
     var resteAnnonce = document.getElementById('resteAnnonceAffiche');
     if(resteAnnonce){
