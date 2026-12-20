@@ -272,11 +272,7 @@ html[data-rocy-theme="dark"] .badge-pro{background:#4A3D1B;color:#F8E7B0}
 html[data-rocy-theme="dark"] .badge-boost{background:#203D50;color:#D9EDF8}
  
 /* Catalogue international : cartes lisibles et grille qui grandit proprement. */
-.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .barre-prix{width:min(100% - 36px,1440px);margin:28px auto 8px}
-.catalogue-outils{display:flex;align-items:center;gap:12px;width:min(100% - 36px,1440px);margin:0 auto 14px}
-.catalogue-outils select{min-height:42px;max-width:100%;padding:9px 34px 9px 12px;border:1px solid #d8dee7;border-radius:11px;background:#fff;color:#172538;font:inherit;font-size:13px}
-.catalogue-note{color:#647184;font-size:12px}
 #listeProduits.grid{width:min(100% - 36px,1440px);grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:0 auto 20px}
 #listeProduits .card{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid #e3e8ef;border-radius:17px;background:#fff;box-shadow:0 5px 18px rgba(16,28,44,.055);overflow:hidden;color:inherit;text-decoration:none}
 #listeProduits .card:hover{transform:translateY(-3px);border-color:#d6a928;box-shadow:0 12px 28px rgba(16,28,44,.11)}
@@ -294,7 +290,6 @@ html[data-rocy-theme="dark"] .badge-boost{background:#203D50;color:#D9EDF8}
 .pagination-zone{display:flex;justify-content:center;padding:8px 18px 38px}
 #btnChargerPlus{min-width:min(100%,260px);min-height:46px;padding:11px 22px;border:1px solid #c9a13a;border-radius:12px;background:#d6a928;color:#101c2c;font:inherit;font-weight:800;cursor:pointer}
 #btnChargerPlus:disabled{opacity:.55;cursor:wait}
-html[data-rocy-theme="dark"] .catalogue-outils select{background:#1b2a3b;border-color:#40536a;color:#f1f5f9}
 html[data-rocy-theme="dark"] #listeProduits .card{background:#1b2a3b;border-color:#34465a}
 html[data-rocy-theme="dark"] #listeProduits .card-title{color:#f1f5f9}
 html[data-rocy-theme="dark"] #listeProduits .card-no-image{background:#172334;color:#c1cad7}
@@ -304,7 +299,7 @@ html[data-rocy-theme="dark"] #btnChargerPlus{background:#d6a928;color:#101c2c}
 @media(min-width:600px){#listeProduits.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
 @media(min-width:920px){#listeProduits.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
 @media(min-width:1360px){#listeProduits.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}}
-@media(max-width:420px){.barre-prix,.catalogue-outils,#listeProduits.grid{width:calc(100% - 24px)}#listeProduits.grid{gap:9px}#listeProduits .card-body{padding:10px!important}#listeProduits .card-location{font-size:11px}}
+@media(max-width:420px){.barre-prix,#listeProduits.grid{width:calc(100% - 24px)}#listeProduits.grid{gap:9px}#listeProduits .card-body{padding:10px!important}#listeProduits .card-location{font-size:11px}}
  
 @media(max-width:760px){
  .hero{width:calc(100% - 24px);margin:12px auto 12px;padding:22px 16px;border-radius:18px}
@@ -373,13 +368,6 @@ body{font-family:Inter,Arial,sans-serif;background:var(--home-page);color:var(--
 .btn-comment{position:relative;z-index:1;margin:10px 0 0;color:#F0CB67}
 .barre-prix{width:min(100% - 40px,1320px);margin:30px auto 12px}
 .barre-prix .compteur{color:#536273;font-size:13px;font-weight:700}
-.catalogue-outils{width:min(100% - 40px,1320px);margin:0 auto 16px;gap:14px}
-.catalogue-outils select{
-  min-height:44px;padding:10px 38px 10px 14px;border:1px solid #D5DDE6;
-  border-radius:12px;background:#fff;color:#101C2C;font:500 13px Inter,Arial,sans-serif;
-  box-shadow:0 3px 12px rgba(16,28,44,.04)
-}
-.catalogue-note{color:#64748B;font-size:12px}
 #listeProduits.grid{
   width:min(100% - 40px,1320px);
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -422,8 +410,7 @@ html[data-rocy-theme="dark"] body{background:#101722;color:#F1F5F9}
 html[data-rocy-theme="dark"] .hero{background:linear-gradient(118deg,#101C2C 0%,#123B5D 72%,#1B526A 100%);border-color:#52647A}
 html[data-rocy-theme="dark"] .hero h1{color:#fff}
 html[data-rocy-theme="dark"] .hero p{color:#DCE5EE}
-html[data-rocy-theme="dark"] .barre-prix .compteur,html[data-rocy-theme="dark"] .catalogue-note{color:#C1CAD7}
-html[data-rocy-theme="dark"] .catalogue-outils select{background:#1B2A3B;border-color:#40536A;color:#F1F5F9}
+html[data-rocy-theme="dark"] .barre-prix .compteur{color:#C1CAD7}
 html[data-rocy-theme="dark"] #listeProduits .card{background:#1B2A3B;border-color:#34465A}
 html[data-rocy-theme="dark"] #listeProduits .card-title{color:#F1F5F9}
 html[data-rocy-theme="dark"] #listeProduits .card-location,html[data-rocy-theme="dark"] #listeProduits .card-seller{color:#C1CAD7}
@@ -439,7 +426,7 @@ html[data-rocy-theme="dark"] #popupComment h3{color:#F1F5F9}
  .hero h1{font-size:clamp(1.7rem,5.4vw,2.25rem)}
  .hero p,.hero .offre{margin-left:auto;margin-right:auto}
  .hero .btn-jaune,.hero input#recherche{margin-left:auto!important;margin-right:auto!important}
- .barre-prix,.catalogue-outils,#listeProduits.grid{width:calc(100% - 24px)}
+ .barre-prix,#listeProduits.grid{width:calc(100% - 24px)}
 }
 @media(max-width:420px){
  .hero{padding:23px 16px}
