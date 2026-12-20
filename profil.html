@@ -1257,10 +1257,18 @@ el('btnEnvoyerKYC').addEventListener('click',async function(){
       throw new Error(submitted?.error || submitError?.message || 'Le document n’a pas pu être enregistré.');
     }
 
+    // À partir de cette confirmation serveur, le dépôt appartient au dossier :
+    // une erreur de rafraîchissement de l'écran ne doit jamais déclencher son annulation.
+    kycObjectPath=null;
     el('photoPiece').value='';
     el('numeroPiece').value='';
     texte('msgKYC','Document transmis de manière sécurisée. Ton dossier est en attente de vérification.');
-    await chargerProfil();
+    try{
+      await chargerProfil();
+    }catch(refreshError){
+      console.warn('Dossier KYC transmis ; actualisation de l’affichage différée :',refreshError);
+      texte('msgKYC','Document transmis. Ton dossier est en attente de vérification ; actualise la page pour voir son statut.');
+    }
   }catch(error){
     if(kycObjectPath){
       try{
