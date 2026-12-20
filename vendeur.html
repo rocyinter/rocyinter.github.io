@@ -1147,12 +1147,15 @@ function voirDetailProduit(id) {
     echoue:"Échoué",
     annule:"Annulé"
   })[paiementAnnonce] || "Non renseigné";
-  document.getElementById("detailInfos").textContent =
+  var detailInfos = document.getElementById("detailInfos");
+  detailInfos.textContent =
     "Publication : " + (p.statut || "Non renseigné").replace(/_/g, " ") +
     " · Paiement annonce : " + paiementAnnonceTxt +
     " · Frais demandés : " + fmt(p.frais_annonce || 0) +
     " · Frais réellement payés : " + fmt(p.total_paye || 0) +
     " · " + (p.vues || 0) + " vues";
+  detailInfos.setAttribute("data-original", detailInfos.textContent);
+  if(window.traduireTouteLaPage) window.traduireTouteLaPage();
 
   document.getElementById("detailOverlay").style.display = "block";
   document.getElementById("detailBox").style.display = "block";
