@@ -903,7 +903,7 @@ async function chargerAdmin(){
       appelerRPC("rocy_admin_lister_commandes_autorisees")
     ]);
     tousUsers=Array.isArray(resUsers)?resUsers.map(parseJsonSiBesoin):[];
-    afficherProImpayé();
+    afficherProImpaye();
     toutesCommandes=Array.isArray(resCmd)?resCmd:[];
     afficherCommandes(toutesCommandes);
     await Promise.allSettled([
