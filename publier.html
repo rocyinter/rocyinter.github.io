@@ -432,7 +432,9 @@ async function chargerProduitAModifier(){
         var reste = Number(p.total_a_payer || 0);
         resteAnnonce.style.display = reste > 0 ? 'block' : 'none';
         resteAnnonce.textContent = reste > 0 ? 'Reste à payer : ' + fmt(reste) + '.' : '';
+        if(reste > 0) resteAnnonce.setAttribute('data-original', resteAnnonce.textContent);
     }
+    if(window.traduireTouteLaPage) window.traduireTouteLaPage();
 
     /* Contrôle explicite du propriétaire */
     if(
