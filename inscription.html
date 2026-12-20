@@ -74,6 +74,44 @@ body > footer{position:static!important;inset:auto!important;z-index:auto!import
 html,body{width:100%;max-width:100%;overflow-x:hidden}body>#rocyHeader{position:relative!important;top:auto!important;left:auto!important;right:auto!important;z-index:2;flex:0 0 auto}body>.container{align-self:center}body>footer{order:3}
 .container form,.container input,.container select,.container button,.container .choice,.container .phone-fields{min-width:0;max-width:100%}
 @media(max-width:440px){.choice{grid-template-columns:repeat(2,minmax(0,1fr))}.choice button{min-width:0;overflow-wrap:anywhere}.phone-fields{grid-template-columns:minmax(0,.38fr) minmax(0,1fr)}}
+
+/* Ajustements ciblés — identité ROCYINTER et mobile. Tailles typographiques existantes conservées. */
+:root{--auth-sapphire:#123B5D;--auth-petrol:#347C83;--auth-yellow:#D6A928;--auth-ink:#101C2C;--auth-muted:#536273;--auth-border:#E3E7EC}
+body{background:radial-gradient(circle at 12% 8%,rgba(214,169,40,.14),transparent 28%),linear-gradient(145deg,#F7F5EF 0%,#fff 58%,#EDF3F7 100%);color:var(--auth-ink)}
+.container{border-color:var(--auth-border);box-shadow:0 20px 58px rgba(16,28,44,.09)}
+.container:before{background:linear-gradient(90deg,#D6A928,#123B5D,#347C83)}
+.auth-brand-mark{background:var(--auth-yellow);color:var(--auth-ink)}
+h2{color:var(--auth-ink)}
+input:focus,select:focus{border-color:var(--auth-petrol);box-shadow:0 0 0 4px rgba(52,124,131,.14)}
+.btn{background:var(--auth-yellow);border-color:#B88916;color:var(--auth-ink)}
+.btn:hover{background:#E4BC50}
+.oubli,.note a,.check a{color:var(--auth-sapphire)}
+.choice button{border-color:var(--auth-border);color:var(--auth-ink)}
+.choice button.active{border-color:var(--auth-petrol);background:#EDF3F7;color:var(--auth-sapphire)}
+.choice button span{color:var(--auth-muted)}
+.info-vendeur,.info-acheteur{background:#FBF6E8;border-color:#E9D9A8;color:#665414}
+#recoveryPanel{background:#FBF6E8!important;border-color:#E9D9A8!important}
+@media(max-width:560px){
+ body{padding:0;min-height:100svh}
+ .container{width:calc(100% - 20px);margin:12px auto 18px;padding:22px 16px;border-radius:18px}
+ .container form,.container .phone-fields,.container .choice{min-width:0}
+ .phone-fields{grid-template-columns:minmax(0,.38fr) minmax(0,1fr)}
+ .choice{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .choice button{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+ .container{width:calc(100% - 16px);padding:18px 13px}
+ .auth-brand{gap:8px}
+ .phone-fields{grid-template-columns:minmax(0,100px) minmax(0,1fr)}
+}
+html[data-rocy-theme="dark"] body{background:radial-gradient(circle at 12% 8%,rgba(214,169,40,.10),transparent 28%),linear-gradient(145deg,#101C2C,#0B1522 65%,#142B37);color:#F3F6FA}
+html[data-rocy-theme="dark"] .container{background:#1B2A3B;border-color:#34465A}
+html[data-rocy-theme="dark"] input:not([type=checkbox]),html[data-rocy-theme="dark"] select{background:#101C2C;color:#F3F6FA;border-color:#52657A}
+html[data-rocy-theme="dark"] .oubli,html[data-rocy-theme="dark"] .note a,html[data-rocy-theme="dark"] .check a{color:#E8C65C}
+html[data-rocy-theme="dark"] .choice button{background:#101C2C;color:#F3F6FA;border-color:#52657A}
+html[data-rocy-theme="dark"] .choice button.active{background:#243C4D;border-color:#347C83;color:#EAF5F4}
+html[data-rocy-theme="dark"] .info-vendeur,html[data-rocy-theme="dark"] .info-acheteur,html[data-rocy-theme="dark"] #recoveryPanel{background:#202D3E!important;border-color:#66572A!important;color:#F3E8B0}
+
 </style>
 </head>
 <body>
