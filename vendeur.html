@@ -722,7 +722,7 @@ async function chargerProduits() {
     infoBoostPro.textContent = "";
   }
 
-  var res = await supabaseClient.from("produits").select("id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
+  var res = await supabaseClient.from("produits").select("id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,statut_paiement,frais_annonce,total_paye,total_a_payer,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
 
   if (res.error) {
     console.error("Erreur produits :", res.error.message);
@@ -766,7 +766,19 @@ async function chargerProduits() {
     var infos = document.createElement("span");
     var estEnPauseQuota = p.statut === "en_pause_quota";
     var statutProduitTxt = estEnPauseQuota ? "⏸ En pause - quota GRATUIT" : (p.statut === "en_ligne" ? "En ligne" : "Statut : " + (p.statut || "non renseigné"));
-    infos.textContent = statutProduitTxt + " - " + (p.vues || 0) + " vues - Clique pour voir le détail 👁️ " + boostTxt;
+    var paiementAnnonce = String(p.statut_paiement || "non_requis").toLowerCase();
+    var paiementAnnonceTxt = ({
+      non_requis:"Paiement annonce : non requis",
+      en_attente:"Paiement annonce : en attente",
+      confirme:"Paiement annonce : confirmé",
+      echoue:"Paiement annonce : échoué",
+      annule:"Paiement annonce : annulé"
+    })[paiementAnnonce] || "Paiement annonce : non renseigné";
+    infos.textContent = "Publication : " + statutProduitTxt +
+      " · " + paiementAnnonceTxt +
+      " · Frais demandés : " + fmt(p.frais_annonce || 0) +
+      " · Frais réellement payés : " + fmt(p.total_paye || 0) +
+      " · " + (p.vues || 0) + " vues · Clique pour le détail 👁️ " + boostTxt;
 
     var saut = document.createElement("br");
     var boost = document.createElement("button");
@@ -1126,8 +1138,20 @@ function voirDetailProduit(id) {
     (p.pays ? "Pays : " + p.pays + " - " : "") +
     (p.ville ? "Ville : " + p.ville : "");
   document.getElementById("detailDesc").textContent = p.description || "Pas de description.";
+  var paiementAnnonce = String(p.statut_paiement || "non_requis").toLowerCase();
+  var paiementAnnonceTxt = ({
+    non_requis:"Non requis",
+    en_attente:"En attente",
+    confirme:"Confirmé",
+    echoue:"Échoué",
+    annule:"Annulé"
+  })[paiementAnnonce] || "Non renseigné";
   document.getElementById("detailInfos").textContent =
-    (p.vues || 0) + " vues - Statut : " + (p.statut || "Non renseigné");
+    "Publication : " + (p.statut || "Non renseigné").replace(/_/g, " ") +
+    " · Paiement annonce : " + paiementAnnonceTxt +
+    " · Frais demandés : " + fmt(p.frais_annonce || 0) +
+    " · Frais réellement payés : " + fmt(p.total_paye || 0) +
+    " · " + (p.vues || 0) + " vues";
 
   document.getElementById("detailOverlay").style.display = "block";
   document.getElementById("detailBox").style.display = "block";
