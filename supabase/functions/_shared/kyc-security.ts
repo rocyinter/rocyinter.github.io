@@ -1,10 +1,15 @@
-const DEFAULT_ALLOWED_ORIGINS = ["https://rocyinter.github.io"];
+const DEFAULT_ALLOWED_ORIGINS = [
+  "https://rocyinter.com",
+  "https://www.rocyinter.com",
+  "https://rocyinter.github.io",
+];
 
 function allowedOrigins(): Set<string> {
   const configured = Deno.env.get("ROCYINTER_ALLOWED_ORIGINS");
-  const values = (configured ? configured.split(",") : DEFAULT_ALLOWED_ORIGINS)
-    .map((value) => value.trim())
-    .filter(Boolean);
+  const values = [
+    ...DEFAULT_ALLOWED_ORIGINS,
+    ...(configured ? configured.split(",") : []),
+  ].map((value) => value.trim()).filter(Boolean);
   return new Set(values);
 }
 
