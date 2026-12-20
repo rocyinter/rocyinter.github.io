@@ -214,7 +214,10 @@ Deno.serve(async (req: Request) => {
         p_decision: decision,
         p_motif: motif,
       });
-      if (error) return reply(req, { error: error.message || "Impossible d'enregistrer la décision." }, 400);
+      if (error) {
+        console.error("Décision KYC:", error.message);
+        return reply(req, { error: "Impossible d'enregistrer cette décision. Vérifie le dossier et réessaie." }, 409);
+      }
       return reply(req, { ok: true, resultat: data });
     }
 
