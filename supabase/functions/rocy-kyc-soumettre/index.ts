@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeadersFor, isAllowedOrigin } from "../_shared/kyc-security.ts";
+import { verifyKycCleanupSignature } from "../_shared/kyc-hmac.ts";
 
 const BUCKET = "rocy-kyc-documents";
 const MAX_SIZE = 6 * 1024 * 1024;
@@ -35,19 +36,6 @@ function reply(req: Request, data: Record<string, unknown>, status = 200) {
     status,
     headers: { ...corsHeadersFor(req), "Content-Type": "application/json" },
   });
-}
-
-async function verifierSignatureNettoyage(timestamp: string, signature: string): Promise<boolean> {
-  if (!/^\\d{10}$/.test(timestamp) || !/^[0-9a-f]{64}$/i.test(signature)) return false;
-  const seconds = Number(timestamp);
-  if (!Number.isSafeInteger(seconds) || Math.abs(Date.now() / 1000 - seconds) > 300) return false;
-  const secret = Deno.env.get("KYC_CLEANUP_HMAC_SECRET") || "";
-  if (secret.length < 32) return false;
-  const keyBytes = new TextEncoder().encode(secret);
-  const key = await crypto.subtle.importKey("raw", new Uint8Array(keyBytes).buffer, { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
-  const signatureBytes = new Uint8Array(signature.match(/.{2}/g)!.map((part) => parseInt(part, 16)));
-  const signedMessage = new TextEncoder().encode(timestamp + ".rocy-kyc-nettoyage-v1");
-  return await crypto.subtle.verify("HMAC", key, new Uint8Array(signatureBytes).buffer, new Uint8Array(signedMessage).buffer);
 }
 
 function detectMime(bytes: Uint8Array): string | null {
@@ -108,7 +96,7 @@ Deno.serve(async (req: Request) => {
     if (action === "nettoyer") {
       const timestamp = req.headers.get("x-rocy-kyc-timestamp") || "";
       const signature = req.headers.get("x-rocy-kyc-signature") || "";
-      if (!await verifierSignatureNettoyage(timestamp, signature)) {
+      if (!await verifyKycCleanupSignature(timestamp, signature, Deno.env.get("KYC_CLEANUP_HMAC_SECRET") || "")) {
         return reply(req, { error: "Authentification du nettoyage refusée." }, 403);
       }
       const nettoyage = await nettoyerDepotsExpires(admin);
