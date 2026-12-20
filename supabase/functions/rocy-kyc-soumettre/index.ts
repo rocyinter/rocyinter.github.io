@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeadersFor, isAllowedOrigin } from "../_shared/kyc-security.ts";
 
 const BUCKET = "rocy-kyc-documents";
 const MAX_SIZE = 6 * 1024 * 1024;
@@ -28,16 +29,10 @@ async function chiffrerNumeroPiece(value: string): Promise<{ ciphertext: string;
   return { ciphertext: toBase64(new Uint8Array(encrypted)), iv: toBase64(iv) };
 }
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
-function reply(data: Record<string, unknown>, status = 200) {
+function reply(req: Request, data: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeadersFor(req), "Content-Type": "application/json" },
   });
 }
 
@@ -51,18 +46,32 @@ function detectMime(bytes: Uint8Array): string | null {
   return null;
 }
 
+async function nettoyerDepotsExpires(admin: any) {
+  const { data: depots, error } = await admin.from("rocy_kyc_depots").select("id,object_path").eq("statut", "en_attente").lte("expires_at", new Date().toISOString()).order("expires_at", { ascending: true }).limit(25);
+  if (error) { console.warn("Nettoyage KYC différé:", error.message); return; }
+  for (const depot of depots || []) {
+    const { data: dossier, error: dossierError } = await admin.from("rocy_dossiers_kyc").select("id").eq("document_path", depot.object_path).maybeSingle();
+    if (dossierError) continue;
+    if (dossier) { await admin.from("rocy_kyc_depots").update({ statut: "consomme", updated_at: new Date().toISOString() }).eq("id", depot.id); continue; }
+    const { error: removeError } = await admin.storage.from(BUCKET).remove([depot.object_path]);
+    if (removeError) { console.warn("Nettoyage du document KYC différé:", removeError.message); continue; }
+    await admin.from("rocy_kyc_depots").update({ statut: "nettoye", updated_at: new Date().toISOString() }).eq("id", depot.id);
+  }
+}
+
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return reply({ error: "Méthode non autorisée." }, 405);
+  if (!isAllowedOrigin(req)) return new Response("Origin non autorisée.", { status: 403 });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeadersFor(req) });
+  if (req.method !== "POST") return reply(req, req, { error: "Méthode non autorisée." }, 405);
 
   try {
     const authorization = req.headers.get("Authorization") || "";
-    if (!authorization.startsWith("Bearer ")) return reply({ error: "Session requise." }, 401);
+    if (!authorization.startsWith("Bearer ")) return reply(req, { error: "Session requise." }, 401);
 
     const url = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!url || !anonKey || !serviceKey) return reply({ error: "Service KYC indisponible." }, 503);
+    if (!url || !anonKey || !serviceKey) return reply(req, { error: "Service KYC indisponible." }, 503);
 
     const caller = createClient(url, anonKey, {
       global: { headers: { Authorization: authorization } },
@@ -70,23 +79,24 @@ Deno.serve(async (req: Request) => {
     });
     const { data: userData, error: userError } = await caller.auth.getUser();
     const user = userData?.user;
-    if (userError || !user) return reply({ error: "Session invalide." }, 401);
+    if (userError || !user) return reply(req, { error: "Session invalide." }, 401);
 
     const admin = createClient(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
+    await nettoyerDepotsExpires(admin);
     const body = await req.json();
     const action = body?.action;
     const documentType = String(body?.document_type || "");
 
-    if (!ALLOWED_TYPES.has(documentType)) return reply({ error: "Type de pièce non accepté." }, 400);
+    if (!ALLOWED_TYPES.has(documentType)) return reply(req, { error: "Type de pièce non accepté." }, 400);
 
     if (action === "initier") {
       const mime = String(body?.document_mime || "");
       const size = Number(body?.document_size);
       if (!ALLOWED_MIME.has(mime) || !Number.isInteger(size) || size < 1 || size > MAX_SIZE) {
-        return reply({ error: "Fichier invalide : JPG, PNG, WEBP ou PDF, 6 Mo maximum." }, 400);
+        return reply(req, { error: "Fichier invalide : JPG, PNG, WEBP ou PDF, 6 Mo maximum." }, 400);
       }
 
       const { data: dossier, error: dossierError } = await admin
@@ -94,9 +104,9 @@ Deno.serve(async (req: Request) => {
         .select("statut")
         .eq("user_id", user.id)
         .maybeSingle();
-      if (dossierError) return reply({ error: "Impossible de vérifier le dossier KYC." }, 500);
+      if (dossierError) return reply(req, { error: "Impossible de vérifier le dossier KYC." }, 500);
       if (dossier?.statut === "en_attente" || dossier?.statut === "verifie") {
-        return reply({ error: dossier.statut === "verifie" ? "Identité déjà vérifiée." : "Une demande KYC est déjà en cours." }, 409);
+        return reply(req, { error: dossier.statut === "verifie" ? "Identité déjà vérifiée." : "Une demande KYC est déjà en cours." }, 409);
       }
 
       const { data: profile, error: profileError } = await admin
@@ -104,9 +114,9 @@ Deno.serve(async (req: Request) => {
         .select("kyc_verifie,kyc_statut")
         .eq("id", user.id)
         .maybeSingle();
-      if (profileError || !profile) return reply({ error: "Profil introuvable." }, 404);
+      if (profileError || !profile) return reply(req, { error: "Profil introuvable." }, 404);
       if (profile.kyc_verifie === true || profile.kyc_statut === "verifie") {
-        return reply({ error: "Identité déjà vérifiée." }, 409);
+        return reply(req, { error: "Identité déjà vérifiée." }, 409);
       }
 
       const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" } as Record<string, string>)[mime];
@@ -116,21 +126,41 @@ Deno.serve(async (req: Request) => {
         .createSignedUploadUrl(path, { upsert: false });
       if (signedError || !signed?.token) {
         console.error("Création URL de dépôt KYC:", signedError);
-        return reply({ error: "Impossible de préparer le dépôt sécurisé." }, 500);
+        return reply(req, { error: "Impossible de préparer le dépôt sécurisé." }, 500);
       }
-      return reply({ path, token: signed.token });
+      const { error: depotError } = await admin.from("rocy_kyc_depots").insert({ user_id: user.id, object_path: path, statut: "en_attente", expires_at: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString() });
+      if (depotError) return reply(req, { error: "Préparation du dépôt impossible." }, 503);
+      return reply(req, { path, token: signed.token });
     }
 
+    if (action === "annuler") {
+      const path = String(body?.object_path || "");
+      const pattern = new RegExp("^" + user.id + "/[0-9a-fA-F-]{36}/piece\\.(jpg|png|webp|pdf)$");
+      if (!pattern.test(path)) return reply(req, { error: "Chemin de dépôt invalide." }, 400);
+      const { data: depot } = await admin.from("rocy_kyc_depots").select("id").eq("user_id", user.id).eq("object_path", path).eq("statut", "en_attente").maybeSingle();
+      if (!depot) return reply(req, { ok: true });
+      const { data: active } = await admin.from("rocy_dossiers_kyc").select("id").eq("document_path", path).maybeSingle();
+      if (active) { await admin.from("rocy_kyc_depots").update({ statut: "consomme", updated_at: new Date().toISOString() }).eq("id", depot.id); return reply(req, { ok: true }); }
+      const { error: removeError } = await admin.storage.from(BUCKET).remove([path]);
+      if (removeError) return reply(req, { error: "Nettoyage différé après expiration." }, 503);
+      await admin.from("rocy_kyc_depots").update({ statut: "nettoye", updated_at: new Date().toISOString() }).eq("id", depot.id);
+      return reply(req, { ok: true });
+    }
     if (action === "soumettre") {
       const path = String(body?.object_path || "");
       const pattern = new RegExp("^" + user.id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "/[0-9a-fA-F-]{36}/piece\\.(jpg|png|webp|pdf)$");
-      if (!pattern.test(path)) return reply({ error: "Chemin de document invalide." }, 400);
-
-      const { data: file, error: downloadError } = await admin.storage.from(BUCKET).download(path);
-      if (downloadError || !file) return reply({ error: "Document introuvable dans le dépôt privé." }, 400);
-      if (file.size < 1 || file.size > MAX_SIZE) {
+      if (!pattern.test(path)) return reply(req, { error: "Chemin de document invalide." }, 400);
+      const { data: depot, error: depotLookupError } = await admin.from("rocy_kyc_depots").select("id").eq("user_id", user.id).eq("object_path", path).eq("statut", "en_attente").gt("expires_at", new Date().toISOString()).maybeSingle();
+      if (depotLookupError || !depot) return reply(req, { error: "Dépôt expiré ou invalide. Prépare un nouvel envoi." }, 403);
+      const nettoyerDepot = async () => {
         await admin.storage.from(BUCKET).remove([path]);
-        return reply({ error: "Le document dépasse la limite de 6 Mo ou est vide." }, 400);
+        await admin.from("rocy_kyc_depots").update({ statut: "nettoye", updated_at: new Date().toISOString() }).eq("id", depot.id);
+      };
+      const { data: file, error: downloadError } = await admin.storage.from(BUCKET).download(path);
+      if (downloadError || !file) return reply(req, { error: "Document introuvable dans le dépôt privé." }, 400);
+      if (file.size < 1 || file.size > MAX_SIZE) {
+        await nettoyerDepot();
+        return reply(req, { error: "Le document dépasse la limite de 6 Mo ou est vide." }, 400);
       }
 
       const header = new Uint8Array(await file.slice(0, 16).arrayBuffer());
@@ -138,15 +168,18 @@ Deno.serve(async (req: Request) => {
       const extension = path.split(".").pop()?.toLowerCase();
       const expectedExtension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" } as Record<string, string>)[mime || ""];
       if (!mime || !ALLOWED_MIME.has(mime) || extension !== expectedExtension) {
-        await admin.storage.from(BUCKET).remove([path]);
-        return reply({ error: "Le contenu du fichier ne correspond pas à un format autorisé." }, 400);
+        await nettoyerDepot();
+        return reply(req, { error: "Le contenu du fichier ne correspond pas à un format autorisé." }, 400);
       }
 
       const documentNumber = typeof body?.document_number === "string" ? body.document_number.trim() : "";
       if (documentNumber.length < 3 || documentNumber.length > 100) {
-        return reply({ error: "Le numéro de pièce doit contenir entre 3 et 100 caractères." }, 400);
+        await nettoyerDepot();
+        return reply(req, { error: "Le numéro de pièce doit contenir entre 3 et 100 caractères." }, 400);
       }
-      const encryptedNumber = await chiffrerNumeroPiece(documentNumber);
+      let encryptedNumber: { ciphertext: string; iv: string };
+      try { encryptedNumber = await chiffrerNumeroPiece(documentNumber); }
+      catch (error) { await nettoyerDepot(); console.error("Chiffrement KYC indisponible:", error); return reply(req, { error: "Traitement sécurisé momentanément indisponible." }, 503); }
 
       const { data: saved, error: saveError } = await admin.rpc("rocy_kyc_enregistrer_soumission_chiffree", {
         p_user_id: user.id,
@@ -160,20 +193,23 @@ Deno.serve(async (req: Request) => {
       });
       if (saveError) {
         await admin.storage.from(BUCKET).remove([path]);
-        return reply({ error: saveError.message || "Impossible d'enregistrer le dossier KYC." }, 400);
+        return reply(req, { error: saveError.message || "Impossible d'enregistrer le dossier KYC." }, 400);
       }
 
+      const { error: consumeError } = await admin.from("rocy_kyc_depots").update({ statut: "consomme", updated_at: new Date().toISOString() }).eq("id", depot.id);
+      if (consumeError) console.error("Statut du dépôt KYC non actualisé:", consumeError.message);
       const result = typeof saved === "string" ? JSON.parse(saved) : saved;
       if (result?.previous_path && result.previous_path !== path) {
         const { error: removeError } = await admin.storage.from(BUCKET).remove([result.previous_path]);
         if (removeError) console.warn("Ancien document KYC non supprimé:", removeError.message);
+        else await admin.from("rocy_kyc_depots").update({ statut: "nettoye", updated_at: new Date().toISOString() }).eq("object_path", result.previous_path);
       }
-      return reply({ ok: true, statut: "en_attente" });
+      return reply(req, { ok: true, statut: "en_attente" });
     }
 
-    return reply({ error: "Action KYC inconnue." }, 400);
+    return reply(req, { error: "Action KYC inconnue." }, 400);
   } catch (error) {
     console.error("Erreur KYC soumission:", error);
-    return reply({ error: "Le traitement KYC a échoué. Réessaie plus tard." }, 500);
+    return reply(req, { error: "Le traitement KYC a échoué. Réessaie plus tard." }, 500);
   }
 });
