@@ -47,6 +47,46 @@ html[data-rocy-theme="dark"] .aide-details{background:#111827;color:#e5e7eb;bord
 html[data-rocy-theme="dark"] .field input,html[data-rocy-theme="dark"] .field textarea,html[data-rocy-theme="dark"] .field select{background:#111827;color:#f9fafb;border-color:#4b5563}
 html[data-rocy-theme="dark"] .tablewrap{border-color:#374151}html[data-rocy-theme="dark"] th{background:#3b3218;color:#fde68a}html[data-rocy-theme="dark"] td{border-color:#374151}
 html[data-rocy-theme="dark"] .btn.light,html[data-rocy-theme="dark"] button.light{background:#374151;color:#f9fafb}
+
+/* Harmonisation ROCYINTER — palette et confort mobile ; tailles typographiques existantes conservées. */
+:root{
+  --jaune:#D6A928;
+  --noir:#101C2C;
+  --fond:#F7F5EF;
+  --blanc:#FFFFFF;
+  --texte:#1C2938;
+  --gris:#536273;
+  --ligne:#E3E7EC;
+  --saphir:#123B5D;
+  --petrole:#347C83;
+}
+.welcome{background:linear-gradient(130deg,var(--noir),var(--saphir));border-color:#34465A}
+.role,.pill{background:#F8E7B0;border-color:var(--jaune);color:#493B00}
+.btn.yellow,button.yellow{background:var(--jaune);color:var(--noir)}
+.btn,button{background:var(--noir)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:rgba(214,169,40,.7)}
+th{background:#F8E7B0;color:#493B00}
+.danger-note{border-left-color:var(--jaune);background:#FBF4DD}
+@media(max-width:700px){
+  .wrap{width:calc(100% - 20px);margin:10px auto 18px}
+  .welcome{padding:15px;gap:12px}
+  .section{padding:14px;margin:12px 0}
+  .card{padding:14px}
+  .grid{gap:10px;margin:12px 0}
+  .bar{align-items:flex-start}
+  .bar h2{min-width:0;overflow-wrap:anywhere}
+  .actions>*{max-width:100%}
+}
+@media(max-width:420px){
+  .tablewrap{border-radius:10px}
+  .tablewrap table{min-width:570px}
+  .actions{gap:7px}
+  .actions button,.actions a{max-width:100%;white-space:normal}
+}
+html[data-rocy-theme="dark"] .welcome{background:linear-gradient(130deg,#0B1522,#123B5D)}
+html[data-rocy-theme="dark"] .role,html[data-rocy-theme="dark"] .pill{background:#3D3520;border-color:#8F7124;color:#F8E7B0}
+html[data-rocy-theme="dark"] th{background:#3b3218;color:#fde68a}
+
 </style></head>
 <body>
 <main class="wrap">
