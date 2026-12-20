@@ -37,10 +37,10 @@ begin
   with base as (
     select p.id,
       coalesce(nullif(p.nom_complet, ''), nullif(p.nom, ''), 'Sans nom') as nom,
-      p.email, p.telephone, p.role, p.ville, p.created_at,
-      coalesce(p.email_verifie, false) as email_verifie,
+      coalesce(au.email, p.email) as email, p.telephone, p.role, p.ville, p.created_at,
+      coalesce(au.email_confirmed_at is not null and lower(coalesce(au.email, p.email, '')) not like '%@rocyinter.bj', false) as email_verifie,
       coalesce(p.tel_verifie, false) as tel_verifie,
-      coalesce(d.statut, nullif(p.kyc_statut, ''), 'non_soumis') as kyc_statut,
+      coalesce(d.statut, case when coalesce(p.kyc_verifie, false) then 'verifie' when p.kyc_statut in ('verifie','refuse','en_attente') then p.kyc_statut else 'non_soumis' end) as kyc_statut,
       coalesce(d.document_type, p.kyc_type) as document_type,
       case
         when v_admin then nullif(p.kyc_numero, '')
@@ -49,12 +49,13 @@ begin
         when d.document_number_ciphertext is not null then '••••'
         else null
       end as numero_piece_affiche,
-      d.id as dossier_id, d.date_decision, d.decide_par,
+      d.id as dossier_id, case when d.id is null then p.kyc_date else d.date_decision end as date_decision, d.decide_par,
       case when d.decide_par is not null
         then coalesce(nullif(admin_profile.nom_complet, ''), nullif(admin_profile.nom, ''), 'Administrateur')
         else null
       end as decide_par_nom
     from public.profils p
+    left join auth.users au on au.id = p.id
     left join lateral (
       select k.id, k.statut, k.document_type, k.date_decision, k.decide_par, k.document_number_ciphertext
       from public.rocy_dossiers_kyc k
