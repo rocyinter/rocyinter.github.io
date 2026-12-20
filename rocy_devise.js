@@ -450,6 +450,8 @@
 
         '<a href="admin.html" data-original="Tableau Admin" data-menu="admin">Tableau Admin</a>' +
 
+        '<a href="comptes.html" data-original="Comptes inscrits" data-menu="comptes">Comptes inscrits</a>' +
+
         '<a href="collaborateurs.html" data-original="Espace collaborateur" data-menu="collaborateur">Espace collaborateur</a>' +
 
         '<a href="finances.html" data-original="Espace financier" data-menu="finances">Espace financier</a>' +
@@ -1054,6 +1056,7 @@
     afficherLienMenu("vendeur",false);
     afficherLienMenu("acheteur",false);
     afficherLienMenu("admin",false);
+    afficherLienMenu("comptes",false);
     afficherLienMenu("collaborateur",false);
     afficherLienMenu("finances",false);
     afficherLienMenu("litiges",false);
@@ -1077,9 +1080,13 @@
         afficherLienMenu("vendeur",true);
         afficherLienMenu("acheteur",true);
         afficherLienMenu("admin",true);
+        afficherLienMenu("comptes",true);
         afficherLienMenu("collaborateur",true);
         afficherLienMenu("litiges",true);
         afficherLienMenu("profil",true);
+      }
+      if(actif && !principal && acces.role === "service_client"){
+        afficherLienMenu("comptes",true);
       }
       if(actif && !principal && aAuMoinsUnePermission()){
         afficherLienMenu("collaborateur",true);
