@@ -443,12 +443,12 @@ function photosSansBase64(p){
 }
 function afficherCacheImmediat(){
   try{
-    var cache=localStorage.getItem("rocy_produits_cache_v2");
+    var cache=localStorage.getItem("rocy_produits_cache_v3");
     if(!cache)return false;
     var data=JSON.parse(cache);
     if(!Array.isArray(data)||!data.length)return false;
     if(data.some(function(p){return [p.photo].concat(Array.isArray(p.photos)?p.photos:[]).some(function(v){return typeof v==="string"&&v.indexOf("data:image/")===0;});})){
-      localStorage.removeItem("rocy_produits_cache_v2");return false;
+      localStorage.removeItem("rocy_produits_cache_v3");return false;
     }
     tousProduits=data;
     afficher(data,false);
@@ -472,26 +472,24 @@ function actualiserCategories(produits){
 }
 function construireURLCatalogue(){
   var params=new URLSearchParams();
-  params.set("select","id,nom,prix,description,ville,photo,photos,categorie,nom_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur");
-  params.set("statut","eq.en_ligne");
-  params.set("order","created_at.desc,id.desc");
+  params.set("select","id,nom,prix,description,ville,photo,photos,categorie,nom_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue");
+  params.set("order","priorite_catalogue.asc,created_at.desc,id.desc");
   params.set("limit",String(pageCatalogue.limit+1));
   if(pageCatalogue.category)params.set("categorie","eq."+pageCatalogue.category);
+  var filtres=[];
   if(pageCatalogue.search){
     var terme=pageCatalogue.search.replace(/[(),.*%_]/g," ").trim().replace(/\\s+/g," ");
-    if(terme)params.set("or","(nom.ilike.*"+terme+"*,description.ilike.*"+terme+"*,ville.ilike.*"+terme+"*)");
+    if(terme)filtres.push("or(nom.ilike.*"+terme+"*,description.ilike.*"+terme+"*,ville.ilike.*"+terme+"*)");
   }
   if(pageCatalogue.cursor){
+    var priorite=Number(pageCatalogue.cursor.priorite_catalogue);
     var date=pageCatalogue.cursor.created_at;
     var id=pageCatalogue.cursor.id;
-    params.set("or","(created_at.lt."+date+",and(created_at.eq."+date+",id.lt."+id+"))");
-    if(pageCatalogue.search){
-      var termeRecherche=pageCatalogue.search.replace(/[(),.*%_]/g," ").trim().replace(/\\s+/g," ");
-      if(termeRecherche){
-        params.set("and","(or(nom.ilike.*"+termeRecherche+"*,description.ilike.*"+termeRecherche+"*,ville.ilike.*"+termeRecherche+"*))");
-      }
+    if(Number.isInteger(priorite)&&date&&id){
+      filtres.push("or(priorite_catalogue.gt."+priorite+",and(priorite_catalogue.eq."+priorite+",created_at.lt."+date+"),and(priorite_catalogue.eq."+priorite+",created_at.eq."+date+",id.lt."+id+"))");
     }
   }
+  if(filtres.length)params.set("and","("+filtres.join(",")+")");
   return SUPABASE_URL+"/rest/v1/produits?"+params.toString();
 }
 async function chargerProduits(force){
@@ -514,11 +512,11 @@ async function chargerProduits(force){
     if(requestId!==pageCatalogue.requestId)return;
     pageCatalogue.hasMore=rows.length>pageCatalogue.limit;
     var page=rows.slice(0,pageCatalogue.limit);
-    if(page.length)pageCatalogue.cursor={created_at:page[page.length-1].created_at,id:page[page.length-1].id};
+    if(page.length)pageCatalogue.cursor={priorite_catalogue:page[page.length-1].priorite_catalogue,created_at:page[page.length-1].created_at,id:page[page.length-1].id};
     tousProduits=etaitPageSuivante?tousProduits.concat(page):page;
     actualiserCategories(tousProduits);
     if(!pageCatalogue.search&&!pageCatalogue.category&&pageCatalogue.cursor&&tousProduits.length<=pageCatalogue.limit){
-      try{localStorage.setItem("rocy_produits_cache_v2",JSON.stringify(page));}catch(e){}
+      try{localStorage.setItem("rocy_produits_cache_v3",JSON.stringify(page));}catch(e){}
     }
     afficher(tousProduits,true);
     mettreAJourPagination();
@@ -569,13 +567,7 @@ function afficher(produits,updateStatus){
     liste.innerHTML="";return;
   }
   if(statut)statut.textContent=produits.length+" article(s) affiché(s)";
-  var tries=produits.slice().sort(function(a,b){
-    var ba=isBooste(a)?0:1,bb=isBooste(b)?0:1;
-    if(ba!==bb)return ba-bb;
-    var pa=isPro(a)?0:1,pb=isPro(b)?0:1;
-    if(pa!==pb)return pa-pb;
-    return new Date(b.created_at||0)-new Date(a.created_at||0);
-  });
+  var tries=produits.slice(); // Le serveur fournit déjà le classement global, pagination comprise.
   liste.innerHTML=tries.map(function(p){
     var prixFCFA=Number(p.prix||0);
     var nom=echapperHTML(p.nom||"Article sans titre");
