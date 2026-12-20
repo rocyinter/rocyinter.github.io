@@ -1,0 +1,54 @@
+name: KYC branch validation
+
+on:
+  push:
+    branches:
+      - work/kyc-lots-1-2
+    paths:
+      - "profil.html"
+      - "supabase/config.toml"
+      - "supabase/migrations/**"
+      - "supabase/sql/**"
+      - "supabase/functions/_shared/kyc-security.ts"
+      - "supabase/functions/_shared/kyc-security_test.ts"
+      - "supabase/functions/_shared/kyc-hmac.ts"
+      - "supabase/functions/_shared/kyc-hmac_test.ts"
+      - "supabase/functions/rocy-kyc-admin/**"
+      - "supabase/functions/rocy-kyc-soumettre/**"
+      - ".github/workflows/kyc-validation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "profil.html"
+      - "supabase/config.toml"
+      - "supabase/migrations/**"
+      - "supabase/sql/**"
+      - "supabase/functions/_shared/kyc-security.ts"
+      - "supabase/functions/_shared/kyc-security_test.ts"
+      - "supabase/functions/_shared/kyc-hmac.ts"
+      - "supabase/functions/_shared/kyc-hmac_test.ts"
+      - "supabase/functions/rocy-kyc-admin/**"
+      - "supabase/functions/rocy-kyc-soumettre/**"
+
+permissions:
+  contents: read
+
+jobs:
+  deno:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+      - name: Installer Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Vérifier la fonction d'administration KYC
+        run: deno check supabase/functions/rocy-kyc-admin/index.ts
+      - name: Vérifier la fonction de soumission KYC
+        run: deno check supabase/functions/rocy-kyc-soumettre/index.ts
+      - name: Tester les règles CORS
+        run: deno test --allow-env=ROCYINTER_ALLOWED_ORIGINS supabase/functions/_shared/kyc-security_test.ts
+      - name: Tester la signature du nettoyage KYC
+        run: deno test supabase/functions/_shared/kyc-hmac_test.ts
