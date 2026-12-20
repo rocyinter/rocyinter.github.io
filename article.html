@@ -118,6 +118,40 @@ html[data-rocy-theme="dark"] .btnCmd{background:#D6A928;color:#101C2C;border-col
 html[data-rocy-theme="dark"] .btn-chat{background:#347C83;color:#fff}
 html[data-rocy-theme="dark"] .descLink{color:#F0CB67}
 html[data-rocy-theme="dark"] .vendeur,html[data-rocy-theme="dark"] #zoneAcheteur,html[data-rocy-theme="dark"] .chatAide{background:#202F42;border-color:#40536A;color:#DCE5EE}
+ 
+/* Présentation premium de la fiche produit, avec priorité à la galerie. */
+.container{width:min(1240px,calc(100% - 40px));gap:clamp(28px,4vw,58px);padding:clamp(22px,3.2vw,42px);border-radius:26px}
+.product-media{position:sticky!important;top:20px}
+.main-img{height:auto;max-height:680px;aspect-ratio:1/1;object-fit:contain;background:linear-gradient(145deg,#f5f6f7,#eceff2);border:1px solid #e6eaf0;border-radius:20px}
+#miniaturesProduit{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.miniature-produit{flex:0 0 82px;width:82px;height:82px;aspect-ratio:1/1;border:2px solid #e5e9ef;border-radius:13px;background:#f4f6f8}
+.miniature-produit img{object-fit:cover}
+.product-details{padding:4px 0}
+#nomProduit{font-size:clamp(27px,2.6vw,40px);margin-bottom:10px}
+.price{font-size:clamp(28px,2.5vw,38px);margin:12px 0 6px}
+.stock{display:flex;flex-wrap:wrap;gap:7px;color:#657286}
+.vendeur{padding:16px;border-radius:16px}
+#zoneAcheteur{padding:20px;border-radius:17px}
+#zoneVendeur{padding:18px!important;border-radius:15px!important}
+#zoneVendeur span{font-weight:700;color:#173b5a}
+#zoneVendeur a{display:inline-flex;margin-top:8px;padding:8px 12px;border-radius:9px;background:#e9eff6;color:#123b5d;text-decoration:none}
+html[data-rocy-theme="dark"] .main-img{background:linear-gradient(145deg,#172334,#111b28);border-color:#34465a}
+html[data-rocy-theme="dark"] .miniature-produit{background:#172334;border-color:#34465a}
+@media(max-width:820px){
+ .container{width:min(760px,calc(100% - 28px));grid-template-columns:minmax(0,1fr);gap:22px;margin:18px auto 30px;padding:clamp(16px,3vw,24px)}
+ .product-media{position:relative!important;top:auto}
+ .main-img{max-height:560px;aspect-ratio:1/1}
+ .product-details{padding:0}
+}
+@media(max-width:560px){
+ .container{width:calc(100% - 20px);margin:12px auto 24px;padding:14px;border-radius:19px;gap:17px}
+ .main-img{max-height:430px;border-radius:15px}
+ #miniaturesProduit{gap:8px;margin-top:10px}
+ .miniature-produit{flex-basis:72px;width:72px;height:72px;border-radius:11px}
+ #nomProduit{font-size:26px}
+ .vendeur{margin:14px 0;padding:12px}
+ #zoneAcheteur{padding:14px}
+}
 </style>
 </head>
 
