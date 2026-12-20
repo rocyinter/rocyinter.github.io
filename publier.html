@@ -419,6 +419,7 @@ async function chargerProduitAModifier(){
             annule:'Annulé'
         };
         statutPaiement.textContent = 'Paiement de l’annonce : ' + (libellesPaiement[paiement] || 'Non renseigné') + '.';
+        statutPaiement.setAttribute('data-original', statutPaiement.textContent);
     }
     var fraisAnnonce = document.getElementById('fraisAnnonceAffiches');
     if(fraisAnnonce){
