@@ -149,6 +149,57 @@ html[data-rocy-theme="dark"] #prerequisRetrait{color:#f6d98b!important}
 body{color:var(--rocy-ink)}
 .btn-pro,.btn-jaune{background:var(--rocy-brand-gold);color:var(--rocy-ink)}
 html[data-rocy-theme="dark"] body{color:#F1F5F9}
+
+/* Ajustements ciblés — palette ROCYINTER et petits écrans. Tailles de texte existantes inchangées. */
+:root{
+ --ri-ink:#101C2C;--ri-muted:#536273;--ri-line:#E3E7EC;--ri-paper:#fff;
+ --ri-soft:#F7F5EF;--ri-yellow:#D6A928;--ri-yellow-soft:#FBF6E8;
+ --ri-sapphire:#123B5D;--ri-petrol:#347C83;
+}
+body{background:#F7F5EF;color:var(--ri-ink)}
+body>.container{background:var(--ri-paper);border-color:var(--ri-line)}
+.profil h2,h3,.card b,.vente-ligne b,.vente-prix,.detail-row b{color:var(--ri-ink)}
+.card,.argent{background:var(--ri-soft);border-color:var(--ri-line)}
+.btn,.btn-pro,.btn-boost{background:var(--ri-yellow);color:var(--ri-ink);border-color:#B88916}
+.btn-small,#detailFermer{background:var(--ri-sapphire);color:#fff}
+.badge-pro{background:var(--ri-yellow);color:var(--ri-ink)}
+.info-securite{background:#EDF3F7;border-color:#D5E1EA;color:var(--ri-sapphire)}
+.vente,.vente-ligne,.produit{border-color:var(--ri-line)}
+.vente-ligne{background:#fff}
+.vente-detail{background:#FBF8EF;border-top-color:#E9D9A8}
+.detail-row.total{background:var(--ri-ink);color:#fff}
+.detail-row.total span{color:var(--ri-yellow)}
+.orange{color:var(--ri-sapphire)}
+.green{color:var(--ri-petrol)}
+.form-envoi{background:var(--ri-yellow-soft);border-color:#E9D9A8}
+.form-envoi input,.form-envoi select,.form-retrait input,.form-retrait select{border-color:var(--ri-line);color:var(--ri-ink)}
+#detailBox{border-color:var(--ri-line)}
+@media(max-width:600px){
+ body>.container{width:calc(100% - 20px);margin:12px auto 22px;padding:18px 14px;min-width:0}
+ .stats,.grid,.profil,.produit,.vente-ligne,.detail-row{min-width:0}
+ .produit{gap:10px;padding:11px}
+ .produit>div{min-width:0;overflow-wrap:anywhere}
+ .vente-ligne{align-items:flex-start;gap:8px;padding:13px}
+ .vente-prix{white-space:normal;text-align:right}
+ .detail-row{gap:8px;overflow-wrap:anywhere}
+ .detail-row span,.detail-row b{min-width:0;overflow-wrap:anywhere}
+ #detailBox{width:calc(100% - 20px);max-height:88dvh;padding:17px}
+ .popup-interieur{max-height:88dvh;overflow:auto;padding:18px}
+}
+@media(max-width:360px){
+ body>.container{width:calc(100% - 16px);padding:14px 11px}
+ .produit img{width:68px;height:68px}
+ .vente-ligne{flex-wrap:wrap}
+ .vente-prix{text-align:left}
+ #popupPaiement{padding:10px}
+}
+html[data-rocy-theme="dark"] body{background:#101C2C!important;color:#EDF1F7!important}
+html[data-rocy-theme="dark"] body>.container{background:#1B2A3B!important;border-color:#34465A!important}
+html[data-rocy-theme="dark"] .card,html[data-rocy-theme="dark"] .argent{background:#202D3E;border-color:#3A4A60}
+html[data-rocy-theme="dark"] .btn-small,html[data-rocy-theme="dark"] #detailFermer{background:#123B5D;color:#fff}
+html[data-rocy-theme="dark"] .info-securite{background:#1C2B43;border-color:#344B70;color:#D7E4F7}
+html[data-rocy-theme="dark"] .vente-detail{background:#1B2738;border-top-color:#46536A}
+
 </style>
 </head>
 
