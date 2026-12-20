@@ -12,6 +12,13 @@
 <script src="rocy_devise.js?v=18"></script>
 <script src="commun.js?v=8"></script>
 <style>
+#rocySplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#D6A928 0%,#9A7620 34%,#123B5D 72%,#101C2C 100%);opacity:1;visibility:visible;transition:opacity .42s ease,visibility .42s ease}
+#rocySplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#rocySplash img{display:block;width:min(76vw,420px);max-height:30vh;object-fit:contain;animation:rocySplashIn .65s ease both}
+@keyframes rocySplashIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#rocySplash,#rocySplash img{transition:none!important;animation:none!important}}
+</style>
+<style>
 :root{
   --home-yellow:#D6A928;
   --home-ink:#101C2C;
@@ -474,7 +481,8 @@ html[data-rocy-theme="dark"] #popupComment h3{color:#F1F5F9}
 </style>
 </head>
 
-<body>
+<body>\n<div id="rocySplash" role="status" aria-label="Chargement de ROCYINTER"><img src="Logo%20e-commerce%20Rocyinter%20dynamique.png" alt="ROCYINTER"></div>
+<script>(function(){var s=document.getElementById("rocySplash");if(!s)return;var start=Date.now(),done=false;function hide(){if(done)return;done=true;var delay=Math.max(0,650-(Date.now()-start));setTimeout(function(){s.classList.add("is-hidden");setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s);},500);},delay);}if(document.readyState==="complete")hide();else window.addEventListener("load",hide,{once:true});setTimeout(hide,10000);})();</script>
 
 <div class="hero">
 <h1 class="hero-title" id="titreHero" data-original="Acheter et vendre partout dans le monde, en toute confiance.">Acheter et vendre partout dans le monde, en toute confiance.</h1>
