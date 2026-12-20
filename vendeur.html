@@ -779,6 +779,7 @@ async function chargerProduits() {
       " · Frais demandés : " + fmt(p.frais_annonce || 0) +
       " · Frais réellement payés : " + fmt(p.total_paye || 0) +
       " · " + (p.vues || 0) + " vues · Clique pour le détail 👁️ " + boostTxt;
+    infos.setAttribute("data-original", infos.textContent);
 
     var saut = document.createElement("br");
     var boost = document.createElement("button");
