@@ -30,3 +30,79 @@ create index if not exists rocy_kyc_depots_user_idx on public.rocy_kyc_depots (u
 alter table public.rocy_kyc_depots enable row level security;
 revoke all on public.rocy_kyc_depots from public, anon, authenticated;
 grant all on public.rocy_kyc_depots to service_role;
+
+
+-- Prise atomique des dépôts expirés : évite que deux nettoyages traitent le même objet.
+alter table public.rocy_kyc_depots drop constraint if exists rocy_kyc_depots_statut_check;
+alter table public.rocy_kyc_depots add constraint rocy_kyc_depots_statut_check
+  check (statut in ('en_attente', 'consomme', 'nettoye', 'nettoyage_en_cours'));
+
+create or replace function public.rocy_kyc_prendre_depots_expires(p_limit integer default 25)
+returns table(id uuid, object_path text)
+language plpgsql security definer
+set search_path = pg_catalog, public, pg_temp
+as $function$
+begin
+  if auth.role() is distinct from 'service_role' then
+    raise exception 'Accès service interne uniquement.';
+  end if;
+  return query
+  with candidats as (
+    select d.id from public.rocy_kyc_depots d
+    where (d.statut = 'en_attente' and d.expires_at <= now())
+       or (d.statut = 'nettoyage_en_cours' and d.updated_at <= now() - interval '30 minutes')
+    order by d.expires_at asc
+    for update skip locked
+    limit greatest(1, least(coalesce(p_limit, 25), 100))
+  )
+  update public.rocy_kyc_depots d
+     set statut = 'nettoyage_en_cours', updated_at = now()
+    from candidats c where d.id = c.id
+  returning d.id, d.object_path;
+end;
+$function$;
+revoke all on function public.rocy_kyc_prendre_depots_expires(integer) from public, anon, authenticated;
+grant execute on function public.rocy_kyc_prendre_depots_expires(integer) to service_role;
+
+-- Le verrou du dépôt et son passage à consomme sont atomiques avec l'enregistrement du dossier.
+create or replace function public.rocy_kyc_enregistrer_soumission_chiffree_v2(
+  p_user_id uuid, p_document_type text, p_document_path text, p_document_mime text,
+  p_document_size bigint, p_ciphertext text, p_iv text, p_key_version text
+)
+returns jsonb language plpgsql security definer
+set search_path = pg_catalog, public, pg_temp
+as $function$
+declare v_depot_id uuid; v_result jsonb;
+begin
+  if auth.role() is distinct from 'service_role' then
+    raise exception 'Accès service interne uniquement.';
+  end if;
+  select d.id into v_depot_id from public.rocy_kyc_depots d
+   where d.user_id = p_user_id and d.object_path = p_document_path
+     and d.statut = 'en_attente' and d.expires_at > now()
+   for update;
+  if v_depot_id is null then
+    raise exception 'Dépôt KYC expiré, déjà utilisé ou invalide.';
+  end if;
+  if p_ciphertext is null or length(p_ciphertext) > 12000
+     or p_iv is null or length(p_iv) <> 16
+     or p_key_version is distinct from 'v1' then
+    raise exception 'Données chiffrées KYC invalides.';
+  end if;
+  v_result := public.rocy_kyc_enregistrer_soumission(
+    p_user_id, p_document_type, p_document_path, p_document_mime, p_document_size
+  );
+  update public.rocy_dossiers_kyc
+     set document_number_ciphertext = p_ciphertext,
+         document_number_iv = p_iv,
+         document_number_key_version = p_key_version,
+         updated_at = now()
+   where user_id = p_user_id;
+  if not found then raise exception 'Dossier KYC non créé.'; end if;
+  update public.rocy_kyc_depots set statut = 'consomme', updated_at = now()
+   where id = v_depot_id;
+  return coalesce(v_result, '{}'::jsonb) || jsonb_build_object('statut', 'en_attente');
+end;
+$function$;
+revoke all on function public.rocy_kyc_enregistrer_soumission_chiffree_v2(uuid,text,text,text,bigint,text,text,text) from public, anon, authenticated;
+grant execute on function public.rocy_kyc_enregistrer_soumission_chiffree_v2(uuid,text,text,text,bigint,text,text,text) to service_role;
