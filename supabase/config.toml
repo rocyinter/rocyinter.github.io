@@ -7,8 +7,10 @@ verify_jwt = false
 [functions.rocy-creer-paiement-avantage]
 verify_jwt = true
 
+# La fonction valide elle-même les sessions utilisateur via auth.getUser().
+# Le seul accès sans session est le nettoyage interne, protégé par HMAC horodaté.
 [functions.rocy-kyc-soumettre]
-verify_jwt = true
+verify_jwt = false
 
 [functions.rocy-kyc-admin]
 verify_jwt = true
