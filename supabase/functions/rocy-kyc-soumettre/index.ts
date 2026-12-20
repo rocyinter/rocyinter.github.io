@@ -170,15 +170,29 @@ Deno.serve(async (req: Request) => {
 
       const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" } as Record<string, string>)[mime];
       const path = user.id + "/" + crypto.randomUUID() + "/piece." + ext;
+      // Enregistrer le dépôt avant d'émettre l'URL signée : même si la suite échoue,
+      // tout chemin potentiellement téléversable reste suivi par le nettoyage.
+      const { error: depotError } = await admin.from("rocy_kyc_depots").insert({
+        user_id: user.id,
+        object_path: path,
+        statut: "en_attente",
+        expires_at: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+      });
+      if (depotError) {
+        console.error("Enregistrement du dépôt KYC:", depotError.message);
+        return reply(req, { error: "Préparation du dépôt impossible." }, 503);
+      }
       const { data: signed, error: signedError } = await admin.storage
         .from(BUCKET)
         .createSignedUploadUrl(path, { upsert: false });
       if (signedError || !signed?.token) {
         console.error("Création URL de dépôt KYC:", signedError);
+        const { error: cleanupError } = await admin.from("rocy_kyc_depots")
+          .update({ statut: "nettoye", updated_at: new Date().toISOString() })
+          .eq("object_path", path).eq("statut", "en_attente");
+        if (cleanupError) console.warn("Suivi du dépôt KYC à reprendre:", cleanupError.message);
         return reply(req, { error: "Impossible de préparer le dépôt sécurisé." }, 500);
       }
-      const { error: depotError } = await admin.from("rocy_kyc_depots").insert({ user_id: user.id, object_path: path, statut: "en_attente", expires_at: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString() });
-      if (depotError) return reply(req, { error: "Préparation du dépôt impossible." }, 503);
       return reply(req, { path, token: signed.token });
     }
 
