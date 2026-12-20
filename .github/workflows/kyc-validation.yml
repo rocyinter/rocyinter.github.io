@@ -37,4 +37,4 @@ jobs:
       - name: Vérifier la fonction de soumission KYC
         run: deno check supabase/functions/rocy-kyc-soumettre/index.ts
       - name: Tester les règles CORS
-        run: deno test supabase/functions/_shared/kyc-security_test.ts
+        run: deno test --allow-env=ROCYINTER_ALLOWED_ORIGINS supabase/functions/_shared/kyc-security_test.ts
