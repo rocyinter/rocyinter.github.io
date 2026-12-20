@@ -73,6 +73,58 @@ html[data-rocy-theme="dark"] .rocy-dialog-field{background:#101C2C;color:#f9fafb
 html[data-rocy-theme="dark"] .rocy-dialog-actions .rocy-cancel{background:#374151;color:#f9fafb}
 @media(max-width:600px){.rocy-dialog-card{padding:18px}.rocy-dialog-actions{display:grid;grid-template-columns:1fr 1fr}.rocy-dialog-actions button{width:100%}}
 
+
+/* Harmonisation visuelle ROCYINTER — tailles typographiques existantes inchangées. */
+:root{--jaune:#D6A928;--noir:#101C2C;--fond:#F7F5EF;--ligne:#E3E7EC;--gris:#536273;--rouge:#b42318;--vert:#16834a;--rocy-sapphire:#123B5D;--rocy-petrol:#347C83}
+body{background:var(--fond);color:var(--noir)}
+.hero{background:linear-gradient(125deg,#101C2C 0%,#123B5D 72%,#347C83 130%);border-bottom-color:var(--jaune);box-shadow:0 14px 36px rgba(16,28,44,.12)}
+.section{border-color:var(--ligne);box-shadow:0 8px 28px rgba(16,28,44,.045)}
+.item,.note{border-color:var(--ligne);box-shadow:0 3px 12px rgba(16,28,44,.025)}
+.item:hover{border-color:var(--rocy-petrol)}
+button{background:var(--noir);border:1px solid var(--noir)}
+button.yellow{background:var(--jaune);border-color:#B88916;color:var(--noir)}
+button.light{background:#EEF3F6;border-color:#D8E2E9;color:var(--rocy-sapphire)}
+button.danger{background:var(--rouge);border-color:var(--rouge)}
+select,input,textarea{border-color:#CBD4DE;color:var(--noir)}
+select:focus-visible,input:focus-visible,textarea:focus-visible{border-color:var(--rocy-petrol);outline-color:rgba(52,124,131,.35)}
+.pill{background:#EEF3F6;color:var(--rocy-sapphire)}
+.status{background:#EEF3F6;border-color:#DCE5EC}
+.status.error{background:#FCE9E9;color:var(--rouge)}
+.status.ok{background:#E6F3EA;color:var(--vert)}
+.line{border-color:#E7EBEF}
+.line span{color:var(--gris)}
+.rocy-dialog{border-color:var(--ligne)}
+.rocy-dialog-actions .rocy-submit{background:var(--jaune);color:var(--noir)}
+@media(max-width:650px){
+ .wrap{width:100%;padding:0 10px;margin:12px auto}
+ .hero,.section{padding:15px;border-radius:16px}
+ .item,.note{padding:12px}
+ .bar{gap:8px}
+ .bar button,.row button{min-width:0;max-width:100%;white-space:normal}
+ .line{min-width:0}
+ .line b{overflow-wrap:anywhere}
+ .grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:380px){
+ .wrap{padding:0 7px}
+ .hero,.section{padding:12px}
+ .row{gap:6px}
+ .row button{flex:1 1 100%}
+}
+html[data-rocy-theme="dark"] body{background:#101C2C;color:#F3F6FA}
+html[data-rocy-theme="dark"] .hero{background:linear-gradient(125deg,#0B1522,#123B5D 76%,#1C4D57);border-bottom-color:#D6A928}
+html[data-rocy-theme="dark"] .section,html[data-rocy-theme="dark"] .item,html[data-rocy-theme="dark"] .note{background:#1B2A3B;color:#F3F6FA;border-color:#40536A}
+html[data-rocy-theme="dark"] .muted,html[data-rocy-theme="dark"] .small,html[data-rocy-theme="dark"] .line span,html[data-rocy-theme="dark"] .field label{color:#C5D0DE}
+html[data-rocy-theme="dark"] .line{border-color:#40536A}
+html[data-rocy-theme="dark"] .pill,html[data-rocy-theme="dark"] button.light{background:#293D52;color:#E4EDF5;border-color:#40566D}
+html[data-rocy-theme="dark"] .status{background:#293D52;color:#E4EDF5;border-color:#40566D}
+html[data-rocy-theme="dark"] .status.error{background:#4B2024;color:#FECACA}
+html[data-rocy-theme="dark"] .status.ok{background:#16452F;color:#BBF7D0}
+html[data-rocy-theme="dark"] select,html[data-rocy-theme="dark"] input,html[data-rocy-theme="dark"] textarea{background:#101C2C;color:#F3F6FA;border-color:#52677D}
+html[data-rocy-theme="dark"] .rocy-dialog{background:#1B2A3B;color:#F3F6FA;border-color:#40536A}
+html[data-rocy-theme="dark"] .rocy-dialog-message{color:#D0D9E5}
+html[data-rocy-theme="dark"] .rocy-dialog-field{background:#101C2C;color:#F3F6FA;border-color:#52677D}
+
 </style>
 </head>
 <body><main class="wrap">
