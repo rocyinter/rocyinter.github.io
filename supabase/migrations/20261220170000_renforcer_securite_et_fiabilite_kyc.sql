@@ -123,7 +123,7 @@ begin
     raise exception 'Accès service interne uniquement.';
   end if;
   if p_user_id is null or p_object_path is null
-     or p_object_path !~ ('^' || p_user_id::text || '/[0-9a-fA-F-]{36}/piece\\.(jpg|png|webp|pdf)$') then
+     or p_object_path !~ ('^' || p_user_id::text || '/[0-9a-fA-F-]{36}/piece[.](jpg|png|webp|pdf)$') then
     raise exception 'Chemin de dépôt invalide.';
   end if;
 
