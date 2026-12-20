@@ -78,6 +78,52 @@ html[data-rocy-theme="dark"] .compteur{color:#e6edf7}
 .btn{border-color:#B88916}
 .retour{color:var(--rocy-sapphire)}
 html[data-rocy-theme="dark"] .retour{color:#f6d98b}
+
+/* Harmonisation visuelle ROCYINTER — tailles typographiques existantes inchangées. */
+:root{--ri-ink:#101C2C;--ri-muted:#536273;--ri-line:#E3E7EC;--ri-paper:#fff;--ri-soft:#F7F5EF;--ri-yellow:#D6A928;--ri-yellow-soft:#FBF6E8;--rocy-sapphire:#123B5D;--rocy-petrol:#347C83}
+body{background:var(--ri-soft);color:var(--ri-ink)}
+.container{border-color:var(--ri-line);box-shadow:0 18px 48px rgba(16,28,44,.07)}
+#titrePage{color:var(--ri-ink)}
+.retour{color:var(--rocy-sapphire)}
+input,select,textarea{border-color:#CBD4DE;color:var(--ri-ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--rocy-petrol);box-shadow:0 0 0 3px rgba(52,124,131,.14)}
+input[type="file"]{background:#F4F6F7}
+.btn{background:var(--ri-yellow);border-color:#B88916;color:var(--ri-ink)}
+.btn:hover:not(:disabled){box-shadow:0 9px 22px rgba(16,28,44,.10)}
+.boost-box{background:var(--ri-yellow-soft);border-color:#E9D9A8;color:#665414}
+.boost-box small{color:#665414}
+.boost-box.bloque{background:#F0F3F5;border-color:#D5DEE6}
+.prix-total{background:var(--ri-ink);color:#fff}
+.prix-total b{color:#E8C65C}
+.compteur{background:#EEF4F8;border-color:#D7E4ED;color:var(--rocy-sapphire)}
+.compteur.bloque{background:#FBEEEE;border-color:#E7BFC0;color:#842424}
+#msgSecurite{background:#FBF6E8;border-color:#E9D9A8;color:#665414}
+#galerieApercu .photo-apercu{border-color:var(--ri-line);background:#F0F3F5}
+@media(max-width:680px){
+ .container{width:calc(100% - 20px);margin:10px auto 20px;padding:18px 14px;border-radius:17px}
+ .retour{width:calc(100% - 24px);margin:14px auto 0}
+ #galerieApercu{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .boost-box,.compteur{padding:14px}
+ .prix-total{padding:16px 14px;overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+ .container{width:calc(100% - 14px);padding:15px 11px}
+ #galerieApercu{gap:6px}
+ input,select,textarea{max-width:100%}
+}
+html[data-rocy-theme="dark"] body{background:#101C2C!important;color:#F3F6FA!important}
+html[data-rocy-theme="dark"] .container{background:#1B2A3B!important;border-color:#34465A!important}
+html[data-rocy-theme="dark"] #titrePage,html[data-rocy-theme="dark"] label{color:#F3F6FA}
+html[data-rocy-theme="dark"] .sub,html[data-rocy-theme="dark"] .secure{color:#C5D0DE}
+html[data-rocy-theme="dark"] input,html[data-rocy-theme="dark"] select,html[data-rocy-theme="dark"] textarea{background:#101C2C;color:#F3F6FA;border-color:#52677D}
+html[data-rocy-theme="dark"] input[type="file"]{background:#101C2C}
+html[data-rocy-theme="dark"] .boost-box,html[data-rocy-theme="dark"] #msgSecurite{background:#352F20;border-color:#66572A;color:#F6EDCF}
+html[data-rocy-theme="dark"] .boost-box small{color:#E9DDAF}
+html[data-rocy-theme="dark"] .boost-box.bloque{background:#202F41;border-color:#40566D}
+html[data-rocy-theme="dark"] .compteur{background:#1D3548;border-color:#35566D;color:#DCECF5}
+html[data-rocy-theme="dark"] .compteur.bloque{background:#3A252B;border-color:#80404A;color:#FFE0E0}
+html[data-rocy-theme="dark"] .prix-total{background:#0B1522}
+
 </style>
 </head>
 <body>
