@@ -67,6 +67,50 @@ html[data-rocy-theme="dark"] #zoneMsg{background:#111b28;color:#f5f7fb;border-co
 html[data-rocy-theme="dark"] .mediaBtn,html[data-rocy-theme="dark"] #btnRetour{background:#263448;color:#f5f7fb;border-color:#4a5a70}
 html[data-rocy-theme="dark"] .alerteChat,html[data-rocy-theme="dark"] #zoneAudio{background:#342f20;border-color:#66572a;color:#f6edcf}
 html[data-rocy-theme="dark"] .chatAide summary{color:#f5f7fb}
+
+/* Harmonisation visuelle ROCYINTER — aucune règle de taille typographique ajoutée ou modifiée. */
+:root{--chat-gold:#D6A928;--chat-ink:#101C2C;--chat-sapphire:#123B5D;--chat-petrol:#347C83;--chat-ivory:#F7F5EF;--chat-line:#E3E7EC}
+body{background:var(--chat-ivory);color:var(--chat-ink)}
+.container{border-color:var(--chat-line);box-shadow:0 16px 44px rgba(16,28,44,.07)}
+.container>h2{color:var(--chat-ink)}
+.conv{background:#fff;border-color:var(--chat-line)}
+.conv:hover{background:#FBF6E8;border-color:#D6A928}
+.convHead{background:#F3F6F8;border-color:var(--chat-line)}
+#fil{background:#F3F6F8;border-color:var(--chat-line)}
+.moi{background:var(--chat-sapphire);color:#fff}
+.autre{background:#fff;color:var(--chat-ink);border-color:var(--chat-line)}
+#zoneMsg{border-color:#C9D2DC;color:var(--chat-ink)}
+#zoneMsg:focus{outline:none;border-color:var(--chat-petrol);box-shadow:0 0 0 3px rgba(52,124,131,.13)}
+.mediaBtn{border-color:#C9D2DC;color:var(--chat-sapphire)}
+.mediaBtn:hover{border-color:var(--chat-petrol);background:#EEF5F5}
+#btnEnvoyer{background:var(--chat-gold);border-color:#B88916;color:var(--chat-ink)}
+#btnRetour{border-color:#C9D2DC;color:var(--chat-sapphire)}
+.alerteChat,#zoneAudio{background:#FBF6E8;border-color:#E9D9A8;color:#665414}
+.info{background:#EEF4F8;border-color:#D8E5ED;color:var(--chat-sapphire)}
+.chatAide{background:#F8FAFB;border-color:var(--chat-line);color:#536273}
+.chatAide summary{color:var(--chat-sapphire)}
+@media(max-width:700px){
+ .container{width:calc(100% - 16px);margin:10px auto 18px;padding:12px;border-radius:16px}
+ #fil{height:min(52vh,560px);min-height:220px}
+ .conv{min-width:0}
+ .conv>div{min-width:0;overflow-wrap:anywhere}
+ .mediaBar{flex-wrap:wrap}
+}
+@media(max-width:360px){
+ .container{width:calc(100% - 12px);padding:10px}
+ .conv{gap:8px;padding:9px}
+ #fil{padding:7px}
+}
+html[data-rocy-theme="dark"] body{background:#101C2C;color:#F3F6FA}
+html[data-rocy-theme="dark"] .container{background:#1B2A3B;border-color:#34465A}
+html[data-rocy-theme="dark"] .conv,html[data-rocy-theme="dark"] .convHead,html[data-rocy-theme="dark"] #fil,html[data-rocy-theme="dark"] .chatAide{background:#202F41;border-color:#3B5065;color:#F3F6FA}
+html[data-rocy-theme="dark"] .autre{background:#293B50;border-color:#40566D;color:#F3F6FA}
+html[data-rocy-theme="dark"] #zoneMsg{background:#101C2C;border-color:#52677D;color:#F3F6FA}
+html[data-rocy-theme="dark"] .mediaBtn,html[data-rocy-theme="dark"] #btnRetour{background:#293B50;border-color:#52677D;color:#F3F6FA}
+html[data-rocy-theme="dark"] .alerteChat,html[data-rocy-theme="dark"] #zoneAudio{background:#352F20;border-color:#66572A;color:#F6EDCF}
+html[data-rocy-theme="dark"] .info{background:#1D3548;border-color:#35566D;color:#DCECF5}
+html[data-rocy-theme="dark"] .chatAide summary{color:#E6C75D}
+
 </style>
 </head>
 
