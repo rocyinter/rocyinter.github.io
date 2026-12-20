@@ -490,7 +490,7 @@ function construireURLCatalogue(){
     }
   }
   if(filtres.length)params.set("and","("+filtres.join(",")+")");
-  return SUPABASE_URL+"/rest/v1/produits?"+params.toString();
+  return SUPABASE_URL+"/rest/v1/rocy_catalogue_public?"+params.toString();
 }
 async function chargerProduits(force){
   if(pageCatalogue.loading){if(force)pageCatalogue.pendingReset=true;return;}
