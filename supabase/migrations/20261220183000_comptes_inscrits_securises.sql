@@ -45,7 +45,7 @@ begin
       case
         when v_admin then nullif(p.kyc_numero, '')
         when nullif(p.kyc_numero, '') is not null then
-          case when length(p.kyc_numero) > 4 then '•••• ' || right(p.kyc_numero, 4) else '••••' end
+          '**** ****'
         when d.document_number_ciphertext is not null then '••••'
         else null
       end as numero_piece_affiche,
