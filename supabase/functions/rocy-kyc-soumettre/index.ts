@@ -138,13 +138,20 @@ Deno.serve(async (req: Request) => {
       const path = String(body?.object_path || "");
       const pattern = new RegExp("^" + user.id + "/[0-9a-fA-F-]{36}/piece\\.(jpg|png|webp|pdf)$");
       if (!pattern.test(path)) return reply(req, { error: "Chemin de dépôt invalide." }, 400);
-      const { data: depot } = await admin.from("rocy_kyc_depots").select("id").eq("user_id", user.id).eq("object_path", path).eq("statut", "en_attente").maybeSingle();
+      const { data: depot, error: depotError } = await admin.from("rocy_kyc_depots").select("id").eq("user_id", user.id).eq("object_path", path).eq("statut", "en_attente").maybeSingle();
+      if (depotError) return reply(req, { error: "Vérification du dépôt impossible. Réessaie plus tard." }, 503);
       if (!depot) return reply(req, { ok: true });
-      const { data: active } = await admin.from("rocy_dossiers_kyc").select("id").eq("document_path", path).maybeSingle();
-      if (active) { await admin.from("rocy_kyc_depots").update({ statut: "consomme", updated_at: new Date().toISOString() }).eq("id", depot.id); return reply(req, { ok: true }); }
+      const { data: active, error: activeError } = await admin.from("rocy_dossiers_kyc").select("id").eq("document_path", path).maybeSingle();
+      if (activeError) return reply(req, { error: "Protection du dossier impossible. Aucun fichier n'a été supprimé." }, 503);
+      if (active) {
+        const { error: consumeError } = await admin.from("rocy_kyc_depots").update({ statut: "consomme", updated_at: new Date().toISOString() }).eq("id", depot.id);
+        if (consumeError) return reply(req, { error: "Mise à jour du dépôt impossible." }, 503);
+        return reply(req, { ok: true });
+      }
       const { error: removeError } = await admin.storage.from(BUCKET).remove([path]);
       if (removeError) return reply(req, { error: "Nettoyage différé après expiration." }, 503);
-      await admin.from("rocy_kyc_depots").update({ statut: "nettoye", updated_at: new Date().toISOString() }).eq("id", depot.id);
+      const { error: cleanError } = await admin.from("rocy_kyc_depots").update({ statut: "nettoye", updated_at: new Date().toISOString() }).eq("id", depot.id);
+      if (cleanError) return reply(req, { error: "Fichier supprimé ; suivi du nettoyage à réessayer." }, 503);
       return reply(req, { ok: true });
     }
     if (action === "soumettre") {
