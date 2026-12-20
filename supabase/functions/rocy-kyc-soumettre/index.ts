@@ -48,16 +48,29 @@ function detectMime(bytes: Uint8Array): string | null {
 }
 
 async function nettoyerDepotsExpires(admin: any) {
+  const stats = { examines: 0, nettoyes: 0, consommes: 0, echecs: 0 };
   const { data: depots, error } = await admin.from("rocy_kyc_depots").select("id,object_path").eq("statut", "en_attente").lte("expires_at", new Date().toISOString()).order("expires_at", { ascending: true }).limit(25);
-  if (error) { console.warn("Nettoyage KYC différé:", error.message); return; }
-  for (const depot of depots || []) {
-    const { data: dossier, error: dossierError } = await admin.from("rocy_dossiers_kyc").select("id").eq("document_path", depot.object_path).maybeSingle();
-    if (dossierError) continue;
-    if (dossier) { await admin.from("rocy_kyc_depots").update({ statut: "consomme", updated_at: new Date().toISOString() }).eq("id", depot.id); continue; }
-    const { error: removeError } = await admin.storage.from(BUCKET).remove([depot.object_path]);
-    if (removeError) { console.warn("Nettoyage du document KYC différé:", removeError.message); continue; }
-    await admin.from("rocy_kyc_depots").update({ statut: "nettoye", updated_at: new Date().toISOString() }).eq("id", depot.id);
+  if (error) {
+    console.warn("Nettoyage KYC différé:", error.message);
+    return { ...stats, erreur: true };
   }
+  for (const depot of depots || []) {
+    stats.examines++;
+    const { data: dossier, error: dossierError } = await admin.from("rocy_dossiers_kyc").select("id").eq("document_path", depot.object_path).maybeSingle();
+    if (dossierError) { stats.echecs++; continue; }
+    if (dossier) {
+      const { error: consumeError } = await admin.from("rocy_kyc_depots").update({ statut: "consomme", updated_at: new Date().toISOString() }).eq("id", depot.id);
+      if (consumeError) stats.echecs++;
+      else stats.consommes++;
+      continue;
+    }
+    const { error: removeError } = await admin.storage.from(BUCKET).remove([depot.object_path]);
+    if (removeError) { console.warn("Nettoyage du document KYC différé:", removeError.message); stats.echecs++; continue; }
+    const { error: updateError } = await admin.from("rocy_kyc_depots").update({ statut: "nettoye", updated_at: new Date().toISOString() }).eq("id", depot.id);
+    if (updateError) stats.echecs++;
+    else stats.nettoyes++;
+  }
+  return { ...stats, erreur: false };
 }
 
 Deno.serve(async (req: Request) => {
@@ -74,6 +87,19 @@ Deno.serve(async (req: Request) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !anonKey || !serviceKey) return reply(req, { error: "Service KYC indisponible." }, 503);
 
+    const body = await req.json();
+    const action = body?.action;
+    const admin = createClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    // Appel réservé au planificateur interne : le JWT service_role n'est jamais exposé au navigateur.
+    if (action === "nettoyer") {
+      if (authorization !== "Bearer " + serviceKey) return reply(req, { error: "Accès interne refusé." }, 403);
+      const nettoyage = await nettoyerDepotsExpires(admin);
+      return reply(req, { ok: !nettoyage.erreur && nettoyage.echecs === 0, nettoyage }, nettoyage.erreur ? 503 : 200);
+    }
+
     const caller = createClient(url, anonKey, {
       global: { headers: { Authorization: authorization } },
       auth: { persistSession: false, autoRefreshToken: false },
@@ -82,13 +108,7 @@ Deno.serve(async (req: Request) => {
     const user = userData?.user;
     if (userError || !user) return reply(req, { error: "Session invalide." }, 401);
 
-    const admin = createClient(url, serviceKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-
     await nettoyerDepotsExpires(admin);
-    const body = await req.json();
-    const action = body?.action;
     const documentType = String(body?.document_type || "");
 
     if (action !== "annuler" && !ALLOWED_TYPES.has(documentType)) return reply(req, { error: "Type de pièce non accepté." }, 400);
