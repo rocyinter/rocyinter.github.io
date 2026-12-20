@@ -56,6 +56,20 @@ input,select{padding:10px;width:100%;margin:5px 0;border:1px solid #ddd;border-r
 .mode-collab button.actif{background:#111;color:#fff;border-color:#111}
 @media(max-width:420px){.permission-grid{grid-template-columns:1fr}.ligneProfil{font-size:12px}}
 
+/* Rubriques administratives repliables */
+.admin-section{padding:0;overflow:hidden}
+.admin-section>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(14px,2vw,22px);font-weight:750;color:var(--ri-ink);user-select:none}
+.admin-section>summary::-webkit-details-marker{display:none}
+.admin-section>summary::after{content:"＋";flex:0 0 auto;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ri-bg);color:var(--ri-ink);font-size:18px;line-height:1}
+.admin-section[open]>summary::after{content:"−"}
+.admin-section[open]>summary{border-bottom:1px solid var(--ri-line)}
+.admin-section>.admin-section-content{padding:0 clamp(14px,2vw,22px) clamp(14px,2vw,22px)}
+.admin-navigation{border-top:3px solid var(--ri-yellow)}
+.admin-navigation-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.admin-navigation-links a{margin:0}
+html[data-rocy-theme="dark"] .admin-section>summary{color:#f3f4f6}
+html[data-rocy-theme="dark"] .admin-section>summary::after{background:#111827;color:#f3f4f6}
+
 /* ROCYINTER — harmonisation visuelle */
 :root{--ri-yellow:#D6A928;--ri-ink:#101C2C;--ri-bg:#F7F5EF;--ri-card:#fff;--ri-text:#1C2938;--ri-muted:#536273;--ri-line:#E3E7EC;--ri-shadow:0 10px 28px rgba(16,28,44,.07)}
 html,body{min-height:100%;width:100%;margin:0}
@@ -149,20 +163,18 @@ html[data-rocy-theme="dark"] .permission-item{background:#142235;border-color:#3
         <b>Administration ROCYINTER</b>
         <p class="note" id="adminConnecte">Vérification de la session...</p>
       </div>
-      <div class="box">
-        <h3>🪪 Vérification d’identité (KYC)</h3>
-        <details class="rocy-help"><summary>À propos du contrôle</summary><p class="note">Consulte les dossiers et traite les demandes selon les accès attribués à ton compte.</p></details>
-        <a class="btnNoir" href="kyc.html" style="display:block;text-align:center;text-decoration:none">Ouvrir la gestion KYC</a>
-      </div>
-      <div class="box">
-        <h3>📱 Vérification manuelle des téléphones</h3>
+      <details class="box admin-section">
+        <summary>📱 Vérification manuelle des téléphones</summary>
+        <div class="admin-section-content">
         <p class="note">Demandes de vérification des numéros des vendeurs.</p>
         <button class="btnNoir" type="button" onclick="chargerVerificationsTelephoneAdmin()">Actualiser les demandes</button>
         <div id="listeVerificationsTelephoneAdmin"><p class="note">Chargement des demandes…</p></div>
-      </div>
+        </div>
+      </details>
       <!-- GESTION DES COLLABORATEURS -->
-      <div class="box">
-        <h3>👥 Gestion des collaborateurs</h3>
+      <details class="box admin-section">
+        <summary>👥 Gestion des collaborateurs</summary>
+        <div class="admin-section-content">
         <details class="rocy-help"><summary>Comprendre les rôles et les accès</summary><p class="note">Attribue un rôle à un compte existant ou invite une nouvelle personne. Le rôle professionnel reste distinct du profil acheteur ou vendeur. La désactivation d’une collaboration retire les accès professionnels sans supprimer les opérations du compte.</p></details>
         <div class="mode-collab">
           <button type="button" id="modeExistant" class="actif" onclick="changerModeCollaborateur('existant')">Compte existant</button>
@@ -233,9 +245,12 @@ html[data-rocy-theme="dark"] .permission-item{background:#142235;border-color:#3
               <p class="note">Chargement...</p>
             </div>
           </div>
+        </div>
+      </details>
           <details class="rocy-help"><summary>Comprendre les données affichées</summary><p class="note">Les montants proviennent des opérations enregistrées. Une décision de litige ne déclenche pas, à elle seule, un transfert de fonds.</p></details>
-          <div class="box" id="blocLitiges">
-            <h3>⚖️ Gestion des litiges</h3>
+          <details class="box admin-section" id="blocLitiges">
+            <summary>⚖️ Gestion des litiges</summary>
+            <div class="admin-section-content">
             <details class="rocy-help"><summary>Règles de traitement des litiges</summary><p class="note">Toute décision doit préciser la répartition financière retenue. Les remboursements sont exécutés séparément et les justificatifs sont enregistrés avant la suite du traitement. Les fonds suivent le circuit de séquestre prévu.</p></details>
             <select id="filtreLitiges" onchange="chargerLitiges()">
               <option value="">Tous les litiges</option>
@@ -249,25 +264,28 @@ html[data-rocy-theme="dark"] .permission-item{background:#142235;border-color:#3
             </div>
             <div id="detailLitige" class="alerte hidden">
             </div>
-          </div>
-          <div class="box">
-            <h3>Centre administratif</h3>
-            <p class="note">Activité du système, alertes, archives des messages et historique administratif.</p>
-            <a href="centre_admin.html" class="btnNoir" style="display:block;text-align:center;text-decoration:none">Ouvrir le centre administratif</a>
-          </div>
-          <div class="box">
-            <h3>⭐ Suivi PRO des vendeurs</h3>
+            </div>
+          </details>
+          <details class="box admin-section">
+            <summary>⭐ Suivi PRO des vendeurs</summary>
+            <div class="admin-section-content">
             <details class="rocy-help"><summary>Règles de gestion PRO</summary><p class="note">Consulte les vendeurs PRO et régularise leur abonnement selon les règles applicables. Toute attribution ou clôture reste enregistrée dans l’historique.</p></details>
             <div id="listeProImpaye">
               <p style="font-size:13px;color:#666">Chargement...</p>
             </div>
-          </div>
-          <div class="box">
-            <h3>🧾 Historique des avantages PRO et BOOST</h3>
+            </div>
+          </details>
+          <details class="box admin-section">
+            <summary>🧾 Historique des avantages PRO et BOOST</summary>
+            <div class="admin-section-content">
             <details class="rocy-help"><summary>À propos de l’historique</summary><p class="note">Retrouve les avantages attribués, leur origine, leur durée et leur statut, y compris les avantages terminés.</p></details>
             <div id="tableHistoriqueAvantages"><p class="note">Chargement de l’historique des avantages...</p></div>
             <button onclick="chargerHistoriqueAvantages()" style="margin-top:8px;padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer">🔄 Actualiser l’historique</button>
-          </div>
+            </div>
+          </details>
+          <details class="box admin-section">
+            <summary>🧾 Commandes</summary>
+            <div class="admin-section-content">
           <div class="box">
             <b>🔍 Filtrer les commandes</b>
             <input id="rechercheAdmin" placeholder="Chercher email, nom, commande..." oninput="filtrerAdmin()">
@@ -280,7 +298,6 @@ html[data-rocy-theme="dark"] .permission-item{background:#142235;border-color:#3
             </select>
           </div>
           <div class="box">
-            <h3>Commandes</h3>
             <div style="overflow:auto">
               <table>
                 <thead>
@@ -306,10 +323,16 @@ html[data-rocy-theme="dark"] .permission-item{background:#142235;border-color:#3
             <div id="detailSuiviCommande" class="alerte hidden">
             </div>
           </div>
-          <div class="box">
-            <h3>Gestion des comptes inscrits</h3>
-            <p class="note">Le répertoire détaillé, les statistiques de vérification et les dossiers KYC sont désormais regroupés dans un espace dédié.</p>
-            <a href="comptes.html" class="btnNoir" style="display:block;text-align:center;text-decoration:none">Ouvrir la gestion des comptes</a>
+            </div>
+          </details>
+          <div class="box admin-navigation">
+            <h3>Autres espaces d’administration</h3>
+            <p class="note">Accède aux pages dédiées sans encombrer les outils de gestion de cette page.</p>
+            <div class="admin-navigation-links">
+              <a class="btnNoir" href="kyc.html" style="display:block;text-align:center;text-decoration:none">Ouvrir la gestion KYC</a>
+              <a class="btnNoir" href="centre_admin.html" style="display:block;text-align:center;text-decoration:none">Ouvrir le centre administratif</a>
+              <a class="btnNoir" href="comptes.html" style="display:block;text-align:center;text-decoration:none">Ouvrir la gestion des comptes</a>
+            </div>
           </div>
         </div>
         <script>
