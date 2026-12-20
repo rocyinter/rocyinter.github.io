@@ -185,7 +185,12 @@
   #rocyHeader{position:sticky;top:0;z-index:1200;width:100%;min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px clamp(16px,3vw,32px);box-sizing:border-box;background:var(--rocy-header-bg);color:var(--rocy-header-ink);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(15,23,42,.12)}
   #rocyHeader>a{display:inline-flex;align-items:center;min-width:0;color:#fff;text-decoration:none;font-family:var(--rocy-font-display,Manrope,sans-serif);font-size:clamp(17px,1.5vw,20px);font-weight:800;letter-spacing:.045em;white-space:nowrap}
   #rocyHeader a .inter{color:var(--rocy-brand-gold)}
-  #rocyHeader>a{flex:0 1 auto;height:44px;max-width:132px;overflow:hidden}\n  #rocyHeader .rocyLogoHeader{display:block;width:100%;height:100%;max-height:44px;object-fit:contain;object-position:left center}\n  #menuBox .menuHead{min-height:66px}\n  #menuBox .menuLogoWrap{display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border-radius:10px;background:#101C2C}\n  #menuBox .rocyLogoMenu{display:block;width:146px;height:49px;max-width:100%;object-fit:contain}\n  #rocyHeader .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+  #rocyHeader>a{flex:0 1 auto;height:44px;max-width:132px;overflow:hidden}
+  #rocyHeader .rocyLogoHeader{display:block;width:100%;height:100%;max-height:44px;object-fit:contain;object-position:left center}
+  #menuBox .menuHead{min-height:66px}
+  #menuBox .menuLogoWrap{display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border-radius:10px;background:#101C2C}
+  #menuBox .rocyLogoMenu{display:block;width:146px;height:49px;max-width:100%;object-fit:contain}
+  #rocyHeader .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px}
   #rocyHeader .langBtn,#rocyHeader .menuBtn,#rocyHeader .notifBtn{min-width:42px;min-height:42px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.09);color:#fff;font:600 13px/1.2 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
   #rocyHeader .langBtn{min-width:116px;justify-content:space-between}
   #rocyHeader .menuBtn{width:44px;padding:0;font-size:20px}
