@@ -200,19 +200,29 @@ Deno.serve(async (req: Request) => {
       const path = String(body?.object_path || "");
       const pattern = new RegExp("^" + user.id + "/[0-9a-fA-F-]{36}/piece\\.(jpg|png|webp|pdf)$");
       if (!pattern.test(path)) return reply(req, { error: "Chemin de dépôt invalide." }, 400);
-      const { data: depot, error: depotError } = await admin.from("rocy_kyc_depots").select("id").eq("user_id", user.id).eq("object_path", path).eq("statut", "en_attente").maybeSingle();
-      if (depotError) return reply(req, { error: "Vérification du dépôt impossible. Réessaie plus tard." }, 503);
-      if (!depot) return reply(req, { ok: true });
-      const { data: active, error: activeError } = await admin.from("rocy_dossiers_kyc").select("id").eq("document_path", path).maybeSingle();
-      if (activeError) return reply(req, { error: "Protection du dossier impossible. Aucun fichier n'a été supprimé." }, 503);
-      if (active) {
-        const { error: consumeError } = await admin.from("rocy_kyc_depots").update({ statut: "consomme", updated_at: new Date().toISOString() }).eq("id", depot.id);
-        if (consumeError) return reply(req, { error: "Mise à jour du dépôt impossible." }, 503);
-        return reply(req, { ok: true });
+      const { data: cancellation, error: cancellationError } = await admin.rpc("rocy_kyc_prendre_depot_pour_annulation", {
+        p_user_id: user.id,
+        p_object_path: path,
+      });
+      if (cancellationError) {
+        console.error("Réservation de l'annulation KYC:", cancellationError.message);
+        return reply(req, { error: "Vérification du dépôt impossible. Réessaie plus tard." }, 503);
+      }
+      if (cancellation === "absent" || cancellation === "consomme") return reply(req, { ok: true });
+      if (cancellation !== "annulation_autorisee") {
+        return reply(req, { error: "Ce dépôt ne peut plus être annulé." }, 409);
       }
       const { error: removeError } = await admin.storage.from(BUCKET).remove([path]);
-      if (removeError) return reply(req, { error: "Nettoyage différé après expiration." }, 503);
-      const { error: cleanError } = await admin.from("rocy_kyc_depots").update({ statut: "nettoye", updated_at: new Date().toISOString() }).eq("id", depot.id);
+      if (removeError) {
+        console.warn("Suppression du dépôt KYC différée:", removeError.message);
+        await admin.from("rocy_kyc_depots")
+          .update({ statut: "en_attente", updated_at: new Date().toISOString() })
+          .eq("user_id", user.id).eq("object_path", path).eq("statut", "nettoyage_en_cours");
+        return reply(req, { error: "Nettoyage différé après expiration." }, 503);
+      }
+      const { error: cleanError } = await admin.from("rocy_kyc_depots")
+        .update({ statut: "nettoye", updated_at: new Date().toISOString() })
+        .eq("user_id", user.id).eq("object_path", path).eq("statut", "nettoyage_en_cours");
       if (cleanError) return reply(req, { error: "Fichier supprimé ; suivi du nettoyage à réessayer." }, 503);
       return reply(req, { ok: true });
     }
