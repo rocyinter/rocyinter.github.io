@@ -50,26 +50,50 @@ function detectMime(bytes: Uint8Array): string | null {
 
 async function nettoyerDepotsExpires(admin: any) {
   const stats = { examines: 0, nettoyes: 0, consommes: 0, echecs: 0 };
-  const { data: depots, error } = await admin.from("rocy_kyc_depots").select("id,object_path").eq("statut", "en_attente").lte("expires_at", new Date().toISOString()).order("expires_at", { ascending: true }).limit(25);
+  const { data: depots, error } = await admin.rpc("rocy_kyc_prendre_depots_expires", { p_limit: 25 });
   if (error) {
     console.warn("Nettoyage KYC différé:", error.message);
     return { ...stats, erreur: true };
   }
+  const libererPourNouvelEssai = async (id: string) => {
+    const { error: releaseError } = await admin.from("rocy_kyc_depots")
+      .update({ statut: "en_attente", updated_at: new Date().toISOString() })
+      .eq("id", id).eq("statut", "nettoyage_en_cours");
+    if (releaseError) console.warn("Réouverture du dépôt pour nouvel essai impossible:", releaseError.message);
+    return !releaseError;
+  };
   for (const depot of depots || []) {
     stats.examines++;
     const { data: dossier, error: dossierError } = await admin.from("rocy_dossiers_kyc").select("id").eq("document_path", depot.object_path).maybeSingle();
-    if (dossierError) { stats.echecs++; continue; }
+    if (dossierError) {
+      stats.echecs++;
+      await libererPourNouvelEssai(depot.id);
+      continue;
+    }
     if (dossier) {
-      const { error: consumeError } = await admin.from("rocy_kyc_depots").update({ statut: "consomme", updated_at: new Date().toISOString() }).eq("id", depot.id);
-      if (consumeError) stats.echecs++;
-      else stats.consommes++;
+      const { error: consumeError } = await admin.from("rocy_kyc_depots")
+        .update({ statut: "consomme", updated_at: new Date().toISOString() })
+        .eq("id", depot.id).eq("statut", "nettoyage_en_cours");
+      if (consumeError) {
+        stats.echecs++;
+        await libererPourNouvelEssai(depot.id);
+      } else stats.consommes++;
       continue;
     }
     const { error: removeError } = await admin.storage.from(BUCKET).remove([depot.object_path]);
-    if (removeError) { console.warn("Nettoyage du document KYC différé:", removeError.message); stats.echecs++; continue; }
-    const { error: updateError } = await admin.from("rocy_kyc_depots").update({ statut: "nettoye", updated_at: new Date().toISOString() }).eq("id", depot.id);
-    if (updateError) stats.echecs++;
-    else stats.nettoyes++;
+    if (removeError) {
+      console.warn("Nettoyage du document KYC différé:", removeError.message);
+      stats.echecs++;
+      await libererPourNouvelEssai(depot.id);
+      continue;
+    }
+    const { error: updateError } = await admin.from("rocy_kyc_depots")
+      .update({ statut: "nettoye", updated_at: new Date().toISOString() })
+      .eq("id", depot.id).eq("statut", "nettoyage_en_cours");
+    if (updateError) {
+      console.warn("Statut du dépôt KYC non actualisé:", updateError.message);
+      stats.echecs++;
+    } else stats.nettoyes++;
   }
   return { ...stats, erreur: false };
 }
@@ -224,7 +248,7 @@ Deno.serve(async (req: Request) => {
       try { encryptedNumber = await chiffrerNumeroPiece(documentNumber); }
       catch (error) { await nettoyerDepot(); console.error("Chiffrement KYC indisponible:", error); return reply(req, { error: "Traitement sécurisé momentanément indisponible." }, 503); }
 
-      const { data: saved, error: saveError } = await admin.rpc("rocy_kyc_enregistrer_soumission_chiffree", {
+      const { data: saved, error: saveError } = await admin.rpc("rocy_kyc_enregistrer_soumission_chiffree_v2", {
         p_user_id: user.id,
         p_document_type: documentType,
         p_document_path: path,
@@ -235,12 +259,17 @@ Deno.serve(async (req: Request) => {
         p_key_version: "v1",
       });
       if (saveError) {
-        await admin.storage.from(BUCKET).remove([path]);
-        return reply(req, { error: saveError.message || "Impossible d'enregistrer le dossier KYC." }, 400);
+        console.error("Enregistrement du dossier KYC:", saveError.message);
+        const { error: removeError } = await admin.storage.from(BUCKET).remove([path]);
+        if (!removeError) {
+          const { error: cleanError } = await admin.from("rocy_kyc_depots")
+            .update({ statut: "nettoye", updated_at: new Date().toISOString() })
+            .eq("id", depot.id).eq("statut", "en_attente");
+          if (cleanError) console.warn("Suivi du dépôt KYC à reprendre:", cleanError.message);
+        } else console.warn("Suppression du dépôt KYC à reprendre:", removeError.message);
+        return reply(req, { error: "Impossible d'enregistrer la demande KYC. Réessaie plus tard." }, 500);
       }
 
-      const { error: consumeError } = await admin.from("rocy_kyc_depots").update({ statut: "consomme", updated_at: new Date().toISOString() }).eq("id", depot.id);
-      if (consumeError) console.error("Statut du dépôt KYC non actualisé:", consumeError.message);
       const result = typeof saved === "string" ? JSON.parse(saved) : saved;
       if (result?.previous_path && result.previous_path !== path) {
         const { error: removeError } = await admin.storage.from(BUCKET).remove([result.previous_path]);
