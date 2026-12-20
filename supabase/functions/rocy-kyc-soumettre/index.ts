@@ -153,8 +153,19 @@ Deno.serve(async (req: Request) => {
       const { data: depot, error: depotLookupError } = await admin.from("rocy_kyc_depots").select("id").eq("user_id", user.id).eq("object_path", path).eq("statut", "en_attente").gt("expires_at", new Date().toISOString()).maybeSingle();
       if (depotLookupError || !depot) return reply(req, { error: "Dépôt expiré ou invalide. Prépare un nouvel envoi." }, 403);
       const nettoyerDepot = async () => {
-        await admin.storage.from(BUCKET).remove([path]);
-        await admin.from("rocy_kyc_depots").update({ statut: "nettoye", updated_at: new Date().toISOString() }).eq("id", depot.id);
+        const { error: removeError } = await admin.storage.from(BUCKET).remove([path]);
+        if (removeError) {
+          console.warn("Suppression du dépôt KYC différée:", removeError.message);
+          return false;
+        }
+        const { error: updateError } = await admin.from("rocy_kyc_depots")
+          .update({ statut: "nettoye", updated_at: new Date().toISOString() })
+          .eq("id", depot.id);
+        if (updateError) {
+          console.warn("Statut du dépôt KYC non actualisé:", updateError.message);
+          return false;
+        }
+        return true;
       };
       const { data: file, error: downloadError } = await admin.storage.from(BUCKET).download(path);
       if (downloadError || !file) return reply(req, { error: "Document introuvable dans le dépôt privé." }, 400);
