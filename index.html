@@ -439,7 +439,7 @@ function echapperHTML(v){
 }
 function photosSansBase64(p){
   var photos=photosDuProduit(p);
-  return photos.filter(function(url){return !/^data:image\\//i.test(url);});
+  return photos.filter(function(url){return !/^data:image\//i.test(url);});
 }
 function afficherCacheImmediat(){
   try{
