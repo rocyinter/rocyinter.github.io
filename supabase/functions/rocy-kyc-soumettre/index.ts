@@ -297,8 +297,26 @@ Deno.serve(async (req: Request) => {
       const result = typeof saved === "string" ? JSON.parse(saved) : saved;
       if (result?.previous_path && result.previous_path !== path) {
         const { error: removeError } = await admin.storage.from(BUCKET).remove([result.previous_path]);
-        if (removeError) console.warn("Ancien document KYC non supprimé:", removeError.message);
-        else await admin.from("rocy_kyc_depots").update({ statut: "nettoye", updated_at: new Date().toISOString() }).eq("object_path", result.previous_path);
+        if (removeError) {
+          console.warn("Ancien document KYC non supprimé:", removeError.message);
+          // Le document précédent n'est plus rattaché au dossier : le remettre
+          // dans la file d'expiration pour que le nettoyage puisse réessayer.
+          const { error: retryError } = await admin.from("rocy_kyc_depots")
+            .update({
+              statut: "en_attente",
+              expires_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            })
+            .eq("user_id", user.id)
+            .eq("object_path", result.previous_path)
+            .eq("statut", "consomme");
+          if (retryError) console.warn("Reprise du nettoyage de l'ancien document impossible:", retryError.message);
+        } else {
+          const { error: markError } = await admin.from("rocy_kyc_depots")
+            .update({ statut: "nettoye", updated_at: new Date().toISOString() })
+            .eq("user_id", user.id).eq("object_path", result.previous_path);
+          if (markError) console.warn("Suivi de suppression de l'ancien document KYC:", markError.message);
+        }
       }
       return reply(req, { ok: true, statut: "en_attente" });
     }
