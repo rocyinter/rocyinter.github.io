@@ -1,6 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeadersFor, isAllowedOrigin } from "../_shared/kyc-security.ts";
-import { verifyKycCleanupSignature } from "../_shared/kyc-hmac.ts";
 
 const BUCKET = "rocy-kyc-documents";
 const MAX_SIZE = 6 * 1024 * 1024;
@@ -120,7 +119,12 @@ Deno.serve(async (req: Request) => {
     if (action === "nettoyer") {
       const timestamp = req.headers.get("x-rocy-kyc-timestamp") || "";
       const signature = req.headers.get("x-rocy-kyc-signature") || "";
-      if (!await verifyKycCleanupSignature(timestamp, signature, Deno.env.get("KYC_CLEANUP_HMAC_SECRET") || "")) {
+      const { data: signatureValid, error: signatureError } = await admin.rpc(
+        "rocy_kyc_verifier_signature_nettoyage",
+        { p_timestamp: timestamp, p_signature: signature },
+      );
+      if (signatureError || signatureValid !== true) {
+        console.warn("Validation de signature du nettoyage KYC refusée:", signatureError?.message);
         return reply(req, { error: "Authentification du nettoyage refusée." }, 403);
       }
       const nettoyage = await nettoyerDepotsExpires(admin);

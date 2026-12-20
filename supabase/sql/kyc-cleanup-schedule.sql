@@ -2,11 +2,11 @@
 -- Préparation uniquement : ce fichier n'a PAS été exécuté sur la production.
 --
 -- Prérequis :
--- 1) Déployer rocy-kyc-soumettre avec KYC_CLEANUP_HMAC_SECRET configuré.
+-- 1) Déployer rocy-kyc-soumettre avec la RPC de validation HMAC Vault.
 -- 2) Créer dans Vault les secrets nommés :
 --      rocy_kyc_project_url
 --      rocy_kyc_cleanup_hmac_secret
---    La valeur du second doit être identique au secret Edge Function (>= 32 caractères).
+--    Le second doit contenir au moins 32 caractères aléatoires. Il reste uniquement dans Vault.
 -- 3) Vérifier que pgcrypto est installé (extensions.hmac) et que pg_cron est actif.
 --
 -- Création manuelle des secrets (remplacer le placeholder localement, ne jamais le committer) :
@@ -14,8 +14,8 @@
 -- select vault.create_secret('<SECRET ALEATOIRE IDENTIQUE A KYC_CLEANUP_HMAC_SECRET>', 'rocy_kyc_cleanup_hmac_secret');
 --
 -- Générer le secret hors du dépôt, par exemple : openssl rand -hex 32
--- Puis le configurer dans les secrets de la fonction Edge :
--- supabase secrets set KYC_CLEANUP_HMAC_SECRET="<secret>" --project-ref ahoxxzmdjxqvvpphxeow
+-- Le secret HMAC n'est pas configuré dans l'environnement Edge : la fonction le vérifie
+-- côté PostgreSQL via rocy_kyc_verifier_signature_nettoyage et Vault.
 --
 -- L'extension crée son propre schéma net ; son installation est distincte de l'activation du job.
 create extension if not exists pg_net with schema extensions;
