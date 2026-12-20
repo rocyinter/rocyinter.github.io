@@ -52,8 +52,8 @@ begin
     where (d.statut = 'en_attente' and d.expires_at <= now())
        or (d.statut = 'nettoyage_en_cours' and d.updated_at <= now() - interval '30 minutes')
     order by d.expires_at asc
-    for update skip locked
     limit greatest(1, least(coalesce(p_limit, 25), 100))
+    for update skip locked
   )
   update public.rocy_kyc_depots d
      set statut = 'nettoyage_en_cours', updated_at = now()
