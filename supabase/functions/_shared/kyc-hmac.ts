@@ -7,7 +7,7 @@ export async function verifyKycCleanupSignature(
   secret: string,
   nowMilliseconds = Date.now(),
 ): Promise<boolean> {
-  if (!/^\\d{10}$/.test(timestamp) || !/^[0-9a-f]{64}$/i.test(signature)) return false;
+  if (!/^\d{10}$/.test(timestamp) || !/^[0-9a-f]{64}$/i.test(signature)) return false;
   const seconds = Number(timestamp);
   if (!Number.isSafeInteger(seconds) || Math.abs(nowMilliseconds / 1000 - seconds) > MAX_CLOCK_SKEW_SECONDS) return false;
   if (secret.length < 32) return false;
