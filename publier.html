@@ -87,6 +87,12 @@ html[data-rocy-theme="dark"] .retour{color:#f6d98b}
 <div class="container">
 <h2 id="titrePage">Publier mon produit</h2>
 <p class="sub" data-original="Ajoute les informations essentielles de ton produit.">Ajoute les informations essentielles de ton produit.</p>
+<div id="statutsAnnonce" style="background:#f7f8fa;border:1px solid #e3e7ec;border-radius:12px;padding:12px 14px;margin:0 0 18px;font-size:13px;line-height:1.6;color:#39445a">
+  <b>Publication et paiement</b>
+  <div id="statutPublicationAnnonce">Publication : gratuite, sans expiration automatique.</div>
+  <div id="statutPaiementAnnonce">Paiement de l’annonce : non requis.</div>
+  <small style="display:block;margin-top:5px;color:#647184">L’abonnement PRO et le BOOST sont des avantages distincts, suivis séparément.</small>
+</div>
 
 <p id="msgSecurite">
 Pour ta sécurité, ton email n'est pas encore enregistré.
@@ -377,7 +383,7 @@ async function chargerProduitAModifier(){
 
     var resultat = await sb
         .from('produits')
-        .select('id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photos,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id')
+        .select('id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photos,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,statut_paiement,frais_annonce,total_paye,total_a_payer,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id')
         .eq('id',id)
         .maybeSingle();
 
@@ -387,6 +393,30 @@ async function chargerProduitAModifier(){
     }
 
     var p = resultat.data;
+
+    var statutPublication = document.getElementById('statutPublicationAnnonce');
+    var statutPaiement = document.getElementById('statutPaiementAnnonce');
+    if(statutPublication){
+        var publication = String(p.statut || 'non_renseigne').toLowerCase();
+        var libellesPublication = {
+            en_ligne:'En ligne',
+            en_pause_quota:'En pause (quota gratuit)',
+            brouillon:'Brouillon',
+            archivee:'Archivée'
+        };
+        statutPublication.textContent = 'Publication : ' + (libellesPublication[publication] || publication.replace(/_/g,' ')) + '.';
+    }
+    if(statutPaiement){
+        var paiement = String(p.statut_paiement || 'non_requis').toLowerCase();
+        var libellesPaiement = {
+            non_requis:'Non requis',
+            en_attente:'En attente',
+            confirme:'Confirmé',
+            echoue:'Échoué',
+            annule:'Annulé'
+        };
+        statutPaiement.textContent = 'Paiement de l’annonce : ' + (libellesPaiement[paiement] || 'Non renseigné') + '.';
+    }
 
     /* Contrôle explicite du propriétaire */
     if(
