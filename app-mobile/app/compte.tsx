@@ -22,6 +22,9 @@ export default function AccountScreen() {
   if(loading||!user)return <SafeAreaView style={styles.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
   const roleLabel=profile?.role==="vendeur"?t("sell"):profile?.role==="admin"?"Administration":t("buy");
   const displayName=profile?.nom_complet||profile?.nom||user.email||user.phone||"Compte ROCYINTER";
+  const accessRole=access?.role;
+  const collaboratorLabels:Record<string,string>={admin_principal:"Administration principale",admin_secondaire:"Administration secondaire",gestionnaire_annonces:"Gestion des annonces",gestionnaire_commandes:"Gestion des commandes",gestionnaire_financier:"Gestion financière",service_client:"Service client"};
+  const showAdditionalRole=!!accessRole&&accessRole!==profile?.role&&accessRole!=="utilisateur";
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
@@ -34,6 +37,7 @@ export default function AccountScreen() {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Mon compte</Text>
           <Info label="Type de profil" value={roleLabel}/>
+          {showAdditionalRole?<Info label="Fonction complémentaire" value={collaboratorLabels[String(accessRole)]||"Responsabilité complémentaire"}/>:null}
           {profile?.role==="vendeur"?<Info label="Type de vendeur" value={profile.type_vendeur==="entreprise"?"Entreprise":"Particulier"}/>:null}
           {profile?.nom_entreprise?<Info label="Entreprise" value={profile.nom_entreprise}/>:null}
           <Info label="Téléphone" value={profile?.telephone||user.phone||"Non renseigné"}/>
