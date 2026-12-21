@@ -9,7 +9,7 @@ import { useTranslation } from "../src/i18n";
 
 const NAVY="#17243A", GOLD="#D6A928";
 const MAX_PHOTO=2*1024*1024;
-function normalizePhone(value:string){return value.replace(/[\s().-]/g,"");}
+function normalizePhone(value:string){const cleaned=value.replace(/[\s().-]/g,"");return cleaned.startsWith("00")?"+"+cleaned.slice(2):cleaned;}
 function validInternationalPhone(value:string){return /^\+[1-9]\d{7,14}$/.test(value);}
 export default function ProfileScreen(){
   const router=useRouter();
