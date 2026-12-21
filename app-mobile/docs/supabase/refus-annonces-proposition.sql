@@ -94,7 +94,7 @@ BEGIN
       AND column_name IN ('id','nom','titre','prix','prix_produit','ville',
         'categorie','description','photo','photo_url','photos','statut',
         'vendeur_id','user_id','vendeur_nom','nom_vendeur','created_at')
-    GROUP BY table_name HAVING count(*)=16
+    GROUP BY table_name HAVING count(*)=17
   ) THEN
     RAISE EXCEPTION 'Pré-vérification refusée : colonnes nécessaires de public.produits absentes.';
   END IF;
