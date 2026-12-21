@@ -202,7 +202,7 @@ export default function VerificationScreen(){
   const formattedDate=(value:string|null)=>value&&!Number.isNaN(Date.parse(value))
     ?new Date(value).toLocaleDateString(language==="en"?"en-US":language==="de"?"de-DE":"fr-FR"):"";
   const kycStatusText=kycStatus==="verifie"?t("kycStatusVerified"):kycStatus==="en_attente"?t("kycStatusPending"):kycStatus==="refuse"?t("kycStatusRejected"):t("kycStatusNone");
-  const companyStatus=(value:string)=>value==="verifie"?t("companyDocVerified"):value==="refuse"?t("companyDocRejected"):t("companyDocPending");
+  const companyStatus=(value:string)=>value==="verifie"?t("companyDocVerified"):value==="refuse"?t("companyDocRejected"):value==="en_attente"?t("companyDocPending"):t("companyDocEmpty");
   const companyTypeLabel=(value:string)=>value==="ifu"?t("companyDocIfu"):value==="rccm"?t("companyDocRccm"):t("companyDocOther");
   const kycTypeLabel=(value:string)=>value==="cni"?t("kycTypeCni"):value==="passeport"?t("kycTypePassport"):t("kycTypePermit");
 
