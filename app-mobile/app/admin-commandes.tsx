@@ -4,6 +4,8 @@ import { useRouter } from "expo-router";
 import { supabase } from "../src/lib/supabase";
 import { useAuth } from "../src/lib/auth";
 import { useTranslation } from "../src/i18n";
+import { useCurrency } from "../src/lib/currency";
+import { CurrencySelector } from "../src/components/CurrencySelector";
 
 const NAVY="#17243A", GOLD="#D6A928";
 type Order={id:string;nom_produit?:string|null;nom_acheteur?:string|null;nom_vendeur?:string|null;montant_total?:number|null;total?:number|null;statut?:string|null;transporteur?:string|null;numero_colis?:string|null;created_at?:string|null;date_commande?:string|null};
@@ -27,6 +29,8 @@ function money(value:unknown,language:string){const n=Number(value);if(!Number.i
 function date(value:string|null|undefined,language:string){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleString(({fr:"fr-FR",en:"en-US",es:"es-ES",pt:"pt-PT",de:"de-DE",ar:"ar",yo:"yo-NG"} as Record<string,string>)[language]||"fr-FR");}
 
 export default function AdminOrdersScreen(){
+ const {formatAmount}=useCurrency();
+ const money=(value:unknown)=>{const n=Number(value);return Number.isFinite(n)?formatAmount(n):"—";};
  const router=useRouter();
  const {user,access,loading:authLoading}=useAuth();
  const {language}=useTranslation();
@@ -107,7 +111,7 @@ export default function AdminOrdersScreen(){
 
  if(authLoading||!user)return <SafeAreaView style={styles.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
  return <SafeAreaView style={styles.safe}>
-  <View style={styles.header}><Pressable onPress={()=>router.replace("/compte")}><Text style={styles.back}>‹ {c.back}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><View style={{width:48}}/></View>
+  <View style={styles.header}><Pressable onPress={()=>router.replace("/compte")}><Text style={styles.back}>‹ {c.back}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><CurrencySelector /></View>
   <ScrollView contentContainerStyle={styles.content}>
    <Text style={styles.eyebrow}>{c.orders.toUpperCase()}</Text><Text style={styles.title}>{c.title}</Text><Text style={styles.subtitle}>{c.subtitle}</Text>
    {!!error?<Text accessibilityRole="alert" style={styles.error}>{error}</Text>:null}
@@ -115,7 +119,7 @@ export default function AdminOrdersScreen(){
     <Text style={styles.cardTitle}>{order.nom_produit||c.product+" #"+order.id}</Text>
     <View style={styles.meta}><Text style={styles.metaLabel}>{c.buyer}</Text><Text style={styles.metaValue}>{order.nom_acheteur||"—"}</Text></View>
     <View style={styles.meta}><Text style={styles.metaLabel}>{c.seller}</Text><Text style={styles.metaValue}>{order.nom_vendeur||"—"}</Text></View>
-    <View style={styles.meta}><Text style={styles.metaLabel}>{c.total}</Text><Text style={styles.metaValue}>{money(order.montant_total??order.total,language)}</Text></View>
+    <View style={styles.meta}><Text style={styles.metaLabel}>{c.total}</Text><Text style={styles.metaValue}>{money(order.montant_total??order.total)}</Text></View>
     <View style={styles.meta}><Text style={styles.metaLabel}>{c.status}</Text><Text style={styles.metaValue}>{order.statut||"—"}</Text></View>
     <Text style={styles.date}>{date(order.created_at||order.date_commande,language)}</Text>
     {canReadDelivery?<Pressable style={styles.detailButton} onPress={()=>void openTracking(order)}><Text style={styles.detailButtonText}>{c.open}</Text></Pressable>:null}
