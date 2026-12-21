@@ -31,7 +31,7 @@ export default function ProductDetailScreen(){
  },[product]);
  const amount=product?Number(product.prix):NaN;
  const qty=Number(quantity);
- const validQuantity=Number.isInteger(qty)&&qty>=1&&qty<=50;
+ const validQuantity=Number.isInteger(qty)&&qty>=1&&qty<=1000;
  const total=amount*qty;
  const price=Number.isFinite(amount)&&amount>0?new Intl.NumberFormat(language==="de"?"de-DE":language==="en"?"en-US":"fr-FR").format(amount)+" FCFA":t("priceConfirm");
  const totalLabel=Number.isSafeInteger(total)&&total>0?new Intl.NumberFormat(language==="de"?"de-DE":language==="en"?"en-US":"fr-FR").format(total)+" FCFA":t("priceConfirm");
@@ -84,7 +84,7 @@ export default function ProductDetailScreen(){
       <Text style={styles.orderTitle}>{t("orderTitle")}</Text>
       {!user?<><Text style={styles.orderHint}>{t("signInToOrder")}</Text><Pressable onPress={()=>router.push("/connexion")} style={styles.orderButton}><Text style={styles.orderButtonText}>{t("login")}</Text></Pressable></>:<>
        <Text style={styles.fieldLabel}>{t("quantity")}</Text>
-       <TextInput value={quantity} onChangeText={value=>{setQuantity(value.replace(/[^0-9]/g,""));setOrderMessage("");}} keyboardType="number-pad" maxLength={2} style={styles.input} editable={!ordering}/>
+       <TextInput value={quantity} onChangeText={value=>{setQuantity(value.replace(/[^0-9]/g,""));setOrderMessage("");}} keyboardType="number-pad" maxLength={4} style={styles.input} editable={!ordering}/>
        <Text style={styles.fieldLabel}>{t("optionOptional")}</Text>
        <TextInput value={option} onChangeText={setOption} style={styles.input} editable={!ordering} maxLength={100}/>
        <View style={styles.totalRow}><Text style={styles.totalLabel}>{t("orderTotal")}</Text><Text style={styles.totalValue}>{validQuantity?totalLabel:t("priceConfirm")}</Text></View>
