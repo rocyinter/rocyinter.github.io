@@ -15,6 +15,8 @@ import { CatalogProduct, loadPublicCatalog } from "../src/features/catalog/catal
 import { useRouter } from "expo-router";
 import { useTranslation } from "../src/i18n";
 import { useAuth } from "../src/lib/auth";
+import { useCurrency } from "../src/lib/currency";
+import { CurrencySelector } from "../src/components/CurrencySelector";
 
 const GOLD = "#E6B800";
 const NAVY = "#17243A";
@@ -23,12 +25,12 @@ function productTitle(item: CatalogProduct, fallback: string) {
   return item.nom?.trim() || fallback;
 }
 
-function productPrice(item: CatalogProduct, fallback: string) {
-  const value = item.prix ?? item.prix_produit;
+function productPrice(item: CatalogProduct, fallback: string, formatAmount: (value: number | string | null | undefined, locale?: string) => string) {
+  const value = item.prix;
   if (value === null || value === undefined) return fallback;
   const amount = Number(value);
-  if (!Number.isFinite(amount)) return "Prix à confirmer";
-  return `${new Intl.NumberFormat("fr-FR").format(amount)} FCFA`;
+  if (!Number.isFinite(amount)) return fallback;
+  return formatAmount(amount, "fr-FR");
 }
 
 function productImage(item: CatalogProduct) {
@@ -39,6 +41,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const { t, language } = useTranslation();
   const { user, loading: authLoading } = useAuth();
+  const { formatAmount } = useCurrency();
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -78,6 +81,7 @@ export default function HomeScreen() {
           <Text style={styles.tagline}>{t("tagline")}</Text>
         </View>
         <View style={styles.headerActions}>
+          <CurrencySelector />
           <Pressable style={styles.languageButton} onPress={() => router.push("/langue")}>
             <Text style={styles.languageButtonText}>{language.toUpperCase()}</Text>
           </Pressable>
@@ -124,7 +128,7 @@ export default function HomeScreen() {
                   {(pro || boosted) ? <View style={styles.badges}>{pro ? <Text style={styles.badgePro}>PRO</Text> : null}{boosted ? <Text style={styles.badgeBoost}>{t("featured")}</Text> : null}</View> : null}
                   <Text style={styles.productName} numberOfLines={2}>{productTitle(item, t("article"))}</Text>
                   {!!item.categorie && <Text style={styles.category} numberOfLines={1}>{item.categorie}</Text>}
-                  <Text style={styles.price}>{productPrice(item, t("priceConfirm"))}</Text>
+                  <Text style={styles.price}>{productPrice(item, t("priceConfirm"), formatAmount)}</Text>
                   {!!item.ville && <Text style={styles.location} numberOfLines={1}>{item.ville}</Text>}
                   {!!seller && <Text style={styles.seller} numberOfLines={1}>{seller}</Text>}
                 </View>
