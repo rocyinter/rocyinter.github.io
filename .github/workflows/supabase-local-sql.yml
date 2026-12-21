@@ -61,7 +61,9 @@ jobs:
             supabase/migrations/20261221201346_corriger_reference_paiement_manuel_et_separer_journal_financier.sql \
             supabase/migrations/20261221203759_retirer_lecture_directe_anonyme_produits.sql \
             supabase/migrations/20261221204409_desactiver_ancien_rpc_expedition_non_securise.sql \
-            supabase/migrations/20261221205917_fermer_ancienne_table_annonces_publique.sql
+            supabase/migrations/20261221205917_fermer_ancienne_table_annonces_publique.sql \
+            supabase/migrations/20261221210259_ajouter_rpc_securise_identite_vendeur_produit.sql \
+            supabase/migrations/20261221210537_separer_catalogue_public_et_lecture_privee_produits.sql
           do
             echo "===== APPLYING $file =====" | tee -a "$LOG"
             if ! psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$file" 2>&1 | tee -a "$LOG"; then
