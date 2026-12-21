@@ -41,8 +41,8 @@ export default function AccountScreen() {
           {profile?.role==="vendeur"?<Info label={t("sellerTypeLabel")} value={profile.type_vendeur==="entreprise"?t("sellerTypeCompany"):t("sellerTypeIndividual")}/>:null}
           {profile?.nom_entreprise?<Info label={t("companyLabel")} value={profile.nom_entreprise}/>:null}
           <Info label={t("phoneLabel")} value={profile?.telephone||user.phone||t("notProvided")}/>
-          <Info label={t("emailLabel")} value={profile?.email||user.email||"Non renseigné"}/>
-          <Info label={t("countryLabel")} value={profile?.pays||"Non renseigné"}/>
+          <Info label={t("emailLabel")} value={profile?.email||user.email||t("notProvided")}/>
+          <Info label={t("countryLabel")} value={profile?.pays||t("notProvided")}/>
           <Info label={t("cityLabel")} value={profile?.ville||t("notProvided")}/>
         </View>
         <View style={styles.card}>
