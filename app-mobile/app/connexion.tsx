@@ -128,6 +128,9 @@ export default function SignInScreen() {
               <Text style={styles.submitText}>{t("signInAction")}</Text>
             )}
           </Pressable>
+          <Pressable onPress={() => router.push("/mot-de-passe-oublie")} style={styles.linkButton}>
+            <Text style={styles.linkText}>{t("forgotPassword")}</Text>
+          </Pressable>
           <Pressable onPress={() => router.push("/inscription")} style={styles.linkButton}>
             <Text style={styles.linkText}>{t("noAccount")} {t("createAccount")}</Text>
           </Pressable>
