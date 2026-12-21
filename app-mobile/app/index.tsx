@@ -153,7 +153,7 @@ export default function HomeScreen() {
           renderItem={({ item }) => {
             const image = productImage(item);
             return (
-              <View style={styles.card}>
+              <Pressable style={styles.card} onPress={() => router.push({ pathname: "/article/[id]", params: { id: String(item.id) } })}>
                 {image ? (
                   <Image source={{ uri: image }} style={styles.productImage} resizeMode="cover" />
                 ) : (
@@ -173,7 +173,7 @@ export default function HomeScreen() {
                     <Text style={styles.location} numberOfLines={1}>{item.ville}</Text>
                   )}
                 </View>
-              </View>
+              </Pressable>
             );
           }}
         />
