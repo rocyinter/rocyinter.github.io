@@ -39,7 +39,16 @@ jobs:
       - name: Run Expo Doctor
         run: npx expo-doctor
       - name: TypeScript check
-        run: npm run typecheck
+        run: |
+          set -o pipefail
+          npm run typecheck 2>&1 | tee /tmp/rocyinter-typecheck.log
+      - name: Upload TypeScript diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rocyinter-mobile-typecheck-diagnostics
+          path: /tmp/rocyinter-typecheck.log
+          if-no-files-found: ignore
       - name: Bundle Android app
         env:
           EXPO_PUBLIC_SUPABASE_URL: https://example.supabase.co
