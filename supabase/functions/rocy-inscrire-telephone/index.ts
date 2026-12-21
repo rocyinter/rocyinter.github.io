@@ -156,18 +156,28 @@ Deno.serve(async (req: Request) => {
     }
 
     const telephoneVariantes = telephoneCandidates(telephone);
-    const { data: profilsExistants, error: rechercheErreur } = await admin
-      .from("profils")
-      .select("id")
-      .in("telephone", telephoneVariantes)
-      .limit(1);
+    const telephoneEntreprise = typeVendeur === "entreprise"
+      ? normaliserTelephone(entreprise.telephone_entreprise)
+      : null;
+    const telephoneEntrepriseVariantes = telephoneEntreprise
+      ? telephoneCandidates(telephoneEntreprise)
+      : [];
 
-    if (rechercheErreur) {
-      console.error("Vérification numéro avant inscription:", rechercheErreur);
+    const verifications = await Promise.all([
+      admin.from("profils").select("id").in("telephone", telephoneVariantes).limit(1),
+      admin.from("profils").select("id").in("telephone_entreprise", telephoneVariantes).limit(1),
+      ...(telephoneEntrepriseVariantes.length ? [
+        admin.from("profils").select("id").in("telephone", telephoneEntrepriseVariantes).limit(1),
+        admin.from("profils").select("id").in("telephone_entreprise", telephoneEntrepriseVariantes).limit(1),
+      ] : []),
+    ]);
+
+    if (verifications.some((result) => result.error)) {
+      console.error("Vérification des numéros avant inscription:", verifications.find((result) => result.error)?.error);
       return response({ error: "Inscription temporairement indisponible." }, 503, origin);
     }
-    if (profilsExistants && profilsExistants.length > 0) {
-      return response({ error: "Ce numéro est déjà associé à un compte. Connecte-toi ou récupère ton accès." }, 409, origin);
+    if (verifications.some((result) => result.data && result.data.length > 0)) {
+      return response({ error: "Cet email ou ce numéro de téléphone est déjà associé à un compte. Connecte-toi ou récupère ton accès." }, 409, origin);
     }
 
     const emailTechnique = telephone.replace(/\D/g, "") + "@rocyinter.bj";

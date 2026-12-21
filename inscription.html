@@ -453,6 +453,17 @@ async function inscrire(e){
 
       if(erreurTelephone || !creationTelephone || creationTelephone.success !== true || !creationTelephone.user_id){
         console.warn("Inscription par téléphone :",erreurTelephone || creationTelephone);
+        let messageServeur='';
+        try{
+          const contexte=erreurTelephone && erreurTelephone.context;
+          if(contexte && typeof contexte.clone==='function'){
+            const reponse=await contexte.clone().json();
+            messageServeur=String(reponse?.error||'');
+          }
+        }catch(_){}
+        if(/déjà associé|ROCY_IDENTITE_DEJA_UTILISEE/i.test(messageServeur)){
+          throw new Error("ROCY_IDENTITE_DEJA_UTILISEE");
+        }
         throw new Error("Impossible de créer le compte avec ce numéro.");
       }
 
@@ -479,6 +490,9 @@ async function inscrire(e){
       if(error){
         console.warn("Inscription Supabase :",error);
         throw error;
+      }
+      if(data.user && Array.isArray(data.user.identities) && data.user.identities.length===0){
+        throw new Error("ROCY_IDENTITE_DEJA_UTILISEE");
       }
 
       userId = data.user ? data.user.id : null;
@@ -525,7 +539,12 @@ async function inscrire(e){
 
   }catch(er){
     console.error("Inscription ROCYINTER :", er);
-    afficherErreur("Impossible de terminer l'inscription pour le moment. Réessaie plus tard.");
+    const detail=[er?.message,er?.details,er?.hint].filter(Boolean).join(' ');
+    if(/ROCY_IDENTITE_DEJA_UTILISEE|duplicate key|already registered|user already registered/i.test(detail)){
+      afficherErreur("Cet email ou ce numéro de téléphone est déjà associé à un compte. Connecte-toi ou récupère ton accès.");
+    }else{
+      afficherErreur("Impossible de terminer l'inscription pour le moment. Réessaie plus tard.");
+    }
     btn.disabled=false;
     btn.textContent="CRÉER MON COMPTE →";
   }
