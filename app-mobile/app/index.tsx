@@ -50,7 +50,7 @@ export default function HomeScreen() {
     try {
       setProducts(await loadPublicCatalog());
     } catch {
-      setError("{t("loadError")}");
+      setError(t("loadError"));
     } finally {
       setLoading(false);
       setRefreshing(false);
