@@ -46,7 +46,7 @@ export default function AdminCenterScreen(){
    else setConnections(rows as Connection[]);
   });
   setBusy(false);setLoaded(true);
- ,connections:"Àwọn ìwọlé olùlò",account:"Àkọọ́lẹ̀",action:"Ìṣẹ̀lẹ̀",ip:"Àdírẹ́sì IP"},[allowed,busy]);
+ },[allowed,busy]);
  useEffect(()=>{if(!loading&&!allowed)router.replace("/compte");},[loading,allowed,router]);
  useEffect(()=>{if(allowed&&!loaded)void load();},[allowed,loaded,load]);
  if(loading||(!loaded&&busy))return <SafeAreaView style={s.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
