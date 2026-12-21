@@ -1,10 +1,12 @@
 import { Stack } from "expo-router";
 import { TranslationProvider } from "../src/i18n";
 import { AuthProvider } from "../src/lib/auth";
+import { CurrencyProvider } from "../src/lib/currency";
 
 export default function RootLayout() {
   return (
     <TranslationProvider>
+      <CurrencyProvider>
       <AuthProvider>
         <Stack
           screenOptions={{
@@ -13,6 +15,7 @@ export default function RootLayout() {
           }}
         />
       </AuthProvider>
+      </CurrencyProvider>
     </TranslationProvider>
   );
 }
