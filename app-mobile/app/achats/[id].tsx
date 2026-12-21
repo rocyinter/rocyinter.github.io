@@ -5,6 +5,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { supabase } from "../../src/lib/supabase";
 import { useAuth } from "../../src/lib/auth";
 import { useTranslation } from "../../src/i18n";
+import { useCurrency } from "../../src/lib/currency";
+import { CurrencySelector } from "../../src/components/CurrencySelector";
 const NAVY="#17243A",GOLD="#E6B800";
 type Order={id:string;nom_produit:string|null;nom_vendeur:string|null;qty:number|null;taille:string|null;prix:number|string|null;total:number|string|null;montant_total:number|string|null;statut:string|null;created_at:string|null;date_commande:string|null};
 type Tracking={id:string;statut_suivi:string;preuve_livraison:string|null;note:string|null;created_at:string};
@@ -13,7 +15,7 @@ type BuyerDisputeSummary={id:string;commande_id:string};
 function parseJson(value:unknown):unknown{if(typeof value==="string"){try{return JSON.parse(value);}catch{return null;}}return value;}
 
 export default function OrderDetailScreen(){
- const router=useRouter();const {id}=useLocalSearchParams<{id:string}>();const {user,loading:authLoading}=useAuth();const {t,language}=useTranslation();
+ const router=useRouter();const {id}=useLocalSearchParams<{id:string}>();const {user,loading:authLoading}=useAuth();const {t,language}=useTranslation();const {formatAmount}=useCurrency();
  const [order,setOrder]=useState<Order|null>(null);const [tracking,setTracking]=useState<Tracking[]>([]);const [confirmation,setConfirmation]=useState<Confirmation|null>(null);const [existingLitigeId,setExistingLitigeId]=useState<string|null>(null);
  const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);const [confirming,setConfirming]=useState(false);const [withdrawing,setWithdrawing]=useState(false);const [error,setError]=useState("");const [message,setMessage]=useState("");const [disputeForm,setDisputeForm]=useState(false);const [disputeReason,setDisputeReason]=useState("");const [disputeDescription,setDisputeDescription]=useState("");const [disputeSending,setDisputeSending]=useState(false);const [disputeSubmitted,setDisputeSubmitted]=useState(false);
  const load=useCallback(async()=>{
@@ -97,10 +99,10 @@ export default function OrderDetailScreen(){
  const latest=tracking[tracking.length-1]?.statut_suivi;
  const canConfirm=latest==="livre_transporteur"&&!confirmation;const confirmationTime=confirmation?new Date(confirmation.created_at).getTime():0;const canOpenDispute=!!confirmation&&Date.now()>=confirmationTime&&Date.now()-confirmationTime<=48*60*60*1000&&!disputeSubmitted&&!existingLitigeId;
  const amount=order?Number(order.montant_total??order.total):NaN;
- const formattedAmount=Number.isFinite(amount)?new Intl.NumberFormat(language==="en"?"en-US":language==="de"?"de-DE":"fr-FR").format(amount)+" FCFA":"—";
+ const formattedAmount=Number.isFinite(amount)?formatAmount(amount,language==="en"?"en-US":language==="de"?"de-DE":"fr-FR"):"—";
  if(authLoading||loading||!user)return <SafeAreaView style={styles.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
  return <SafeAreaView style={styles.safe}>
-  <View style={styles.header}><Pressable onPress={()=>router.replace("/achats")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><Pressable onPress={()=>void load()}><Text style={styles.refresh}>↻</Text></Pressable></View>
+  <View style={styles.header}><Pressable onPress={()=>router.replace("/achats")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><View style={{flexDirection:"row",alignItems:"center",gap:6}}><CurrencySelector /><Pressable onPress={()=>void load()}><Text style={styles.refresh}>↻</Text></Pressable></View></View>
   <ScrollView contentContainerStyle={styles.content} >
    {error||!order?<View style={styles.card}><Text style={styles.title}>{error||t("orderDetailError")}</Text><Pressable onPress={()=>router.replace("/achats")} style={styles.button}><Text style={styles.buttonText}>{t("back")}</Text></Pressable></View>:<>
     <Text style={styles.eyebrow}>{t("personalArea")}</Text><Text style={styles.title}>{t("orderDetails")}</Text>
