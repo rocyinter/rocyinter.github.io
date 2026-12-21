@@ -34,7 +34,7 @@ export default function AdminPhonesScreen(){
  }
  async function submit(row:Request,decision:"verifie"|"refuse"){
   setBusyId(row.id);setError("");setMessage("");
-  try{const {data,error:rpcError}=await supabase.rpc("rocy_traiter_verification_telephone",{p_id:row.id,p_decision:decision,p_note:note.trim()||null});if(rpcError)throw rpcError;const result=parse(data) as {success?:boolean;statut?:string}|null;if(!result?.success){setError(w.failed);await load();return;}setMessage(w.done);setNote("");await load();}
+  try{const {data,error:rpcError}=await supabase.rpc("rocy_traiter_verification_telephone",{p_id:row.id,p_decision:decision,p_note:note.trim()||null});if(rpcError)throw rpcError;const result=parse(data) as {success?:boolean;statut?:string}|null;if(!result?.success){await load();setError(w.failed);return;}setMessage(w.done);setNote("");await load();}
   catch{setError(w.failed);}
   finally{setBusyId("");}
  }
