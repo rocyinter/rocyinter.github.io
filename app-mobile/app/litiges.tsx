@@ -4,12 +4,14 @@ import { useRouter } from "expo-router";
 import { supabase } from "../src/lib/supabase";
 import { useAuth } from "../src/lib/auth";
 import { useTranslation } from "../src/i18n";
+import { useCurrency } from "../src/lib/currency";
+import { CurrencySelector } from "../src/components/CurrencySelector";
 
 const NAVY="#17243A",GOLD="#E6B800";
 type Dispute={id:string;commande_id:string;motif:string;description:string;statut:string;created_at:string;nom_produit:string|null;qty:number|null;montant_articles:number|string|null};
 function parse(value:unknown):unknown{if(typeof value==="string"){try{return JSON.parse(value);}catch{return null;}}return value;}
 export default function DisputesScreen(){
- const router=useRouter();const {t,language}=useTranslation();const {user,loading:authLoading}=useAuth();
+ const router=useRouter();const {t,language}=useTranslation();const {formatAmount}=useCurrency();const {user,loading:authLoading}=useAuth();
  const [items,setItems]=useState<Dispute[]>([]);const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);const [error,setError]=useState("");
  const load=useCallback(async(refresh=false)=>{
   if(refresh)setRefreshing(true);else setLoading(true);setError("");
@@ -26,7 +28,7 @@ export default function DisputesScreen(){
  const date=(value:string)=>value&&!Number.isNaN(Date.parse(value))?new Date(value).toLocaleDateString(language==="en"?"en-US":language==="de"?"de-DE":"fr-FR"):"";
  if(authLoading||!user||loading)return <SafeAreaView style={styles.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
  return <SafeAreaView style={styles.safe}>
-  <View style={styles.header}><Pressable onPress={()=>router.replace("/compte")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><Pressable onPress={()=>router.push("/langue")}><Text style={styles.lang}>{language.toUpperCase()}</Text></Pressable></View>
+  <View style={styles.header}><Pressable onPress={()=>router.replace("/compte")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><View style={{flexDirection:"row",alignItems:"center",gap:6}}><CurrencySelector /><Pressable onPress={()=>router.push("/langue")}><Text style={styles.lang}>{language.toUpperCase()}</Text></Pressable></View></View>
   <FlatList data={items} keyExtractor={item=>item.id} contentContainerStyle={styles.content} onRefresh={()=>void load(true)} refreshing={refreshing}
    ListHeaderComponent={<><Text style={styles.eyebrow}>ESPACE PERSONNEL</Text><Text style={styles.title}>{t("litigationTitle")}</Text><Text style={styles.subtitle}>{t("litigationListSubtitle")}</Text></>}
    ListEmptyComponent={<View style={styles.empty}><Text style={styles.emptyTitle}>{error||t("litigationEmpty")}</Text><Pressable onPress={()=>router.replace("/achats")} style={styles.button}><Text style={styles.buttonText}>{t("viewPurchases")}</Text></Pressable></View>}
@@ -34,7 +36,7 @@ export default function DisputesScreen(){
     <View style={styles.top}><Text style={styles.product}>{item.nom_produit||t("litigationOrder")}</Text><Text style={styles.status}>{status(item.statut)}</Text></View>
     <Text style={styles.reason}>{t("litigationReason")} : {item.motif}</Text>
     <Text style={styles.meta}>{t("quantity")} : {item.qty??1}{date(item.created_at)?" · "+date(item.created_at):""}</Text>
-    <View style={styles.bottom}><Text style={styles.amount}>{item.montant_articles!=null?new Intl.NumberFormat(language==="en"?"en-US":"fr-FR").format(Number(item.montant_articles))+" FCFA":" "}</Text><Text style={styles.open}>›</Text></View>
+    <View style={styles.bottom}><Text style={styles.amount}>{item.montant_articles!=null?formatAmount(Number(item.montant_articles),language==="en"?"en-US":"fr-FR"):" "}</Text><Text style={styles.open}>›</Text></View>
    </Pressable>}/>
  </SafeAreaView>;
 }
