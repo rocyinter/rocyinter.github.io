@@ -174,8 +174,8 @@
     var nomEntreprise = String(p.nom_entreprise || "").trim();
     var nomPersonnel = String(p.nom_complet || p.nom || "").trim();
 
-    if(typeVendeur === "entreprise" && nomEntreprise){
-      return nomEntreprise;
+    if(typeVendeur === "entreprise"){
+      return nomEntreprise || "Entreprise";
     }
     if(nomPersonnel){
       return nomPersonnel;
