@@ -465,3 +465,24 @@ BEGIN
  RETURN v_id;
 END;
 $$;
+
+
+-- Financial structures required to compile the manual-withdrawal RPCs.
+-- The fixture contains no real withdrawal data and is used only for SQL validation.
+CREATE TABLE IF NOT EXISTS public.retraits (
+  id uuid PRIMARY KEY,
+  vendeur_id uuid,
+  user_id uuid,
+  statut text,
+  paiement_declare_at timestamptz,
+  montant numeric
+);
+
+CREATE TABLE IF NOT EXISTS public.rocy_mouvements_vendeurs (
+  id uuid PRIMARY KEY,
+  retrait_id uuid,
+  type_mouvement text,
+  vendeur_id uuid,
+  montant bigint,
+  statut text
+);
