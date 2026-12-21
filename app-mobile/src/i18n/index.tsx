@@ -37,6 +37,7 @@ const messages: Record<Language, Record<string, string>> = {
     createAction:"Créer mon compte", alreadyAccount:"Déjà un compte ? Se connecter",
     enterCredentials:"Renseignez votre adresse e-mail ou votre téléphone et votre mot de passe.",
     genericAuthError:"Identifiants incorrects ou connexion temporairement indisponible."
+    orderTitle:"Commander cet article",quantity:"Quantité",optionOptional:"Option / taille (facultatif)",orderTotal:"Total estimé",orderPay:"Créer la commande et payer",openingPayment:"Préparation du paiement…",orderCreated:"Votre commande a été créée.",paymentOpened:"Le paiement s’est ouvert. Sa confirmation sera vérifiée automatiquement par ROCYINTER.",paymentUnavailable:"La commande existe, mais le paiement n’a pas pu être ouvert. Consultez Mes achats avant de réessayer.",viewPurchases:"Consulter mes achats",signInToOrder:"Connectez-vous pour commander.",invalidQuantity:"Saisissez une quantité entière comprise entre 1 et 1 000.",
   },
   en: {
     tagline:"Trade without borders.", login:"Sign in", marketplace:"INTERNATIONAL MARKETPLACE",
@@ -61,6 +62,7 @@ const messages: Record<Language, Record<string, string>> = {
     createAction:"Create account", alreadyAccount:"Already have an account? Sign in",
     enterCredentials:"Enter your email or phone number and password.",
     genericAuthError:"Incorrect details or connection temporarily unavailable."
+    orderTitle:"Order this product",quantity:"Quantity",optionOptional:"Option / size (optional)",orderTotal:"Estimated total",orderPay:"Create order and pay",openingPayment:"Preparing payment…",orderCreated:"Your order has been created.",paymentOpened:"The payment page has opened. ROCYINTER will verify its confirmation automatically.",paymentUnavailable:"The order exists, but payment could not be opened. Check My purchases before trying again.",viewPurchases:"View my purchases",signInToOrder:"Sign in to place an order.",invalidQuantity:"Enter a whole number between 1 and 1,000.",
   },
   es: {
     tagline:"Comercio sin fronteras.", login:"Iniciar sesión", marketplace:"MERCADO INTERNACIONAL",
@@ -85,6 +87,7 @@ const messages: Record<Language, Record<string, string>> = {
     createAction:"Crear cuenta", alreadyAccount:"¿Ya tienes cuenta? Iniciar sesión",
     enterCredentials:"Introduce tu correo o teléfono y tu contraseña.",
     genericAuthError:"Datos incorrectos o conexión temporalmente no disponible."
+    orderTitle:"Pedir este producto",quantity:"Cantidad",optionOptional:"Opción / talla (opcional)",orderTotal:"Total estimado",orderPay:"Crear pedido y pagar",openingPayment:"Preparando el pago…",orderCreated:"Tu pedido ha sido creado.",paymentOpened:"Se abrió la página de pago. ROCYINTER verificará automáticamente la confirmación.",paymentUnavailable:"El pedido existe, pero no se pudo abrir el pago. Consulta Mis compras antes de volver a intentarlo.",viewPurchases:"Ver mis compras",signInToOrder:"Inicia sesión para realizar un pedido.",invalidQuantity:"Introduce un número entero entre 1 y 1.000.",
   },
   pt: {
     tagline:"Comércio sem fronteiras.", login:"Entrar", marketplace:"MERCADO INTERNACIONAL",
@@ -109,6 +112,7 @@ const messages: Record<Language, Record<string, string>> = {
     createAction:"Criar conta", alreadyAccount:"Já tem uma conta? Entrar",
     enterCredentials:"Introduza o seu e-mail ou telefone e a palavra-passe.",
     genericAuthError:"Dados incorretos ou ligação temporariamente indisponível."
+    orderTitle:"Encomendar este produto",quantity:"Quantidade",optionOptional:"Opção / tamanho (opcional)",orderTotal:"Total estimado",orderPay:"Criar encomenda e pagar",openingPayment:"A preparar o pagamento…",orderCreated:"A sua encomenda foi criada.",paymentOpened:"A página de pagamento foi aberta. A ROCYINTER verificará automaticamente a confirmação.",paymentUnavailable:"A encomenda existe, mas não foi possível abrir o pagamento. Consulte As minhas compras antes de tentar novamente.",viewPurchases:"Ver as minhas compras",signInToOrder:"Inicie sessão para fazer uma encomenda.",invalidQuantity:"Introduza um número inteiro entre 1 e 1.000.",
   },
   de: {
     tagline:"Handel ohne Grenzen.", login:"Anmelden", marketplace:"INTERNATIONALER MARKTPLATZ",
@@ -133,6 +137,7 @@ const messages: Record<Language, Record<string, string>> = {
     createAction:"Konto erstellen", alreadyAccount:"Bereits ein Konto? Anmelden",
     enterCredentials:"Geben Sie Ihre E-Mail oder Telefonnummer und Ihr Passwort ein.",
     genericAuthError:"Falsche Angaben oder Verbindung vorübergehend nicht verfügbar."
+    orderTitle:"Dieses Produkt bestellen",quantity:"Menge",optionOptional:"Option / Größe (optional)",orderTotal:"Geschätzter Gesamtbetrag",orderPay:"Bestellung erstellen und bezahlen",openingPayment:"Zahlung wird vorbereitet…",orderCreated:"Ihre Bestellung wurde erstellt.",paymentOpened:"Die Zahlungsseite wurde geöffnet. ROCYINTER prüft die Bestätigung automatisch.",paymentUnavailable:"Die Bestellung besteht, aber die Zahlung konnte nicht geöffnet werden. Prüfen Sie Meine Käufe, bevor Sie es erneut versuchen.",viewPurchases:"Meine Käufe ansehen",signInToOrder:"Melden Sie sich an, um zu bestellen.",invalidQuantity:"Geben Sie eine ganze Zahl zwischen 1 und 1.000 ein.",
   },
   ar: {
     tagline:"تجارة بلا حدود.", login:"تسجيل الدخول", marketplace:"سوق دولي",
@@ -157,6 +162,7 @@ const messages: Record<Language, Record<string, string>> = {
     createAction:"إنشاء حساب", alreadyAccount:"لديك حساب بالفعل؟ تسجيل الدخول",
     enterCredentials:"أدخل بريدك الإلكتروني أو رقم هاتفك وكلمة المرور.",
     genericAuthError:"بيانات غير صحيحة أو الاتصال غير متاح مؤقتًا."
+    orderTitle:"اطلب هذا المنتج",quantity:"الكمية",optionOptional:"الخيار / المقاس (اختياري)",orderTotal:"الإجمالي التقديري",orderPay:"إنشاء الطلب والدفع",openingPayment:"جارٍ تجهيز الدفع…",orderCreated:"تم إنشاء طلبك.",paymentOpened:"تم فتح صفحة الدفع. ستتحقق ROCYINTER تلقائيًا من تأكيد الدفع.",paymentUnavailable:"تم إنشاء الطلب، لكن تعذر فتح الدفع. راجع مشترياتي قبل المحاولة مجددًا.",viewPurchases:"عرض مشترياتي",signInToOrder:"سجّل الدخول لإجراء الطلب.",invalidQuantity:"أدخل عددًا صحيحًا بين 1 و1000.",
   },
   yo: {
     tagline:"Ìṣòwò láìsí ààlà.", login:"Wọlé", marketplace:"ỌJÀ ÀGBÁYÉ",
@@ -199,6 +205,7 @@ export function TranslationProvider({ children }: { children: React.ReactNode })
     void AsyncStorage.getItem("rocyinter.mobile.language").then((stored) => {
       if (LANGUAGES.some((item) => item.code === stored)) setLanguageState(stored as Language);
     });
+    orderTitle:"Pàṣẹ ọjà yìí",quantity:"Iye",optionOptional:"Àṣàyàn / ìwọ̀n (kò pọn dandan)",orderTotal:"Àpapọ̀ owó tí a fojú díwọ̀n",orderPay:"Ṣẹ̀dá àṣẹ kí o sì sanwó",openingPayment:"Ń pèsè ìsanwó…",orderCreated:"A ti ṣẹ̀dá àṣẹ rẹ.",paymentOpened:"Ojú ìwé ìsanwó ti ṣí. ROCYINTER yóò ṣàyẹ̀wò ìmúdájú rẹ̀ láìfọwọ́sí.",paymentUnavailable:"A ti ṣẹ̀dá àṣẹ náà, ṣùgbọ́n a kò lè ṣí ìsanwó. Ṣàyẹ̀wò Àwọn rírà mi kí o tó tún gbìyànjú.",viewPurchases:"Wo àwọn rírà mi",signInToOrder:"Wọlé kí o tó pàṣẹ.",invalidQuantity:"Tẹ iye odidi láàárín 1 sí 1,000.",
   }, []);
 
   const setLanguage = useCallback(async (next: Language) => {
