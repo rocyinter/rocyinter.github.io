@@ -205,6 +205,38 @@ BEGIN
 END;
 $verify$;
 
+-- 7. Indicateur en lecture seule utilisé par l'application mobile.
+-- Tant que le déclencheur n'est pas effectivement actif, l'application garde
+-- l'envoi de messages désactivé. Cet indicateur ne remplace jamais le trigger.
+CREATE OR REPLACE FUNCTION public.rocy_messagerie_protection_active()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, pg_temp
+AS $status$
+  SELECT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_trigger AS t
+    JOIN pg_catalog.pg_class AS c ON c.oid=t.tgrelid
+    JOIN pg_catalog.pg_namespace AS n ON n.oid=c.relnamespace
+    JOIN pg_catalog.pg_proc AS p ON p.oid=t.tgfoid
+    JOIN pg_catalog.pg_namespace AS pn ON pn.oid=p.pronamespace
+    WHERE n.nspname='public'
+      AND c.relname='messages'
+      AND t.tgname='rocy_messages_guard_contact_info'
+      AND t.tgenabled IN ('O','A')
+      AND NOT t.tgisinternal
+      AND pn.nspname='rocy_private'
+      AND p.proname='verifier_coordonnees_message'
+  );
+$status$;
+
+REVOKE ALL ON FUNCTION public.rocy_messagerie_protection_active()
+  FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.rocy_messagerie_protection_active()
+  TO authenticated;
+
 -- Tests d'intégration à réaliser dans un environnement de développement avant toute production :
 --   A. Un acheteur connecté envoie un message normal au vendeur : accepté.
 --   B. Le vendeur répond au même fil : accepté.
