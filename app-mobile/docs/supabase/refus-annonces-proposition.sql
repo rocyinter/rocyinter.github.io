@@ -448,7 +448,7 @@ BEGIN
   FROM public.profils p
   WHERE p.id=v_uid
   FOR UPDATE;
-  IF NOT FOUND OR v_role NOT IN ('vendeur','admin') THEN
+  IF NOT FOUND OR COALESCE(v_role,'') NOT IN ('vendeur','admin') THEN
     RAISE EXCEPTION 'Action réservée au vendeur propriétaire.';
   END IF;
 
@@ -468,7 +468,7 @@ BEGIN
   END IF;
 
   v_pro := public.rocy_pro_est_actif(v_uid);
-  IF NOT v_pro THEN
+  IF NOT COALESCE(v_pro,false) THEN
     SELECT count(*)::integer INTO v_nombre
     FROM public.produits p
     WHERE p.statut='en_ligne'
