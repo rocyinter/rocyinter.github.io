@@ -30,7 +30,7 @@ function isBuyerEvidence(path:unknown):path is string{return typeof path==="stri
 
 function EvidenceButtons({items,label,onOpen}:{items:unknown[];label:string;onOpen:(path:string)=>void}){
  const paths=items.filter(isBuyerEvidence);
- return <View>{paths.map((path)=><Pressable key={path} onPress={()=>void onOpen(path)}><Text style={styles.link}>{label}</Text></Pressable>)}</View>;
+ return <View>{paths.map((path) => ( <Pressable key={path} onPress={() => void onOpen(path)}><Text style={styles.link}>{label}</Text></Pressable> ))}</View>;
 }
 export default function AdminLitigesScreen(){
  const router=useRouter();const {user,access,loading:authLoading}=useAuth();const {language}=useTranslation();const c=locales[language]||locales.fr;
