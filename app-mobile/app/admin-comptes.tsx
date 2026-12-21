@@ -68,10 +68,12 @@ export default function AdminAccountsScreen(){
   setSelected(row);setDocs([]);setRevealed(null);setLegal("");setJustification("");
   if(row.role==="vendeur"&&row.type_vendeur==="entreprise"&&canManageKyc){
    setDocsLoading(true);
-   const {data,error:docsError}=await supabase.rpc("rocy_admin_lister_documents_entreprise",{p_user_id:row.id});
-   if(!docsError)setDocs(parseCompanyDocs(data));
-   else setDocs([]);
-   setDocsLoading(false);
+   try{
+    const {data,error:docsError}=await supabase.rpc("rocy_admin_lister_documents_entreprise",{p_user_id:row.id});
+    if(docsError)throw docsError;
+    setDocs(parseCompanyDocs(data));
+   }catch{setDocs([]);Alert.alert(w.companyDocs,w.docLoadError);}
+   finally{setDocsLoading(false);}
   }
  }
  async function openCompanyDoc(doc:CompanyDoc){
@@ -111,8 +113,10 @@ export default function AdminAccountsScreen(){
   const target=(row.email||"").trim();
   if(!target||target.toLowerCase().endsWith("@rocyinter.bj")){Alert.alert(w.reset,w.passwordUnavailable);return;}
   const redirectTo=ExpoLinking.createURL("auth/callback",{queryParams:{flow:"recovery"}});
-  const {error:resetError}=await supabase.auth.resetPasswordForEmail(target,{redirectTo});
-  Alert.alert(w.reset,resetError?w.resetError:w.resetSent);
+  try{
+   const {error:resetError}=await supabase.auth.resetPasswordForEmail(target,{redirectTo});
+   Alert.alert(w.reset,resetError?w.resetError:w.resetSent);
+  }catch{Alert.alert(w.reset,w.resetError);}
  }
  async function decryptNumber(){
   if(!principal||!selected?.dossier_id){Alert.alert(w.decrypt,w.principalOnly);return;}
