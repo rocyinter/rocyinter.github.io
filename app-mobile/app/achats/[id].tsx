@@ -8,11 +8,13 @@ const NAVY="#17243A",GOLD="#E6B800";
 type Order={id:string;nom_produit:string|null;nom_vendeur:string|null;qty:number|null;taille:string|null;prix:number|string|null;total:number|string|null;montant_total:number|string|null;statut:string|null;created_at:string|null;date_commande:string|null};
 type Tracking={id:string;statut_suivi:string;preuve_livraison:string|null;note:string|null;created_at:string};
 type Confirmation={id:string;commande_id:string;confirmation:string;note:string|null;created_at:string};
+type BuyerDisputeSummary={id:string;commande_id:string};
+function parseJson(value:unknown):unknown{if(typeof value==="string"){try{return JSON.parse(value);}catch{return null;}}return value;}
 const stepLabels:Record<string,string>={pris_en_charge:"Pris en charge",en_transit:"En transit",tentative_livraison:"Tentative de livraison",livre_transporteur:"Livré par le transporteur",incident:"Incident de livraison"};
 const orderLabels:Record<string,string>={en_attente_paiement:"En attente de paiement",paiement_confirme:"Paiement confirmé",envoye:"Expédiée",colis_recu:"Réception confirmée",rembourse:"Remboursée",annule:"Annulée"};
 export default function OrderDetailScreen(){
  const router=useRouter();const {id}=useLocalSearchParams<{id:string}>();const {user,loading:authLoading}=useAuth();const {t,language}=useTranslation();
- const [order,setOrder]=useState<Order|null>(null);const [tracking,setTracking]=useState<Tracking[]>([]);const [confirmation,setConfirmation]=useState<Confirmation|null>(null);
+ const [order,setOrder]=useState<Order|null>(null);const [tracking,setTracking]=useState<Tracking[]>([]);const [confirmation,setConfirmation]=useState<Confirmation|null>(null);const [existingLitigeId,setExistingLitigeId]=useState<string|null>(null);
  const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);const [confirming,setConfirming]=useState(false);const [error,setError]=useState("");const [message,setMessage]=useState("");const [disputeForm,setDisputeForm]=useState(false);const [disputeReason,setDisputeReason]=useState("");const [disputeDescription,setDisputeDescription]=useState("");const [disputeSending,setDisputeSending]=useState(false);const [disputeSubmitted,setDisputeSubmitted]=useState(false);
  const load=useCallback(async()=>{
   setError("");
@@ -22,15 +24,21 @@ export default function OrderDetailScreen(){
    const found=((orders??[]) as Order[]).find(item=>item.id===id);
    if(!found)throw new Error("Order not found");
    setOrder(found);
-   const [trackingResult,confirmationResult]=await Promise.all([
+   const [trackingResult,confirmationResult,disputesResult]=await Promise.all([
     supabase.rpc("rocy_livraison_consulter_suivi",{p_commande_id:id}),
-    supabase.rpc("rocy_consulter_confirmation_reception",{p_commande_id:id})
+    supabase.rpc("rocy_consulter_confirmation_reception",{p_commande_id:id}),
+    supabase.rpc("rocy_acheteur_lister_mes_litiges")
    ]);
    if(trackingResult.error)throw trackingResult.error;
    if(confirmationResult.error)throw confirmationResult.error;
    const events=(trackingResult.data??[]) as Tracking[];
    setTracking(events);
    setConfirmation(((confirmationResult.data??[]) as Confirmation[])[0]??null);
+   if(!disputesResult.error){
+    const rows=parseJson(disputesResult.data);
+    const ownCase=Array.isArray(rows)?(rows as BuyerDisputeSummary[]).find(item=>item.commande_id===id):null;
+    setExistingLitigeId(ownCase?.id??null);
+   }else setExistingLitigeId(null);
   }catch{setError(t("orderDetailError"));setOrder(null);setTracking([]);setConfirmation(null);}
   finally{setLoading(false);setRefreshing(false);}
  },[id,t]);
@@ -58,7 +66,7 @@ export default function OrderDetailScreen(){
   setConfirming(false);
  }
  const latest=tracking[tracking.length-1]?.statut_suivi;
- const canConfirm=latest==="livre_transporteur"&&!confirmation;const confirmationTime=confirmation?new Date(confirmation.created_at).getTime():0;const canOpenDispute=!!confirmation&&Date.now()>=confirmationTime&&Date.now()-confirmationTime<=48*60*60*1000&&!disputeSubmitted;
+ const canConfirm=latest==="livre_transporteur"&&!confirmation;const confirmationTime=confirmation?new Date(confirmation.created_at).getTime():0;const canOpenDispute=!!confirmation&&Date.now()>=confirmationTime&&Date.now()-confirmationTime<=48*60*60*1000&&!disputeSubmitted&&!existingLitigeId;
  const amount=order?Number(order.montant_total??order.total):NaN;
  const formattedAmount=Number.isFinite(amount)?new Intl.NumberFormat(language==="en"?"en-US":language==="de"?"de-DE":"fr-FR").format(amount)+" FCFA":"—";
  if(authLoading||loading||!user)return <SafeAreaView style={styles.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
@@ -81,6 +89,7 @@ export default function OrderDetailScreen(){
       <View style={styles.dot}/><View style={styles.eventBody}><Text style={styles.eventTitle}>{stepLabels[event.statut_suivi]||event.statut_suivi}</Text><Text style={styles.eventDate}>{new Date(event.created_at).toLocaleString(language==="en"?"en-US":language==="de"?"de-DE":"fr-FR")}</Text>{!!event.note?<Text style={styles.muted}>{event.note}</Text>:null}{!!event.preuve_livraison?<Text style={styles.proof}>{t("deliveryProofAvailable")}</Text>:null}</View>
      </View>)}
     </View>
+    {existingLitigeId?<View style={styles.card}><Text style={styles.sectionTitle}>{t("disputeTitle")}</Text><Text style={styles.muted}>{t("disputeOpened")}</Text><Pressable onPress={()=>router.push("/litiges/"+existingLitigeId)} style={styles.outlineButton}><Text style={styles.outlineButtonText}>{t("myLitigationsButton")}</Text></Pressable></View>:null}
     <Text style={styles.sectionTitle}>{t("receiptTitle")}</Text>
     <View style={styles.card}>
      {confirmation?<><Text style={styles.success}>{t("receiptAlreadyConfirmed")}</Text><Text style={styles.eventDate}>{new Date(confirmation.created_at).toLocaleString(language==="en"?"en-US":language==="de"?"de-DE":"fr-FR")}</Text></>
