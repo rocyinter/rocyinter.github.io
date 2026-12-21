@@ -36,6 +36,8 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 - Connexion e-mail/mot de passe ou téléphone via rocy-connexion-telephone.
 - Inscription acheteur/vendeur ; le type particulier/entreprise reste réservé au profil vendeur.
 - Restauration de session, espace Mon compte et profil personnel natif : modification du nom, du téléphone et de la ville, changement d’e-mail via Supabase Auth avec confirmation, renvoi du lien de confirmation, photo de profil et demande de vérification manuelle du téléphone via la RPC existante. Les informations légales de l’entreprise restent consultables et les documents privés sont gérés dans l’écran Vérification.
+- Messagerie native : liste des discussions et lecture des messages participants sous RLS, ouverture des médias privés via URL signée courte ; envoi de texte uniquement après confirmation par la RPC `rocy_messagerie_protection_active` que le déclencheur serveur de filtrage est actif. En attendant l'installation de la proposition SQL, l'envoi reste automatiquement désactivé. L'envoi de médias n'est pas activé (pas d'OCR/transcription serveur) et les comptes sans e-mail ne peuvent pas envoyer avec la policy RLS actuelle.
+- Centre administratif natif réservé à l'administrateur principal : traces techniques, signalements masqués, archives de messages et historique administratif via les RPC existantes. Les actions d'avertissement/blocage déclenchées par une simple détection locale de numéro ne sont pas reprises dans l'application.
 - Centre de notifications natif : lecture des notifications personnelles via `rocy_lister_mes_notifications`, compteur des non lues et marquage individuel comme lu via `rocy_notification_marquer_lue` ; les RPC contrôlent le propriétaire côté serveur.
 - Conditions générales natives : affichage des neuf sections publiées sur le site et enregistrement de l'acceptation dans `profils.conditions_acceptees`, uniquement pour le compte connecté. Les libellés de l'écran sont traduits dans les sept langues ; le texte juridique source est conservé en français et signalé comme tel.
 - Centre de contact et d'aide natif : FAQ filtrables par acheteur/vendeur/paiement, préparation d'un message WhatsApp et accès e-mail ; l'application n'envoie pas le message à la place de l'utilisateur. Interface et FAQ disponibles dans les sept langues.
@@ -62,13 +64,17 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 - Création d'une commande via rocy_acheteur_creer_commande ; la base recalcule elle-même le prix, la quantité, la commission et le total.
 - Préparation du paiement via l'Edge Function rocy-creer-paiement, puis ouverture du lien FedaPay HTTPS uniquement sur process.fedapay.com.
 - La confirmation du paiement reste exclusivement pilotée par le webhook FedaPay. Le retour navigateur ou l'état local de l'application ne marque jamais une commande comme payée.
-- Après le paiement, l'utilisateur revient dans l'application et actualise Mes achats pour consulter le statut serveur.
+- Au retour de l'application au premier plan après le paiement externe, le détail de commande se recharge automatiquement depuis Supabase. Le webhook FedaPay reste l'unique autorité qui confirme le paiement ; aucun statut reçu dans une URL n'est considéré comme une preuve.
 
 ## État de parité avec le site
 
 Les parcours natifs déjà présents couvrent notamment le catalogue, l'authentification et la récupération du mot de passe, la modification du profil, les achats et ventes, la publication et la gestion des produits, les paiements FedaPay, les livraisons, les retraits, la vérification KYC, les notifications personnelles, la gestion des collaborateurs, les comptes inscrits et plusieurs espaces administratifs protégés par permissions (commandes/livraisons, finances, KYC, litiges et annonces).
 
 Les modules suivants restent à intégrer ou à finaliser avant de considérer l'application au même niveau fonctionnel que le site :
+
+- Messagerie native : l'écran d'inbox, la lecture des conversations et l'envoi de texte conditionné à la protection serveur sont intégrés. L'envoi reste désactivé tant que le trigger SQL et sa RPC d'état ne sont pas testés puis déployés ; l'envoi de photos/vidéos/audios attend une analyse serveur des médias. Les comptes sans e-mail restent bloqués par la policy RLS actuelle.
+- Centre administratif principal : traces, signalements, archives et historique administratif sont intégrés en lecture seule. Les actions de sanction fondées sur une détection côté interface ne sont volontairement pas activées.
+
 
 - Messagerie native complète (texte, photos, vidéos et messages audio). Le site filtre actuellement les numéros, e-mails et coordonnées externes côté interface seulement. Une proposition SQL de déclencheur PostgreSQL est préparée dans `docs/supabase/messagerie-filtrage-serveur-proposition.sql` : elle conserve les policies RLS et le bucket privé `messages`, et bloque les textes interdits côté serveur. Elle n'a pas été exécutée ni testée sur une base de développement ou de production. La détection des coordonnées intégrées aux médias (OCR/transcription) n'est pas couverte ; la messagerie native reste à finaliser après revue et tests autorisés.
 - Retour FedaPay vers l'application, sans jamais remplacer la confirmation du webhook.
