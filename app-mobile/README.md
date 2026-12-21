@@ -70,26 +70,21 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 
 ## État de parité avec le site
 
-Les parcours natifs déjà présents couvrent notamment le catalogue, l'authentification et la récupération du mot de passe, la modification du profil, les achats et ventes, la publication et la gestion des produits, les paiements FedaPay, les livraisons, les retraits, la vérification KYC, les notifications personnelles, la gestion des collaborateurs, les comptes inscrits et plusieurs espaces administratifs protégés par permissions (commandes/livraisons, finances, KYC, litiges et annonces).
+L'application native Expo est présente dans `main` et partage le même projet Supabase, les mêmes RPC métier et les mêmes contrôles serveur que le site. Les 36 écrans natifs couvrent le catalogue, l'authentification, le profil, les achats et ventes, la publication, les retraits, les livraisons, les litiges, les notifications et les espaces administratifs.
 
-Les modules suivants restent à intégrer ou à finaliser avant de considérer l'application au même niveau fonctionnel que le site :
+- Catalogue public : le site et l'application lisent `rocy_catalogue_public`. Les visiteurs anonymes ne disposent plus d'un accès direct à toutes les colonnes de `produits` ; seules les colonnes nécessaires à la vue publique leur sont accordées.
+- Fiche produit : les informations publiques proviennent de la vue ; l'identifiant du vendeur n'est chargé séparément que pour un utilisateur connecté.
+- Devises : l'application intègre le sélecteur XOF, EUR, USD, NGN, GHS et GBP, avec les taux `open.er-api.com`, un cache de 36 heures et les mêmes taux de référence que le site. La conversion est destinée à l'affichage ; les paiements et montants enregistrés restent en XOF.
+- Messagerie : lecture et envoi de texte protégés côté serveur sont intégrés. L'envoi de médias reste désactivé tant que l'analyse OCR/transcription serveur n'est pas disponible.
+- Litiges acheteur : consultation du règlement, dépôt de preuves et lecture du suivi sont reliés aux RPC et policies Storage déployées.
+- Expédition : les clients utilisent le RPC sécurisé à sept paramètres. L'ancien overload qui acceptait une URL de preuve est désactivé pour les rôles clients.
 
-- Messagerie native : l'écran d'inbox, la lecture des conversations et l'envoi de texte conditionné à la protection serveur sont intégrés. L'envoi reste désactivé tant que le trigger SQL et sa RPC d'état ne sont pas testés puis déployés ; l'envoi de photos/vidéos/audios attend une analyse serveur des médias. Les comptes sans e-mail restent bloqués par la policy RLS actuelle.
-- Centre administratif principal : traces, signalements, archives et historique administratif sont intégrés en lecture seule. Les actions de sanction fondées sur une détection côté interface ne sont volontairement pas activées.
-
-
-- Messagerie native complète (texte, photos, vidéos et messages audio). Le site filtre actuellement les numéros, e-mails et coordonnées externes côté interface seulement. Une proposition SQL de déclencheur PostgreSQL est préparée dans `docs/supabase/messagerie-filtrage-serveur-proposition.sql` : elle conserve les policies RLS et le bucket privé `messages`, et bloque les textes interdits côté serveur. Elle n'a pas été exécutée ni testée sur une base de développement ou de production. La détection des coordonnées intégrées aux médias (OCR/transcription) n'est pas couverte ; la messagerie native reste à finaliser après revue et tests autorisés.
-- Retour FedaPay vers l'application, sans jamais remplacer la confirmation du webhook.
-- Configuration des liens profonds d'authentification dans Supabase et essais sur appareils Android et iOS.
-- Test de la proposition SQL acheteur de lecture de son dossier et de dépôt de preuves dans un environnement de développement avant toute autorisation de production.
-- Test de la proposition SQL de filtrage serveur de la messagerie dans un environnement de développement ; aucune exécution SQL de cette proposition n'a été faite.
-
-La parité ne sera déclarée qu'après les contrôles fonctionnels, de sécurité, de permissions, de traduction et les essais sur appareils réels.
+La parité fonctionnelle complète n'est pas encore déclarée : il reste à contrôler les montants convertis sur tous les écrans concernés, les liens profonds d'authentification et les parcours sur appareils Android/iOS réels.
 
 ## Limites en attente d'audit
-- Le retour FedaPay configuré côté serveur redirige actuellement vers la page acheteur du site web. Le retour direct vers l'application native nécessite une évolution serveur distincte et autorisée ; en attendant, l'utilisateur peut revenir manuellement dans l'application.
+- Le retour FedaPay est préparé et déployé : `rocy-creer-paiement` (version 16) utilise `fedapay-retour.html`, qui renvoie vers `rocyinter://paiement-retour`. La route native recharge ensuite l'état de la commande depuis Supabase ; le statut transmis dans l'URL n'est jamais considéré comme une preuve de paiement. Les essais sur appareils restent à effectuer.
 - Les parcours natifs de confirmation e-mail et de récupération de mot de passe sont préparés en PKCE avec retour `rocyinter://auth/callback?flow=confirmation` ou `rocyinter://auth/callback?flow=recovery`. Avant activation, ces deux URL doivent être ajoutées à la liste des redirections autorisées dans Supabase Auth. Cette configuration n’a pas été modifiée en production ; les liens doivent être testés sur un build Android et iOS.
-- Les actions logistiques après déclaration d'expédition et la gestion vendeur des retours/annulations restent à auditer avant intégration. Le suivi acheteur des règlements est préparé en lecture seule, mais ne sera activé qu'après validation de la RPC sur un environnement de développement et autorisation distincte pour la production.
+- Les actions logistiques après déclaration d'expédition et la gestion vendeur des retours/annulations restent à auditer avant intégration. Le suivi acheteur des règlements est déployé en lecture seule ; les actions de remboursement et de retour restent soumises aux permissions RPC.
 
 ## Organisation
 - app/ : navigation native Expo Router et écrans.
@@ -114,5 +109,5 @@ Développement sur feature/rocyinter-native-app. Aucun changement direct sur mai
 - Le callback serveur préparé dans `supabase/functions/rocy-creer-paiement/index.ts` pointe vers `https://rocyinter.com/fedapay-retour.html`, qui renvoie ensuite vers le schéma natif `rocyinter://paiement-retour`.
 - La route native `/paiement-retour` rouvre le détail de la commande et déclenche sa relecture depuis Supabase.
 - Le paramètre de statut FedaPay n'est jamais utilisé comme preuve de paiement. Seuls le webhook FedaPay et l'état enregistré côté serveur font autorité.
-- **Déploiements encore requis après tests** : publier `fedapay-retour.html` sur le site et déployer la nouvelle version de `rocy-creer-paiement`. Aucun de ces deux déploiements n'est effectué par cette branche.
+- `fedapay-retour.html` est présent dans `main` et le code de retour est déployé dans la version 16 de `rocy-creer-paiement`. Il reste à tester le parcours sur appareils Android et iOS.
 - Essais obligatoires sur Android et iOS : paiement approuvé, annulé, utilisateur qui ferme le navigateur, retour sans réseau et retour après fermeture/réouverture de l'application.
