@@ -33,8 +33,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: mobile/package.json
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -56,7 +54,9 @@ jobs:
             --exclude='mobile/' \
             --exclude='node_modules/' \
             --exclude='android/' \
-            --exclude='ios/'
+            --exclude='ios/' \
+            --exclude='.env*' \
+            --exclude='.vercel/'
           test -s mobile/public/index.html
           test -s mobile/public/rocy_devise.js
           test -s mobile/public/commun.js
