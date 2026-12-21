@@ -212,6 +212,9 @@ const messages: Record<Language, Record<string, string>> = {
     permKycManage:"Gérer les dossiers KYC",
     permPhoneVerify:"Vérifier les téléphones",
 
+    conditionsLink:"Conditions générales",
+    contactLink:"Contact et aide",
+
   },
   en: {
     tagline:"Trade without borders.", login:"Sign in", marketplace:"INTERNATIONAL MARKETPLACE",
@@ -410,6 +413,9 @@ const messages: Record<Language, Record<string, string>> = {
     permPaymentsVerify:"Verify payments",
     permKycManage:"Manage KYC files",
     permPhoneVerify:"Verify phone numbers",
+
+    conditionsLink:"Terms and conditions",
+    contactLink:"Contact and help",
 
   },
   es: {
@@ -610,6 +616,9 @@ const messages: Record<Language, Record<string, string>> = {
     permKycManage:"Gestionar expedientes KYC",
     permPhoneVerify:"Verificar teléfonos",
 
+    conditionsLink:"Condiciones generales",
+    contactLink:"Contacto y ayuda",
+
   },
   pt: {
     tagline:"Comércio sem fronteiras.", login:"Entrar", marketplace:"MERCADO INTERNACIONAL",
@@ -808,6 +817,9 @@ const messages: Record<Language, Record<string, string>> = {
     permPaymentsVerify:"Verificar pagamentos",
     permKycManage:"Gerir processos KYC",
     permPhoneVerify:"Verificar telefones",
+
+    conditionsLink:"Termos e condições",
+    contactLink:"Contacto e ajuda",
 
   },
   de: {
@@ -1008,6 +1020,9 @@ const messages: Record<Language, Record<string, string>> = {
     permKycManage:"KYC-Unterlagen verwalten",
     permPhoneVerify:"Telefonnummern prüfen",
 
+    conditionsLink:"Allgemeine Geschäftsbedingungen",
+    contactLink:"Kontakt und Hilfe",
+
   },
   ar: {
     tagline:"تجارة بلا حدود.", login:"تسجيل الدخول", marketplace:"سوق دولي",
@@ -1206,6 +1221,9 @@ const messages: Record<Language, Record<string, string>> = {
     permPaymentsVerify:"التحقق من المدفوعات",
     permKycManage:"إدارة ملفات اعرف عميلك",
     permPhoneVerify:"التحقق من أرقام الهاتف",
+
+    conditionsLink:"الشروط والأحكام",
+    contactLink:"التواصل والمساعدة",
 
   },
   yo: {
@@ -1424,6 +1442,9 @@ export function TranslationProvider({ children }: { children: React.ReactNode })
     void AsyncStorage.getItem("rocyinter.mobile.language").then((stored) => {
       if (LANGUAGES.some((item) => item.code === stored)) setLanguageState(stored as Language);
     });
+    conditionsLink:"Àwọn àdéhùn",
+    contactLink:"Ìbánisọ̀rọ̀ àti ìrànlọ́wọ́",
+
   }, []);
 
   const setLanguage = useCallback(async (next: Language) => {
