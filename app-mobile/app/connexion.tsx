@@ -128,6 +128,9 @@ export default function SignInScreen() {
           <Pressable onPress={() => router.push("/inscription")} style={styles.linkButton}>
             <Text style={styles.linkText}>Pas encore de compte ? Créer un compte</Text>
           </Pressable>
+          <Pressable onPress={() => router.push("/inscription")} style={styles.linkButton}>
+            <Text style={styles.linkText}>Pas encore de compte ? Créer un compte</Text>
+          </Pressable>
           <Text style={styles.note}>
             La vérification du compte et les autorisations restent contrôlées par ROCYINTER.
           </Text>
