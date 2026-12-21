@@ -1,0 +1,39 @@
+name: ROCYINTER mobile checks
+
+on:
+  push:
+    branches:
+      - feature/rocyinter-native-app
+    paths:
+      - "app-mobile/**"
+      - ".github/workflows/rocyinter-mobile-check.yml"
+  pull_request:
+    paths:
+      - "app-mobile/**"
+      - ".github/workflows/rocyinter-mobile-check.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app-mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+          cache: npm
+          cache-dependency-path: app-mobile/package-lock.json
+      - name: Install base dependencies
+        run: npm install
+      - name: Install Expo Router native peers
+        run: npx expo install react-native-safe-area-context react-native-screens expo-linking expo-constants expo-status-bar
+      - name: Check Expo dependency compatibility
+        run: npx expo install --check
+      - name: Run Expo Doctor
+        run: npx expo-doctor
+      - name: TypeScript check
+        run: npm run typecheck
