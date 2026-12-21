@@ -18,7 +18,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "ROCYINTER utilise vos photos pour joindre une preuve d’expédition.",
+          "photosPermission": "ROCYINTER utilise vos photos pour votre profil, vos annonces et les justificatifs que vous choisissez de transmettre.",
           "cameraPermission": false,
           "microphonePermission": false
         }
