@@ -13,6 +13,13 @@ export interface OwnProfile {
   ville: string | null;
   role: "acheteur" | "vendeur" | "admin";
   nom_entreprise: string | null;
+  pays_entreprise: string | null;
+  ville_entreprise: string | null;
+  telephone_entreprise: string | null;
+  email_entreprise: string | null;
+  gerant_prenom: string | null;
+  gerant_nom: string | null;
+  adresse_entreprise: string | null;
   ifu_entreprise: string | null;
   rccm_entreprise: string | null;
   entreprise_statut_kyc: string | null;
@@ -62,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       supabase.rpc("rocy_mes_acces"),
       supabase
         .from("profils")
-        .select("id,nom_complet,nom,telephone,email,pays,ville,role,nom_entreprise,ifu_entreprise,rccm_entreprise,entreprise_statut_kyc,type_vendeur,statut,abonnement,statut_pro,fin_pro,kyc_statut,kyc_verifie,email_verifie,email_technique,tel_verifie,compte_bloque")
+        .select("id,nom_complet,nom,telephone,email,pays,ville,role,nom_entreprise,pays_entreprise,ville_entreprise,telephone_entreprise,email_entreprise,gerant_prenom,gerant_nom,adresse_entreprise,ifu_entreprise,rccm_entreprise,entreprise_statut_kyc,type_vendeur,statut,abonnement,statut_pro,fin_pro,kyc_statut,kyc_verifie,email_verifie,email_technique,tel_verifie,compte_bloque")
         .eq("id", currentSession.user.id)
         .maybeSingle()
     ]);
