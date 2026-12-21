@@ -120,6 +120,17 @@ html[data-rocy-theme="dark"] .aide-details{background:#142235;color:#E5E7EB}
   <span id="finPro"></span>
 </div>
 
+<div class="card" id="blocDocumentsEntreprise" style="display:none">
+  <h2>Documents légaux de l’entreprise</h2>
+  <p class="auth-subtle">Dépose les justificatifs IFU et RCCM. Les fichiers sont conservés dans un espace privé et accessibles uniquement à ton compte et aux personnes habilitées à les examiner.</p>
+  <label for="documentEntrepriseType">Type de document</label>
+  <select id="documentEntrepriseType"><option value="ifu">IFU</option><option value="rccm">RCCM</option><option value="autre_legal">Autre document légal</option></select>
+  <label for="documentEntrepriseFichier">Fichier (PDF, JPG, PNG ou WEBP — 6 Mo maximum)</label>
+  <input id="documentEntrepriseFichier" type="file" accept="application/pdf,image/jpeg,image/png,image/webp">
+  <button class="btn" id="btnEnvoyerDocumentEntreprise" type="button" onclick="envoyerDocumentEntreprise()">Envoyer le document</button>
+  <div id="listeDocumentsEntreprise" class="verif-box">Chargement des documents…</div>
+</div>
+
 <div id="blocEmailProfil" style="display:none;background:#FFF3E8;border:1px solid #FFC107;padding:14px;border-radius:12px;margin:14px 0">
   <b>⚠️ Complète ton vrai email ici</b><br>
   <small id="texteBlocEmail" style="font-size:12px;color:#666">Complète ton adresse email dans tes informations personnelles.</small>
@@ -728,6 +739,63 @@ function majAffichageParRole(role,isPro){
    CHARGEMENT DU PROFIL
 ========================= */
 
+async function chargerDocumentsEntreprise(){
+  const zone=el('listeDocumentsEntreprise');
+  if(!zone)return;
+  zone.textContent='Chargement des documents…';
+  const {data,error}=await supabaseClient.from('rocy_documents_entreprise')
+    .select('id,document_type,object_path,statut,motif_decision,soumis_le')
+    .order('soumis_le',{ascending:false});
+  if(error){zone.textContent='Impossible de charger les documents pour le moment.';console.error(error);return;}
+  if(!data||!data.length){zone.textContent='Aucun document envoyé.';return;}
+  const labels={ifu:'IFU',rccm:'RCCM',autre_legal:'Autre document légal'};
+  zone.innerHTML='';
+  for(const doc of data){
+    const row=document.createElement('div');
+    row.className='infos-ligne';
+    const info=document.createElement('span');
+    info.textContent=(labels[doc.document_type]||'Document')+' · '+(doc.statut==='verifie'?'Validé':doc.statut==='refuse'?'Refusé':'En examen');
+    const link=document.createElement('a');
+    link.href='#';link.textContent='Ouvrir';link.addEventListener('click',async ev=>{
+      ev.preventDefault();
+      const {data:urlData,error:urlError}=await supabaseClient.storage.from('rocy-documents-entreprise').createSignedUrl(doc.object_path,60);
+      if(urlError||!urlData?.signedUrl){alert('Document temporairement inaccessible.');return;}
+      window.open(urlData.signedUrl,'_blank','noopener,noreferrer');
+    });
+    row.append(info,link);zone.appendChild(row);
+    if(doc.motif_decision){const note=document.createElement('small');note.textContent=doc.motif_decision;zone.appendChild(note);}
+  }
+}
+
+async function envoyerDocumentEntreprise(){
+  const bouton=el('btnEnvoyerDocumentEntreprise');
+  const fichier=el('documentEntrepriseFichier')?.files?.[0];
+  const type=el('documentEntrepriseType')?.value;
+  if(!fichier){alert('Choisis un fichier avant de continuer.');return;}
+  const types=['application/pdf','image/jpeg','image/png','image/webp'];
+  if(!types.includes(fichier.type)||fichier.size<1||fichier.size>6291456){alert('Format non accepté ou fichier supérieur à 6 Mo.');return;}
+  bouton.disabled=true;
+  try{
+    const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+    if(userError||!user)throw new Error('Session expirée.');
+    const nomFichier=fichier.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'document';
+    const chemin=user.id+'/'+type+'/'+Date.now()+'-'+nomFichier;
+    const {error:uploadError}=await supabaseClient.storage.from('rocy-documents-entreprise')
+      .upload(chemin,fichier,{contentType:fichier.type,upsert:false});
+    if(uploadError)throw uploadError;
+    const {error:rpcError}=await supabaseClient.rpc('rocy_entreprise_enregistrer_document',{
+      p_document_type:type,p_object_path:chemin,p_mime_type:fichier.type,p_file_size:fichier.size
+    });
+    if(rpcError)throw rpcError;
+    el('documentEntrepriseFichier').value='';
+    await chargerDocumentsEntreprise();
+    alert('Document envoyé pour examen.');
+  }catch(e){
+    console.error('Dépôt document entreprise :',e);
+    alert('Le document n’a pas pu être envoyé. Vérifie ta connexion et réessaie.');
+  }finally{bouton.disabled=false;}
+}
+
 async function chargerProfil(){
   try{
     const {data:{session}}=await supabaseClient.auth.getSession();
@@ -768,6 +836,11 @@ async function chargerProfil(){
     }
 
     monProfil=data;
+    const blocDocumentsEntreprise=el('blocDocumentsEntreprise');
+    if(blocDocumentsEntreprise && data.role==='vendeur' && data.type_vendeur==='entreprise'){
+      blocDocumentsEntreprise.style.display='block';
+      await chargerDocumentsEntreprise();
+    }
 
     if(data.photo_profil){
       el('photoProfilImg').src=data.photo_profil;
