@@ -63,3 +63,5 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 Développement sur feature/rocyinter-native-app. Aucun changement direct sur main, aucune fusion, publication sur les stores ou modification du site sans autorisation explicite.
 
 - Espace acheteur — litiges : écran de liste et dossier individuel, ouverture d'un litige depuis la commande avec la RPC existante, dépôt de justificatifs dans le bucket privé `preuves_litiges`, puis transmission via les RPC acheteur dédiées. Les RPC/policies nécessaires sont uniquement préparées dans `docs/supabase/acheteur-litiges-proposition.sql` : ce fichier est un brouillon de revue et n'a pas été exécuté en production.
+
+- Quantité de commande : de 1 à 1 000 articles inclus, conformément à `rocy_acheteur_creer_commande`.
