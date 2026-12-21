@@ -12,9 +12,9 @@ type Purchase = {
   taille:string|null; total:number|string|null; montant_total:number|string|null;
   statut:string|null; created_at:string|null; date_commande:string|null;
 };
-function statusLabel(status:string|null) {
-  const labels:Record<string,string>={en_attente_paiement:"En attente de paiement",paiement_confirme:"Paiement confirmé",envoye:"Expédiée",colis_recu:"Réception confirmée",rembourse:"Remboursée",annule:"Annulée"};
-  return status ? labels[status] || "En cours de traitement" : "Statut indisponible";
+function statusLabel(status:string|null,t:(key:string)=>string) {
+  const labels:Record<string,string>={en_attente_paiement:t("orderStatusPending"),paiement_confirme:t("orderStatusPaid"),envoye:t("orderStatusShipped"),colis_recu:t("orderStatusReceived"),rembourse:t("orderStatusRefunded"),annule:t("orderStatusCancelled")};
+  return status ? labels[status] || t("orderStatusProcessing") : t("orderStatusProcessing");
 }
 export default function PurchasesScreen() {
   const router=useRouter();
@@ -48,17 +48,17 @@ export default function PurchasesScreen() {
       </View>
       <FlatList data={items} keyExtractor={item=>item.id} contentContainerStyle={styles.content}
         onRefresh={()=>void load(true)} refreshing={refreshing}
-        ListHeaderComponent={<><Text style={styles.eyebrow}>ESPACE PERSONNEL</Text><Text style={styles.title}>Mes achats</Text><Text style={styles.subtitle}>Retrouvez ici vos commandes passées auprès des vendeurs.</Text><Pressable onPress={()=>router.push("/litiges")} style={styles.disputesButton}><Text style={styles.disputesButtonText}>{t("myLitigationsButton")}</Text></Pressable></>}
-        ListEmptyComponent={<View style={styles.empty}><Text style={styles.emptyTitle}>{error?"Commandes indisponibles":"Aucun achat pour le moment"}</Text><Text style={styles.muted}>{error||"Vos commandes apparaîtront ici après votre premier achat."}</Text><Pressable onPress={()=>router.replace("/")} style={styles.button}><Text style={styles.buttonText}>Découvrir les articles</Text></Pressable></View>}
+        ListHeaderComponent={<><Text style={styles.eyebrow}>{t("personalArea")}</Text><Text style={styles.title}>{t("myPurchasesTitle")}</Text><Text style={styles.subtitle}>{t("myPurchasesSubtitle")}</Text><Pressable onPress={()=>router.push("/litiges")} style={styles.disputesButton}><Text style={styles.disputesButtonText}>{t("myLitigationsButton")}</Text></Pressable></>}
+        ListEmptyComponent={<View style={styles.empty}><Text style={styles.emptyTitle}>{error?t("purchasesUnavailable"):t("noPurchases")}</Text><Text style={styles.muted}>{error||t("purchasesEmptyHint")}</Text><Pressable onPress={()=>router.replace("/")} style={styles.button}><Text style={styles.buttonText}>{t("discoverItems")}</Text></Pressable></View>}
         renderItem={({item})=>{
           const amount=Number(item.montant_total??item.total);
           const date=item.date_commande||item.created_at;
           const formattedDate=date&&!Number.isNaN(Date.parse(date))?new Date(date).toLocaleDateString(language==="en"?"en-US":language==="de"?"de-DE":"fr-FR"):"";
           return <Pressable style={styles.card} onPress={()=>router.push(`/achats/${item.id}`)}>
             <Text style={styles.product}>{item.nom_produit||"Article ROCYINTER"}</Text>
-            {!!item.nom_vendeur&&<Text style={styles.seller}>Vendeur : {item.nom_vendeur}</Text>}
-            <View style={styles.meta}><Text style={styles.metaText}>Quantité : {item.qty??1}</Text>{!!item.taille&&<Text style={styles.metaText}>Option : {item.taille}</Text>}</View>
-            <View style={styles.bottom}><View><Text style={styles.amount}>{Number.isFinite(amount)?new Intl.NumberFormat(language==="en"?"en-US":"fr-FR").format(amount)+" FCFA":"Montant à confirmer"}</Text>{!!formattedDate&&<Text style={styles.date}>{formattedDate}</Text>}</View><Text style={styles.status}>{statusLabel(item.statut)}</Text></View>
+            {!!item.nom_vendeur&&<Text style={styles.seller}>{t("sellerLabel")} : {item.nom_vendeur}</Text>}
+            <View style={styles.meta}><Text style={styles.metaText}>{t("quantity")} : {item.qty??1}</Text>{!!item.taille&&<Text style={styles.metaText}>{t("optionLabel")} : {item.taille}</Text>}</View>
+            <View style={styles.bottom}><View><Text style={styles.amount}>{Number.isFinite(amount)?new Intl.NumberFormat(language==="en"?"en-US":"fr-FR").format(amount)+" FCFA":"Montant à confirmer"}</Text>{!!formattedDate&&<Text style={styles.date}>{formattedDate}</Text>}</View><Text style={styles.status}>{statusLabel(item.statut,t)}</Text></View>
           </Pressable>;
         }}/>
     </SafeAreaView>
