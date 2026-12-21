@@ -52,6 +52,7 @@ export default function AccountScreen() {
           {profile?.role==="vendeur"?<Info label="Abonnement" value={profile?.statut_pro||profile?.abonnement||profile?.statut||"Gratuit"}/>:null}
         </View>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/achats")}><Text style={styles.ordersButtonText}>Consulter mes achats</Text></Pressable>
+        <Pressable style={styles.ordersButton} onPress={()=>router.push("/litiges")}><Text style={styles.ordersButtonText}>{t("myLitigationsButton")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/verification")}><Text style={styles.ordersButtonText}>{t("verificationTitle")}</Text></Pressable>
         {profile?.role==="vendeur"?<Pressable style={styles.ordersButton} onPress={()=>router.push("/ventes")}><Text style={styles.ordersButtonText}>{t("sellerOrdersTitle")}</Text></Pressable>:null}
         {profile?.role==="vendeur"?<Pressable style={styles.ordersButton} onPress={()=>router.push("/mes-produits")}><Text style={styles.ordersButtonText}>{t("sellerProductsTitle")}</Text></Pressable>:null}
