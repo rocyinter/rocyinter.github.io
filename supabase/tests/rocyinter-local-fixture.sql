@@ -509,3 +509,18 @@ CREATE OR REPLACE FUNCTION public.rocy_vendeur_declarer_expedition(
 ) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
 GRANT EXECUTE ON FUNCTION public.rocy_vendeur_declarer_expedition(uuid,text,text,text,text) TO authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.rocy_vendeur_declarer_expedition(uuid,text,text,text,text,text,text) TO authenticated,service_role;
+
+
+-- Legacy public announcements table: the migration must close these client policies.
+CREATE TABLE IF NOT EXISTS public.annonces (
+  id uuid PRIMARY KEY,
+  titre text NOT NULL,
+  vendeur_tel text,
+  statut text
+);
+ALTER TABLE public.annonces ENABLE ROW LEVEL SECURITY;
+GRANT SELECT ON public.annonces TO anon;
+CREATE POLICY "Tout le monde peut créer" ON public.annonces
+  FOR INSERT TO public WITH CHECK (true);
+CREATE POLICY "Tout le monde peut voir" ON public.annonces
+  FOR SELECT TO public USING (statut='actif');
