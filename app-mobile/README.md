@@ -16,6 +16,12 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 5. Vérifier avec npx expo install --check, npx expo-doctor et npm run typecheck.
 6. Lancer npm start.
 
+## Préparation des builds Android et iOS
+- Profils EAS définis dans `eas.json` : développement (client développeur), aperçu interne et production.
+- Avant le premier build, associer le projet à un compte Expo/EAS et configurer les variables `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_ANON_KEY` dans l'environnement EAS. Seule la clé publique anon/publishable est prévue dans l'application ; aucune clé service-role.
+- Commandes après association du projet : `npx eas-cli build --profile preview --platform android` et `npx eas-cli build --profile preview --platform ios`.
+- Aucun build EAS n'a encore été lancé ; aucune application n'a été signée, publiée ou soumise aux stores.
+
 ## Sécurité et compatibilité métier
 - Aucune clé service_role, clé privée ou secret de paiement dans l'application.
 - Les autorisations, rôles, paiements, commandes, KYC et opérations financières restent contrôlés côté serveur par RLS, RPC et Edge Functions existantes.
