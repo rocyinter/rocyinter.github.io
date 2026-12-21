@@ -14,13 +14,13 @@ export function CurrencySelector() {
 
   return (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel="Choisir la devise" style={styles.trigger} onPress={() => setOpen(true)}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t("currencyTitle")} style={styles.trigger} onPress={() => setOpen(true)}>
         <Text style={styles.triggerText}>{currency}</Text>
         <Text style={styles.chevron}>⌄</Text>
       </Pressable>
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
         <View style={styles.overlay}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} accessibilityLabel="Fermer le sélecteur de devise" />
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} accessibilityLabel={t("close")} />
           <View style={styles.panel}>
             <Text style={styles.title}>{t("currencyTitle")}</Text>
             <Text style={styles.subtitle}>{t("currencyPaymentNote")}</Text>
