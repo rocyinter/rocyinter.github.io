@@ -155,6 +155,15 @@ BEGIN
   IF NOT rocy_private.message_contient_coordonnees_interdites('www.example.com/contact') THEN
     RAISE EXCEPTION 'Test échoué : URL www non détectée.';
   END IF;
+  IF NOT rocy_private.message_contient_coordonnees_interdites('t.me/compte') THEN
+    RAISE EXCEPTION 'Test échoué : URL t.me non détectée.';
+  END IF;
+  IF NOT rocy_private.message_contient_coordonnees_interdites('bit.ly/abc123') THEN
+    RAISE EXCEPTION 'Test échoué : URL bit.ly non détectée.';
+  END IF;
+  IF NOT rocy_private.message_contient_coordonnees_interdites('tinyurl.com/abc123') THEN
+    RAISE EXCEPTION 'Test échoué : URL tinyurl non détectée.';
+  END IF;
   IF rocy_private.message_contient_coordonnees_interdites('Bonjour, votre commande est prête.') THEN
     RAISE EXCEPTION 'Test échoué : message normal rejeté.';
   END IF;
