@@ -1332,6 +1332,7 @@
         // Le rôle acheteur/vendeur reste distinct du rôle
         // de collaborateur renvoyé par le RPC.
         var roleProfil = "utilisateur";
+        var profilCompte = null;
 
         etape = "profils";
 
@@ -1348,8 +1349,7 @@
               profilResult.error
             );
           }else if(profilResult.data){
-            window.RocyAcces = window.RocyAcces || {};
-            window.RocyAcces.profil = profilResult.data;
+            profilCompte = profilResult.data;
             if(profilResult.data.role){
               roleProfil = profilResult.data.role;
             }
@@ -1420,6 +1420,7 @@
           user_id:user.id,
           role:roleServeur,
           role_profil:roleProfil,
+          profil:profilCompte,
           actif:compteActif,
           compte_bloque:compteBloque,
           est_admin_principal:estPrincipal,
