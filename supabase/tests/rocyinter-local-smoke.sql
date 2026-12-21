@@ -43,8 +43,8 @@ BEGIN
       AND policyname='preuves_litiges_depot_acheteur'
   ) THEN RAISE EXCEPTION 'Buyer evidence upload policy missing'; END IF;
 
-  IF position('reference_paiement = v_reference' in
-       pg_get_functiondef('public.rocy_admin_declarer_paiement_manuel(uuid,text,text,text)'::regprocedure)) = 0 THEN
+  IF position('reference_paiement=v_reference' in
+       regexp_replace(pg_get_functiondef('public.rocy_admin_declarer_paiement_manuel(uuid,text,text,text)'::regprocedure), '\\s+', '', 'g')) = 0 THEN
     RAISE EXCEPTION 'Manual payout reference is not copied to reference_paiement';
   END IF;
 
@@ -69,5 +69,16 @@ BEGIN
     RAISE EXCEPTION 'Seller withdrawal dispute is not separated from the financial journal';
   END IF;
 
+  IF has_table_privilege('anon','public.produits','SELECT')
+     OR NOT has_column_privilege('anon','public.produits','nom','SELECT')
+     OR has_column_privilege('anon','public.produits','vendeur_email','SELECT')
+     OR NOT has_table_privilege('anon','public.rocy_catalogue_public','SELECT') THEN
+    RAISE EXCEPTION 'Anonymous product access is not restricted to public catalogue columns';
+  END IF;
+
+  IF has_function_privilege('authenticated','public.rocy_vendeur_declarer_expedition(uuid,text,text,text,text)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.rocy_vendeur_declarer_expedition(uuid,text,text,text,text,text,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'Legacy shipment RPC is still callable or secure shipment RPC is unavailable';
+  END IF;
 END;
-$$;
+$;
