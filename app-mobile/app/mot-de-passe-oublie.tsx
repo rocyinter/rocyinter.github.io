@@ -29,7 +29,7 @@ export default function ForgotPasswordScreen() {
   return <SafeAreaView style={styles.safe}><KeyboardAvoidingView style={styles.flex} behavior={Platform.OS==="ios"?"padding":undefined}>
     <View style={styles.top}><Pressable onPress={()=>router.back()}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><View style={{width:44}}/></View>
     <View style={styles.body}><Text style={styles.title}>{t("recoveryTitle")}</Text><Text style={styles.sub}>{t("recoverySubtitle")}</Text>
-      <Text style={styles.label}>{t("optionalEmail")}</Text><TextInput value={email} onChangeText={setEmail} style={styles.input} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" editable={!busy}/>
+      <Text style={styles.label}>{t("recoveryEmail")}</Text><TextInput value={email} onChangeText={setEmail} style={styles.input} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" editable={!busy}/>
       {message?<Text accessibilityRole="alert" style={styles.success}>{message}</Text>:null}{error?<Text accessibilityRole="alert" style={styles.error}>{error}</Text>:null}
       <Pressable disabled={busy} onPress={()=>void sendLink()} style={styles.submit}>{busy?<ActivityIndicator color="#FFFFFF"/>:<Text style={styles.submitText}>{t("recoverySend")}</Text>}</Pressable>
     </View></KeyboardAvoidingView></SafeAreaView>;
