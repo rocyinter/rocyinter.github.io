@@ -155,7 +155,7 @@ export default function ProfileScreen(){
         <Field label={t("profileName")} value={name} onChangeText={setName}/>
         <Field label={t("profileEmail")} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none"/>
         <Text style={s.hint}>{t("emailVerificationLabel")}: {profile.email_verifie?t("verifiedLabel"):t("notVerifiedLabel")}</Text>
-        {user.new_email||(!profile.email_verifie&&!!user.email)?<Pressable style={s.secondary} onPress={()=>void resendEmailVerification()}><Text style={s.secondaryText}>{t("resendEmailVerification")}</Text></Pressable>:null}
+        {user.new_email||(!profile.email_verifie&&!!user.email&&!user.email.toLowerCase().endsWith("@rocyinter.bj"))?<Pressable style={s.secondary} onPress={()=>void resendEmailVerification()}><Text style={s.secondaryText}>{t("resendEmailVerification")}</Text></Pressable>:null}
         <Field label={t("profilePhone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad"/>
         <Text style={s.hint}>{t("profilePhoneFormatHint")}</Text>
         <Text style={s.hint}>{t("phoneVerificationLabel")}: {profile.tel_verifie?t("verifiedLabel"):t("notVerifiedLabel")}</Text>
@@ -163,7 +163,7 @@ export default function ProfileScreen(){
         <Pressable disabled={saving} style={[s.primary,saving&&s.disabled]} onPress={()=>void saveProfile()}>
           {saving?<ActivityIndicator color="#FFFFFF"/>:<Text style={s.primaryText}>{t("saveProfile")}</Text>}
         </Pressable>
-        {!profile.tel_verifie?<Pressable disabled={verificationBusy} style={s.secondary} onPress={()=>void requestPhoneVerification()}>
+        {!profile.tel_verifie&&(profile.role==="vendeur"||profile.role==="acheteur")?<Pressable disabled={verificationBusy} style={s.secondary} onPress={()=>void requestPhoneVerification()}>
           {verificationBusy?<ActivityIndicator color={NAVY}/>:<Text style={s.secondaryText}>{t("requestPhoneVerification")}</Text>}
         </Pressable>:null}
         {!!message?<Text accessibilityRole="status" style={s.message}>{message}</Text>:null}
