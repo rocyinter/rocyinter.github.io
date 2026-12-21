@@ -152,7 +152,7 @@ html[data-rocy-theme="dark"] .info-vendeur,html[data-rocy-theme="dark"] .info-ac
   <label for="rccmEntreprise">RCCM *</label><input id="rccmEntreprise" maxlength="80" required disabled>
   <label for="gerantPrenom">Prénom du responsable légal *</label><input id="gerantPrenom" maxlength="100" autocomplete="given-name" required disabled>
   <label for="gerantNom">Nom du responsable légal *</label><input id="gerantNom" maxlength="100" autocomplete="family-name" required disabled>
-  <label for="adresseEntreprise">Adresse professionnelle</label><input id="adresseEntreprise" maxlength="250" autocomplete="street-address" disabled>
+  <label for="adresseEntreprise">Adresse professionnelle complète *</label><input id="adresseEntreprise" maxlength="250" autocomplete="street-address" required disabled>
   <p class="auth-subtle">Les justificatifs IFU et RCCM seront déposés de manière privée depuis ton profil après connexion, puis examinés par l’administration.</p>
 </div>
 <label for="nom" data-original="Nom complet *">Nom complet *</label>
@@ -206,7 +206,7 @@ function choisirTypeVendeur(type){
   ['nomEntreprise','paysEntreprise','villeEntreprise','telephoneEntreprise','emailEntreprise','ifuEntreprise','rccmEntreprise','gerantPrenom','gerantNom'].forEach(function(id){
     const el=document.getElementById(id);if(el){el.disabled=!entreprise;el.required=entreprise;}
   });
-  const adresse=document.getElementById('adresseEntreprise');if(adresse)adresse.disabled=!entreprise;
+  const adresse=document.getElementById('adresseEntreprise');if(adresse){adresse.disabled=!entreprise;adresse.required=entreprise;}
   const label=document.querySelector('label[for="nom"]');
   const champNom=document.getElementById('nom');
   if(label)label.style.display=entreprise?'none':'block';
@@ -378,7 +378,7 @@ async function inscrire(e){
   const typeVendeur = roleChoisi === 'vendeur' ? typeVendeurChoisi : 'particulier';
   const entreprise = donneesEntreprise();
   if(typeVendeur === 'entreprise'){
-    const champs=[entreprise.nom_entreprise,entreprise.pays_entreprise,entreprise.ville_entreprise,entreprise.telephone_entreprise,entreprise.email_entreprise,entreprise.ifu_entreprise,entreprise.rccm_entreprise,entreprise.gerant_prenom,entreprise.gerant_nom];
+    const champs=[entreprise.nom_entreprise,entreprise.pays_entreprise,entreprise.ville_entreprise,entreprise.telephone_entreprise,entreprise.email_entreprise,entreprise.ifu_entreprise,entreprise.rccm_entreprise,entreprise.gerant_prenom,entreprise.gerant_nom,entreprise.adresse_entreprise];
     if(champs.some(v=>!v)){afficherErreur('Tous les champs obligatoires de l’entreprise doivent être renseignés.');return;}
     if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(entreprise.email_entreprise)){afficherErreur('Adresse email professionnelle invalide.');return;}
     if(!/^\\+?[0-9 ()-]{8,20}$/.test(entreprise.telephone_entreprise)){afficherErreur('Téléphone professionnel invalide.');return;}
