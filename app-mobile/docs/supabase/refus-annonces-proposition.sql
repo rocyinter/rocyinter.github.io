@@ -178,6 +178,8 @@ COMMENT ON COLUMN public.produits.refuse_par IS
   'Identifiant Auth de l’administrateur ou collaborateur ayant refusé l’annonce.';
 COMMENT ON COLUMN public.produits.refuse_le IS
   'Date et heure du refus de l’annonce.';
+COMMENT ON COLUMN public.produits.empreinte_refus IS
+  'Empreinte interne des champs éditables au moment du refus ; exige une correction avant resoumission.';
 
 -- ---------------------------------------------------------------------------
 -- 2) Garde de cohérence commande/refus.
@@ -384,6 +386,10 @@ REVOKE ALL ON FUNCTION public.rocy_verifier_produit_avant_commande()
 --    adresse privée, contact, donnée KYC ou information de paiement du vendeur.
 -- O. Vérifier qu'un vendeur gratuit ne dépasse jamais cinq annonces en ligne
 --    par resoumission et qu'un compte PRO actif n'est pas bloqué par ce quota.
+-- P. Vérifier qu'une annonce refusée ne peut pas être resoumise sans modification
+--    d'un champ éditable depuis le refus.
+-- Q. Vérifier qu'une correction réelle (texte, prix, catégorie, livraison ou photo)
+--    permet la resoumission si le quota et les autres contrôles sont respectés.
 --
 
 -- ---------------------------------------------------------------------------
