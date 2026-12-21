@@ -9,7 +9,7 @@ const GOLD = "#E6B800";
 
 export default function SignUpScreen() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [role, setRole] = useState<"acheteur" | "vendeur">("vendeur");
   const [sellerType, setSellerType] = useState<"particulier" | "entreprise">("particulier");
   const [name, setName] = useState("");
@@ -77,7 +77,7 @@ export default function SignUpScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <View style={styles.top}><Pressable onPress={() => router.back()}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><Pressable onPress={() => router.push("/langue")} style={styles.languageButton}><Text style={styles.languageButtonText}>FR / EN</Text></Pressable></View>
+        <View style={styles.top}><Pressable onPress={() => router.back()}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><Pressable onPress={() => router.push("/langue")} style={styles.languageButton}><Text style={styles.languageButtonText}>{language.toUpperCase()}</Text></Pressable></View>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Text style={styles.eyebrow}>BIENVENUE</Text><Text style={styles.title}>{t("createTitle")}</Text><Text style={styles.sub}>{t("createSubtitle")}</Text>
           <Text style={styles.label}>{t("iWant")}</Text><View style={styles.row}>
