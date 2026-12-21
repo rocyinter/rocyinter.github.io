@@ -12,6 +12,9 @@
     },
     "android": {
       "package": "com.rocyinter.app"
-    }
+    },
+    "plugins": [
+      "expo-router"
+    ]
   }
 }
