@@ -14,6 +14,7 @@ import {
 import { CatalogProduct, loadPublicCatalog } from "../src/features/catalog/catalog";
 import { useRouter } from "expo-router";
 import { useTranslation } from "../src/i18n";
+import { useAuth } from "../src/lib/auth";
 
 const GOLD = "#E6B800";
 const NAVY = "#17243A";
@@ -37,6 +38,7 @@ function productImage(item: CatalogProduct) {
 export default function HomeScreen() {
   const router = useRouter();
   const { t, language } = useTranslation();
+  const { user, loading: authLoading } = useAuth();
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -57,18 +59,14 @@ export default function HomeScreen() {
     }
   }, [t]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { void load(); }, [load]);
 
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLocaleLowerCase(language);
     if (!term) return products;
     return products.filter((item) =>
       [productTitle(item, t("article")), item.categorie ?? "", item.ville ?? "", item.description ?? ""]
-        .join(" ")
-        .toLocaleLowerCase(language)
-        .includes(term)
+        .join(" ").toLocaleLowerCase(language).includes(term)
     );
   }, [products, search, language, t]);
 
@@ -83,8 +81,8 @@ export default function HomeScreen() {
           <Pressable style={styles.languageButton} onPress={() => router.push("/langue")}>
             <Text style={styles.languageButtonText}>{language.toUpperCase()}</Text>
           </Pressable>
-          <Pressable style={styles.loginButton} onPress={() => router.push("/connexion")}>
-          <Text style={styles.loginButtonText}>{t("login")}</Text>
+          <Pressable style={styles.loginButton} onPress={() => router.push(user ? "/compte" : "/connexion")}>
+            <Text style={styles.loginButtonText}>{authLoading ? "…" : user ? "Mon compte" : t("login")}</Text>
           </Pressable>
         </View>
       </View>
@@ -92,144 +90,56 @@ export default function HomeScreen() {
       <View style={styles.intro}>
         <Text style={styles.eyebrow}>{t("marketplace")}</Text>
         <Text style={styles.heading}>{t("discover")}</Text>
-        <Text style={styles.subheading}>
-          {t("intro")}
-        </Text>
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder={t("search")}
-          placeholderTextColor="#8993A2"
-          style={styles.search}
-          returnKeyType="search"
-          accessibilityLabel={t("searchAccessibility")}
-        />
+        <Text style={styles.subheading}>{t("intro")}</Text>
+        <TextInput value={search} onChangeText={setSearch} placeholder={t("search")}
+          placeholderTextColor="#8993A2" style={styles.search} returnKeyType="search"
+          accessibilityLabel={t("searchAccessibility")} />
       </View>
 
       {loading ? (
-        <View style={styles.centerState}>
-          <ActivityIndicator size="large" color={GOLD} />
-          <Text style={styles.stateText}>{t("loading")}</Text>
-        </View>
+        <View style={styles.centerState}><ActivityIndicator size="large" color={GOLD} /><Text style={styles.stateText}>{t("loading")}</Text></View>
       ) : error ? (
         <View style={styles.centerState}>
-          <Text style={styles.stateTitle}>{t("unavailable")}</Text>
-          <Text style={styles.stateText}>{error}</Text>
-          <Pressable style={styles.retryButton} onPress={() => void load()}>
-            <Text style={styles.retryText}>{t("retry")}</Text>
-          </Pressable>
+          <Text style={styles.stateTitle}>{t("unavailable")}</Text><Text style={styles.stateText}>{error}</Text>
+          <Pressable style={styles.retryButton} onPress={() => void load()}><Text style={styles.retryText}>{t("retry")}</Text></Pressable>
         </View>
       ) : (
-        <FlatList
-          data={filteredProducts}
-          keyExtractor={(item) => String(item.id)}
-          numColumns={2}
-          contentContainerStyle={styles.listContent}
-          columnWrapperStyle={styles.column}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => void load(true)}
-              tintColor={GOLD}
-            />
-          }
-          ListHeaderComponent={
-            <Text style={styles.results}>
-              {search.trim()
-                ? `${filteredProducts.length} ${t("results")}`
-                : t("recent")}
-            </Text>
-          }
-          ListEmptyComponent={
-            <View style={styles.emptyState}>
-              <Text style={styles.stateTitle}>{t("empty")}</Text>
-              <Text style={styles.stateText}>
-                {search.trim()
-                  ? t("tryOther")
-                  : t("noProducts")}
-              </Text>
-            </View>
-          }
+        <FlatList data={filteredProducts} keyExtractor={(item) => String(item.id)} numColumns={2}
+          contentContainerStyle={styles.listContent} columnWrapperStyle={styles.column}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(true)} tintColor={GOLD} />}
+          ListHeaderComponent={<Text style={styles.results}>{search.trim() ? `${filteredProducts.length} ${t("results")}` : t("recent")}</Text>}
+          ListEmptyComponent={<View style={styles.emptyState}><Text style={styles.stateTitle}>{t("empty")}</Text><Text style={styles.stateText}>{search.trim() ? t("tryOther") : t("noProducts")}</Text></View>}
           renderItem={({ item }) => {
             const image = productImage(item);
             return (
               <Pressable style={styles.card} onPress={() => router.push({ pathname: "/article/[id]", params: { id: String(item.id) } })}>
-                {image ? (
-                  <Image source={{ uri: image }} style={styles.productImage} resizeMode="cover" />
-                ) : (
-                  <View style={[styles.productImage, styles.imageFallback]}>
-                    <Text style={styles.fallbackText}>ROCYINTER</Text>
-                  </View>
-                )}
+                {image ? <Image source={{ uri: image }} style={styles.productImage} resizeMode="cover" /> :
+                  <View style={[styles.productImage, styles.imageFallback]}><Text style={styles.fallbackText}>ROCYINTER</Text></View>}
                 <View style={styles.cardBody}>
-                  <Text style={styles.productName} numberOfLines={2}>
-                    {productTitle(item, t("article"))}
-                  </Text>
-                  {!!item.categorie && (
-                    <Text style={styles.category} numberOfLines={1}>{item.categorie}</Text>
-                  )}
+                  <Text style={styles.productName} numberOfLines={2}>{productTitle(item, t("article"))}</Text>
+                  {!!item.categorie && <Text style={styles.category} numberOfLines={1}>{item.categorie}</Text>}
                   <Text style={styles.price}>{productPrice(item, t("priceConfirm"))}</Text>
-                  {!!item.ville && (
-                    <Text style={styles.location} numberOfLines={1}>{item.ville}</Text>
-                  )}
+                  {!!item.ville && <Text style={styles.location} numberOfLines={1}>{item.ville}</Text>}
                 </View>
               </Pressable>
             );
-          }}
-        />
+          }} />
       )}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#F7F8FA" },
-  header: {
-    minHeight: 72,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    backgroundColor: "#FFFFFF",
-    borderBottomWidth: 1,
-    borderBottomColor: "#EDF0F3",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between"
-  },
-  brand: { color: GOLD, fontSize: 24, fontWeight: "900", letterSpacing: 1.1 },
-  tagline: { color: "#687386", fontSize: 11, marginTop: 2 },
-  headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
-  languageButton: { borderWidth: 1, borderColor: "#E5E9EF", paddingHorizontal: 10, paddingVertical: 9, borderRadius: 11 },
-  languageButtonText: { color: NAVY, fontWeight: "800", fontSize: 11 },
-  loginButton: { backgroundColor: NAVY, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12 },
-  loginButtonText: { color: "#FFFFFF", fontWeight: "700", fontSize: 12 },
-  intro: { paddingHorizontal: 20, paddingTop: 22, paddingBottom: 16 },
-  eyebrow: { color: "#9A7B00", fontSize: 10, fontWeight: "800", letterSpacing: 1.2 },
-  heading: { color: NAVY, fontSize: 23, fontWeight: "800", marginTop: 7 },
-  subheading: { color: "#687386", fontSize: 13, lineHeight: 19, marginTop: 6 },
-  search: {
-    height: 48, borderRadius: 14, backgroundColor: "#FFFFFF",
-    borderWidth: 1, borderColor: "#E5E9EF", paddingHorizontal: 14,
-    marginTop: 16, color: NAVY, fontSize: 14
-  },
-  listContent: { paddingHorizontal: 16, paddingBottom: 28, flexGrow: 1 },
-  results: { color: NAVY, fontSize: 14, fontWeight: "700", marginBottom: 12 },
-  column: { gap: 12, marginBottom: 12 },
-  card: {
-    flex: 1, backgroundColor: "#FFFFFF", borderRadius: 16, overflow: "hidden",
-    borderWidth: 1, borderColor: "#EEF0F3"
-  },
-  productImage: { width: "100%", aspectRatio: 1.15, backgroundColor: "#F0F2F5" },
-  imageFallback: { alignItems: "center", justifyContent: "center" },
-  fallbackText: { color: "#A2AAB5", fontWeight: "800", letterSpacing: 1 },
-  cardBody: { padding: 11 },
-  productName: { color: NAVY, fontSize: 13, fontWeight: "700", minHeight: 34 },
-  category: { color: "#7A8493", fontSize: 11, marginTop: 5 },
-  price: { color: NAVY, fontSize: 13, fontWeight: "800", marginTop: 8 },
-  location: { color: "#8993A2", fontSize: 11, marginTop: 5 },
-  centerState: { flex: 1, alignItems: "center", justifyContent: "center", padding: 28 },
-  stateTitle: { color: NAVY, fontSize: 16, fontWeight: "800", textAlign: "center" },
-  stateText: { color: "#687386", fontSize: 13, textAlign: "center", lineHeight: 20, marginTop: 8 },
-  retryButton: { marginTop: 16, backgroundColor: NAVY, paddingHorizontal: 20, paddingVertical: 11, borderRadius: 12 },
-  retryText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
-  emptyState: { padding: 28, alignItems: "center" }
+  safeArea:{flex:1,backgroundColor:"#F7F8FA"},
+  header:{minHeight:72,paddingHorizontal:20,paddingVertical:12,backgroundColor:"#FFFFFF",borderBottomWidth:1,borderBottomColor:"#EDF0F3",flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
+  brand:{color:GOLD,fontSize:24,fontWeight:"900",letterSpacing:1.1},tagline:{color:"#687386",fontSize:11,marginTop:2},
+  headerActions:{flexDirection:"row",alignItems:"center",gap:8},languageButton:{borderWidth:1,borderColor:"#E5E9EF",paddingHorizontal:10,paddingVertical:9,borderRadius:11},languageButtonText:{color:NAVY,fontWeight:"800",fontSize:11},
+  loginButton:{backgroundColor:NAVY,paddingHorizontal:14,paddingVertical:10,borderRadius:12},loginButtonText:{color:"#FFFFFF",fontWeight:"700",fontSize:12},
+  intro:{paddingHorizontal:20,paddingTop:22,paddingBottom:16},eyebrow:{color:"#9A7B00",fontSize:10,fontWeight:"800",letterSpacing:1.2},heading:{color:NAVY,fontSize:23,fontWeight:"800",marginTop:7},subheading:{color:"#687386",fontSize:13,lineHeight:19,marginTop:6},
+  search:{height:48,borderRadius:14,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#E5E9EF",paddingHorizontal:14,marginTop:16,color:NAVY,fontSize:14},
+  listContent:{paddingHorizontal:16,paddingBottom:28,flexGrow:1},results:{color:NAVY,fontSize:14,fontWeight:"700",marginBottom:12},column:{gap:12,marginBottom:12},
+  card:{flex:1,backgroundColor:"#FFFFFF",borderRadius:16,overflow:"hidden",borderWidth:1,borderColor:"#EEF0F3"},productImage:{width:"100%",aspectRatio:1.15,backgroundColor:"#F0F2F5"},imageFallback:{alignItems:"center",justifyContent:"center"},fallbackText:{color:"#A2AAB5",fontWeight:"800",letterSpacing:1},
+  cardBody:{padding:11},productName:{color:NAVY,fontSize:13,fontWeight:"700",minHeight:34},category:{color:"#7A8493",fontSize:11,marginTop:5},price:{color:NAVY,fontSize:13,fontWeight:"800",marginTop:8},location:{color:"#8993A2",fontSize:11,marginTop:5},
+  centerState:{flex:1,alignItems:"center",justifyContent:"center",padding:28},stateTitle:{color:NAVY,fontSize:16,fontWeight:"800",textAlign:"center"},stateText:{color:"#687386",fontSize:13,textAlign:"center",lineHeight:20,marginTop:8},
+  retryButton:{marginTop:16,backgroundColor:NAVY,paddingHorizontal:20,paddingVertical:11,borderRadius:12},retryText:{color:"#FFFFFF",fontWeight:"700",fontSize:13},emptyState:{padding:28,alignItems:"center"}
 });
