@@ -3,9 +3,11 @@ name: ROCYINTER mobile checks
 on:
   push:
     branches:
+      - main
       - feature/rocyinter-native-app
     paths:
       - "app-mobile/**"
+      - "supabase/migrations/**"
       - ".github/workflows/rocyinter-mobile-check.yml"
   pull_request:
     paths:
