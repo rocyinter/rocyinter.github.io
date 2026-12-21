@@ -1424,6 +1424,8 @@ const messages: Record<Language, Record<string, string>> = {
     permKycManage:"Ṣàkóso fáìlì KYC",
     permPhoneVerify:"Ṣàyẹ̀wò nọ́mbà fóònù",
 
+    conditionsLink:"Àwọn àdéhùn",
+    contactLink:"Ìbánisọ̀rọ̀ àti ìrànlọ́wọ́",
   }
 };
 
@@ -1442,9 +1444,6 @@ export function TranslationProvider({ children }: { children: React.ReactNode })
     void AsyncStorage.getItem("rocyinter.mobile.language").then((stored) => {
       if (LANGUAGES.some((item) => item.code === stored)) setLanguageState(stored as Language);
     });
-    conditionsLink:"Àwọn àdéhùn",
-    contactLink:"Ìbánisọ̀rọ̀ àti ìrànlọ́wọ́",
-
   }, []);
 
   const setLanguage = useCallback(async (next: Language) => {
