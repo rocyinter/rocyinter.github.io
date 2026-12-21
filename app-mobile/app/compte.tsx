@@ -52,6 +52,7 @@ export default function AccountScreen() {
           {profile?.role==="vendeur"?<Info label="Abonnement" value={profile?.statut_pro||profile?.abonnement||profile?.statut||"Gratuit"}/>:null}
         </View>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/achats")}><Text style={styles.ordersButtonText}>Consulter mes achats</Text></Pressable>
+        {profile?.role==="vendeur"?<Pressable style={styles.ordersButton} onPress={()=>router.push("/ventes")}><Text style={styles.ordersButtonText}>Gérer mes ventes</Text></Pressable>:null}
         {error?<Text accessibilityRole="alert" style={styles.error}>{error}</Text>:null}
         <Pressable style={styles.secondary} onPress={()=>void refreshAccount().catch(()=>setError(t("genericAuthError")))}><Text style={styles.secondaryText}>Actualiser mes informations</Text></Pressable>
         <Pressable disabled={signingOut} style={styles.signOut} onPress={()=>void signOut()}>{signingOut?<ActivityIndicator color="#FFFFFF"/>:<Text style={styles.signOutText}>Se déconnecter</Text>}</Pressable>
