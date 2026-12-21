@@ -42,7 +42,7 @@ export default function AdminLitigesScreen(){
  const retention=retentionMode==="commission"?commission:Math.ceil(price*rate/200);
  const refund=returnGoods?Math.max(0,price-retention):Number(refundAmount);
  const sellerShare=returnGoods?0:price-retention-refund;
- const canSettlement=Number.isSafeInteger(price)&&price>0&&Number.isFinite(rate)&&rate>0&&Number.isSafeInteger(retention)&&retention>=0&&retention<=price&&Number.isSafeInteger(refund)&&refund>=0&&refund<=price-retention&&Number.isSafeInteger(sellerShare)&&sellerShare>=0;
+ const canSettlement=Number.isSafeInteger(price)&&price>0&&Number.isFinite(rate)&&rate>0&&rate<=100&&Number.isSafeInteger(commission)&&commission>=0&&commission<=price&&Number.isSafeInteger(retention)&&retention>=0&&retention<=price&&Number.isSafeInteger(refund)&&refund>=0&&refund<=price-retention&&Number.isSafeInteger(sellerShare)&&sellerShare>=0;
 
  const load=useCallback(async()=>{
   setLoading(true);setError("");
@@ -133,7 +133,7 @@ export default function AdminLitigesScreen(){
  }
  async function openProof(path:string){
   const parts=path.split("/");
-  if(parts.length!==4||!UUID.test(parts[0])||!["remboursement","retour"].includes(parts[1])||!UUID.test(parts[2])||!parts[3]){setNotice(c.invalidPath);return;}
+  if(parts.length!==4||!UUID.test(parts[0])||!["remboursement","retour","acheteur"].includes(parts[1])||!UUID.test(parts[2])||!parts[3]){setNotice(c.invalidPath);return;}
   setBusy(true);
   try{const {data,error:e}=await supabase.storage.from(BUCKET).createSignedUrl(path,60);if(e||!data?.signedUrl)throw e||new Error("signed");const url=new URL(data.signedUrl);if(url.protocol!=="https:"||url.hostname!==HOST)throw new Error("host");await Linking.openURL(url.toString());}
   catch{setNotice(c.error);}finally{setBusy(false);}
@@ -160,7 +160,7 @@ export default function AdminLitigesScreen(){
      {selected.reglement.retour_preuve_path?<Pressable onPress={()=>void openProof(selected.reglement.retour_preuve_path)}><Text style={styles.link}>{c.viewProof} · {c.returnGoods}</Text></Pressable>:null}
     </View>:null}
     {selected.suivis_livraison?.length?<View style={styles.info}><Text style={styles.sectionTitle}>{c.delivery}</Text>{selected.suivis_livraison.map((x:any)=><Text key={x.id} style={styles.meta}>{x.statut_suivi} · {date(x.created_at,language)} {x.note||""}</Text>)}</View>:null}
-    <View style={styles.info}><Text style={styles.sectionTitle}>{c.instructions}</Text>{selected.instructions?.length?selected.instructions.map(i=><View key={i.id} style={styles.note}><Text style={styles.label}>{c.noteTypes[i.type_action]||i.type_action} · {date(i.created_at,language)}</Text><Text style={styles.body}>{i.contenu}</Text>{i.solution_proposee?<Text style={styles.meta}>{c.solution}: {c.solutions[i.solution_proposee]||i.solution_proposee}</Text>:null}{i.etat_transmission?<Text style={styles.meta}>{i.etat_transmission}</Text>:null>{Array.isArray(i.references_preuves)&&i.references_preuves.length?<Text style={styles.meta}>{JSON.stringify(i.references_preuves)}</Text>:null}</View>):<Text style={styles.meta}>{c.none}</Text>}</View>
+    <View style={styles.info}><Text style={styles.sectionTitle}>{c.instructions}</Text>{selected.instructions?.length?selected.instructions.map(i=><View key={i.id} style={styles.note}><Text style={styles.label}>{c.noteTypes[i.type_action]||i.type_action} · {date(i.created_at,language)}</Text><Text style={styles.body}>{i.contenu}</Text>{i.solution_proposee?<Text style={styles.meta}>{c.solution}: {c.solutions[i.solution_proposee]||i.solution_proposee}</Text>:null}{i.etat_transmission?<Text style={styles.meta}>{i.etat_transmission}</Text>:null>{Array.isArray(i.references_preuves)&&i.references_preuves.length?<View><Text style={styles.meta}>{JSON.stringify(i.references_preuves)}</Text>{i.references_preuves.filter((p:any)=>typeof p==="string"&&p.split("/").length===4&&p.split("/")[1]==="acheteur").map((p:string)=><Pressable key={p} onPress={()=>void openProof(p)}><Text style={styles.link}>{c.viewProof}</Text></Pressable>)}</View>:null}</View>):<Text style={styles.meta}>{c.none}</Text>}</View>
     <View style={styles.info}><Text style={styles.sectionTitle}>{c.history}</Text>{history.length?history.map((h:any)=><Text key={h.id} style={styles.meta}>{h.action} · {h.resultat} · {date(h.created_at,language)}</Text>):<Text style={styles.meta}>{c.none}</Text>}</View>
     {["ouvert","en_examen"].includes(selected.litige.statut)?<>
      {selected.litige.statut==="ouvert"&&canInstruct?<Pressable disabled={busy} style={styles.secondary} onPress={()=>void startInvestigation()}><Text style={styles.secondaryText}>{c.start}</Text></Pressable>:null}
