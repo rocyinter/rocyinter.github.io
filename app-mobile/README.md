@@ -51,7 +51,7 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 ## Limites en attente d'audit
 - Le retour FedaPay configuré côté serveur redirige actuellement vers la page acheteur du site web. Le retour direct vers l'application native nécessite une évolution serveur distincte et autorisée ; en attendant, l'utilisateur peut revenir manuellement dans l'application.
 - Les parcours natifs de confirmation e-mail et de récupération de mot de passe sont préparés en PKCE avec retour `rocyinter://auth/callback?flow=confirmation` ou `rocyinter://auth/callback?flow=recovery`. Avant activation, ces deux URL doivent être ajoutées à la liste des redirections autorisées dans Supabase Auth. Cette configuration n’a pas été modifiée en production ; les liens doivent être testés sur un build Android et iOS.
-- Les actions logistiques après déclaration d'expédition, la gestion vendeur des retours/annulations et les parcours de remboursement restent à auditer avant intégration.
+- Les actions logistiques après déclaration d'expédition et la gestion vendeur des retours/annulations restent à auditer avant intégration. Le suivi acheteur des règlements est préparé en lecture seule, mais ne sera activé qu'après validation de la RPC sur un environnement de développement et autorisation distincte pour la production.
 
 ## Organisation
 - app/ : navigation native Expo Router et écrans.
@@ -62,6 +62,6 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 ## Règle de livraison
 Développement sur feature/rocyinter-native-app. Aucun changement direct sur main, aucune fusion, publication sur les stores ou modification du site sans autorisation explicite.
 
-- Espace acheteur — litiges : écran de liste et dossier individuel, ouverture d'un litige depuis la commande avec la RPC existante, dépôt de justificatifs dans le bucket privé `preuves_litiges`, puis transmission via les RPC acheteur dédiées. Les RPC/policies nécessaires sont uniquement préparées dans `docs/supabase/acheteur-litiges-proposition.sql` : ce fichier est un brouillon de revue et n'a pas été exécuté en production.
+- Espace acheteur — litiges : écran de liste et dossier individuel, ouverture d'un litige depuis la commande avec la RPC existante, dépôt de justificatifs dans le bucket privé `preuves_litiges`, puis transmission via les RPC acheteur dédiées. Le suivi en lecture seule du remboursement acheteur et du retour de marchandise est intégré à l'interface ; sa RPC reste uniquement proposée dans `docs/supabase/acheteur-litiges-proposition.sql` et n'est pas disponible en production tant qu'elle n'a pas été testée et autorisée.
 
 - Quantité de commande : de 1 à 1 000 articles inclus, conformément à `rocy_acheteur_creer_commande`.
