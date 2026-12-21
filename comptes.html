@@ -36,7 +36,7 @@ h1{font-size:clamp(24px,3vw,32px);margin:0;color:var(--ri-ink)}
 input,select{width:100%;min-height:44px;border:1px solid var(--ri-line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ri-ink);font:inherit}
 input:focus,select:focus,button:focus-visible{outline:3px solid #A87500;outline-offset:2px}
 .table-wrap{overflow:auto;margin-top:14px;border:1px solid var(--ri-line);border-radius:12px}
-table{width:100%;border-collapse:separate;border-spacing:0;min-width:1420px;font-size:13px}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:1780px;font-size:13px}
 th,td{padding:11px 10px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--ri-line)}
 th{background:var(--ri-sapphire);color:#fff;white-space:nowrap;font-weight:700;position:sticky;top:0}
 tbody tr:last-child td{border-bottom:0}
@@ -82,6 +82,9 @@ html[data-rocy-theme="dark"] td{border-color:#374151}
     <article class="stat"><span class="label">Personnes inscrites</span><strong id="statTotal">—</strong><small>Tous les comptes</small></article>
     <article class="stat"><span class="label">Vendeurs</span><strong id="statVendeurs">—</strong><small>Comptes avec le rôle vendeur</small></article>
     <article class="stat"><span class="label">Acheteurs</span><strong id="statAcheteurs">—</strong><small>Comptes avec le rôle acheteur</small></article>
+    <article class="stat"><span class="label">Comptes PRO</span><strong id="statComptesPro">—</strong><small>Abonnements actifs à l’instant T</small></article>
+    <article class="stat"><span class="label">Comptes gratuits</span><strong id="statComptesGratuits">—</strong><small>Vendeurs sans PRO actif à l’instant T</small></article>
+    <article class="stat"><span class="label">Produits boostés</span><strong id="statProduitsBoostes">—</strong><small>Boosts actifs à l’instant T</small></article>
     <article class="stat" id="statVisitesCard" hidden><span class="label">Visites connectées</span><strong id="statVisites">—</strong><small>Parmi les 500 journaux récents</small></article>
     <article class="stat"><span class="label">Comptes vérifiés</span><strong id="statVerified">—</strong><small>Email ou téléphone confirmé</small></article>
     <article class="stat"><span class="label">Comptes non vérifiés</span><strong id="statUnverified">—</strong><small>Aucune vérification confirmée</small></article>
@@ -105,8 +108,8 @@ html[data-rocy-theme="dark"] td{border-color:#374151}
     <div class="status" id="statusMsg" role="status">Chargement des comptes…</div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Nom et prénom</th><th>Email</th><th>Email vérifié</th><th>Téléphone</th><th>Téléphone vérifié</th><th>Rôle</th><th>Ville</th><th>Inscription</th><th>Statut KYC</th><th>Type de pièce</th><th>Numéro de pièce</th><th>Date de validation</th><th>Validé par</th><th>État du compte</th><th>Actions</th></tr></thead>
-        <tbody id="accountRows"><tr><td colspan="15">Chargement…</td></tr></tbody>
+        <thead><tr><th>Nom et prénom</th><th>Email</th><th>Email vérifié</th><th>Téléphone</th><th>Téléphone vérifié</th><th>Téléphone de l’entreprise</th><th>IFU</th><th>RCCM</th><th>Rôle</th><th>Ville</th><th>Inscription</th><th>Statut KYC</th><th>Type de pièce</th><th>Numéro de pièce</th><th>Date de validation</th><th>Validé par</th><th>État du compte</th><th>Actions</th></tr></thead>
+        <tbody id="accountRows"><tr><td colspan="18">Chargement…</td></tr></tbody>
       </table>
     </div>
     <div class="pagination"><span id="pageInfo">—</span><div class="actions"><button class="btn btn-light" id="prevBtn" type="button">Précédent</button><button class="btn btn-light" id="nextBtn" type="button">Suivant</button></div></div>
@@ -140,6 +143,9 @@ function setStats(stats){
   $("statTotal").textContent=stats.total??"0";
   $("statVendeurs").textContent=stats.vendeurs??"0";
   $("statAcheteurs").textContent=stats.acheteurs??"0";
+  $("statComptesPro").textContent=stats.comptes_pro_actifs??"0";
+  $("statComptesGratuits").textContent=stats.comptes_gratuits_actifs??"0";
+  $("statProduitsBoostes").textContent=stats.produits_boostes_actifs??"0";
   $("statVisites").textContent=stats.visites_connectees_500??"—";
   $("statVisitesCard").hidden=!adminPrincipal;
   $("statVerified").textContent=stats.comptes_verifies??"0";
@@ -171,11 +177,11 @@ async function loadAccounts(){
   }catch(error){
     console.error("Comptes inscrits:",error);
     showError("Impossible de charger les comptes. Vérifie tes autorisations et réessaie.");
-    $("accountRows").innerHTML='<tr><td colspan="14">Données momentanément indisponibles.</td></tr>';
+    $("accountRows").innerHTML='<tr><td colspan="18">Données momentanément indisponibles.</td></tr>';
   }finally{$("refreshBtn").disabled=false;}
 }
 function renderRows(){
-  if(!currentRows.length){$("accountRows").innerHTML='<tr><td colspan="14">Aucun compte correspondant.</td></tr>';}
+  if(!currentRows.length){$("accountRows").innerHTML='<tr><td colspan="18">Aucun compte correspondant.</td></tr>';}
   else $("accountRows").innerHTML=currentRows.map(u=>{
     const kyc=u.kyc_statut||"non_soumis";
     const idCell=u.numero_piece_affiche?esc(u.numero_piece_affiche):"—";
@@ -185,6 +191,9 @@ function renderRows(){
       '<td><span class="name">'+esc(u.role==="vendeur"&&u.type_vendeur==="entreprise"&&u.nom_entreprise?u.nom_entreprise:u.nom||"Sans nom")+'</span></td>'+
       '<td>'+esc(u.email||"—")+'</td><td>'+yesNo(u.email_verifie)+'</td>'+
       '<td>'+esc(u.telephone||"—")+'</td><td>'+yesNo(u.tel_verifie)+'</td>'+
+      '<td>'+esc(u.role==="vendeur"&&u.type_vendeur==="entreprise"?u.telephone_entreprise||"—":"—")+'</td>'+
+      '<td>'+esc(u.role==="vendeur"&&u.type_vendeur==="entreprise"?u.ifu_entreprise||"—":"—")+'</td>'+
+      '<td>'+esc(u.role==="vendeur"&&u.type_vendeur==="entreprise"?u.rccm_entreprise||"—":"—")+'</td>'+
       '<td>'+esc(u.role||"—")+'</td><td>'+esc(u.ville||"—")+'</td>'+
       '<td>'+esc(dateText(u.created_at))+'</td>'+
       '<td><span class="pill '+kycClass(kyc)+'">'+esc(kycLabel(kyc))+'</span></td>'+
