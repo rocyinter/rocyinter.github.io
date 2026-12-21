@@ -1,0 +1,35 @@
+# ROCYINTER Mobile
+
+Application mobile **native** Android et iOS, indépendante du site web. Cette application n'est pas une WebView et ne réutilise pas les pages HTML du site.
+
+## Socle technique
+
+- Expo SDK 58 / React Native 0.88 / TypeScript strict.
+- Client Supabase dédié à l'application native.
+- Backend Supabase existant : aucune migration ni modification du projet Supabase n'est effectuée par ce socle.
+- Identifiants d'application provisoires : `com.rocyinter.app` (à confirmer avant publication sur les stores).
+
+## Démarrage
+
+1. Installer une version Node.js compatible avec Expo SDK 58.
+2. Copier `.env.example` vers `.env` et renseigner l'URL Supabase et la clé publique anon/publishable.
+3. Installer les dépendances avec `npm install`.
+4. Lancer `npx expo install --fix`, puis `npm start`.
+
+## Sécurité et compatibilité métier
+
+- Aucune clé `service_role`, clé privée ou secret de paiement dans l'application.
+- Les autorisations, rôles, paiements, commandes, KYC et opérations financières doivent rester contrôlés côté serveur par les politiques RLS, RPC et Edge Functions existantes.
+- Ne jamais considérer le stockage local ou l'état de l'interface comme une preuve d'autorisation.
+- Préserver les règles actuelles de ROCYINTER : profils acheteur/vendeur, collaborateurs, commissions, abonnements, boosts, FedaPay, séquestre, livraisons, retraits, litiges et KYC.
+- Les évolutions du schéma Supabase feront l'objet d'un audit et d'une autorisation distincts.
+
+## Organisation
+
+- `App.tsx` : point d'entrée natif provisoire.
+- `src/lib/supabase.ts` : client Supabase de l'application.
+- Les modules métier et écrans seront ajoutés progressivement après vérification des RPC, Edge Functions, règles RLS et parcours existants.
+
+## Règle de livraison
+
+Développement sur `feature/rocyinter-native-app`. Aucun changement direct sur `main`, aucune fusion, publication sur les stores ou modification du site sans autorisation explicite.
