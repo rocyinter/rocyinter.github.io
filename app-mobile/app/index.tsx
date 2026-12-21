@@ -20,7 +20,7 @@ const GOLD = "#E6B800";
 const NAVY = "#17243A";
 
 function productTitle(item: CatalogProduct, fallback: string) {
-  return item.titre?.trim() || item.nom?.trim() || fallback;
+  return item.nom?.trim() || fallback;
 }
 
 function productPrice(item: CatalogProduct, fallback: string) {
@@ -32,7 +32,7 @@ function productPrice(item: CatalogProduct, fallback: string) {
 }
 
 function productImage(item: CatalogProduct) {
-  return item.image_url || item.photo_url || item.photos?.[0] || null;
+  return item.photo || item.photos?.[0] || null;
 }
 
 export default function HomeScreen() {
@@ -111,15 +111,22 @@ export default function HomeScreen() {
           ListEmptyComponent={<View style={styles.emptyState}><Text style={styles.stateTitle}>{t("empty")}</Text><Text style={styles.stateText}>{search.trim() ? t("tryOther") : t("noProducts")}</Text></View>}
           renderItem={({ item }) => {
             const image = productImage(item);
+            const pro = !!item.fin_pro_vendeur && new Date(item.fin_pro_vendeur).getTime() > Date.now();
+            const boostStart = item.boost_debut ? new Date(item.boost_debut).getTime() : 0;
+            const boostEnd = item.boost_fin ? new Date(item.boost_fin).getTime() : 0;
+            const boosted = Number.isFinite(boostEnd) && boostEnd > Date.now() && (!boostStart || boostStart <= Date.now());
+            const seller = item.type_vendeur === "entreprise" && item.nom_entreprise ? item.nom_entreprise : item.nom_vendeur;
             return (
               <Pressable style={styles.card} onPress={() => router.push({ pathname: "/article/[id]", params: { id: String(item.id) } })}>
                 {image ? <Image source={{ uri: image }} style={styles.productImage} resizeMode="cover" /> :
                   <View style={[styles.productImage, styles.imageFallback]}><Text style={styles.fallbackText}>ROCYINTER</Text></View>}
                 <View style={styles.cardBody}>
+                  {(pro || boosted) ? <View style={styles.badges}>{pro ? <Text style={styles.badgePro}>PRO</Text> : null}{boosted ? <Text style={styles.badgeBoost}>{t("featured")}</Text> : null}</View> : null}
                   <Text style={styles.productName} numberOfLines={2}>{productTitle(item, t("article"))}</Text>
                   {!!item.categorie && <Text style={styles.category} numberOfLines={1}>{item.categorie}</Text>}
                   <Text style={styles.price}>{productPrice(item, t("priceConfirm"))}</Text>
                   {!!item.ville && <Text style={styles.location} numberOfLines={1}>{item.ville}</Text>}
+                  {!!seller && <Text style={styles.seller} numberOfLines={1}>{seller}</Text>}
                 </View>
               </Pressable>
             );
