@@ -772,7 +772,7 @@ function afficherProduit(p){
 
   vendeurId = String(p.vendeur_id || "");
 
-  vendeurNom = p.nom_entreprise || p.nom_vendeur || "Vendeur";
+  vendeurNom = (p.type_vendeur === "entreprise" && p.nom_entreprise) || p.nom_vendeur || "Vendeur";
   vendeurPhoto = p.photo_vendeur || p.avatar_vendeur || p.photo_profil || "";
   photosProduit=normaliserPhotosAffichage(p);
   if(!photosProduit.length)photosProduit=[p.photo||""].filter(Boolean);
