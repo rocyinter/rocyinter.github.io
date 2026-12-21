@@ -297,19 +297,17 @@ BEGIN
   )
   RETURNING id INTO v_instruction_id;
 
-  INSERT INTO public.rocy_historique_administratif(
-    acteur_id, action, resultat, details, source
-  )
-  VALUES (
-    v_uid,
-    'preuve_acheteur_litige_transmise',
-    'preuve_privee_enregistree',
+  PERFORM public.rocy_enregistrer_trace(
+    'info',
+    'security_event',
+    'mobile:litige',
+    'Preuve acheteur transmise au dossier de litige',
     jsonb_build_object(
       'litige_id', p_litige_id,
       'instruction_id', v_instruction_id,
       'preuve_path', p_preuve_path
     ),
-    'rpc'
+    NULL
   );
 
   RETURN v_instruction_id;
