@@ -497,7 +497,7 @@ async function chargerProfilVendeur() {
     return;
   }
 
-  vendeurNomActuel = (profilVendeur.type_vendeur === "entreprise" && profilVendeur.nom_entreprise) || profilVendeur.nom_complet || profilVendeur.nom || "Vendeur";
+  vendeurNomActuel = profilVendeur.type_vendeur === "entreprise" ? (profilVendeur.nom_entreprise || "Entreprise") : (profilVendeur.nom_complet || profilVendeur.nom || "Vendeur");
   document.getElementById("nomVendeur").textContent = "Bonjour, " + vendeurNomActuel + " 👋";
   document.getElementById("villeVendeur").textContent = (profilVendeur.type_vendeur === "entreprise" ? "Entreprise" : "Vendeur") + " - " + (profilVendeur.ville || "Bénin");
   afficherPhotoProfil(profilVendeur);
