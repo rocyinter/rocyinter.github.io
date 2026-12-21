@@ -11,7 +11,7 @@ const NAVY="#17243A",GOLD="#E6B800",MAX_FILE_SIZE=10*1024*1024;
 const ALLOWED=["image/jpeg","image/png","image/webp","application/pdf"];
 type LocalFile={uri:string;mimeType:string;size?:number;name:string};
 type Instruction={id:string;type_action:string;contenu:string;created_at:string;auteur_type:"acheteur"|"rocyinter";references_preuves:string[]};
-type CaseData={litige:{id:string;commande_id:string;motif:string;description:string;statut:string;decision:string|null;note_resolution:string|null;created_at:string;updated_at:string;resolved_at:string|null};commande:{id:string;nom_produit:string|null;qty:number|null;prix:number|string|null;montant_articles:number|string|null;statut:string|null};instructions:Instruction[]};
+type CaseData={litige:{id:string;commande_id:string;motif:string;description:string;statut:string;decision:string|null;created_at:string;updated_at:string;resolved_at:string|null};commande:{id:string;nom_produit:string|null;qty:number|null;prix:number|string|null;montant_articles:number|string|null;statut:string|null};instructions:Instruction[]};
 function parse(value:unknown):unknown{if(typeof value==="string"){try{return JSON.parse(value);}catch{return null;}}return value;}
 function inferMime(name:string){const ext=name.toLowerCase().split(".").pop();return ext==="jpg"||ext==="jpeg"?"image/jpeg":ext==="png"?"image/png":ext==="webp"?"image/webp":ext==="pdf"?"application/pdf":"";}
 function safeName(name:string){return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||"preuve";}
@@ -103,7 +103,6 @@ export default function DisputeDetailScreen(){
      <Info label={t("quantity")} value={String(data.commande?.qty??1)}/>
      <Text style={styles.section}>{t("litigationDescription")}</Text><Text style={styles.body}>{data.litige.description}</Text>
      <Text style={styles.date}>{date(data.litige.created_at)}</Text>
-     {!!data.litige.note_resolution?<><Text style={styles.section}>{t("litigationStatusResolved")}</Text><Text style={styles.body}>{data.litige.note_resolution}</Text></>:null}
     </View>
     <Text style={styles.sectionHeading}>{t("litigationEvidenceTitle")}</Text>
     <View style={styles.card}>
