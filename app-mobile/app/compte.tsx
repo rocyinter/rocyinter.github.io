@@ -52,6 +52,7 @@ export default function AccountScreen() {
           {profile?.role==="vendeur"?<Info label={t("subscriptionLabel")} value={profile?.statut_pro||profile?.abonnement||profile?.statut||t("freePlan")}/>:null}
         </View>
         {access?.est_admin_principal===true?<Pressable style={styles.ordersButton} onPress={()=>router.push("/collaborateurs")}><Text style={styles.ordersButtonText}>{t("collaboratorsTitle")}</Text></Pressable>:null}
+        {(access?.est_admin_principal===true||access?.permissions?.["commandes.lire"]===true)?<Pressable style={styles.ordersButton} onPress={()=>router.push("/admin-commandes")}><Text style={styles.ordersButtonText}>{({fr:"Administration des commandes",en:"Order administration",es:"Administración de pedidos",pt:"Administração de encomendas",de:"Bestellverwaltung",ar:"إدارة الطلبات",yo:"Ìṣàkóso àwọn àṣẹ"} as Record<string,string>)[language]}</Text></Pressable>:null}
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/notifications")}><Text style={styles.ordersButtonText}>{t("notificationsTitle")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/conditions")}><Text style={styles.ordersButtonText}>{t("conditionsLink")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/contact")}><Text style={styles.ordersButtonText}>{t("contactLink")}</Text></Pressable>
