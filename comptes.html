@@ -116,6 +116,10 @@ html[data-rocy-theme="dark"] td{border-color:#374151}
   <div class="modal-card">
     <div class="modal-head"><h2 id="profileTitle">Profil du compte</h2><button class="btn btn-light" id="closeModal" type="button">Fermer</button></div>
     <div class="detail-grid" id="profileDetails"></div>
+    <section id="companyDocsPanel" hidden>
+      <h3>Documents légaux de l’entreprise</h3>
+      <div id="companyDocsList" class="status">Chargement…</div>
+    </section>
     <div class="actions"><button class="btn btn-gold" id="resetPasswordBtn" type="button">Envoyer un lien de changement de mot de passe</button></div>
     <p class="sub" id="profileMessage" role="status"></p>
   </div>
@@ -124,7 +128,7 @@ html[data-rocy-theme="dark"] td{border-color:#374151}
 "use strict";
 const sb=window.RocySupabase||window.supabaseClient;
 const $=id=>document.getElementById(id);
-let currentPage=1,pageSize=50,totalFiltered=0,adminPrincipal=false,currentRows=[],searchTimer=null;
+let currentPage=1,pageSize=50,totalFiltered=0,adminPrincipal=false,canManageKyc=false,currentRows=[],searchTimer=null;
 const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dateText=value=>value?new Date(value).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"}):"—";
 const yesNo=value=>value?'<span class="pill ok">Vérifié</span>':'<span class="pill no">Non vérifié</span>';
@@ -178,7 +182,7 @@ function renderRows(){
     const numberAction=adminPrincipal&&u.dossier_id&&u.numero_piece_chiffre_disponible===true?
       '<button class="btn-view" data-decrypt="'+esc(u.dossier_id)+'" type="button">Consulter</button>':"";
     return '<tr>'+
-      '<td><span class="name">'+esc(u.nom||"Sans nom")+'</span></td>'+
+      '<td><span class="name">'+esc(u.role==="vendeur"&&u.type_vendeur==="entreprise"&&u.nom_entreprise?u.nom_entreprise:u.nom||"Sans nom")+'</span></td>'+
       '<td>'+esc(u.email||"—")+'</td><td>'+yesNo(u.email_verifie)+'</td>'+
       '<td>'+esc(u.telephone||"—")+'</td><td>'+yesNo(u.tel_verifie)+'</td>'+
       '<td>'+esc(u.role||"—")+'</td><td>'+esc(u.ville||"—")+'</td>'+
@@ -219,11 +223,61 @@ async function changerBlocageCompte(userId,bloquer,button){
     button.disabled=false;
   }
 }
+async function loadCompanyDocuments(user){
+  const panel=$("companyDocsPanel"),zone=$("companyDocsList");
+  const isCompany=user.role==="vendeur"&&user.type_vendeur==="entreprise";
+  panel.hidden=!(isCompany&&canManageKyc);
+  if(panel.hidden)return;
+  zone.textContent="Chargement des documents…";
+  try{
+    const {data,error}=await sb.rpc("rocy_admin_lister_documents_entreprise",{p_user_id:user.id});
+    if(error)throw error;
+    const docs=Array.isArray(data)?data.map(x=>typeof x==="string"?JSON.parse(x):x):[];
+    if(!docs.length){zone.textContent="Aucun document légal déposé.";return;}
+    zone.innerHTML="";
+    for(const doc of docs){
+      const row=document.createElement("div");row.className="detail";
+      const title=document.createElement("b");
+      title.textContent=(doc.document_type==="ifu"?"IFU":doc.document_type==="rccm"?"RCCM":"Autre document")+" · "+(doc.statut==="verifie"?"Validé":doc.statut==="refuse"?"Refusé":"En attente");
+      const open=document.createElement("button");open.type="button";open.className="btn-view";open.textContent="Ouvrir le justificatif";
+      open.addEventListener("click",async()=>{
+        const {data:urlData,error:urlError}=await sb.storage.from("rocy-documents-entreprise").createSignedUrl(doc.object_path,60);
+        if(urlError||!urlData?.signedUrl){alert("Justificatif temporairement inaccessible.");return;}
+        window.open(urlData.signedUrl,"_blank","noopener,noreferrer");
+      });
+      row.append(title,open);
+      if(doc.motif_decision){const motif=document.createElement("span");motif.textContent=doc.motif_decision;row.appendChild(motif);}
+      if(doc.statut==="en_attente"){
+        const ok=document.createElement("button");ok.type="button";ok.className="btn-view";ok.textContent="Valider";
+        ok.addEventListener("click",()=>decideCompanyDocument(doc.id,"verifie",user.id));
+        const no=document.createElement("button");no.type="button";no.className="btn-view";no.textContent="Refuser";no.style.background="#A33329";
+        no.addEventListener("click",()=>decideCompanyDocument(doc.id,"refuse",user.id));
+        row.append(ok,no);
+      }
+      zone.appendChild(row);
+    }
+  }catch(e){console.error("Documents entreprise:",e);zone.textContent="Impossible de charger les justificatifs avec les autorisations actuelles.";}
+}
+async function decideCompanyDocument(id,decision,userId){
+  let motif=null;
+  if(decision==="refuse"){
+    motif=prompt("Motif du refus (5 caractères minimum) :");
+    if(motif===null)return;
+    if(motif.trim().length<5){alert("Le motif doit contenir au moins 5 caractères.");return;}
+  }else if(!confirm("Valider ce justificatif d’entreprise ?"))return;
+  try{
+    const {error}=await sb.rpc("rocy_admin_decider_document_entreprise",{p_document_id:id,p_decision:decision,p_motif:motif});
+    if(error)throw error;
+    const user=currentRows.find(x=>String(x.id)===String(userId));
+    if(user)await loadCompanyDocuments(user);
+    await loadAccounts();
+  }catch(e){console.error(e);alert("La décision n’a pas pu être enregistrée.");}
+}
 function openProfile(id){
   const u=currentRows.find(row=>String(row.id)===String(id));
   if(!u)return;
   const details=[
-    ["Identité du compte",u.nom],["Email",u.email],["Email vérifié",u.email_verifie?"Oui":"Non"],
+    ["Nom du titulaire / responsable",u.nom],["Email",u.email],["Email vérifié",u.email_verifie?"Oui":"Non"],
     ["Téléphone",u.telephone],["Téléphone vérifié",u.tel_verifie?"Oui":"Non"],
     ["Rôle",u.role],["Ville",u.ville],["Inscription",dateText(u.created_at)],
     ["Statut KYC",kycLabel(u.kyc_statut)],["Type de pièce",u.document_type],
@@ -236,6 +290,7 @@ function openProfile(id){
   ];
   $("profileDetails").innerHTML=details.map(([label,value])=>'<div class="detail"><b>'+esc(label)+'</b><span>'+esc(value||"—")+'</span></div>').join("");
   $("profileMessage").textContent="";
+  loadCompanyDocuments(u);
   $("resetPasswordBtn").dataset.email=u.email||"";
   $("resetPasswordBtn").disabled=!u.email||String(u.email).endsWith("@rocyinter.bj");
   $("profileModal").classList.add("open");
@@ -280,6 +335,7 @@ async function start(){
     if(window.RocyActualiserAcces)await window.RocyActualiserAcces();
     const access=window.RocyAcces||{};
     adminPrincipal=access.est_admin_principal===true;
+    canManageKyc=adminPrincipal || access.permissions?.["kyc.gerer"]===true;
     $("statVisitesCard").hidden=!adminPrincipal;
     if(!access.connecte||!access.actif||(!adminPrincipal&&access.role!=="service_client")){
       $("statusMsg").textContent="Cette page est réservée à l'administrateur principal et au service clients.";
