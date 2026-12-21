@@ -787,11 +787,12 @@ async function envoyerDocumentEntreprise(){
   const types=['application/pdf','image/jpeg','image/png','image/webp'];
   if(!types.includes(fichier.type)||fichier.size<1||fichier.size>6291456){alert('Format non accepté ou fichier supérieur à 6 Mo.');return;}
   bouton.disabled=true;
+  let chemin=null,documentEnregistre=false;
   try{
     const {data:{user},error:userError}=await supabaseClient.auth.getUser();
     if(userError||!user)throw new Error('Session expirée.');
     const nomFichier=fichier.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'document';
-    const chemin=user.id+'/'+type+'/'+Date.now()+'-'+nomFichier;
+    chemin=user.id+'/'+type+'/'+Date.now()+'-'+nomFichier;
     const {error:uploadError}=await supabaseClient.storage.from('rocy-documents-entreprise')
       .upload(chemin,fichier,{contentType:fichier.type,upsert:false});
     if(uploadError)throw uploadError;
@@ -799,10 +800,15 @@ async function envoyerDocumentEntreprise(){
       p_document_type:type,p_object_path:chemin,p_mime_type:fichier.type,p_file_size:fichier.size
     });
     if(rpcError)throw rpcError;
+    documentEnregistre=true;
     el('documentEntrepriseFichier').value='';
     await chargerDocumentsEntreprise();
     alert('Document envoyé pour examen.');
   }catch(e){
+    if(chemin&&!documentEnregistre){
+      try{await supabaseClient.storage.from('rocy-documents-entreprise').remove([chemin]);}
+      catch(cleanupError){console.warn('Nettoyage du fichier non référencé impossible :',cleanupError);}
+    }
     console.error('Dépôt document entreprise :',e);
     alert('Le document n’a pas pu être envoyé. Vérifie ta connexion et réessaie.');
   }finally{bouton.disabled=false;}
