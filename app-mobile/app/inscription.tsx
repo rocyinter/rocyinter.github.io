@@ -112,7 +112,7 @@ export default function SignUpScreen() {
           <Field label={t("city")} value={city} onChangeText={setCity} />
           <Field label="Mot de passe (8 caractères minimum)" value={password} onChangeText={setPassword} secureTextEntry />
           <Field label={t("confirmPassword")} value={confirm} onChangeText={setConfirm} secureTextEntry />
-          <View style={styles.terms}><Switch value={accepted} onValueChange={setAccepted} trackColor={{ true:GOLD }} /><Text style={styles.helper}>{t("acceptTerms")}</Text></View>
+          <View style={styles.terms}><Switch value={accepted} onValueChange={setAccepted} trackColor={{ true:GOLD }} /><Pressable onPress={() => router.push("/conditions")}><Text style={styles.helper}>{t("acceptTerms")} · {t("conditionsLink")}</Text></Pressable></View>
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
           <Pressable disabled={busy} onPress={() => void register()} style={styles.submit}>{busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>{t("createAction")}</Text>}</Pressable>
           <Pressable onPress={() => router.push("/connexion")} style={styles.link}><Text style={styles.linkText}>{t("alreadyAccount")}</Text></Pressable>
