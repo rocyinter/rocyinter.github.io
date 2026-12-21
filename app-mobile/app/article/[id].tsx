@@ -9,9 +9,10 @@ import { useAuth } from "../../src/lib/auth";
 const NAVY="#17243A";
 const GOLD="#E6B800";
 type ProductDetail = {
-  id:number;vendeur_id:string;nom:string;titre:string|null;description:string|null;prix:number|string;prix_produit:number|string|null;
-  categorie:string|null;ville:string|null;photo_url:string|null;photo:string|null;image_url:string|null;
-  photos:string[]|null;images:string[]|null;image_urls:string[]|null;nom_vendeur:string|null;created_at:string|null;
+  id:number;vendeur_id:string|null;nom:string;description:string|null;prix:number|string;
+  categorie:string|null;ville:string|null;photo:string|null;photos:string[]|null;
+  nom_vendeur:string|null;nom_entreprise:string|null;type_vendeur:"particulier"|"entreprise"|null;
+  boost_debut:string|null;boost_fin:string|null;fin_pro_vendeur:string|null;created_at:string|null;
 };
 export default function ProductDetailScreen(){
  const router=useRouter();const params=useLocalSearchParams<{id:string}>();const {t,language}=useTranslation();const {user}=useAuth();
@@ -21,14 +22,22 @@ export default function ProductDetailScreen(){
   let active=true;
   async function load(){
    const id=Number(params.id);if(!Number.isSafeInteger(id)||id<=0){setError(true);setLoading(false);return;}
-   const {data,error:queryError}=await supabase.from("produits").select("id,vendeur_id,nom,titre,description,prix,prix_produit,categorie,ville,photo_url,photo,image_url,photos,images,image_urls,nom_vendeur,created_at").eq("id",id).eq("statut","en_ligne").maybeSingle();
-   if(!active)return;if(queryError||!data)setError(true);else setProduct(data as ProductDetail);setLoading(false);
+   const {data,error:queryError}=await supabase.from("rocy_catalogue_public").select("id,nom,prix,description,categorie,ville,photo,photos,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_debut,boost_fin,fin_pro_vendeur").eq("id",id).maybeSingle();
+   if(!active)return;
+   if(queryError||!data){setError(true);setLoading(false);return;}
+   let vendeurId:string|null=null;
+   if(user){
+    const {data:ownerData}=await supabase.from("produits").select("vendeur_id").eq("id",id).eq("statut","en_ligne").maybeSingle();
+    if(!active)return;
+    vendeurId=ownerData?.vendeur_id??null;
+   }
+   setProduct({...data,vendeur_id:vendeurId} as ProductDetail);setLoading(false);
   }
   void load();return()=>{active=false;};
- },[params.id]);
+ },[params.id,user?.id]);
  const images=useMemo(()=>{
   if(!product)return [];
-  const candidates=[product.image_url,product.photo_url,product.photo,...(product.photos??[]),...(product.images??[]),...(product.image_urls??[])];
+  const candidates=[product.photo,...(product.photos??[])];
   return Array.from(new Set(candidates.filter((value):value is string=>typeof value==="string"&&value.trim().length>0)));
  },[product]);
  const amount=product?Number(product.prix):NaN;
@@ -77,13 +86,13 @@ export default function ProductDetailScreen(){
     {images.length?<ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={styles.gallery}>{images.map((uri,index)=><Image key={uri+index} source={{uri}} style={styles.heroImage} resizeMode="cover"/>)}</ScrollView>:<View style={[styles.heroImage,styles.fallback]}><Text style={styles.fallbackText}>ROCYINTER</Text></View>}
     <View style={styles.details}>
      {!!product.categorie?<Text style={styles.category}>{product.categorie}</Text>:null}
-     <Text style={styles.title}>{product.titre?.trim()||product.nom}</Text><Text style={styles.price}>{price}</Text>
+     <Text style={styles.title}>{product.nom}</Text><Text style={styles.price}>{price}</Text>
      {!!product.ville?<Text style={styles.location}>{product.ville}</Text>:null}
      <View style={styles.separator}/>
      <Text style={styles.sectionTitle}>{language==="fr"?"Description":language==="en"?"Description":language==="es"?"Descripción":language==="pt"?"Descrição":language==="de"?"Beschreibung":language==="ar"?"الوصف":"Àpèjúwe"}</Text>
      <Text style={[styles.description,language==="ar"&&styles.rtl]}>{product.description?.trim()||"—"}</Text>
-     {!!product.nom_vendeur?<><View style={styles.separator}/><Text style={styles.sectionTitle}>{language==="fr"?"Vendeur":language==="en"?"Seller":language==="es"?"Vendedor":language==="pt"?"Vendedor":language==="de"?"Verkäufer":language==="ar"?"البائع":"Olùtajà"}</Text><Text style={styles.seller}>{product.nom_vendeur}</Text></>:null}
-     {product.vendeur_id&&user?.id!==product.vendeur_id?<Pressable style={styles.contactButton} onPress={()=>user?router.push({pathname:"/messages",params:{produit_id:String(product.id),vendeur_id:product.vendeur_id,produit_nom:product.titre?.trim()||product.nom,produit_photo:images[0]||"",vendeur_nom:product.nom_vendeur||""}}):router.push("/connexion")}><Text style={styles.contactButtonText}>{({fr:"Contacter le vendeur",en:"Contact seller",es:"Contactar al vendedor",pt:"Contactar o vendedor",de:"Verkäufer kontaktieren",ar:"مراسلة البائع",yo:"Kan sí olùtà"} as Record<string,string>)[language]}</Text></Pressable>:null}
+     {!!product.nom_vendeur?<><View style={styles.separator}/><Text style={styles.sectionTitle}>{language==="fr"?"Vendeur":language==="en"?"Seller":language==="es"?"Vendedor":language==="pt"?"Vendedor":language==="de"?"Verkäufer":language==="ar"?"البائع":"Olùtajà"}</Text><Text style={styles.seller}>{product.type_vendeur==="entreprise"&&product.nom_entreprise?product.nom_entreprise:(product.nom_vendeur||t("seller"))}</Text></>:null}
+     {(!user||(product.vendeur_id&&user.id!==product.vendeur_id))?<Pressable style={styles.contactButton} onPress={()=>user&&product.vendeur_id?router.push({pathname:"/messages",params:{produit_id:String(product.id),vendeur_id:product.vendeur_id,produit_nom:product.nom,produit_photo:images[0]||"",vendeur_nom:product.type_vendeur==="entreprise"&&product.nom_entreprise?product.nom_entreprise:(product.nom_vendeur||"")}}):router.push("/connexion")}><Text style={styles.contactButtonText}>{({fr:"Contacter le vendeur",en:"Contact seller",es:"Contactar al vendedor",pt:"Contactar o vendedor",de:"Verkäufer kontaktieren",ar:"مراسلة البائع",yo:"Kan sí olùtà"} as Record<string,string>)[language]}</Text></Pressable>:null}
      <View style={styles.orderPanel}>
       <Text style={styles.orderTitle}>{t("orderTitle")}</Text>
       {!user?<><Text style={styles.orderHint}>{t("signInToOrder")}</Text><Pressable onPress={()=>router.push("/connexion")} style={styles.orderButton}><Text style={styles.orderButtonText}>{t("login")}</Text></Pressable></>:<>
