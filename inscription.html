@@ -207,7 +207,11 @@ function choisirTypeVendeur(type){
     const el=document.getElementById(id);if(el){el.disabled=!entreprise;el.required=entreprise;}
   });
   const adresse=document.getElementById('adresseEntreprise');if(adresse)adresse.disabled=!entreprise;
-  const label=document.querySelector('label[for="nom"]');if(label)label.textContent=entreprise?'Nom complet du responsable légal *':'Nom complet *';
+  const label=document.querySelector('label[for="nom"]');
+  const champNom=document.getElementById('nom');
+  if(label)label.style.display=entreprise?'none':'block';
+  if(champNom){champNom.style.display=entreprise?'none':'block';champNom.required=!entreprise;}
+  if(label)label.textContent='Nom complet *';
 }
 
 function donneesEntreprise(){
