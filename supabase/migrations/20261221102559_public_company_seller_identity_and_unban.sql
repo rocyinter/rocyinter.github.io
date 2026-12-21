@@ -13,7 +13,7 @@ begin
   end if;
   return new;
 end;
-$function$
+$function$;
 
 DROP TRIGGER IF EXISTS rocy_sync_identite_commerciale_profil ON public.profils;
 CREATE TRIGGER rocy_sync_identite_commerciale_profil
@@ -38,7 +38,7 @@ begin
   insert into public.logs(user_id,action,details,email,page,created_at,date)
   values(p_user_id,'debanissement',coalesce(nullif(btrim(p_motif),''),'Débannissement par administration'),v_email,'admin',now(),now());
 end;
-$function$
+$function$;
 
 REVOKE ALL ON FUNCTION public.rocy_admin_debannir_utilisateur(uuid,text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.rocy_admin_debannir_utilisateur(uuid,text) TO authenticated, service_role;
