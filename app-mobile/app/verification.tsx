@@ -212,7 +212,7 @@ export default function VerificationScreen(){
     <View style={styles.header}>
       <Pressable onPress={()=>router.replace("/compte")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable>
       <Text style={styles.brand}>ROCYINTER</Text>
-      <Pressable onPress={()=>{void loadKyc();if(isCompanySeller)void loadCompanyDocs();}}><Text style={styles.refresh}>↻</Text></Pressable>
+      <Pressable onPress={()=>{void refreshAccount().catch(()=>undefined);void loadKyc();if(isCompanySeller)void loadCompanyDocs();}}><Text style={styles.refresh}>↻</Text></Pressable>
     </View>
     <ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.eyebrow}>ROCYINTER</Text>
