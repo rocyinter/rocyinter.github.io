@@ -1068,7 +1068,7 @@
     afficherLienMenu("conditions",true);
     afficherLienMenu("contact",true);
     afficherLienMenu("apropos",true);
-    afficherLienMenu("inscription",!connecte);
+    afficherLienMenu("inscription",!connecte && acces.charge === true);
 
     // Masquer tous les liens privés par défaut.
     afficherLienMenu("messages",false);
