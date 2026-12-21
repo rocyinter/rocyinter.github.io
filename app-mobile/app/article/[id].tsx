@@ -3,7 +3,7 @@ import { ActivityIndicator, Image, Pressable, SafeAreaView, ScrollView, StyleShe
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as ExpoLinking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
-import { supabase } from "../../src/lib/supabase";
+import { supabase, supabasePublic } from "../../src/lib/supabase";
 import { useTranslation } from "../../src/i18n";
 import { useAuth } from "../../src/lib/auth";
 import { useCurrency } from "../../src/lib/currency";
@@ -24,7 +24,7 @@ export default function ProductDetailScreen(){
   let active=true;
   async function load(){
    const id=Number(params.id);if(!Number.isSafeInteger(id)||id<=0){setError(true);setLoading(false);return;}
-   const {data,error:queryError}=await supabase.from("rocy_catalogue_public").select("id,nom,prix,description,categorie,ville,photo,photos,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_debut,boost_fin,fin_pro_vendeur").eq("id",id).maybeSingle();
+   const {data,error:queryError}=await supabasePublic.from("rocy_catalogue_public").select("id,nom,prix,description,categorie,ville,photo,photos,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_debut,boost_fin,fin_pro_vendeur").eq("id",id).maybeSingle();
    if(!active)return;
    if(queryError||!data){setError(true);setLoading(false);return;}
    let vendeurId:string|null=null;
