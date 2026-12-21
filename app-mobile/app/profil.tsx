@@ -136,6 +136,7 @@ export default function ProfileScreen(){
   if(loading||!user||!profile)return <SafeAreaView style={s.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
   const isSeller=profile.role==="vendeur";
   const isCompany=isSeller&&profile.type_vendeur==="entreprise";
+  const companyStatusLabel=profile.entreprise_statut_kyc==="verifie"?t("companyDocVerified"):profile.entreprise_statut_kyc==="refuse"?t("companyDocRejected"):profile.entreprise_statut_kyc==="en_attente"?t("companyDocPending"):t("companyNotSubmitted");
   return <SafeAreaView style={s.safe}>
     <View style={s.header}>
       <Pressable onPress={()=>router.replace("/compte")}><Text style={s.back}>‹ {t("back")}</Text></Pressable>
@@ -180,10 +181,17 @@ export default function ProfileScreen(){
       {isCompany?<View style={s.card}>
         <Text style={s.cardTitle}>{t("companyProfileTitle")}</Text>
         <Info label={t("companyLabel")} value={profile.nom_entreprise||"—"}/>
+        <Info label={t("companyCountry")} value={profile.pays_entreprise||"—"}/>
+        <Info label={t("companyCity")} value={profile.ville_entreprise||"—"}/>
+        <Info label={t("companyPhone")} value={profile.telephone_entreprise||"—"}/>
+        <Info label={t("companyEmail")} value={profile.email_entreprise||"—"}/>
+        <Info label={t("companyRepresentative")} value={[profile.gerant_prenom,profile.gerant_nom].filter(Boolean).join(" ")||"—"}/>
+        <Info label={t("companyAddress")} value={profile.adresse_entreprise||"—"}/>
         <Info label="IFU" value={profile.ifu_entreprise||"—"}/>
         <Info label="RCCM" value={profile.rccm_entreprise||"—"}/>
-        <Info label={t("companyKycStatus")} value={profile.entreprise_statut_kyc||"non_soumis"}/>
+        <Info label={t("companyKycStatus")} value={companyStatusLabel}/>
         <Text style={s.hint}>{t("companyDocsSubtitle")}</Text>
+        <Pressable style={s.secondary} onPress={()=>router.push("/verification")}><Text style={s.secondaryText}>{t("companyDocsTitle")}</Text></Pressable>
       </View>:null}
     </ScrollView>
   </SafeAreaView>;
