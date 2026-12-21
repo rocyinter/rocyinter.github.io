@@ -29,9 +29,9 @@ export default function ProductDetailScreen(){
    if(queryError||!data){setError(true);setLoading(false);return;}
    let vendeurId:string|null=null;
    if(user){
-    const {data:ownerData}=await supabase.from("produits").select("vendeur_id").eq("id",id).eq("statut","en_ligne").maybeSingle();
+    const {data:vendeurData,error:vendeurError}=await supabase.rpc("rocy_lire_vendeur_produit",{p_produit_id:id});
     if(!active)return;
-    vendeurId=ownerData?.vendeur_id??null;
+    if(!vendeurError) vendeurId=typeof vendeurData==="string"?vendeurData:null;
    }
    setProduct({...data,vendeur_id:vendeurId} as ProductDetail);setLoading(false);
   }
