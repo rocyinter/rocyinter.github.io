@@ -316,8 +316,8 @@ REVOKE ALL ON FUNCTION public.rocy_verifier_produit_avant_commande()
 --    peut lire motif_refus, refuse_par et refuse_le.
 -- D. Vérifier qu'un autre vendeur ne peut pas lire l'annonce refusée.
 -- E. Vérifier qu'un compte sans produits.refuser reçoit un refus d'accès.
--- F. Vérifier que gestionnaire_annonces actif avec produits.refuser et
---    administrateur principal peuvent refuser une annonce en ligne.
+-- F. Vérifier que TOUS les rôles de collaborateurs actifs peuvent refuser une
+--    annonce en ligne, et que les comptes non collaborateurs sont bloqués.
 -- G. Vérifier que motif vide, inférieur à 10 ou supérieur à 1000 caractères est rejeté.
 -- H. Vérifier qu'une annonce déjà refusée ou en_pause_quota ne peut pas être refusée.
 -- I. Vérifier qu'une annonce ayant une commande liée est protégée et non modifiée.
@@ -326,8 +326,8 @@ REVOKE ALL ON FUNCTION public.rocy_verifier_produit_avant_commande()
 --    motif, statut avant/après, sans écrire dans le journal financier.
 -- L. Vérifier que prix, photos, statut_paiement, boosts, commandes, transactions
 --    et mouvements vendeurs restent strictement inchangés.
--- M. Vérifier que l'édition vendeur et le choix du quota gratuit ne réactivent
---    pas une annonce refusée.
+-- M. Vérifier que l'édition vendeur ne réactive pas seule l'annonce refusée ;
+--    seule la RPC explicite de resoumission la remet en ligne après correction.
 --
 
 -- ---------------------------------------------------------------------------
