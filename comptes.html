@@ -105,8 +105,8 @@ html[data-rocy-theme="dark"] td{border-color:#374151}
     <div class="status" id="statusMsg" role="status">Chargement des comptes…</div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Nom et prénom</th><th>Email</th><th>Email vérifié</th><th>Téléphone</th><th>Téléphone vérifié</th><th>Rôle</th><th>Ville</th><th>Inscription</th><th>Statut KYC</th><th>Type de pièce</th><th>Numéro de pièce</th><th>Date de validation</th><th>Validé par</th><th>Action</th></tr></thead>
-        <tbody id="accountRows"><tr><td colspan="14">Chargement…</td></tr></tbody>
+        <thead><tr><th>Nom et prénom</th><th>Email</th><th>Email vérifié</th><th>Téléphone</th><th>Téléphone vérifié</th><th>Rôle</th><th>Ville</th><th>Inscription</th><th>Statut KYC</th><th>Type de pièce</th><th>Numéro de pièce</th><th>Date de validation</th><th>Validé par</th><th>État du compte</th><th>Actions</th></tr></thead>
+        <tbody id="accountRows"><tr><td colspan="15">Chargement…</td></tr></tbody>
       </table>
     </div>
     <div class="pagination"><span id="pageInfo">—</span><div class="actions"><button class="btn btn-light" id="prevBtn" type="button">Précédent</button><button class="btn btn-light" id="nextBtn" type="button">Suivant</button></div></div>
@@ -186,23 +186,53 @@ function renderRows(){
       '<td><span class="pill '+kycClass(kyc)+'">'+esc(kycLabel(kyc))+'</span></td>'+
       '<td>'+esc(u.document_type||"—")+'</td><td>'+idCell+' '+numberAction+'</td>'+
       '<td>'+esc(dateText(u.date_decision))+'</td><td>'+esc(u.decide_par_nom||"—")+'</td>'+
-      '<td><button class="btn-view" data-profile="'+esc(u.id)+'" type="button">Voir</button></td></tr>';
+      '<td><span class="pill '+(u.compte_bloque?'no':'ok')+'">'+(u.compte_bloque?'Bloqué':'Actif')+'</span></td>'+
+      '<td><button class="btn-view" data-profile="'+esc(u.id)+'" type="button">Voir</button> '+
+      (adminPrincipal && String(u.id)!==String(window.__rocyCurrentUserId||"") ?
+        (u.compte_bloque?'<button class="btn-view" style="background:#17633B" data-unban="'+esc(u.id)+'" type="button">Débloquer</button>':'<button class="btn-view" style="background:#A33329" data-ban="'+esc(u.id)+'" type="button">Bannir</button>') : '')+
+      '</td></tr>';
   }).join("");
   $("accountRows").querySelectorAll("[data-profile]").forEach(b=>b.addEventListener("click",()=>openProfile(b.dataset.profile)));
   $("accountRows").querySelectorAll("[data-decrypt]").forEach(b=>b.addEventListener("click",()=>decryptNumber(b.dataset.decrypt,b)));
+  $("accountRows").querySelectorAll("[data-ban]").forEach(b=>b.addEventListener("click",()=>changerBlocageCompte(b.dataset.ban,true,b)));
+  $("accountRows").querySelectorAll("[data-unban]").forEach(b=>b.addEventListener("click",()=>changerBlocageCompte(b.dataset.unban,false,b)));
   const pages=Math.max(1,Math.ceil(totalFiltered/pageSize));
   $("pageInfo").textContent="Page "+currentPage+" sur "+pages+" · "+totalFiltered+" compte(s)";
   $("prevBtn").disabled=currentPage<=1;$("nextBtn").disabled=currentPage>=pages;
+}
+async function changerBlocageCompte(userId,bloquer,button){
+  if(!adminPrincipal||!userId)return;
+  const motif=prompt(bloquer?"Motif du bannissement (obligatoire) :":"Motif du débannissement (facultatif) :");
+  if(motif===null)return;
+  if(bloquer&&motif.trim().length<5){alert("Le motif doit contenir au moins 5 caractères.");return;}
+  if(!confirm(bloquer?"Confirmer le bannissement de ce compte ?":"Confirmer le débannissement de ce compte ?"))return;
+  button.disabled=true;
+  try{
+    const {error}=await sb.rpc(bloquer?"rocy_admin_bannir_utilisateur":"rocy_admin_debannir_utilisateur",{
+      p_user_id:userId,p_motif:motif.trim()||null
+    });
+    if(error)throw error;
+    await loadAccounts();
+  }catch(e){
+    console.error("Modification du blocage utilisateur :",e);
+    alert("L’opération n’a pas pu être effectuée. Vérifie tes autorisations.");
+    button.disabled=false;
+  }
 }
 function openProfile(id){
   const u=currentRows.find(row=>String(row.id)===String(id));
   if(!u)return;
   const details=[
-    ["Nom complet",u.nom],["Email",u.email],["Email vérifié",u.email_verifie?"Oui":"Non"],
+    ["Identité du compte",u.nom],["Email",u.email],["Email vérifié",u.email_verifie?"Oui":"Non"],
     ["Téléphone",u.telephone],["Téléphone vérifié",u.tel_verifie?"Oui":"Non"],
     ["Rôle",u.role],["Ville",u.ville],["Inscription",dateText(u.created_at)],
     ["Statut KYC",kycLabel(u.kyc_statut)],["Type de pièce",u.document_type],
-    ["Date de décision",dateText(u.date_decision)],["Décision prise par",u.decide_par_nom]
+    ["Date de décision",dateText(u.date_decision)],["Décision prise par",u.decide_par_nom],
+    ["Type de vendeur",u.role==="vendeur"?(u.type_vendeur==="entreprise"?"Entreprise":"Particulier"):"Sans objet"],
+    ["Nom commercial",u.nom_entreprise],["Pays de l’entreprise",u.pays_entreprise],["Ville de l’entreprise",u.ville_entreprise],
+    ["Téléphone professionnel",u.telephone_entreprise],["Email professionnel",u.email_entreprise],["IFU",u.ifu_entreprise],["RCCM",u.rccm_entreprise],
+    ["Responsable légal",[u.gerant_prenom,u.gerant_nom].filter(Boolean).join(" ")],["Statut des documents entreprise",u.entreprise_statut_kyc],
+    ["État du compte",u.compte_bloque?"Bloqué":"Actif"]
   ];
   $("profileDetails").innerHTML=details.map(([label,value])=>'<div class="detail"><b>'+esc(label)+'</b><span>'+esc(value||"—")+'</span></div>').join("");
   $("profileMessage").textContent="";
@@ -246,6 +276,7 @@ async function start(){
   try{
     const {data:{user},error:userError}=await sb.auth.getUser();
     if(userError||!user){location.href="connexion.html";return;}
+    window.__rocyCurrentUserId=user.id;
     if(window.RocyActualiserAcces)await window.RocyActualiserAcces();
     const access=window.RocyAcces||{};
     adminPrincipal=access.est_admin_principal===true;
