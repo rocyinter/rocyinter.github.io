@@ -44,9 +44,9 @@ export default function OrderDetailScreen(){
   if(!reason){setMessage(t("disputeReasonRequired"));return;}
   if(description.length<10||description.length>5000){setMessage(t("disputeDescriptionInvalid"));return;}
   setDisputeSending(true);setMessage("");
-  const {error:rpcError}=await supabase.rpc("rocy_ouvrir_litige",{p_commande_id:id,p_motif:reason,p_description:description});
+  const {data:litigeId,error:rpcError}=await supabase.rpc("rocy_ouvrir_litige",{p_commande_id:id,p_motif:reason,p_description:description});
   if(rpcError)setMessage(t("disputeError"));
-  else{setDisputeSubmitted(true);setDisputeForm(false);setMessage(t("disputeOpened"));}
+  else{setDisputeSubmitted(true);setDisputeForm(false);setMessage(t("disputeOpened"));if(typeof litigeId==="string"&&litigeId)router.push(`/litiges/${litigeId}`);else router.push("/litiges");}
   setDisputeSending(false);
  }
  async function confirmReceipt(){
