@@ -53,6 +53,32 @@
     return client;
   }
 
+  function obtenirClientSupabasePublic(){
+    if(window.RocySupabasePublic &&
+       window.RocySupabasePublic.auth &&
+       window.RocySupabasePublic.from){
+      return window.RocySupabasePublic;
+    }
+    if(window.supabase && typeof window.supabase.createClient==="function"){
+      try{
+        var clientPublic=window.supabase.createClient(
+          ROCY_SUPABASE_URL,
+          ROCY_SUPABASE_KEY,
+          {auth:{
+            persistSession:false,
+            autoRefreshToken:false,
+            detectSessionInUrl:false
+          }}
+        );
+        window.RocySupabasePublic=clientPublic;
+        return clientPublic;
+      }catch(e){
+        console.error("ROCYINTER : client public catalogue indisponible.",e);
+      }
+    }
+    return null;
+  }
+
   function obtenirClientSupabase(){
     if(clientCompatible(rocySupabase)){
       return rocySupabase;
@@ -94,9 +120,11 @@
     return null;
   }
 
-  // Créer le client partagé dès le chargement du script.
-  // Les scripts des pages s'exécutent parfois avant DOMContentLoaded.
+  // Client authentifié pour les actions de compte.
   obtenirClientSupabase();
+
+  // Client anonyme séparé pour le catalogue public : aucune session utilisateur.
+  obtenirClientSupabasePublic();
 
   function etatVisiteur(){
     return {
