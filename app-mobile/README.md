@@ -30,6 +30,7 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 - Connexion e-mail/mot de passe ou téléphone via rocy-connexion-telephone.
 - Inscription acheteur/vendeur ; le type particulier/entreprise reste réservé au profil vendeur.
 - Restauration de session et espace Mon compte en lecture du profil personnel.
+- Centre de notifications natif : lecture des notifications personnelles via `rocy_lister_mes_notifications`, compteur des non lues et marquage individuel comme lu via `rocy_notification_marquer_lue` ; les RPC contrôlent le propriétaire côté serveur.
 - Historique des achats via rocy_acheteur_mes_commandes, limité aux commandes de l'utilisateur connecté.
 - Détail de commande avec suivi logistique via rocy_livraison_consulter_suivi et consultation de la confirmation de réception.
 - Confirmation de réception via rocy_acheteur_confirmer_reception, qui n'effectue aucun déblocage de fonds ; les contrôles d'éligibilité restent côté serveur.
