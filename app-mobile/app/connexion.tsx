@@ -125,6 +125,9 @@ export default function SignInScreen() {
               <Text style={styles.submitText}>Se connecter</Text>
             )}
           </Pressable>
+          <Pressable onPress={() => router.push("/inscription")} style={styles.linkButton}>
+            <Text style={styles.linkText}>Pas encore de compte ? Créer un compte</Text>
+          </Pressable>
           <Text style={styles.note}>
             La vérification du compte et les autorisations restent contrôlées par ROCYINTER.
           </Text>
@@ -160,5 +163,7 @@ const styles = StyleSheet.create({
   },
   submitPressed: { opacity: 0.78 },
   submitText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
-  note: { color: "#7A8493", fontSize: 11, lineHeight: 17, textAlign: "center", marginTop: 18 }
+  linkButton: { alignItems: "center", paddingVertical: 18 },
+  linkText: { color: "#123B5D", fontSize: 12, fontWeight: "700" },
+  note: { color: "#7A8493", fontSize: 11, lineHeight: 17, textAlign: "center", marginTop: 2 }
 });
