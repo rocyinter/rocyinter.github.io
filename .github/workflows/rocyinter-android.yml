@@ -1,0 +1,94 @@
+name: Build ROCYINTER Android app
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/rocyinter-mobile-app
+      - main
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/rocyinter-android.yml'
+      - '*.html'
+      - '*.js'
+      - '*.css'
+      - '*.png'
+      - '*.jpg'
+      - '*.webp'
+      - '*.svg'
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    name: Build Android debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare bundled website
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p mobile/public
+          rsync -a ./ mobile/public/ \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='mobile/' \
+            --exclude='node_modules/' \
+            --exclude='android/' \
+            --exclude='ios/' \
+            --exclude='.env*' \
+            --exclude='.vercel/'
+          test -s mobile/public/index.html
+          test -s mobile/public/rocy_devise.js
+          test -s mobile/public/commun.js
+          if [ -f "mobile/public/Logo e-commerce Rocyinter dynamique.png" ]; then
+            cp "mobile/public/Logo e-commerce Rocyinter dynamique.png" mobile/assets/logo.png
+          fi
+
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
+
+      - name: Add Android platform
+        working-directory: mobile
+        run: npx cap add android
+
+      - name: Generate app icons and splash screen
+        working-directory: mobile
+        run: npx capacitor-assets generate --android --assetPath assets --iconBackgroundColor '#101C2C' --iconBackgroundColorDark '#101C2C' --splashBackgroundColor '#101C2C' --splashBackgroundColorDark '#101C2C'
+
+      - name: Sync Capacitor Android
+        working-directory: mobile
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rocyinter-android-debug
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
