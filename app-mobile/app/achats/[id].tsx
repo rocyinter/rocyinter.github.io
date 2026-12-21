@@ -10,8 +10,7 @@ type Tracking={id:string;statut_suivi:string;preuve_livraison:string|null;note:s
 type Confirmation={id:string;commande_id:string;confirmation:string;note:string|null;created_at:string};
 type BuyerDisputeSummary={id:string;commande_id:string};
 function parseJson(value:unknown):unknown{if(typeof value==="string"){try{return JSON.parse(value);}catch{return null;}}return value;}
-const stepLabels:Record<string,string>={pris_en_charge:"Pris en charge",en_transit:"En transit",tentative_livraison:"Tentative de livraison",livre_transporteur:"Livré par le transporteur",incident:"Incident de livraison"};
-const orderLabels:Record<string,string>={en_attente_paiement:"En attente de paiement",paiement_confirme:"Paiement confirmé",envoye:"Expédiée",colis_recu:"Réception confirmée",rembourse:"Remboursée",annule:"Annulée"};
+
 export default function OrderDetailScreen(){
  const router=useRouter();const {id}=useLocalSearchParams<{id:string}>();const {user,loading:authLoading}=useAuth();const {t,language}=useTranslation();
  const [order,setOrder]=useState<Order|null>(null);const [tracking,setTracking]=useState<Tracking[]>([]);const [confirmation,setConfirmation]=useState<Confirmation|null>(null);const [existingLitigeId,setExistingLitigeId]=useState<string|null>(null);
@@ -83,6 +82,8 @@ export default function OrderDetailScreen(){
   else{setMessage(t("receiptSaved"));await load();}
   setConfirming(false);
  }
+ const stepLabels:Record<string,string>={pris_en_charge:t("trackingTaken"),en_transit:t("trackingTransit"),tentative_livraison:t("trackingAttempt"),livre_transporteur:t("trackingDelivered"),incident:t("trackingIncident")};
+ const orderLabels:Record<string,string>={en_attente_paiement:t("orderStatusPending"),paiement_confirme:t("orderStatusPaid"),envoye:t("orderStatusShipped"),colis_recu:t("orderStatusReceived"),rembourse:t("orderStatusRefunded"),annule:t("orderStatusCancelled")};
  const latest=tracking[tracking.length-1]?.statut_suivi;
  const canConfirm=latest==="livre_transporteur"&&!confirmation;const confirmationTime=confirmation?new Date(confirmation.created_at).getTime():0;const canOpenDispute=!!confirmation&&Date.now()>=confirmationTime&&Date.now()-confirmationTime<=48*60*60*1000&&!disputeSubmitted&&!existingLitigeId;
  const amount=order?Number(order.montant_total??order.total):NaN;
@@ -92,14 +93,14 @@ export default function OrderDetailScreen(){
   <View style={styles.header}><Pressable onPress={()=>router.replace("/achats")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><Pressable onPress={()=>void load()}><Text style={styles.refresh}>↻</Text></Pressable></View>
   <ScrollView contentContainerStyle={styles.content} >
    {error||!order?<View style={styles.card}><Text style={styles.title}>{error||t("orderDetailError")}</Text><Pressable onPress={()=>router.replace("/achats")} style={styles.button}><Text style={styles.buttonText}>{t("back")}</Text></Pressable></View>:<>
-    <Text style={styles.eyebrow}>ESPACE PERSONNEL</Text><Text style={styles.title}>{t("orderDetails")}</Text>
+    <Text style={styles.eyebrow}>{t("personalArea")}</Text><Text style={styles.title}>{t("orderDetails")}</Text>
     <View style={styles.card}>
-     <Text style={styles.product}>{order.nom_produit||"Article ROCYINTER"}</Text>
-     {!!order.nom_vendeur?<Text style={styles.muted}>Vendeur : {order.nom_vendeur}</Text>:null}
-     <Info label="Quantité" value={String(order.qty??1)}/>
-     {!!order.taille?<Info label="Option" value={order.taille}/>:null}
-     <Info label="Total" value={formattedAmount}/>
-     <Info label="Statut" value={orderLabels[order.statut||""]||"En cours de traitement"}/>
+     <Text style={styles.product}>{order.nom_produit||t("article")}</Text>
+     {!!order.nom_vendeur?<Text style={styles.muted}>{t("sellerLabel")} : {order.nom_vendeur}</Text>:null}
+     <Info label={t("quantity")} value={String(order.qty??1)}/>
+     {!!order.taille?<Info label={t("optionLabel")} value={order.taille}/>:null}
+     <Info label={t("totalLabel")} value={formattedAmount}/>
+     <Info label={t("statusLabel")} value={orderLabels[order.statut||""]||t("orderStatusProcessing")}/>
      {order.statut==="en_attente_paiement"?<Pressable disabled={withdrawing} onPress={confirmWithdrawOrder} style={[styles.withdrawButton,withdrawing&&styles.disabled]}>{withdrawing?<ActivityIndicator color="#B42318"/>:<Text style={styles.withdrawButtonText}>{t("withdrawOrderAction")}</Text>}</Pressable>:null}
     </View>
     <Text style={styles.sectionTitle}>{t("trackingTitle")}</Text>
