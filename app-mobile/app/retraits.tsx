@@ -4,6 +4,8 @@ import { useRouter } from "expo-router";
 import { supabase } from "../src/lib/supabase";
 import { useAuth } from "../src/lib/auth";
 import { useTranslation } from "../src/i18n";
+import { useCurrency } from "../src/lib/currency";
+import { CurrencySelector } from "../src/components/CurrencySelector";
 
 const NAVY="#17243A", GOLD="#E6B800";
 const METHODS=[
@@ -22,6 +24,7 @@ const statusKeys:Record<string,string>={en_attente:"statusPending",paye:"statusP
 export default function WithdrawalsScreen(){
   const router=useRouter();
   const {t,language}=useTranslation();
+  const {formatAmount}=useCurrency();
   const {user,profile,access,loading:authLoading}=useAuth();
   const [items,setItems]=useState<Withdrawal[]>([]);
   const [loading,setLoading]=useState(true);
@@ -121,6 +124,7 @@ export default function WithdrawalsScreen(){
     <View style={styles.header}>
       <Pressable onPress={()=>router.replace("/compte")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable>
       <Text style={styles.brand}>ROCYINTER</Text>
+      <CurrencySelector />
       <Pressable onPress={()=>void load(true)}><Text style={styles.refresh}>↻</Text></Pressable>
     </View>
     <FlatList data={items} keyExtractor={item=>item.id} contentContainerStyle={styles.content}
@@ -149,7 +153,7 @@ export default function WithdrawalsScreen(){
       ListEmptyComponent={<View style={styles.empty}><Text style={styles.emptyText}>{error||t("withdrawalEmpty")}</Text></View>}
       renderItem={({item})=>{
         const date=item.created_at&&!Number.isNaN(Date.parse(item.created_at))?new Date(item.created_at).toLocaleDateString(language==="en"?"en-US":language==="de"?"de-DE":"fr-FR"):"";
-        const amountLabel=Number(item.montant).toLocaleString(language==="en"?"en-US":"fr-FR")+" FCFA";
+        const amountLabel=formatAmount(item.montant,language==="en"?"en-US":"fr-FR");
         const manualPaymentReady=item.statut==="en_attente"&&item.confirmation_vendeur_statut==="en_attente"&&!!item.paiement_declare_at&&!!item.reference_paiement_manuel&&!!item.preuve_paiement_path&&item.moyen_paiement_effectif!=="FedaPay";
         const canContest=item.statut==="en_attente"&&item.confirmation_vendeur_statut==="en_attente"&&!!item.paiement_declare_at;
         return <View style={styles.card}>
