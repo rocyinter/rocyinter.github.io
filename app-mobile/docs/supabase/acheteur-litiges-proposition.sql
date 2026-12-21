@@ -33,8 +33,7 @@ AS $function$
 $function$;
 
 CREATE OR REPLACE FUNCTION public.rocy_utilisateur_peut_lire_preuve_litige(
-  p_litige_id uuid,
-  p_acheteur_id uuid
+  p_litige_id uuid
 )
 RETURNS boolean
 LANGUAGE sql
@@ -47,7 +46,6 @@ AS $function$
        SELECT 1
        FROM public.rocy_litiges l
        WHERE l.id = p_litige_id
-         AND l.acheteur_id = p_acheteur_id
          AND (
            l.acheteur_id = auth.uid()
            OR public.rocy_a_permission('litiges.lire')
@@ -85,10 +83,10 @@ AS $function$
 $function$;
 
 REVOKE ALL ON FUNCTION public.rocy_acheteur_peut_deposer_preuve_litige(uuid) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.rocy_utilisateur_peut_lire_preuve_litige(uuid, uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.rocy_utilisateur_peut_lire_preuve_litige(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.rocy_acheteur_peut_supprimer_preuve_litige(uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.rocy_acheteur_peut_deposer_preuve_litige(uuid) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.rocy_utilisateur_peut_lire_preuve_litige(uuid, uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.rocy_utilisateur_peut_lire_preuve_litige(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.rocy_acheteur_peut_supprimer_preuve_litige(uuid, text) TO authenticated;
 
 -- 2) Liste limitée aux litiges dont l'utilisateur connecté est l'acheteur.
@@ -216,7 +214,6 @@ BEGIN
       'description', v_litige.description,
       'statut', v_litige.statut,
       'decision', v_litige.decision,
-      'note_resolution', v_litige.note_resolution,
       'created_at', v_litige.created_at,
       'updated_at', v_litige.updated_at,
       'resolved_at', v_litige.resolved_at
@@ -229,7 +226,7 @@ $function$;
 
 -- 4) Dépôt d'une preuve acheteur. Le chemin doit être exactement :
 --    <litige_uuid>/acheteur/<auth.uid()>/<nom_fichier_sûr>
--- Le fichier doit déjà exister dans le bucket privé.
+-- Le fichier doit déjà exister dans le bucket privé, avec un MIME et un poids conformes.
 CREATE OR REPLACE FUNCTION public.rocy_acheteur_ajouter_preuve_litige(
   p_litige_id uuid,
   p_contenu text,
@@ -276,6 +273,8 @@ BEGIN
     FROM storage.objects o
     WHERE o.bucket_id = 'preuves_litiges'
       AND o.name = p_preuve_path
+      AND o.metadata->>'mimetype' IN ('image/jpeg', 'image/png', 'image/webp', 'application/pdf')
+      AND COALESCE(NULLIF(o.metadata->>'size', '')::bigint, 0) BETWEEN 1 AND 10485760
   ) THEN
     RAISE EXCEPTION 'Le fichier doit être téléversé dans le stockage privé avant sa transmission';
   END IF;
@@ -319,6 +318,7 @@ GRANT EXECUTE ON FUNCTION public.rocy_acheteur_ajouter_preuve_litige(uuid, text,
 -- 6) Storage : autoriser uniquement le propriétaire acheteur à déposer
 --    dans son dossier actif ; lecture par cet acheteur et les collaborateurs
 --    ayant une permission litiges ; suppression uniquement des fichiers orphelins.
+DROP POLICY IF EXISTS preuves_litiges_depot_acheteur ON storage.objects;
 CREATE POLICY preuves_litiges_depot_acheteur
 ON storage.objects
 FOR INSERT
@@ -338,6 +338,7 @@ WITH CHECK (
   )
 );
 
+DROP POLICY IF EXISTS preuves_litiges_lecture_acheteur_et_admin ON storage.objects;
 CREATE POLICY preuves_litiges_lecture_acheteur_et_admin
 ON storage.objects
 FOR SELECT
@@ -350,13 +351,43 @@ USING (
   AND (storage.foldername(name))[3] ~* '^[0-9a-f-]{36}$'
   AND public.rocy_utilisateur_peut_lire_preuve_litige(
     CASE
+      WHEN (storage.foldername(name))[1] ~* '^[0-9a-f-]{36}
+);
+
+DROP POLICY IF EXISTS preuves_litiges_suppression_acheteur_orpheline ON storage.objects;
+CREATE POLICY preuves_litiges_suppression_acheteur_orpheline
+ON storage.objects
+FOR DELETE
+TO authenticated
+USING (
+  bucket_id = 'preuves_litiges'
+  AND array_length(storage.foldername(name), 1) = 3
+  AND (storage.foldername(name))[1] ~* '^[0-9a-f-]{36}$'
+  AND (storage.foldername(name))[2] = 'acheteur'
+  AND (storage.foldername(name))[3] = (SELECT auth.uid())::text
+  AND public.rocy_acheteur_peut_supprimer_preuve_litige(
+    CASE
       WHEN (storage.foldername(name))[1] ~* '^[0-9a-f-]{36}$'
       THEN ((storage.foldername(name))[1])::uuid
       ELSE NULL
     END,
-    CASE
-      WHEN (storage.foldername(name))[3] ~* '^[0-9a-f-]{36}$'
-      THEN ((storage.foldername(name))[3])::uuid
+    name
+  )
+);
+
+-- 7) Contrôles de revue à effectuer sur une branche Supabase de développement :
+--   - utilisateur A : liste uniquement ses litiges ; lecture d'un UUID appartenant à B refusée.
+--   - utilisateur B : même test croisé, sans fuite d'existence ou de données.
+--   - acheteur A : upload refusé sur litige de B, sur litige fermé, ou dossier inexistant.
+--   - acheteur A : upload autorisé seulement sous <litige>/acheteur/<A>/...
+--   - lecture d'une preuve : autorisée pour l'acheteur propriétaire et les collaborateurs
+--     litiges habilités ; refusée pour tout autre compte connecté.
+--   - suppression : possible uniquement si la preuve n'a pas été transmise dans une instruction.
+--   - après clôture : lecture conservée, nouveau dépôt refusé.
+--   - vérifier que le dossier acheteur n'expose aucune note_enquete, preuve_examinee,
+--     rapport_final, donnée financière de règlement ou identifiant du vendeur.
+
+      THEN ((storage.foldername(name))[1])::uuid
       ELSE NULL
     END
   )
