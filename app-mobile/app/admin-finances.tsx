@@ -23,10 +23,11 @@ const labels:Record<string,any>={
 };
 
 function array(value:unknown):any[]{if(typeof value==="string"){try{value=JSON.parse(value);}catch{return [];}}return Array.isArray(value)?value:[];}
-function money(v:unknown,lang:string){const n=Number(v);if(!Number.isFinite(n))return "—";const locale=({fr:"fr-FR",en:"en-US",es:"es-ES",pt:"pt-PT",de:"de-DE",ar:"ar",yo:"yo-NG"} as Record<string,string>)[lang]||"fr-FR";return new Intl.NumberFormat(locale,{maximumFractionDigits:0}).format(n)+" XOF";}
+function money(v:unknown,lang:string,formatAmount?:(amount:number,locale?:string)=>string){const n=Number(v);if(!Number.isFinite(n))return "—";const locale=({fr:"fr-FR",en:"en-US",es:"es-ES",pt:"pt-PT",de:"de-DE",ar:"ar",yo:"yo-NG"} as Record<string,string>)[lang]||"fr-FR";return formatAmount?formatAmount(n,locale):new Intl.NumberFormat(locale,{maximumFractionDigits:0}).format(n)+" XOF";}
 function date(v:string|null|undefined,lang:string){if(!v)return "—";const d=new Date(v);if(Number.isNaN(d.getTime()))return "—";const locale=({fr:"fr-FR",en:"en-US",es:"es-ES",pt:"pt-PT",de:"de-DE",ar:"ar",yo:"yo-NG"} as Record<string,string>)[lang]||"fr-FR";return d.toLocaleString(locale);}
 
 export default function AdminFinanceScreen(){
+ const {formatAmount}=useCurrency();
  const router=useRouter();
  const {user,access,loading:authLoading}=useAuth();
  const {language}=useTranslation();
@@ -179,13 +180,13 @@ export default function AdminFinanceScreen(){
    {!!error?<Text accessibilityRole="alert" style={styles.error}>{error}</Text>:null}
    {!!notice?<Text accessibilityRole="alert" style={styles.noticeText}>{notice}</Text>:null}
    {tab==="transactions"&&canTransactions?<View>
-    <View style={styles.summary}><Text style={styles.summaryLabel}>{c.commission}</Text><Text style={styles.summaryValue}>{money(pageCommissions)}</Text><Text style={styles.small}>{c.paid}: {money(paidCommissions)}</Text><Text style={styles.small}>{c.pending}: {money(pendingCommissions)}</Text><Text style={styles.warning}>{c.notCash}</Text><Text style={styles.small}>{c.total}: {transactionTotal}</Text></View>
-    {transactions.length===0?<Text style={styles.empty}>{c.empty}</Text>:transactions.map(t=><View key={t.id} style={styles.card}><Text style={styles.cardTitle}>{money(t.montant_total)}</Text><Text style={styles.meta}>{c.order}: {t.commande_id||"—"}</Text><Text style={styles.meta}>{c.buyer}: {t.acheteur_nom||"—"}</Text><Text style={styles.meta}>{c.seller}: {t.vendeur_nom||"—"}</Text><Text style={styles.meta}>{c.commission}: {money(t.commission_montant)} · {c.status}: {t.statut_escrow||"—"}</Text><Text style={styles.meta}>{c.escrow}: {t.statut_escrow||"—"}</Text><Text style={styles.meta}>{c.date}: {date(t.date_paiement||t.created_at,language)}</Text></View>)}
+    <View style={styles.summary}><Text style={styles.summaryLabel}>{c.commission}</Text><Text style={styles.summaryValue}>{money(pageCommissions,language,formatAmount)}</Text><Text style={styles.small}>{c.paid}: {money(paidCommissions,language,formatAmount)}</Text><Text style={styles.small}>{c.pending}: {money(pendingCommissions,language,formatAmount)}</Text><Text style={styles.warning}>{c.notCash}</Text><Text style={styles.small}>{c.total}: {transactionTotal}</Text></View>
+    {transactions.length===0?<Text style={styles.empty}>{c.empty}</Text>:transactions.map(t=><View key={t.id} style={styles.card}><Text style={styles.cardTitle}>{money(t.montant_total,language,formatAmount)}</Text><Text style={styles.meta}>{c.order}: {t.commande_id||"—"}</Text><Text style={styles.meta}>{c.buyer}: {t.acheteur_nom||"—"}</Text><Text style={styles.meta}>{c.seller}: {t.vendeur_nom||"—"}</Text><Text style={styles.meta}>{c.commission}: {money(t.commission_montant,language,formatAmount)} · {c.status}: {t.statut_escrow||"—"}</Text><Text style={styles.meta}>{c.escrow}: {t.statut_escrow||"—"}</Text><Text style={styles.meta}>{c.date}: {date(t.date_paiement||t.created_at,language)}</Text></View>)}
     <View style={styles.pagination}><Pressable disabled={transactionOffset<=0||loading} onPress={()=>setTransactionOffset(v=>Math.max(0,v-50))} style={styles.pageButton}><Text style={styles.pageText}>{c.prev}</Text></Pressable><Text style={styles.small}>{c.page} {Math.floor(transactionOffset/50)+1} {c.of} {Math.max(1,Math.ceil(transactionTotal/50))}</Text><Pressable disabled={transactionOffset+50>=transactionTotal||loading} onPress={()=>setTransactionOffset(v=>v+50)} style={styles.pageButton}><Text style={styles.pageText}>{c.next}</Text></Pressable></View>
    </View>:null}
    {tab==="withdrawals"&&canWithdrawals?<View>
     {withdrawals.length===0?<Text style={styles.empty}>{c.empty}</Text>:withdrawals.map(w=><View key={w.id} style={styles.card}>
-     <Text style={styles.cardTitle}>{money(w.montant)} · {w.statut}</Text>
+     <Text style={styles.cardTitle}>{money(w.montant,language,formatAmount)} · {w.statut}</Text>
      <Text style={styles.meta}>{c.method}: {w.methode||"—"}</Text><Text style={styles.meta}>{c.confirmation}: {w.confirmation_vendeur_statut||"—"}</Text><Text style={styles.meta}>{c.reference}: {w.reference_paiement_manuel||"—"}</Text><Text style={styles.meta}>{c.date}: {date(w.created_at,language)}</Text>{w.date_limite_confirmation?<Text style={styles.meta}>{c.dateLimit}: {date(w.date_limite_confirmation,language)}</Text>:null}
      {canProof&&w.preuve_paiement_path?<Pressable style={styles.secondaryButton} onPress={()=>void openProof(w.preuve_paiement_path!,w)}><Text style={styles.secondaryText}>{c.viewProof}</Text></Pressable>:null}
      {canDeclare&&w.statut==="en_attente"&&!w.paiement_declare_at?<View style={styles.form}>
@@ -217,7 +218,7 @@ export default function AdminFinanceScreen(){
      <Text style={styles.noTransfer}>{c.noTransfer}</Text>
     </View>)}
    </View>:null}
-   {tab==="journal"&&canJournal?<View>{journal.length===0?<Text style={styles.empty}>{c.empty}</Text>:journal.map(j=><View key={j.id} style={styles.card}><Text style={styles.cardTitle}>{j.action||"—"}</Text><Text style={styles.meta}>{c.total}: {money(j.montant)}</Text><Text style={styles.meta}>{c.result}: {j.resultat||"—"}</Text><Text style={styles.meta}>{c.date}: {date(j.created_at,language)}</Text></View>)}</View>:null}
+   {tab==="journal"&&canJournal?<View>{journal.length===0?<Text style={styles.empty}>{c.empty}</Text>:journal.map(j=><View key={j.id} style={styles.card}><Text style={styles.cardTitle}>{j.action||"—"}</Text><Text style={styles.meta}>{c.total}: {money(j.montant,language,formatAmount)}</Text><Text style={styles.meta}>{c.result}: {j.resultat||"—"}</Text><Text style={styles.meta}>{c.date}: {date(j.created_at,language)}</Text></View>)}</View>:null}
    <Pressable onPress={()=>void refresh()} style={styles.refresh}><Text style={styles.refreshText}>{c.refresh}</Text></Pressable>
   </ScrollView>
  </SafeAreaView>;
