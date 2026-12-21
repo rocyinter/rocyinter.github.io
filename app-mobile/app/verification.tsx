@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Image, Linking, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, Linking, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
@@ -248,7 +248,7 @@ export default function VerificationScreen(){
         <Text style={styles.hint}>{t("companyDocsSubtitle")}</Text>
         {!!profile?.ifu_entreprise?<Text style={styles.detail}>{t("companyDocIfu")}: {profile.ifu_entreprise}</Text>:null}
         {!!profile?.rccm_entreprise?<Text style={styles.detail}>{t("companyDocRccm")}: {profile.rccm_entreprise}</Text>:null}
-        <Text style={styles.status}>{companyStatus(profile?.entreprise_statut_kyc||"")}</Text>
+        {!!profile?.entreprise_statut_kyc?<Text style={styles.status}>{companyStatus(profile.entreprise_statut_kyc)}</Text>:null}
         <Text style={styles.label}>{t("companyDocType")}</Text>
         <View style={styles.methods}>
           {[{value:"ifu",label:t("companyDocIfu")},{value:"rccm",label:t("companyDocRccm")},{value:"autre_legal",label:t("companyDocOther")}].map(item=><Pressable key={item.value} onPress={()=>setCompanyType(item.value)} style={[styles.choice,companyType===item.value&&styles.choiceActive]}><Text style={[styles.choiceText,companyType===item.value&&styles.choiceTextActive]}>{item.label}</Text></Pressable>)}
