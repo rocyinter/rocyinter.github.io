@@ -19,7 +19,7 @@ begin
   where d.user_id=p_user_id
   order by d.soumis_le desc;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.rocy_admin_decider_document_entreprise(p_document_id uuid, p_decision text, p_motif text DEFAULT NULL::text)
  RETURNS jsonb
@@ -67,7 +67,7 @@ begin
     v_email,'comptes',now(),now());
   return jsonb_build_object('document_id',p_document_id,'statut',p_decision);
 end;
-$function$
+$function$;
 
 REVOKE ALL ON FUNCTION public.rocy_admin_lister_documents_entreprise(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.rocy_admin_decider_document_entreprise(uuid,text,text) FROM PUBLIC, anon;
