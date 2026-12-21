@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Linking, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "../src/i18n";
@@ -88,6 +88,7 @@ export default function ContactScreen(){
  const [message,setMessage]=useState("");
  const [status,setStatus]=useState("");
  const [busy,setBusy]=useState(false);
+ useEffect(()=>{setSubject(c.subjects[0]);},[c]);
  const filters=useMemo(()=>[{id:"tout" as const,label:c.all},{id:"acheteur" as const,label:c.buyer},{id:"vendeur" as const,label:c.seller},{id:"paiement" as const,label:c.payment}],[c]);
  const faqs=c.faqs.filter(x=>filter==="tout"||x.category===filter);
  async function openWhatsApp(url:string){
