@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { supabase } from "../../src/lib/supabase";
 import { useAuth } from "../../src/lib/auth";
@@ -15,7 +15,7 @@ const orderLabels:Record<string,string>={en_attente_paiement:"En attente de paie
 export default function OrderDetailScreen(){
  const router=useRouter();const {id}=useLocalSearchParams<{id:string}>();const {user,loading:authLoading}=useAuth();const {t,language}=useTranslation();
  const [order,setOrder]=useState<Order|null>(null);const [tracking,setTracking]=useState<Tracking[]>([]);const [confirmation,setConfirmation]=useState<Confirmation|null>(null);const [existingLitigeId,setExistingLitigeId]=useState<string|null>(null);
- const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);const [confirming,setConfirming]=useState(false);const [error,setError]=useState("");const [message,setMessage]=useState("");const [disputeForm,setDisputeForm]=useState(false);const [disputeReason,setDisputeReason]=useState("");const [disputeDescription,setDisputeDescription]=useState("");const [disputeSending,setDisputeSending]=useState(false);const [disputeSubmitted,setDisputeSubmitted]=useState(false);
+ const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);const [confirming,setConfirming]=useState(false);const [withdrawing,setWithdrawing]=useState(false);const [error,setError]=useState("");const [message,setMessage]=useState("");const [disputeForm,setDisputeForm]=useState(false);const [disputeReason,setDisputeReason]=useState("");const [disputeDescription,setDisputeDescription]=useState("");const [disputeSending,setDisputeSending]=useState(false);const [disputeSubmitted,setDisputeSubmitted]=useState(false);
  const load=useCallback(async()=>{
   setError("");
   try{
@@ -57,6 +57,24 @@ export default function OrderDetailScreen(){
   else{setDisputeSubmitted(true);setDisputeForm(false);setMessage(t("disputeOpened"));if(typeof litigeId==="string"&&litigeId)router.push(`/litiges/${litigeId}`);else router.push("/litiges");}
   setDisputeSending(false);
  }
+ async function withdrawUnpaidOrder(){
+  if(!id||!order||order.statut!=="en_attente_paiement")return;
+  setWithdrawing(true);setMessage("");
+  try{
+   const {data,error:functionError}=await supabase.functions.invoke("rocy-acheteur-retirer-commande",{body:{commande_id:id}});
+   if(functionError||data?.success!==true)throw functionError||new Error("Removal not confirmed");
+   router.replace("/achats");
+  }catch{
+   setMessage(t("withdrawOrderError"));
+   setWithdrawing(false);
+  }
+ }
+ function confirmWithdrawOrder(){
+  Alert.alert(t("withdrawOrderTitle"),t("withdrawOrderConfirm"),[
+   {text:t("back"),style:"cancel"},
+   {text:t("withdrawOrderAction"),style:"destructive",onPress:()=>void withdrawUnpaidOrder()}
+  ]);
+ }
  async function confirmReceipt(){
   if(!id)return;
   setConfirming(true);setMessage("");
@@ -82,6 +100,7 @@ export default function OrderDetailScreen(){
      {!!order.taille?<Info label="Option" value={order.taille}/>:null}
      <Info label="Total" value={formattedAmount}/>
      <Info label="Statut" value={orderLabels[order.statut||""]||"En cours de traitement"}/>
+     {order.statut==="en_attente_paiement"?<Pressable disabled={withdrawing} onPress={confirmWithdrawOrder} style={[styles.withdrawButton,withdrawing&&styles.disabled]}>{withdrawing?<ActivityIndicator color="#B42318"/>:<Text style={styles.withdrawButtonText}>{t("withdrawOrderAction")}</Text>}</Pressable>:null}
     </View>
     <Text style={styles.sectionTitle}>{t("trackingTitle")}</Text>
     <View style={styles.card}>
@@ -113,6 +132,6 @@ function Info({label,value}:{label:string;value:string}){return <View style={sty
 const styles=StyleSheet.create({
  safe:{flex:1,backgroundColor:"#F7F8FA"},header:{height:62,paddingHorizontal:18,backgroundColor:"#FFFFFF",borderBottomWidth:1,borderBottomColor:"#EDF0F3",flexDirection:"row",alignItems:"center",justifyContent:"space-between"},back:{color:NAVY,fontSize:14,fontWeight:"700"},brand:{color:GOLD,fontSize:18,fontWeight:"900",letterSpacing:1},refresh:{color:NAVY,fontSize:22,fontWeight:"700"},
  content:{padding:20,paddingBottom:36},eyebrow:{color:"#9A7B00",fontSize:10,fontWeight:"800",letterSpacing:1.2},title:{color:NAVY,fontSize:23,fontWeight:"900",marginTop:8,marginBottom:14},card:{backgroundColor:"#FFFFFF",borderRadius:15,borderWidth:1,borderColor:"#EEF0F3",padding:16,marginBottom:18},product:{color:NAVY,fontSize:16,fontWeight:"900",marginBottom:6},muted:{color:"#687386",fontSize:12,lineHeight:19},info:{paddingVertical:10,borderBottomWidth:1,borderBottomColor:"#F0F2F5",flexDirection:"row",justifyContent:"space-between",gap:12},infoLabel:{color:"#687386",fontSize:12,flex:1},infoValue:{color:NAVY,fontSize:12,fontWeight:"700",flex:1,textAlign:"right"},sectionTitle:{color:NAVY,fontSize:15,fontWeight:"900",marginBottom:10},
- event:{flexDirection:"row",gap:12,paddingVertical:10,borderBottomWidth:1,borderBottomColor:"#F0F2F5"},dot:{width:9,height:9,borderRadius:5,backgroundColor:GOLD,marginTop:4},eventBody:{flex:1},eventTitle:{color:NAVY,fontSize:13,fontWeight:"800"},eventDate:{color:"#8993A2",fontSize:10,marginTop:4},proof:{color:"#536273",fontSize:11,marginTop:5},success:{color:"#16794A",fontSize:13,fontWeight:"800",marginBottom:5},message:{color:"#536273",fontSize:12,lineHeight:18,marginTop:12},
+ event:{flexDirection:"row",gap:12,paddingVertical:10,borderBottomWidth:1,borderBottomColor:"#F0F2F5"},dot:{width:9,height:9,borderRadius:5,backgroundColor:GOLD,marginTop:4},eventBody:{flex:1},eventTitle:{color:NAVY,fontSize:13,fontWeight:"800"},eventDate:{color:"#8993A2",fontSize:10,marginTop:4},proof:{color:"#536273",fontSize:11,marginTop:5},withdrawButton:{minHeight:44,borderWidth:1,borderColor:"#F0C6C3",borderRadius:11,alignItems:"center",justifyContent:"center",marginTop:14,paddingHorizontal:12},withdrawButtonText:{color:"#B42318",fontSize:12,fontWeight:"800"},success:{color:"#16794A",fontSize:13,fontWeight:"800",marginBottom:5},message:{color:"#536273",fontSize:12,lineHeight:18,marginTop:12},
  inputLabel:{color:NAVY,fontSize:12,fontWeight:"700",marginTop:12,marginBottom:6},input:{minHeight:44,borderWidth:1,borderColor:"#DCE2E9",borderRadius:10,paddingHorizontal:12,color:NAVY,fontSize:13,backgroundColor:"#FFFFFF"},textarea:{minHeight:110,paddingTop:12},outlineButton:{minHeight:46,borderRadius:12,borderWidth:1,borderColor:GOLD,alignItems:"center",justifyContent:"center",marginTop:14,paddingHorizontal:12},outlineButtonText:{color:NAVY,fontSize:13,fontWeight:"800"},button:{minHeight:48,backgroundColor:NAVY,borderRadius:12,alignItems:"center",justifyContent:"center",marginTop:14,paddingHorizontal:12},buttonText:{color:"#FFFFFF",fontSize:13,fontWeight:"800"},disabled:{opacity:0.5},secondary:{minHeight:46,borderRadius:12,borderWidth:1,borderColor:"#DCE2E9",alignItems:"center",justifyContent:"center"},secondaryText:{color:NAVY,fontSize:12,fontWeight:"800"}
 });
