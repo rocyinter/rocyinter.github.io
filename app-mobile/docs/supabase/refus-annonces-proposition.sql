@@ -5,9 +5,12 @@
 --
 -- Périmètre autorisé par l'utilisateur :
 --   * le vendeur publie normalement (publication immédiate inchangée) ;
---   * après contrôle, un acteur autorisé peut REFUSER une annonce non conforme ;
---   * aucune validation préalable, aucun blocage de publication, aucun signalement
---     ou autre workflow de modération n'est ajouté ici.
+--   * après contrôle, tout collaborateur actif ou l'administrateur principal peut
+--     REFUSER une annonce non conforme, avec motif obligatoire ;
+--   * le vendeur propriétaire peut corriger puis soumettre à nouveau son annonce ;
+--     cette resoumission la remet en ligne immédiatement, sans validation préalable ;
+--   * aucune validation préalable, aucun signalement ou autre workflow de modération
+--     n'est ajouté ici.
 --
 -- Audit en lecture seule réalisé le 21/12/2026 :
 --   * public.produits a RLS activé ;
@@ -24,7 +27,8 @@
 --
 -- Choix de sécurité :
 --   * le refus passe uniquement par une RPC SECURITY DEFINER étroite ;
---   * auth.uid() et le statut de collaborateur actif sont obligatoires ;
+--   * auth.uid() est obligatoire ; l'administrateur principal ou un collaborateur
+--     actif avec compte non bloqué est autorisé, quel que soit son rôle ;
 --   * l'annonce doit être actuellement en_ligne ;
 --   * une annonce associée à AU MOINS UNE commande existante est protégée contre
 --     le refus par cette RPC, afin de ne pas perturber une commande ou son historique ;
@@ -35,10 +39,10 @@
 --
 -- IMPORTANT — Conséquence fonctionnelle :
 --   Une annonce refusée ne peut pas être réactivée par la sélection du quota gratuit
---   actuelle (qui n'accepte que en_ligne/en_pause_quota). La modification des champs
---   d'une annonce refusée ne la republie pas non plus. Une éventuelle procédure de
---   correction puis nouvelle soumission/réexamen devra faire l'objet d'une autorisation
---   et d'une proposition distinctes. La publication d'une nouvelle annonce reste inchangée.
+--   actuelle. Le vendeur doit corriger les champs puis appeler explicitement la RPC
+--   rocy_vendeur_resoumettre_annonce(). Celle-ci applique le quota vendeur (5 annonces
+--   gratuites en ligne, sauf PRO) et remet ensuite l'annonce en ligne immédiatement,
+--   conformément à la règle de publication immédiate retenue par l'utilisateur.
 
 -- ---------------------------------------------------------------------------
 -- 0) Pré-vérifications : arrêter avant toute modification si le schéma attendu
@@ -74,16 +78,38 @@ BEGIN
     RAISE EXCEPTION 'Pré-vérification refusée : commandes.produit_id bigint attendu.';
   END IF;
 
-  IF to_regprocedure('public.rocy_a_permission(text)') IS NULL
-     OR to_regprocedure('public.rocy_configuration_permissions_collaborateur()') IS NULL THEN
-    RAISE EXCEPTION 'Pré-vérification refusée : fonctions de permissions absentes.';
+  IF to_regprocedure('public.rocy_mes_acces()') IS NULL
+     OR to_regprocedure('public.rocy_compte_est_bloque()') IS NULL THEN
+    RAISE EXCEPTION 'Pré-vérification refusée : fonctions d''accès ou de blocage absentes.';
   END IF;
 
-  IF NOT COALESCE(
-    (public.rocy_configuration_permissions_collaborateur()->'permissions_autorisees') ? 'produits.refuser',
-    false
+  IF to_regclass('public.rocy_collaborateurs') IS NULL
+     OR to_regclass('public.profils') IS NULL THEN
+    RAISE EXCEPTION 'Pré-vérification refusée : tables collaborateurs/profils absentes.';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema='public' AND table_name='produits'
+      AND column_name IN ('id','nom','titre','prix','prix_produit','ville',
+        'categorie','description','photo','photo_url','photos','statut',
+        'vendeur_id','user_id','vendeur_nom','nom_vendeur','created_at')
+    GROUP BY table_name HAVING count(*)=16
   ) THEN
-    RAISE EXCEPTION 'Pré-vérification refusée : permission produits.refuser absente de l''allowlist.';
+    RAISE EXCEPTION 'Pré-vérification refusée : colonnes nécessaires de public.produits absentes.';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema='public' AND table_name='profils'
+      AND column_name='compte_bloque'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema='public' AND table_name='rocy_collaborateurs'
+      AND column_name IN ('user_id','actif')
+    GROUP BY table_name HAVING count(*)=2
+  ) THEN
+    RAISE EXCEPTION 'Pré-vérification refusée : colonnes de contrôle des collaborateurs absentes.';
   END IF;
 
   IF NOT EXISTS (
@@ -315,9 +341,9 @@ REVOKE ALL ON FUNCTION public.rocy_verifier_produit_avant_commande()
 -- C. Vérifier que le vendeur propriétaire voit encore sa propre annonce et
 --    peut lire motif_refus, refuse_par et refuse_le.
 -- D. Vérifier qu'un autre vendeur ne peut pas lire l'annonce refusée.
--- E. Vérifier qu'un compte sans produits.refuser reçoit un refus d'accès.
+-- E. Vérifier qu'un compte non collaborateur, même connecté, est refusé.
 -- F. Vérifier que TOUS les rôles de collaborateurs actifs peuvent refuser une
---    annonce en ligne, et que les comptes non collaborateurs sont bloqués.
+--    annonce en ligne, même si leur rôle métier n'est pas gestionnaire_annonces.
 -- G. Vérifier que motif vide, inférieur à 10 ou supérieur à 1000 caractères est rejeté.
 -- H. Vérifier qu'une annonce déjà refusée ou en_pause_quota ne peut pas être refusée.
 -- I. Vérifier qu'une annonce ayant une commande liée est protégée et non modifiée.
@@ -328,14 +354,40 @@ REVOKE ALL ON FUNCTION public.rocy_verifier_produit_avant_commande()
 --    et mouvements vendeurs restent strictement inchangés.
 -- M. Vérifier que l'édition vendeur ne réactive pas seule l'annonce refusée ;
 --    seule la RPC explicite de resoumission la remet en ligne après correction.
+-- N. Vérifier que la liste de modération ne renvoie aucun e-mail, téléphone,
+--    adresse privée, contact, donnée KYC ou information de paiement du vendeur.
+-- O. Vérifier qu'un vendeur gratuit ne dépasse jamais cinq annonces en ligne
+--    par resoumission et qu'un compte PRO actif n'est pas bloqué par ce quota.
 --
 
 -- ---------------------------------------------------------------------------
 -- 5) Liste dédiée : tous les collaborateurs actifs peuvent consulter les
 --    annonces à vérifier et les annonces refusées, indépendamment de leur rôle.
 -- ---------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION public.rocy_admin_lister_annonces_a_verifier()
-RETURNS SETOF public.produits
+-- Le type de retour est volontairement limité aux champs nécessaires à la
+-- vérification visuelle. Ne jamais retourner SETOF produits : cette table contient
+-- notamment des e-mails, téléphones, contacts, données de paiement et coordonnées.
+DROP FUNCTION IF EXISTS public.rocy_admin_lister_annonces_a_verifier();
+
+CREATE FUNCTION public.rocy_admin_lister_annonces_a_verifier()
+RETURNS TABLE (
+  id bigint,
+  nom text,
+  titre text,
+  prix bigint,
+  prix_produit numeric,
+  ville text,
+  categorie text,
+  description text,
+  photo text,
+  photo_url text,
+  photos text[],
+  statut text,
+  motif_refus text,
+  vendeur_nom text,
+  nom_vendeur text,
+  created_at timestamptz
+)
 LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
@@ -353,8 +405,12 @@ BEGIN
         AND COALESCE(pr.compte_bloque,false)=false
     )
   ) THEN RAISE EXCEPTION 'Accès réservé aux collaborateurs actifs.'; END IF;
+
   RETURN QUERY
-  SELECT p.* FROM public.produits p
+  SELECT p.id, p.nom, p.titre, p.prix, p.prix_produit, p.ville,
+         p.categorie, p.description, p.photo, p.photo_url, p.photos,
+         p.statut, p.motif_refus, p.vendeur_nom, p.nom_vendeur, p.created_at
+  FROM public.produits p
   WHERE p.statut IN ('en_ligne','refusee')
   ORDER BY p.created_at DESC NULLS LAST
   LIMIT 500;
@@ -375,10 +431,26 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
-DECLARE v_uid uuid := auth.uid(); v_produit public.produits%ROWTYPE;
+DECLARE
+  v_uid uuid := auth.uid();
+  v_role text;
+  v_pro boolean := false;
+  v_nombre integer := 0;
+  v_produit public.produits%ROWTYPE;
 BEGIN
   IF v_uid IS NULL THEN RAISE EXCEPTION 'Connexion obligatoire.'; END IF;
   IF public.rocy_compte_est_bloque() THEN RAISE EXCEPTION 'Compte bloqué.'; END IF;
+
+  -- Verrouiller le profil avant le comptage pour sérialiser les resoumissions
+  -- et éviter qu'un vendeur gratuit dépasse son quota par deux appels simultanés.
+  SELECT p.role INTO v_role
+  FROM public.profils p
+  WHERE p.id=v_uid
+  FOR UPDATE;
+  IF NOT FOUND OR v_role NOT IN ('vendeur','admin') THEN
+    RAISE EXCEPTION 'Action réservée au vendeur propriétaire.';
+  END IF;
+
   SELECT p.* INTO v_produit FROM public.produits p
   WHERE p.id=p_id AND (p.vendeur_id=v_uid OR p.user_id=v_uid)
   FOR UPDATE;
@@ -393,9 +465,26 @@ BEGIN
   IF EXISTS (SELECT 1 FROM public.commandes c WHERE c.produit_id=p_id) THEN
     RAISE EXCEPTION 'Cette annonce est liée à une commande et ne peut pas être resoumise automatiquement.';
   END IF;
+
+  v_pro := public.rocy_pro_est_actif(v_uid);
+  IF NOT v_pro THEN
+    SELECT count(*)::integer INTO v_nombre
+    FROM public.produits p
+    WHERE p.statut='en_ligne'
+      AND p.id<>p_id
+      AND (p.vendeur_id=v_uid OR p.user_id=v_uid);
+    IF v_nombre>=5 THEN
+      RAISE EXCEPTION 'Limite gratuite atteinte : retirez une annonce de la publication ou passez PRO avant de soumettre à nouveau.';
+    END IF;
+  END IF;
+
   UPDATE public.produits p
   SET statut='en_ligne',motif_refus=NULL,refuse_par=NULL,refuse_le=NULL
   WHERE p.id=p_id AND (p.vendeur_id=v_uid OR p.user_id=v_uid);
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'La resoumission n’a pas pu être enregistrée. Rechargez vos annonces.';
+  END IF;
+
   RETURN pg_catalog.jsonb_build_object('success',true,'produit_id',p_id,'statut','en_ligne');
 END;
 $function$;
