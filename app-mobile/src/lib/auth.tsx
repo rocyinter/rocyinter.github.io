@@ -6,7 +6,6 @@ import type { AccessSnapshot } from "../types/access";
 export interface OwnProfile {
   id: string;
   nom_complet: string | null;
-  photo_profil: string | null;
   nom: string | null;
   telephone: string | null;
   email: string | null;
@@ -63,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       supabase.rpc("rocy_mes_acces"),
       supabase
         .from("profils")
-        .select("id,nom_complet,nom,photo_profil,telephone,email,pays,ville,role,nom_entreprise,ifu_entreprise,rccm_entreprise,entreprise_statut_kyc,type_vendeur,statut,abonnement,statut_pro,fin_pro,kyc_statut,kyc_verifie,email_verifie,email_technique,tel_verifie,compte_bloque")
+        .select("id,nom_complet,nom,telephone,email,pays,ville,role,nom_entreprise,ifu_entreprise,rccm_entreprise,entreprise_statut_kyc,type_vendeur,statut,abonnement,statut_pro,fin_pro,kyc_statut,kyc_verifie,email_verifie,email_technique,tel_verifie,compte_bloque")
         .eq("id", currentSession.user.id)
         .maybeSingle()
     ]);
