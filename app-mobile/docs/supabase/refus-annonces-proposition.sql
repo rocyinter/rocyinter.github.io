@@ -32,7 +32,8 @@
 --   * l'annonce doit être actuellement en_ligne ;
 --   * une annonce associée à AU MOINS UNE commande existante est protégée contre
 --     le refus par cette RPC, afin de ne pas perturber une commande ou son historique ;
---   * le refus change uniquement statut et les 3 champs de traçabilité du refus ;
+--   * le refus change le statut, les champs de traçabilité et une empreinte interne
+--     des champs éditables, afin d'exiger une vraie correction avant resoumission ;
 --   * les paiements, boosts, prix, commandes et mouvements financiers ne sont pas modifiés ;
 --   * motif_refus est lisible par le vendeur propriétaire via la policy SELECT existante ;
 --   * la décision est également inscrite dans rocy_historique_administratif.
@@ -134,7 +135,21 @@ $preflight$;
 ALTER TABLE public.produits
   ADD COLUMN IF NOT EXISTS motif_refus text,
   ADD COLUMN IF NOT EXISTS refuse_par uuid,
-  ADD COLUMN IF NOT EXISTS refuse_le timestamptz;
+  ADD COLUMN IF NOT EXISTS refuse_le timestamptz,
+  ADD COLUMN IF NOT EXISTS empreinte_refus text;
+
+-- Conserver une empreinte des seuls champs éditables pour exiger une modification
+-- réelle après refus. Les métriques et autres champs techniques ne participent pas.
+UPDATE public.produits p
+SET empreinte_refus = pg_catalog.md5(
+  pg_catalog.jsonb_build_object(
+    'nom',p.nom,'titre',p.titre,'prix',p.prix,'prix_produit',p.prix_produit,
+    'categorie',p.categorie,'ville',p.ville,'livraison',p.livraison,
+    'description',p.description,'photo',p.photo,'photo_url',p.photo_url,
+    'image',p.image,'photos',p.photos,'images',p.images,'image_urls',p.image_urls
+  )::text
+)
+WHERE p.statut='refusee' AND p.empreinte_refus IS NULL;
 
 DO $constraint$
 BEGIN
@@ -281,7 +296,17 @@ BEGIN
   SET statut = 'refusee',
       motif_refus = v_motif,
       refuse_par = auth.uid(),
-      refuse_le = pg_catalog.now()
+      refuse_le = pg_catalog.now(),
+      empreinte_refus = pg_catalog.md5(
+        pg_catalog.jsonb_build_object(
+          'nom',v_produit.nom,'titre',v_produit.titre,'prix',v_produit.prix,
+          'prix_produit',v_produit.prix_produit,'categorie',v_produit.categorie,
+          'ville',v_produit.ville,'livraison',v_produit.livraison,
+          'description',v_produit.description,'photo',v_produit.photo,
+          'photo_url',v_produit.photo_url,'image',v_produit.image,
+          'photos',v_produit.photos,'images',v_produit.images,'image_urls',v_produit.image_urls
+        )::text
+      )
   WHERE p.id = p_id
     AND p.statut = 'en_ligne';
 
@@ -467,6 +492,20 @@ BEGIN
     RAISE EXCEPTION 'Cette annonce est liée à une commande et ne peut pas être resoumise automatiquement.';
   END IF;
 
+  IF v_produit.empreinte_refus IS NULL OR
+     v_produit.empreinte_refus IS NOT DISTINCT FROM pg_catalog.md5(
+       pg_catalog.jsonb_build_object(
+         'nom',v_produit.nom,'titre',v_produit.titre,'prix',v_produit.prix,
+         'prix_produit',v_produit.prix_produit,'categorie',v_produit.categorie,
+         'ville',v_produit.ville,'livraison',v_produit.livraison,
+         'description',v_produit.description,'photo',v_produit.photo,
+         'photo_url',v_produit.photo_url,'image',v_produit.image,
+         'photos',v_produit.photos,'images',v_produit.images,'image_urls',v_produit.image_urls
+       )::text
+     ) THEN
+    RAISE EXCEPTION 'Corrigez au moins un champ de l’annonce avant de la soumettre à nouveau.';
+  END IF;
+
   v_pro := public.rocy_pro_est_actif(v_uid);
   IF NOT COALESCE(v_pro,false) THEN
     SELECT count(*)::integer INTO v_nombre
@@ -480,7 +519,7 @@ BEGIN
   END IF;
 
   UPDATE public.produits p
-  SET statut='en_ligne',motif_refus=NULL,refuse_par=NULL,refuse_le=NULL
+  SET statut='en_ligne',motif_refus=NULL,refuse_par=NULL,refuse_le=NULL,empreinte_refus=NULL
   WHERE p.id=p_id AND (p.vendeur_id=v_uid OR p.user_id=v_uid);
   IF NOT FOUND THEN
     RAISE EXCEPTION 'La resoumission n’a pas pu être enregistrée. Rechargez vos annonces.';
