@@ -146,7 +146,7 @@ html[data-rocy-theme="dark"] .info-vendeur,html[data-rocy-theme="dark"] .info-ac
   <label for="nomEntreprise">Nom légal de l’entreprise *</label><input id="nomEntreprise" maxlength="200" autocomplete="organization" required disabled>
   <label for="paysEntreprise">Pays de l’entreprise *</label><input id="paysEntreprise" maxlength="100" autocomplete="country-name" required disabled>
   <label for="villeEntreprise">Ville de l’entreprise *</label><input id="villeEntreprise" maxlength="150" required disabled>
-  <label for="telephoneEntreprise">Téléphone de l’entreprise *</label><input id="telephoneEntreprise" type="tel" maxlength="40" autocomplete="tel" required disabled>
+  <label for="telephoneEntreprise">Téléphone de l’entreprise *</label><div class="phone-fields"><select id="indicatifEntreprise" autocomplete="tel-country-code" aria-label="Indicatif international du téléphone de l’entreprise" required disabled><option value="+229">+229 Bénin</option></select><input id="telephoneEntreprise" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="Numéro sans indicatif" required disabled></div>
   <label for="emailEntreprise">Email professionnel *</label><input id="emailEntreprise" type="email" maxlength="254" autocomplete="email" required disabled>
   <label for="ifuEntreprise">IFU *</label><input id="ifuEntreprise" maxlength="80" required disabled>
   <label for="rccmEntreprise">RCCM *</label><input id="rccmEntreprise" maxlength="80" required disabled>
@@ -216,7 +216,7 @@ function choisirTypeVendeur(type){
 
 function donneesEntreprise(){
   const v=id=>String(document.getElementById(id)?.value||'').trim();
-  return {nom_entreprise:v('nomEntreprise'),pays_entreprise:v('paysEntreprise'),ville_entreprise:v('villeEntreprise'),telephone_entreprise:v('telephoneEntreprise'),email_entreprise:v('emailEntreprise'),ifu_entreprise:v('ifuEntreprise'),rccm_entreprise:v('rccmEntreprise'),gerant_prenom:v('gerantPrenom'),gerant_nom:v('gerantNom'),adresse_entreprise:v('adresseEntreprise')};
+  return {nom_entreprise:v('nomEntreprise'),pays_entreprise:v('paysEntreprise'),ville_entreprise:v('villeEntreprise'),telephone_entreprise:(v('indicatifEntreprise')+v('telephoneEntreprise').replace(/\\D/g,'')),email_entreprise:v('emailEntreprise'),ifu_entreprise:v('ifuEntreprise'),rccm_entreprise:v('rccmEntreprise'),gerant_prenom:v('gerantPrenom'),gerant_nom:v('gerantNom'),adresse_entreprise:v('adresseEntreprise')};
 }
 
 function afficherErreur(msg){
@@ -271,6 +271,20 @@ const ROCY_PAYS_PAR_INDICATIF = {
   '+46':'Suède','+47':'Norvège','+45':'Danemark','+358':'Finlande','+353':'Irlande',
   '+43':'Autriche','+30':'Grèce','+352':'Luxembourg','+354':'Islande'
 };
+
+function initialiserIndicatifEntreprise(){
+  const source=document.getElementById('indicatif');
+  const cible=document.getElementById('indicatifEntreprise');
+  if(!source||!cible)return;
+  cible.innerHTML='';
+  Array.from(source.options).forEach(function(option){
+    const copie=option.cloneNode(true);
+    cible.appendChild(copie);
+  });
+  cible.value='+229';
+}
+
+initialiserIndicatifEntreprise();
 
 function changerPaysDepuisIndicatif(){
   var ind = document.getElementById('indicatif');
@@ -380,8 +394,8 @@ async function inscrire(e){
   if(typeVendeur === 'entreprise'){
     const champs=[entreprise.nom_entreprise,entreprise.pays_entreprise,entreprise.ville_entreprise,entreprise.telephone_entreprise,entreprise.email_entreprise,entreprise.ifu_entreprise,entreprise.rccm_entreprise,entreprise.gerant_prenom,entreprise.gerant_nom,entreprise.adresse_entreprise];
     if(champs.some(v=>!v)){afficherErreur('Tous les champs obligatoires de l’entreprise doivent être renseignés.');return;}
-    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(entreprise.email_entreprise)){afficherErreur('Adresse email professionnelle invalide.');return;}
-    if(!/^\\+?[0-9 ()-]{8,20}$/.test(entreprise.telephone_entreprise)){afficherErreur('Téléphone professionnel invalide.');return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entreprise.email_entreprise)){afficherErreur('Adresse email professionnelle invalide.');return;}
+    if(!/^\+[0-9]{8,15}$/.test(entreprise.telephone_entreprise)){afficherErreur('Téléphone professionnel invalide.');return;}
     nom=(entreprise.gerant_prenom+' '+entreprise.gerant_nom).trim();
     document.getElementById('nom').value=nom;
   }
