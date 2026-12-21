@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { supabase } from "../../src/lib/supabase";
@@ -9,6 +9,7 @@ export default function AuthCallbackScreen(){
   const router=useRouter();
   const params=useLocalSearchParams<{code?:string|string[];flow?:string|string[];error?:string|string[];error_description?:string|string[]}>();
   const {t}=useTranslation();
+  const started=useRef(false);
   const [status,setStatus]=useState<"loading"|"success"|"error">("loading");
   const [message,setMessage]=useState(t("callbackWorking"));
   const code=Array.isArray(params.code)?params.code[0]:params.code;
@@ -16,6 +17,8 @@ export default function AuthCallbackScreen(){
   const authError=Array.isArray(params.error_description)?params.error_description[0]:params.error_description;
   const errorCode=Array.isArray(params.error)?params.error[0]:params.error;
   useEffect(()=>{
+    if(started.current)return;
+    started.current=true;
     let active=true;
     async function finish(){
       try{
