@@ -1,0 +1,20 @@
+{
+  "name": "rocyinter-marketplace-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application mobile ROCYINTER Marketplace",
+  "scripts": {
+    "cap:add:android": "cap add android",
+    "cap:sync:android": "cap sync android",
+    "android:debug": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/splash-screen": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.1"
+  }
+}
