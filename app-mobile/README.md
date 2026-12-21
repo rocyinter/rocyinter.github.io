@@ -33,6 +33,7 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 - Historique des achats via rocy_acheteur_mes_commandes, limité aux commandes de l'utilisateur connecté.
 - Détail de commande avec suivi logistique via rocy_livraison_consulter_suivi et consultation de la confirmation de réception.
 - Confirmation de réception via rocy_acheteur_confirmer_reception, qui n'effectue aucun déblocage de fonds ; les contrôles d'éligibilité restent côté serveur.
+- Ouverture d'un litige acheteur via rocy_ouvrir_litige, proposée dans les 48 heures suivant la confirmation de réception ; le serveur revérifie le paiement, l'escrow, le crédit vendeur en attente et l'absence de litige actif.
 - Création d'une commande via rocy_acheteur_creer_commande ; la base recalcule elle-même le prix, la quantité, la commission et le total.
 - Préparation du paiement via l'Edge Function rocy-creer-paiement, puis ouverture du lien FedaPay HTTPS uniquement sur process.fedapay.com.
 - La confirmation du paiement reste exclusivement pilotée par le webhook FedaPay. Le retour navigateur ou l'état local de l'application ne marque jamais une commande comme payée.
