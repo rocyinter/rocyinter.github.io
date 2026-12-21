@@ -441,12 +441,13 @@ BEGIN
   JOIN public.commandes c
     ON c.id = l.commande_id
    AND c.acheteur_id = v_uid
+   AND c.vendeur_id = l.vendeur_id
   JOIN public.rocy_reglements_litiges r
     ON r.litige_id = l.id
    AND r.commande_id = l.commande_id
    AND r.transaction_id = l.transaction_id
    AND r.acheteur_id = v_uid
-   AND r.vendeur_id = l.vendeur_id
+   AND r.vendeur_id = c.vendeur_id
   WHERE l.id = p_litige_id
     AND l.acheteur_id = v_uid
   LIMIT 1;
