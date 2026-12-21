@@ -12,12 +12,14 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { supabase } from "../src/lib/supabase";
+import { useTranslation } from "../src/i18n";
 
 const NAVY = "#17243A";
 const GOLD = "#E6B800";
 
 export default function SignInScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -26,7 +28,7 @@ export default function SignInScreen() {
   async function signIn() {
     const value = identifier.trim();
     if (!value || !password) {
-      setError("Renseignez votre adresse e-mail ou votre téléphone et votre mot de passe.");
+      setError(t("enterCredentials"));
       return;
     }
 
@@ -56,7 +58,7 @@ export default function SignInScreen() {
       }
       router.replace("/");
     } catch {
-      setError("Identifiants incorrects ou connexion temporairement indisponible.");
+      setError(t("genericAuthError"));
     } finally {
       setLoading(false);
     }
@@ -70,22 +72,22 @@ export default function SignInScreen() {
       >
         <View style={styles.topBar}>
           <Pressable onPress={() => router.back()} accessibilityRole="button">
-            <Text style={styles.back}>‹ Retour</Text>
+            <Text style={styles.back}>‹ {t("back")}</Text>
           </Pressable>
           <Text style={styles.brand}>ROCYINTER</Text>
         </View>
         <View style={styles.content}>
           <Text style={styles.eyebrow}>BON RETOUR</Text>
-          <Text style={styles.title}>Connectez-vous</Text>
+          <Text style={styles.title}>{t("signInTitle")}</Text>
           <Text style={styles.subtitle}>
-            Accédez à votre compte acheteur ou vendeur.
+            {t("signInSubtitle")}
           </Text>
 
-          <Text style={styles.label}>E-mail ou numéro de téléphone</Text>
+          <Text style={styles.label}>{t("emailOrPhone")}</Text>
           <TextInput
             value={identifier}
             onChangeText={setIdentifier}
-            placeholder="E-mail ou téléphone"
+            placeholder={t("emailOrPhone")}
             placeholderTextColor="#929BA8"
             style={styles.input}
             autoCapitalize="none"
@@ -95,11 +97,11 @@ export default function SignInScreen() {
             editable={!loading}
           />
 
-          <Text style={styles.label}>Mot de passe</Text>
+          <Text style={styles.label}>{t("password")}</Text>
           <TextInput
             value={password}
             onChangeText={setPassword}
-            placeholder="Votre mot de passe"
+            placeholder={t("password")}
             placeholderTextColor="#929BA8"
             style={styles.input}
             secureTextEntry
@@ -122,14 +124,11 @@ export default function SignInScreen() {
             {loading ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={styles.submitText}>Se connecter</Text>
+              <Text style={styles.submitText}>{t("signInAction")}</Text>
             )}
           </Pressable>
           <Pressable onPress={() => router.push("/inscription")} style={styles.linkButton}>
-            <Text style={styles.linkText}>Pas encore de compte ? Créer un compte</Text>
-          </Pressable>
-          <Pressable onPress={() => router.push("/inscription")} style={styles.linkButton}>
-            <Text style={styles.linkText}>Pas encore de compte ? Créer un compte</Text>
+            <Text style={styles.linkText}>{t("noAccount")} {t("createAccount")}</Text>
           </Pressable>
           <Text style={styles.note}>
             La vérification du compte et les autorisations restent contrôlées par ROCYINTER.
