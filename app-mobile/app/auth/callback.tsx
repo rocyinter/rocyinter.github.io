@@ -35,7 +35,7 @@ export default function AuthCallbackScreen(){
     }
     void finish();
     return ()=>{active=false;};
-  },[code,flow,errorCode,authError,router,t]);
+  },[code,flow,errorCode,authError,router]);
   return <SafeAreaView style={styles.safe}><View style={styles.body}>
     <Text style={styles.brand}>ROCYINTER</Text><Text style={styles.title}>{t("callbackTitle")}</Text>
     {status==="loading"? <><ActivityIndicator color={GOLD} size="large"/><Text style={styles.sub}>{t("callbackWorking")}</Text></>:null}
