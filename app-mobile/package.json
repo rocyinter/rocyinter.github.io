@@ -25,7 +25,8 @@
     "react-native-url-polyfill": "4.0.0",
     "expo-image-picker": "~58.0.10",
     "expo-document-picker": "~58.0.5",
-    "expo-web-browser": "~58.1.0"
+    "expo-web-browser": "~58.1.0",
+    "expo-audio": "~58.0.12"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
