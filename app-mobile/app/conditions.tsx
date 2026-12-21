@@ -25,6 +25,7 @@ export default function ConditionsScreen() {
   const { language } = useTranslation();
   const text = copy[language] || copy.fr;
   const sections = termsSections[language] || termsSections.fr;
+  const rtl = language === "ar";
   const [checked, setChecked] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -62,47 +63,47 @@ export default function ConditionsScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()}><Text style={styles.back}>‹ {text.back}</Text></Pressable>
+      <View style={[styles.header,rtl&&styles.rtlHeader]}>
+        <Pressable onPress={() => router.back()}><Text style={[styles.back,rtl&&styles.rtlText]}>‹ {text.back}</Text></Pressable>
         <Text style={styles.brand}>ROCYINTER</Text>
         <View style={{ width: 48 }} />
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.eyebrow}>ROCYINTER · BÉNIN</Text>
-        <Text style={styles.title}>{text.title}</Text>
-        <Text style={styles.intro}>{text.intro}</Text>
-        <View style={styles.note}><Text style={styles.noteText}>{text.reference}</Text></View>
+        <Text style={[styles.title,rtl&&styles.rtlText]}>{text.title}</Text>
+        <Text style={[styles.intro,rtl&&styles.rtlText]}>{text.intro}</Text>
+        <View style={styles.note}><Text style={[styles.noteText,rtl&&styles.rtlText]}>{text.reference}</Text></View>
         {sections.map((section) => (
           <View key={section.title} style={styles.section}>
-            <Text style={styles.sectionTitle}>{section.title}</Text>
-            <Text style={styles.sectionBody}>{section.body}</Text>
+            <Text style={[styles.sectionTitle,rtl&&styles.rtlText]}>{section.title}</Text>
+            <Text style={[styles.sectionBody,rtl&&styles.rtlText]}>{section.body}</Text>
           </View>
         ))}
         <View style={styles.sideCard}>
-          <Text style={styles.sideTitle}>{text.questionTitle}</Text>
-          <Text style={styles.sectionBody}>{text.questionBody}</Text>
-          <Pressable style={styles.sideButton} onPress={() => router.push("/contact")}><Text style={styles.sideButtonText}>{text.contact}</Text></Pressable>
+          <Text style={[styles.sideTitle,rtl&&styles.rtlText]}>{text.questionTitle}</Text>
+          <Text style={[styles.sectionBody,rtl&&styles.rtlText]}>{text.questionBody}</Text>
+          <Pressable style={[styles.sideButton,rtl&&styles.rtlSideButton]} onPress={() => router.push("/contact")}><Text style={[styles.sideButtonText,rtl&&styles.rtlText]}>{text.contact}</Text></Pressable>
         </View>
         <View style={styles.sideCard}>
-          <Text style={styles.sideTitle}>{text.summaryTitle}</Text>
-          <Text style={styles.sectionBody}>{text.summaryBody}</Text>
-          <Pressable style={styles.sideButton} onPress={() => router.push("/")}><Text style={styles.sideButtonText}>{text.discover}</Text></Pressable>
+          <Text style={[styles.sideTitle,rtl&&styles.rtlText]}>{text.summaryTitle}</Text>
+          <Text style={[styles.sectionBody,rtl&&styles.rtlText]}>{text.summaryBody}</Text>
+          <Pressable style={[styles.sideButton,rtl&&styles.rtlSideButton]} onPress={() => router.push("/")}><Text style={[styles.sideButtonText,rtl&&styles.rtlText]}>{text.discover}</Text></Pressable>
         </View>
         <View style={styles.acceptCard}>
-          <Text style={styles.acceptTitle}>{text.acceptance}</Text>
-          {accepted ? <Text style={styles.accepted}>{text.accepted}</Text> : (
+          <Text style={[styles.acceptTitle,rtl&&styles.rtlText]}>{text.acceptance}</Text>
+          {accepted ? <Text style={[styles.accepted,rtl&&styles.rtlText]}>{text.accepted}</Text> : (
             <>
-              <Pressable style={styles.checkRow} onPress={() => setChecked((v) => !v)} accessibilityRole="checkbox" accessibilityState={{ checked }}>
+              <Pressable style={[styles.checkRow,rtl&&styles.rtlRow]} onPress={() => setChecked((v) => !v)} accessibilityRole="checkbox" accessibilityState={{ checked }}>
                 <View style={[styles.checkbox, checked && styles.checkboxChecked]}>{checked ? <Text style={styles.checkmark}>✓</Text> : null}</View>
-                <Text style={styles.checkText}>{text.checkbox}</Text>
+                <Text style={[styles.checkText,rtl&&styles.rtlText]}>{text.checkbox}</Text>
               </Pressable>
               <Pressable disabled={saving || loading} style={[styles.button, (saving || loading) && styles.disabled]} onPress={() => void acceptTerms()}>
-                {saving ? <ActivityIndicator color={NAVY} /> : <Text style={styles.buttonText}>{text.accept}</Text>}
+                {saving ? <ActivityIndicator color={NAVY} /> : <Text style={[styles.buttonText,rtl&&styles.rtlText]}>{text.accept}</Text>}
               </Pressable>
             </>
           )}
           {loading ? <ActivityIndicator color={GOLD} style={{ marginTop: 12 }} /> : null}
-          {!!message ? <Text accessibilityRole="alert" style={styles.message}>{message}</Text> : null}
+          {!!message ? <Text accessibilityRole="alert" style={[styles.message,rtl&&styles.rtlText]}>{message}</Text> : null}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -110,7 +111,7 @@ export default function ConditionsScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe:{flex:1,backgroundColor:"#F7F5EF"},
+  safe:{flex:1,backgroundColor:"#F7F5EF"},rtlText:{textAlign:"right",writingDirection:"rtl"},rtlRow:{flexDirection:"row-reverse"},rtlHeader:{flexDirection:"row-reverse"},rtlSideButton:{alignSelf:"flex-end"},
   header:{height:60,paddingHorizontal:18,backgroundColor:"#FFFFFF",borderBottomWidth:1,borderBottomColor:"#E3E7EC",flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
   back:{color:NAVY,fontSize:14,fontWeight:"700"},brand:{color:GOLD,fontSize:18,fontWeight:"900",letterSpacing:1},
   content:{padding:18,paddingBottom:36},eyebrow:{color:"#9A7B00",fontSize:10,fontWeight:"800",letterSpacing:1.2},
