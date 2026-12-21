@@ -45,7 +45,7 @@ begin
   end if;
   return new;
 end;
-$function$
+$function$;
 
 DROP TRIGGER IF EXISTS trigger_rocy_securiser_creation_profil ON public.profils;
 CREATE TRIGGER trigger_rocy_securiser_creation_profil
