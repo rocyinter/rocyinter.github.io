@@ -51,6 +51,7 @@ export default function AccountScreen() {
           <Info label={t("accessLabel")} value={access?.actif===false?t("accessRestricted"):t("availableStatus")}/>
           {profile?.role==="vendeur"?<Info label={t("subscriptionLabel")} value={profile?.statut_pro||profile?.abonnement||profile?.statut||t("freePlan")}/>:null}
         </View>
+        <Pressable style={styles.ordersButton} onPress={()=>router.push("/notifications")}><Text style={styles.ordersButtonText}>{t("notificationsTitle")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/achats")}><Text style={styles.ordersButtonText}>{t("myPurchasesButton")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/litiges")}><Text style={styles.ordersButtonText}>{t("myLitigationsButton")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/verification")}><Text style={styles.ordersButtonText}>{t("verificationTitle")}</Text></Pressable>
