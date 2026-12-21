@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, FlatList, Linking, Modal, Pressable, RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import * as ExpoLinking from "expo-linking";
@@ -130,7 +130,6 @@ export default function AdminAccountsScreen(){
  const roleOptions=[["tous",w.all],["acheteur",w.buyers],["vendeur",w.sellers],["admin",w.admins]];
  const emailOptions=[["tous",w.all],["verifie",w.verified],["non_verifie",w.unverified]];
  const kycOptions=[["tous",w.all],["verifie",w.verified],["en_attente",w.pending],["refuse",w.rejected],["non_soumis",w.notSubmitted]];
- const filters=useMemo(()=>({roleOptions,emailOptions,kycOptions}),[language]);
  if(authLoading||!user)return <SafeAreaView style={s.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
  if(!canAccess)return <SafeAreaView style={s.safe}><Text style={s.error}>{w.loadError}</Text></SafeAreaView>;
  return <SafeAreaView style={s.safe}>
