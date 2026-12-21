@@ -5,6 +5,8 @@ import * as ImagePicker from "expo-image-picker";
 import { supabase } from "../src/lib/supabase";
 import { useAuth } from "../src/lib/auth";
 import { useTranslation } from "../src/i18n";
+import { useCurrency } from "../src/lib/currency";
+import { CurrencySelector } from "../src/components/CurrencySelector";
 
 const NAVY="#17243A", GOLD="#E6B800", MAX_PROOF_BYTES=5*1024*1024;
 type Sale={
@@ -17,7 +19,7 @@ type Sale={
 const statusKey:Record<string,string>={paiement_confirme:"paidStatus",envoye:"shippedStatus",en_attente_paiement:"pendingPaymentStatus"};
 
 export default function SellerOrdersScreen(){
- const router=useRouter();const {t,language}=useTranslation();const {user,loading:authLoading}=useAuth();
+ const router=useRouter();const {t,language}=useTranslation();const {formatAmount}=useCurrency();const {user,loading:authLoading}=useAuth();
  const [items,setItems]=useState<Sale[]>([]);const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);
  const [error,setError]=useState("");const [message,setMessage]=useState("");const [activeId,setActiveId]=useState<string|null>(null);
  const [carrier,setCarrier]=useState("");const [otherCarrier,setOtherCarrier]=useState("");const [trackingNumber,setTrackingNumber]=useState("");
@@ -78,7 +80,7 @@ export default function SellerOrdersScreen(){
  }
  if(authLoading||!user||loading)return <SafeAreaView style={styles.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
  return <SafeAreaView style={styles.safe}>
-  <View style={styles.header}><Pressable onPress={()=>router.replace("/compte")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><Pressable onPress={()=>void load(true)}><Text style={styles.refresh}>↻</Text></Pressable></View>
+  <View style={styles.header}><Pressable onPress={()=>router.replace("/compte")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><CurrencySelector /><Pressable onPress={()=>void load(true)}><Text style={styles.refresh}>↻</Text></Pressable></View>
   <FlatList data={items} keyExtractor={item=>item.id} contentContainerStyle={styles.content} onRefresh={()=>void load(true)} refreshing={refreshing}
    ListHeaderComponent={<><Text style={styles.eyebrow}>{t("sellerArea")}</Text><Text style={styles.title}>{t("sellerOrdersTitle")}</Text><Text style={styles.subtitle}>{t("sellerOrdersSubtitle")}</Text></>}
    ListEmptyComponent={<View style={styles.empty}><Text style={styles.emptyTitle}>{error||t("sellerEmpty")}</Text></View>}
@@ -93,7 +95,7 @@ export default function SellerOrdersScreen(){
      <Text style={styles.detail}>{t("buyer")} : {item.nom_acheteur||"—"}</Text>
      {!!item.ville_acheteur&&<Text style={styles.detail}>{t("buyerCity")} : {item.ville_acheteur}</Text>}
      <View style={styles.meta}><Text style={styles.detail}>{t("quantity")}: {item.qty??1}</Text>{!!item.taille&&<Text style={styles.detail}>{item.taille}</Text>}</View>
-     <View style={styles.bottom}><View><Text style={styles.amount}>{Number.isFinite(amount)?new Intl.NumberFormat(language==="en"?"en-US":"fr-FR").format(amount)+" FCFA":"—"}</Text>{!!formattedDate&&<Text style={styles.date}>{formattedDate}</Text>}</View><Text style={styles.status}>{t(statusKey[status]||"otherStatus")}</Text></View>
+     <View style={styles.bottom}><View><Text style={styles.amount}>{Number.isFinite(amount)?formatAmount(amount,language==="en"?"en-US":"fr-FR"):"—"}</Text>{!!formattedDate&&<Text style={styles.date}>{formattedDate}</Text>}</View><Text style={styles.status}>{t(statusKey[status]||"otherStatus")}</Text></View>
      {status==="envoye"?<View style={styles.shipped}><Text style={styles.shippedText}>{item.transporteur==="autre"?(item.transporteur_autre||""):item.transporteur||""}{item.numero_colis?" · "+item.numero_colis:""}</Text></View>:null}
      {canShip&&!isOpen?<Pressable style={styles.button} onPress={()=>openForm(item.id)}><Text style={styles.buttonText}>{t("submitShipment")}</Text></Pressable>:null}
      {canShip&&isOpen?<View style={styles.form}>
