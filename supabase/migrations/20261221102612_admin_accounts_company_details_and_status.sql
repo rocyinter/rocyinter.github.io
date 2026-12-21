@@ -102,7 +102,7 @@ begin
   ) into v_result;
   return v_result;
 end;
-$function$
+$function$;
 
 REVOKE ALL ON FUNCTION public.rocy_admin_comptes_inscrits(integer,integer,text,text,text,text,text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.rocy_admin_comptes_inscrits(integer,integer,text,text,text,text,text) TO authenticated, service_role;
