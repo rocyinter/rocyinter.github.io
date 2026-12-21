@@ -3,12 +3,14 @@ import { ActivityIndicator, Pressable, SafeAreaView, StyleSheet, Text, View } fr
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { supabase } from "../../src/lib/supabase";
 import { useTranslation } from "../../src/i18n";
+import { useAuth } from "../../src/lib/auth";
 
 const NAVY="#17243A", GOLD="#E6B800";
 export default function AuthCallbackScreen(){
   const router=useRouter();
   const params=useLocalSearchParams<{code?:string|string[];flow?:string|string[];error?:string|string[];error_description?:string|string[]}>();
   const {t}=useTranslation();
+  const {refreshAccount}=useAuth();
   const processed=useRef<string|null>(null);
   const [status,setStatus]=useState<"loading"|"success"|"error">("loading");
   const [message,setMessage]=useState(t("callbackWorking"));
@@ -27,6 +29,11 @@ export default function AuthCallbackScreen(){
         if(!code) throw new Error("Missing authorization code");
         const {error}=await supabase.auth.exchangeCodeForSession(code);
         if(error) throw error;
+        if(flow==="confirmation"){
+          const {error:syncError}=await supabase.rpc("rocy_synchroniser_email_profil");
+          if(syncError) throw syncError;
+        }
+        await refreshAccount();
         if(!active)return;
         if(flow==="recovery") router.replace("/nouveau-mot-de-passe");
         else setStatus("success");
