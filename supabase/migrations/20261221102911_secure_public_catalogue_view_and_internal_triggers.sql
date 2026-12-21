@@ -31,7 +31,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
+$function$;
 
 DROP TRIGGER IF EXISTS rocy_sync_profil_pro_vers_produits ON public.profils;
 CREATE TRIGGER rocy_sync_profil_pro_vers_produits
