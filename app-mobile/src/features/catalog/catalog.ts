@@ -5,8 +5,8 @@ export type CatalogProduct = {
   titre: string | null;
   nom: string | null;
   description: string | null;
-  prix: number | null;
-  prix_produit: number | null;
+  prix: number | string | null;
+  prix_produit: number | string | null;
   categorie: string | null;
   ville: string | null;
   image_url: string | null;
