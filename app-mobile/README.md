@@ -89,6 +89,10 @@ La parité ne sera déclarée qu'après les contrôles fonctionnels, de sécurit
 - src/lib/auth.tsx : session native et contexte du compte.
 - src/types/access.ts : rôles et instantané d'accès.
 
+## Audit des dépendances
+- Le contrôle CI bloque les vulnérabilités npm de sévérité élevée ou critique dans les dépendances de production.
+- L'audit actuel signale trois alertes modérées liées à `minimatch` dans l'outillage de fingerprint Expo SDK 58 (`@expo/fingerprint`). L'équipe Expo conserve actuellement la branche 10.x pour des raisons de compatibilité d'API ; le correctif automatique proposé par npm forcerait une rétrogradation majeure d'Expo. Aucun override risqué ni rétrogradation n'a été appliqué ; les alertes modérées restent visibles et seront réévaluées avec une mise à jour Expo compatible.
+
 ## Règle de livraison
 Développement sur feature/rocyinter-native-app. Aucun changement direct sur main, aucune fusion, publication sur les stores ou modification du site sans autorisation explicite.
 
