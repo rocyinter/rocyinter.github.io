@@ -32,7 +32,8 @@ jobs:
           version: 3.7.0
 
       - name: Start local Supabase services
-        run: supabase start -x studio,edge-runtime,logflare,vector
+        run: |
+          supabase --debug start -x studio,edge-runtime,logflare,vector 2>&1 | tee /tmp/supabase-start.log || { tail -n 160 /tmp/supabase-start.log; exit 1; }
 
       - name: Apply all migrations to an empty local database
         run: supabase db reset
