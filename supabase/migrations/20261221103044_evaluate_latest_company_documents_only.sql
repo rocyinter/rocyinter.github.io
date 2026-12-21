@@ -45,5 +45,5 @@ begin
     v_email,'comptes',now(),now());
   return jsonb_build_object('document_id',p_document_id,'statut',p_decision);
 end;
-$function$
+$function$;
 
