@@ -82,7 +82,7 @@ export default function HomeScreen() {
             <Text style={styles.languageButtonText}>{language.toUpperCase()}</Text>
           </Pressable>
           <Pressable style={styles.loginButton} onPress={() => router.push(user ? "/compte" : "/connexion")}>
-            <Text style={styles.loginButtonText}>{authLoading ? "…" : user ? "Mon compte" : t("login")}</Text>
+            <Text style={styles.loginButtonText}>{authLoading ? "…" : user ? t("myAccount") : t("login")}</Text>
           </Pressable>
         </View>
       </View>
