@@ -12,6 +12,7 @@ import {
   View
 } from "react-native";
 import { CatalogProduct, loadPublicCatalog } from "../src/features/catalog/catalog";
+import { useRouter } from "expo-router";
 
 const GOLD = "#E6B800";
 const NAVY = "#17243A";
@@ -31,6 +32,7 @@ function productImage(item: CatalogProduct) {
 }
 
 export default function HomeScreen() {
+  const router = useRouter();
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -73,9 +75,9 @@ export default function HomeScreen() {
           <Text style={styles.brand}>ROCYINTER</Text>
           <Text style={styles.tagline}>Le commerce, sans frontières.</Text>
         </View>
-        <View style={styles.headerMark}>
-          <Text style={styles.headerMarkText}>RI</Text>
-        </View>
+        <Pressable style={styles.loginButton} onPress={() => router.push("/connexion")}>
+          <Text style={styles.loginButtonText}>Connexion</Text>
+        </Pressable>
       </View>
 
       <View style={styles.intro}>
@@ -186,11 +188,8 @@ const styles = StyleSheet.create({
   },
   brand: { color: GOLD, fontSize: 24, fontWeight: "900", letterSpacing: 1.1 },
   tagline: { color: "#687386", fontSize: 11, marginTop: 2 },
-  headerMark: {
-    width: 40, height: 40, borderRadius: 14, backgroundColor: NAVY,
-    alignItems: "center", justifyContent: "center"
-  },
-  headerMarkText: { color: "#FFFFFF", fontWeight: "800", fontSize: 13 },
+  loginButton: { backgroundColor: NAVY, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12 },
+  loginButtonText: { color: "#FFFFFF", fontWeight: "700", fontSize: 12 },
   intro: { paddingHorizontal: 20, paddingTop: 22, paddingBottom: 16 },
   eyebrow: { color: "#9A7B00", fontSize: 10, fontWeight: "800", letterSpacing: 1.2 },
   heading: { color: NAVY, fontSize: 23, fontWeight: "800", marginTop: 7 },
