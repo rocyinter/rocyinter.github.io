@@ -1,6 +1,6 @@
 # ROCYINTER — application mobile
 
-Application Android du marketplace ROCYINTER, construite avec Capacitor 9.
+Application Android du marketplace ROCYINTER, construite avec Capacitor 9.1.1 (Android 8+).
 
 ## Architecture
 
