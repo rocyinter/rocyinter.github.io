@@ -203,7 +203,7 @@ function choisirTypeVendeur(type){
   if(bloc) bloc.classList.toggle('hidden', !entreprise);
   if(btnP){btnP.classList.toggle('active',!entreprise);btnP.setAttribute('aria-pressed',String(!entreprise));}
   if(btnE){btnE.classList.toggle('active',entreprise);btnE.setAttribute('aria-pressed',String(entreprise));}
-  ['nomEntreprise','paysEntreprise','villeEntreprise','telephoneEntreprise','emailEntreprise','ifuEntreprise','rccmEntreprise','gerantPrenom','gerantNom'].forEach(function(id){
+  ['nomEntreprise','paysEntreprise','villeEntreprise','indicatifEntreprise','telephoneEntreprise','emailEntreprise','ifuEntreprise','rccmEntreprise','gerantPrenom','gerantNom'].forEach(function(id){
     const el=document.getElementById(id);if(el){el.disabled=!entreprise;el.required=entreprise;}
   });
   const adresse=document.getElementById('adresseEntreprise');if(adresse){adresse.disabled=!entreprise;adresse.required=entreprise;}
