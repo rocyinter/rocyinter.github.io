@@ -11,7 +11,8 @@ const NAVY="#17243A",GOLD="#E6B800",MAX_FILE_SIZE=10*1024*1024;
 const ALLOWED=["image/jpeg","image/png","image/webp","application/pdf"];
 type LocalFile={uri:string;mimeType:string;size?:number;name:string};
 type Instruction={id:string;type_action:string;contenu:string;created_at:string;auteur_type:"acheteur"|"rocyinter";references_preuves:string[]};
-type CaseData={litige:{id:string;commande_id:string;motif:string;description:string;statut:string;decision:string|null;created_at:string;updated_at:string;resolved_at:string|null};commande:{id:string;nom_produit:string|null;qty:number|null;prix:number|string|null;montant_articles:number|string|null;statut:string|null};instructions:Instruction[]};
+type Settlement={remboursement_montant:number|string|null;remboursement_statut:"non_requis"|"a_effectuer"|"declare_execute";retour_requis:boolean;retour_statut:"non_requis"|"a_retourner"|"retour_recu";updated_at:string};
+type CaseData={litige:{id:string;commande_id:string;motif:string;description:string;statut:string;decision:string|null;created_at:string;updated_at:string;resolved_at:string|null};commande:{id:string;nom_produit:string|null;qty:number|null;prix:number|string|null;montant_articles:number|string|null;statut:string|null};instructions:Instruction[];reglement?:Settlement|null};
 function parse(value:unknown):unknown{if(typeof value==="string"){try{return JSON.parse(value);}catch{return null;}}return value;}
 function inferMime(name:string){const ext=name.toLowerCase().split(".").pop();return ext==="jpg"||ext==="jpeg"?"image/jpeg":ext==="png"?"image/png":ext==="webp"?"image/webp":ext==="pdf"?"application/pdf":"";}
 function safeName(name:string){return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||"preuve";}
@@ -25,7 +26,9 @@ export default function DisputeDetailScreen(){
    if(rpcError)throw rpcError;
    const parsed=parse(raw) as CaseData|null;
    if(!parsed?.litige?.id||parsed.litige.id!==id)throw new Error("case-not-found");
-   setData(parsed);
+   const {data:settlementRaw,error:settlementError}=await supabase.rpc("rocy_acheteur_consulter_suivi_reglement_litige",{p_litige_id:id});
+   const settlement=settlementError?null:parse(settlementRaw) as Settlement|null;
+   setData({...parsed,reglement:settlement});
   }catch{setData(null);setError(t("litigationDetailError"));}
   finally{setLoading(false);}
  },[id,t]);
@@ -104,6 +107,14 @@ export default function DisputeDetailScreen(){
      <Text style={styles.section}>{t("litigationDescription")}</Text><Text style={styles.body}>{data.litige.description}</Text>
      <Text style={styles.date}>{date(data.litige.created_at)}</Text>
     </View>
+    {data.reglement?<View style={styles.card}>
+     <Text style={styles.sectionHeading}>{t("litigationSettlementTitle")}</Text>
+     {data.reglement.remboursement_montant!=null?<Info label={t("litigationRefundAmount")} value={new Intl.NumberFormat(language==="en"?"en-US":language==="de"?"de-DE":"fr-FR").format(Number(data.reglement.remboursement_montant))+" FCFA"}/>:null}
+     <Info label={t("litigationRefundStatus")} value={data.reglement.remboursement_statut==="a_effectuer"?t("litigationRefundPending"):data.reglement.remboursement_statut==="declare_execute"?t("litigationRefundDeclared"):t("litigationRefundNotRequired")}/>
+     <Info label={t("litigationReturnStatus")} value={!data.reglement.retour_requis?t("litigationReturnNotRequired"):data.reglement.retour_statut==="retour_recu"?t("litigationReturnReceived"):t("litigationReturnPending")}/>
+     <Text style={styles.hint}>{t("litigationSettlementReadOnly")}</Text>
+     <Text style={styles.date}>{date(data.reglement.updated_at)}</Text>
+    </View>:null}
     <Text style={styles.sectionHeading}>{t("litigationEvidenceTitle")}</Text>
     <View style={styles.card}>
      {data.instructions.length===0?<Text style={styles.muted}>{t("litigationNoMessages")}</Text>:data.instructions.map(item=><View key={item.id} style={styles.instruction}>
