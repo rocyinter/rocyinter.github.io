@@ -52,13 +52,27 @@ jobs:
         run: |
           set -euo pipefail
           DB_URL="postgresql://postgres:postgres@127.0.0.1:5432/postgres"
+          LOG="/tmp/rocyinter-sql-validation.log"
+          : > "$LOG"
           for file in \
             supabase/migrations/20261221200000_acheteur_litiges_mobile.sql \
             supabase/migrations/20261221200100_filtrage_serveur_messagerie.sql \
             supabase/migrations/20261221200200_refus_resoumission_annonces.sql
           do
-            psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$file"
+            echo "===== APPLYING $file =====" | tee -a "$LOG"
+            if ! psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$file" 2>&1 | tee -a "$LOG"; then
+              echo "===== FAILED: $file =====" | tee -a "$LOG"
+              exit 1
+            fi
           done
+
+      - name: Upload SQL diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rocyinter-sql-validation-diagnostics
+          path: /tmp/rocyinter-sql-validation.log
+          if-no-files-found: ignore
 
       - name: Run SQL smoke checks
         run: psql "postgresql://postgres:postgres@127.0.0.1:5432/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/rocyinter-local-smoke.sql
