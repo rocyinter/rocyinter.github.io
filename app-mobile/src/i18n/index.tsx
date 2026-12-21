@@ -251,6 +251,7 @@ const messages: Record<Language, Record<string, string>> = {
     resendEmailVerification:"Renvoyer le lien de confirmation",
     emailVerificationSent:"Un nouveau lien de confirmation a été envoyé.",
     emailVerificationError:"Impossible de renvoyer le lien de confirmation.",
+    listingResubmitNeedsEdit:"Modifiez au moins un champ de l’annonce (texte, prix, catégorie, livraison ou photo) avant de la soumettre à nouveau.",
     conditionsLink:"Conditions générales",
     contactLink:"Contact et aide",
 
@@ -492,6 +493,7 @@ const messages: Record<Language, Record<string, string>> = {
     resendEmailVerification:"Resend confirmation link",
     emailVerificationSent:"A new confirmation link has been sent.",
     emailVerificationError:"Unable to resend the confirmation link.",
+    listingResubmitNeedsEdit:"Change at least one listing field (text, price, category, delivery or photo) before resubmitting it.",
     conditionsLink:"Terms and conditions",
     contactLink:"Contact and help",
 
@@ -733,6 +735,7 @@ const messages: Record<Language, Record<string, string>> = {
     resendEmailVerification:"Reenviar el enlace de confirmación",
     emailVerificationSent:"Se ha enviado un nuevo enlace de confirmación.",
     emailVerificationError:"No se pudo reenviar el enlace de confirmación.",
+    listingResubmitNeedsEdit:"Modifica al menos un campo del anuncio (texto, precio, categoría, entrega o foto) antes de volver a enviarlo.",
     conditionsLink:"Condiciones generales",
     contactLink:"Contacto y ayuda",
 
@@ -974,6 +977,7 @@ const messages: Record<Language, Record<string, string>> = {
     resendEmailVerification:"Reenviar a ligação de confirmação",
     emailVerificationSent:"Foi enviada uma nova ligação de confirmação.",
     emailVerificationError:"Não foi possível reenviar a ligação de confirmação.",
+    listingResubmitNeedsEdit:"Altere pelo menos um campo do anúncio (texto, preço, categoria, entrega ou fotografia) antes de o submeter novamente.",
     conditionsLink:"Termos e condições",
     contactLink:"Contacto e ajuda",
 
@@ -1215,6 +1219,7 @@ const messages: Record<Language, Record<string, string>> = {
     resendEmailVerification:"Bestätigungslink erneut senden",
     emailVerificationSent:"Ein neuer Bestätigungslink wurde gesendet.",
     emailVerificationError:"Der Bestätigungslink konnte nicht erneut gesendet werden.",
+    listingResubmitNeedsEdit:"Ändern Sie vor dem erneuten Einreichen mindestens ein Anzeigenfeld (Text, Preis, Kategorie, Lieferung oder Foto).",
     conditionsLink:"Allgemeine Geschäftsbedingungen",
     contactLink:"Kontakt und Hilfe",
 
@@ -1456,6 +1461,7 @@ const messages: Record<Language, Record<string, string>> = {
     resendEmailVerification:"إعادة إرسال رابط التأكيد",
     emailVerificationSent:"تم إرسال رابط تأكيد جديد.",
     emailVerificationError:"تعذرت إعادة إرسال رابط التأكيد.",
+    listingResubmitNeedsEdit:"عدّل حقلاً واحداً على الأقل في الإعلان (النص أو السعر أو الفئة أو التوصيل أو الصورة) قبل إعادة إرساله.",
     conditionsLink:"الشروط والأحكام",
     contactLink:"التواصل والمساعدة",
 
@@ -1697,6 +1703,7 @@ const messages: Record<Language, Record<string, string>> = {
     resendEmailVerification:"Tún fi ìjápọ̀ ìjẹ́rìí ránṣẹ́",
     emailVerificationSent:"A ti tún fi ìjápọ̀ ìjẹ́rìí tuntun ránṣẹ́.",
     emailVerificationError:"A kò lè tún fi ìjápọ̀ ìjẹ́rìí ránṣẹ́.",
+    listingResubmitNeedsEdit:"Ṣàtúnṣe ó kéré tán apá kan nínú ìpolówó (ọ̀rọ̀, iye owó, ẹ̀ka, ìfijiṣẹ́ tàbí àwòrán) kí o tó tún fi ránṣẹ́.",
     conditionsLink:"Àwọn àdéhùn",
     contactLink:"Ìbánisọ̀rọ̀ àti ìrànlọ́wọ́",
   }
