@@ -7,6 +7,7 @@ import { useTranslation } from "../src/i18n";
 const NAVY="#17243A",GOLD="#E6B800";
 type Product={id:number;nom:string|null;titre:string|null;prix:number|string|null;prix_produit:number|string|null;categorie:string|null;ville:string|null;livraison:string|null;description:string|null;photo:string|null;photo_url:string|null;photos:string[]|null;statut:string|null;created_at:string|null;boost_fin:string|null;boost_debut:string|null};
 type QuotaResult={en_ligne?:number;en_pause_quota?:number;limite?:number};
+export default function categoryLabel(value:string,t:(key:string)=>string){const map:Record<string,string>={"Téléphones":"categoryPhones","Ordinateurs":"categoryComputers","Vêtements":"categoryClothing","Chaussures":"categoryShoes","Motos / Voitures":"categoryVehicles","Maison":"categoryHome","Autre":"categoryOther"};return map[value]?t(map[value]):value;}
 export default function SellerProductsScreen(){
  const router=useRouter();const {t,language}=useTranslation();const {user,profile,loading:authLoading}=useAuth();
  const [items,setItems]=useState<Product[]>([]);const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);
@@ -93,7 +94,7 @@ export default function SellerProductsScreen(){
  return <SafeAreaView style={styles.safe}>
   <View style={styles.header}><Pressable onPress={()=>router.replace("/compte")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><Pressable onPress={()=>void load(true)}><Text style={styles.refresh}>↻</Text></Pressable></View>
   <FlatList data={items} keyExtractor={item=>String(item.id)} contentContainerStyle={styles.content} onRefresh={()=>void load(true)} refreshing={refreshing}
-   ListHeaderComponent={<><Text style={styles.eyebrow}>ESPACE VENDEUR</Text><Text style={styles.title}>{t("sellerProductsTitle")}</Text><Text style={styles.subtitle}>{t("sellerProductsSubtitle")}</Text>
+   ListHeaderComponent={<><Text style={styles.eyebrow}>{t("sellerArea")}</Text><Text style={styles.title}>{t("sellerProductsTitle")}</Text><Text style={styles.subtitle}>{t("sellerProductsSubtitle")}</Text>
     <Pressable style={styles.primary} onPress={()=>router.push("/publier")}><Text style={styles.primaryText}>＋ {t("publishProduct")}</Text></Pressable>
     {isPro===false?<View style={styles.proBox}><Text style={styles.proTitle}>{t("proPlanTitle")}</Text><Text style={styles.proText}>{t("proPlanText")}</Text><Text style={styles.proLabel}>{t("proMonthsLabel")}</Text><TextInput value={proMonths} onChangeText={setProMonths} keyboardType="number-pad" style={styles.proInput}/><Pressable disabled={checkoutBusy} style={[styles.proButton,checkoutBusy&&styles.disabled]} onPress={()=>void subscribePro()}>{checkoutBusy?<ActivityIndicator color={NAVY}/>:<Text style={styles.proButtonText}>{t("proCheckout")}</Text>}</Pressable></View>:null}
     {isPro===true?<View style={styles.proBox}><Text style={styles.proTitle}>{t("proPlanTitle")} · PRO</Text><Text style={styles.proText}>{freeBoostAvailable===true?t("freeBoostAvailable"):freeBoostAvailable===false?t("freeBoostUsed"):t("checkoutError")}</Text></View>:null}
@@ -102,7 +103,7 @@ export default function SellerProductsScreen(){
      <Text style={styles.quotaCount}>{online} / 5</Text>
      {eligible.map(p=><Pressable key={p.id} style={styles.quotaItem} onPress={()=>toggleQuota(p.id)}>
       <View style={[styles.check,selectedIds.includes(p.id)&&styles.checked]}>{selectedIds.includes(p.id)?<Text style={styles.checkMark}>✓</Text>:null}</View>
-      <View style={{flex:1}}><Text style={styles.quotaName}>{p.nom||p.titre||"Article"} · {Number(p.prix??p.prix_produit??0).toLocaleString("fr-FR")} FCFA</Text><Text style={styles.quotaState}>{p.statut==="en_ligne"?t("onlineStatus"):t("pausedStatus")}</Text></View>
+      <View style={{flex:1}}><Text style={styles.quotaName}>{p.nom||p.titre||t("article")} · {Number(p.prix??p.prix_produit??0).toLocaleString("fr-FR")} FCFA</Text><Text style={styles.quotaState}>{p.statut==="en_ligne"?t("onlineStatus"):t("pausedStatus")}</Text></View>
      </Pressable>)}
      <Pressable style={[styles.primary,savingQuota&&styles.disabled]} disabled={savingQuota} onPress={()=>void saveQuota()}>{savingQuota?<ActivityIndicator color="#FFFFFF"/>:<Text style={styles.primaryText}>{t("quotaSave")}</Text>}</Pressable>
     </View>:null}
@@ -111,13 +112,13 @@ export default function SellerProductsScreen(){
    renderItem={({item})=>{
     const image=item.photo||item.photo_url||(Array.isArray(item.photos)?item.photos[0]:null);
     const amount=Number(item.prix??item.prix_produit);
-    const status=item.statut==="en_ligne"?t("onlineStatus"):item.statut==="en_pause_quota"?t("pausedStatus"):item.statut||"—";
+    const status=item.statut==="en_ligne"?t("onlineStatus"):item.statut==="en_pause_quota"?t("pausedStatus"):t("otherStatus");
     return <View style={styles.card}>
      <View style={styles.productRow}>
       {image?<Image source={{uri:image}} style={styles.photo}/>:<View style={styles.photoPlaceholder}><Text style={styles.photoPlaceholderText}>ROCY</Text></View>}
-      <View style={{flex:1}}><Text style={styles.productName}>{item.nom||item.titre||"Article"}</Text><Text style={styles.price}>{Number.isFinite(amount)?amount.toLocaleString(language==="en"?"en-US":"fr-FR")+" FCFA":"—"}</Text><Text style={styles.status}>{status}</Text></View>
+      <View style={{flex:1}}><Text style={styles.productName}>{item.nom||item.titre||t("article")}</Text><Text style={styles.price}>{Number.isFinite(amount)?amount.toLocaleString(language==="en"?"en-US":"fr-FR")+" FCFA":"—"}</Text><Text style={styles.status}>{status}</Text></View>
      </View>
-     {!!item.ville&&<Text style={styles.detail}>{item.ville}{item.categorie?" · "+item.categorie:""}</Text>}
+     {!!item.ville&&<Text style={styles.detail}>{item.ville}{item.categorie?" · "+categoryLabel(item.categorie,t):""}</Text>}
      <View style={styles.actions}>
       <Pressable style={styles.edit} onPress={()=>router.push({pathname:"/publier",params:{id:String(item.id)}})}><Text style={styles.editText}>{t("editProduct")}</Text></Pressable>
       <Pressable style={styles.delete} onPress={()=>confirmDelete(item)}><Text style={styles.deleteText}>{t("deleteProduct")}</Text></Pressable>
