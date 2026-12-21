@@ -12,7 +12,7 @@ export default function SellerProductsScreen(){
  const router=useRouter();const {t,language}=useTranslation();const {user,profile,loading:authLoading}=useAuth();
  const [items,setItems]=useState<Product[]>([]);const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);
  const [error,setError]=useState("");const [message,setMessage]=useState("");const [isPro,setIsPro]=useState<boolean|null>(null);
- const [selectedIds,setSelectedIds]=useState<number[]>([]);const [savingQuota,setSavingQuota]=useState(false);const [freeBoostAvailable,setFreeBoostAvailable]=useState<boolean|null>(null);const [proMonths,setProMonths]=useState("1");const [checkoutBusy,setCheckoutBusy]=useState(false);const [boostingId,setBoostingId]=useState<number|null>(null);
+ const [selectedIds,setSelectedIds]=useState<number[]>([]);const [savingQuota,setSavingQuota]=useState(false);const [freeBoostAvailable,setFreeBoostAvailable]=useState<boolean|null>(null);const [proMonths,setProMonths]=useState("1");const [checkoutBusy,setCheckoutBusy]=useState(false);const [boostingId,setBoostingId]=useState<number|null>(null);const [resubmittingId,setResubmittingId]=useState<number|null>(null);
  const load=useCallback(async(refresh=false)=>{
   if(!user)return;if(refresh)setRefreshing(true);else setLoading(true);setError("");
   try{
@@ -48,7 +48,7 @@ export default function SellerProductsScreen(){
   else{const result=(data??{}) as QuotaResult;setMessage(t("quotaSaved")+" "+Number(result.en_ligne??selectedIds.length)+" / 5");await load(true);}
   setSavingQuota(false);
  }
- async function resubmit(id:number){const {data,error:rpcError}=await supabase.rpc("rocy_vendeur_resoumettre_annonce",{p_id:id});if(rpcError){const serverMessage=rpcError.message.toLowerCase();setMessage(serverMessage.includes("corrigez au moins un champ")?t("listingResubmitNeedsEdit"):serverMessage.includes("limite gratuite atteinte")?t("listingResubmitQuotaError"):t("listingResubmitError"));return;}if(!(data as {success?:boolean}|null)?.success){setMessage(t("listingResubmitError"));return;}setMessage(t("listingResubmitSuccess"));await load(true);}
+ async function resubmit(id:number){if(resubmittingId!==null)return;setResubmittingId(id);setMessage("");try{const {data,error:rpcError}=await supabase.rpc("rocy_vendeur_resoumettre_annonce",{p_id:id});if(rpcError){const serverMessage=rpcError.message.toLowerCase();setMessage(serverMessage.includes("corrigez au moins un champ")?t("listingResubmitNeedsEdit"):serverMessage.includes("limite gratuite atteinte")?t("listingResubmitQuotaError"):t("listingResubmitError"));return;}if(!(data as {success?:boolean}|null)?.success){setMessage(t("listingResubmitError"));return;}setMessage(t("listingResubmitSuccess"));await load(true);}catch{setMessage(t("listingResubmitError"));}finally{setResubmittingId(null);}}
  function confirmDelete(product:Product){
   Alert.alert(t("deleteProduct"),t("confirmDeleteProduct"),[
    {text:t("back"),style:"cancel"},
@@ -120,7 +120,7 @@ export default function SellerProductsScreen(){
       <View style={{flex:1}}><Text style={styles.productName}>{item.nom||item.titre||t("article")}</Text><Text style={styles.price}>{Number.isFinite(amount)?amount.toLocaleString(language==="en"?"en-US":"fr-FR")+" FCFA":"—"}</Text><Text style={styles.status}>{status}</Text></View>
      </View>
      {!!item.ville&&<Text style={styles.detail}>{item.ville}{item.categorie?" · "+categoryLabel(item.categorie,t):""}</Text>}
-     {item.statut==="refusee"?<><Text style={styles.refusalReason}>{t("listingRejectionReason")}: {item.motif_refus||t("listingRejectionNoReason")}</Text><Pressable style={styles.resubmit} onPress={()=>Alert.alert(t("listingResubmitTitle"),t("listingResubmitConfirm"),[{text:t("back"),style:"cancel"},{text:t("listingResubmitAction"),onPress:()=>void resubmit(item.id)}])}><Text style={styles.resubmitText}>{t("listingResubmitAction")}</Text></Pressable></>:null}
+     {item.statut==="refusee"?<><Text style={styles.refusalReason}>{t("listingRejectionReason")}: {item.motif_refus||t("listingRejectionNoReason")}</Text><Pressable disabled={resubmittingId===item.id} style={[styles.resubmit,resubmittingId===item.id&&{opacity:0.55}]} onPress={()=>Alert.alert(t("listingResubmitTitle"),t("listingResubmitConfirm"),[{text:t("back"),style:"cancel"},{text:t("listingResubmitAction"),onPress:()=>void resubmit(item.id)}])}>{resubmittingId===item.id?<ActivityIndicator color={NAVY}/>:<Text style={styles.resubmitText}>{t("listingResubmitAction")}</Text>}</Pressable></>:null}
      <View style={styles.actions}>
       <Pressable style={styles.edit} onPress={()=>router.push({pathname:"/publier",params:{id:String(item.id)}})}><Text style={styles.editText}>{t("editProduct")}</Text></Pressable>
       <Pressable style={styles.delete} onPress={()=>confirmDelete(item)}><Text style={styles.deleteText}>{t("deleteProduct")}</Text></Pressable>
