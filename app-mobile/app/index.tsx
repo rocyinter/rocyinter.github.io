@@ -128,6 +128,7 @@ export default function HomeScreen() {
       <View style={styles.footerLinks}>
         <Pressable onPress={() => router.push("/conditions")}><Text style={styles.footerLink}>{t("conditionsLink")}</Text></Pressable>
         <Pressable onPress={() => router.push("/contact")}><Text style={styles.footerLink}>{t("contactLink")}</Text></Pressable>
+        <Pressable onPress={() => router.push("/a-propos")}><Text style={styles.footerLink}>{({fr:"À propos",en:"About",es:"Acerca de",pt:"Sobre",de:"Über uns",ar:"من نحن",yo:"Nípa wa"} as Record<string,string>)[language]}</Text></Pressable>
       </View>
     </SafeAreaView>
   );
