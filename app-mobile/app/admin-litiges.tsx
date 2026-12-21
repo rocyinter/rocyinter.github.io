@@ -28,6 +28,10 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]
 const MIME=["image/jpeg","image/png","image/webp","application/pdf"];
 function isBuyerEvidence(path:unknown):path is string{return typeof path==="string"&&path.split("/").length===4&&path.split("/")[1]==="acheteur";}
 
+function EvidenceButtons({items,label,onOpen}:{items:unknown[];label:string;onOpen:(path:string)=>void}){
+ const paths=items.filter(isBuyerEvidence);
+ return <View>{paths.map((path)=><Pressable key={path} onPress={()=>void onOpen(path)}><Text style={styles.link}>{label}</Text></Pressable>)}</View>;
+}
 export default function AdminLitigesScreen(){
  const router=useRouter();const {user,access,loading:authLoading}=useAuth();const {language}=useTranslation();const c=locales[language]||locales.fr;
  const principal=access?.est_admin_principal===true;const canRead=principal||access?.permissions?.["litiges.lire"]===true||access?.permissions?.["litiges.instruire"]===true||access?.permissions?.["litiges.traiter"]===true;
@@ -161,7 +165,7 @@ export default function AdminLitigesScreen(){
      {selected.reglement.retour_preuve_path?<Pressable onPress={()=>void openProof(selected.reglement.retour_preuve_path)}><Text style={styles.link}>{c.viewProof} · {c.returnGoods}</Text></Pressable>:null}
     </View>:null}
     {selected.suivis_livraison?.length?<View style={styles.info}><Text style={styles.sectionTitle}>{c.delivery}</Text>{selected.suivis_livraison.map((x:any)=><Text key={x.id} style={styles.meta}>{x.statut_suivi} · {date(x.created_at,language)} {x.note||""}</Text>)}</View>:null}
-    <View style={styles.info}><Text style={styles.sectionTitle}>{c.instructions}</Text>{selected.instructions?.length?selected.instructions.map(i=><View key={i.id} style={styles.note}><Text style={styles.label}>{c.noteTypes[i.type_action]||i.type_action} · {date(i.created_at,language)}</Text><Text style={styles.body}>{i.contenu}</Text>{i.solution_proposee?<Text style={styles.meta}>{c.solution}: {c.solutions[i.solution_proposee]||i.solution_proposee}</Text>:null}{i.etat_transmission?<Text style={styles.meta}>{i.etat_transmission}</Text>:null>{Array.isArray(i.references_preuves)&&i.references_preuves.length?<View><Text style={styles.meta}>{JSON.stringify(i.references_preuves)}</Text>{i.references_preuves.filter(isBuyerEvidence).map(p=><Pressable key={p} onPress={()=>void openProof(p)}><Text style={styles.link}>{c.viewProof}</Text></Pressable>)}</View>:null}</View>):<Text style={styles.meta}>{c.none}</Text>}</View>
+    <View style={styles.info}><Text style={styles.sectionTitle}>{c.instructions}</Text>{selected.instructions?.length?selected.instructions.map(i=><View key={i.id} style={styles.note}><Text style={styles.label}>{c.noteTypes[i.type_action]||i.type_action} · {date(i.created_at,language)}</Text><Text style={styles.body}>{i.contenu}</Text>{i.solution_proposee?<Text style={styles.meta}>{c.solution}: {c.solutions[i.solution_proposee]||i.solution_proposee}</Text>:null}{i.etat_transmission?<Text style={styles.meta}>{i.etat_transmission}</Text>:null>{Array.isArray(i.references_preuves)&&i.references_preuves.length?<View><Text style={styles.meta}>{JSON.stringify(i.references_preuves)}</Text><EvidenceButtons items={i.references_preuves} label={c.viewProof} onOpen={openProof}/></View>:null}</View>):<Text style={styles.meta}>{c.none}</Text>}</View>
     <View style={styles.info}><Text style={styles.sectionTitle}>{c.history}</Text>{history.length?history.map((h:any)=><Text key={h.id} style={styles.meta}>{h.action} · {h.resultat} · {date(h.created_at,language)}</Text>):<Text style={styles.meta}>{c.none}</Text>}</View>
     {["ouvert","en_examen"].includes(selected.litige.statut)?<>
      {selected.litige.statut==="ouvert"&&canInstruct?<Pressable disabled={busy} style={styles.secondary} onPress={()=>void startInvestigation()}><Text style={styles.secondaryText}>{c.start}</Text></Pressable>:null}
