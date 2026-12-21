@@ -34,6 +34,8 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 - Détail de commande avec suivi logistique via rocy_livraison_consulter_suivi et consultation de la confirmation de réception.
 - Confirmation de réception via rocy_acheteur_confirmer_reception, qui n'effectue aucun déblocage de fonds ; les contrôles d'éligibilité restent côté serveur.
 - Ouverture d'un litige acheteur via rocy_ouvrir_litige, proposée dans les 48 heures suivant la confirmation de réception ; le serveur revérifie le paiement, l'escrow, le crédit vendeur en attente et l'absence de litige actif.
+- Espace vendeur via rocy_vendeur_mes_commandes, limité aux commandes du vendeur connecté ; déclaration d'expédition via rocy_vendeur_declarer_expedition après paiement confirmé, avec transporteur, numéro de colis, coordonnées facultatives et preuve photo facultative dans le bucket privé preuves_expedition.
+- La déclaration d'expédition ne donne pas au vendeur les droits de suivi logistique : les étapes de suivi restent réservées aux collaborateurs autorisés par livraisons.modifier.
 - Création d'une commande via rocy_acheteur_creer_commande ; la base recalcule elle-même le prix, la quantité, la commission et le total.
 - Préparation du paiement via l'Edge Function rocy-creer-paiement, puis ouverture du lien FedaPay HTTPS uniquement sur process.fedapay.com.
 - La confirmation du paiement reste exclusivement pilotée par le webhook FedaPay. Le retour navigateur ou l'état local de l'application ne marque jamais une commande comme payée.
@@ -42,7 +44,7 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 ## Limites en attente d'audit
 - Le retour FedaPay configuré côté serveur redirige actuellement vers la page acheteur du site web. Le retour direct vers l'application native nécessite une évolution serveur distincte et autorisée ; en attendant, l'utilisateur peut revenir manuellement dans l'application.
 - La récupération de mot de passe et les liens de confirmation e-mail nécessitent de vérifier et configurer les URL de redirection autorisées Supabase pour le schéma natif avant activation.
-- Les fonctions de livraison, confirmation de réception, litige, remboursement et actions vendeur restent à auditer avant intégration.
+- Les actions logistiques après déclaration d'expédition, la gestion vendeur des retours/annulations et les parcours de remboursement restent à auditer avant intégration.
 
 ## Organisation
 - app/ : navigation native Expo Router et écrans.
