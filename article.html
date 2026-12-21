@@ -700,7 +700,7 @@ async function chargerProduit(){
 
     const {data,error} = await supabaseClient
       .from("produits")
-      .select("id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photos,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur")
+      .select("id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photos,photo_vendeur,nom_vendeur,nom_entreprise,type_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur")
       .eq("id",produitId)
       .maybeSingle();
 
@@ -772,7 +772,7 @@ function afficherProduit(p){
 
   vendeurId = String(p.vendeur_id || "");
 
-  vendeurNom = p.nom_entreprise || p.nom_vendeur || "Vendeur";
+  vendeurNom = (p.type_vendeur === "entreprise" && p.nom_entreprise) || p.nom_vendeur || "Vendeur";
   vendeurPhoto = p.photo_vendeur || p.avatar_vendeur || p.photo_profil || "";
   photosProduit=normaliserPhotosAffichage(p);
   if(!photosProduit.length)photosProduit=[p.photo||""].filter(Boolean);

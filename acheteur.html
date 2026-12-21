@@ -566,6 +566,21 @@ function afficherSuivi(commandeId){
 // AFFICHAGE DES COMMANDES
 // =====================================================
 
+async function masquerCommandeAcheteur(commandeId){
+  if(!commandeId)return;
+  if(!confirm("Retirer cette commande impayée de ta liste ? L’enregistrement de la commande et ses traces financières seront conservés."))return;
+  try{
+    const {data,error}=await supabaseClient.rpc("rocy_acheteur_masquer_commande",{p_commande_id:commandeId});
+    if(error)throw error;
+    if(!data||data.success!==true)throw new Error("Action non confirmée.");
+    commandesAcheteur=await chargerCommandesAcheteur();
+    afficherCommandes();
+  }catch(e){
+    console.error("Masquage commande acheteur :",e);
+    alert(e?.message||"Cette commande ne peut pas être retirée de la liste.");
+  }
+}
+
 function afficherCommandes(){
   const zone=document.getElementById("listeCommandes");
   if(!zone)return;
@@ -673,6 +688,11 @@ function afficherCommandes(){
         '💳 PAYER MAINTENANT — FedaPay</button>';
       html+='<small style="display:block;color:#666;margin-top:6px">'+
         'Le paiement sera confirmé uniquement après vérification sécurisée par FedaPay.</small>';
+    }
+
+    if(statut==="en_attente_paiement"){
+      html+='<button class="btn-small" style="margin-top:8px;background:#fff;border:1px solid #9aa3af;color:#374151" '+
+        'onclick="masquerCommandeAcheteur(\''+echapperHTML(id)+'\')">Retirer de ma liste</button>';
     }
 
     const confirmationDate=confirmation?.created_at

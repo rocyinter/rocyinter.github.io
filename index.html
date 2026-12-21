@@ -640,7 +640,7 @@ async function fetchCatalogueAvecReessais(url,options){
 }
 function construireURLCatalogue(){
   var params=new URLSearchParams();
-  params.set("select","id,nom,prix,description,ville,photo,photos,categorie,nom_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue");
+  params.set("select","id,nom,prix,description,ville,photo,photos,categorie,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue");
   params.set("order","priorite_catalogue.asc,created_at.desc,id.desc");
   params.set("limit",String(pageCatalogue.limit+1));
   var filtres=[];
@@ -740,7 +740,7 @@ function afficher(produits,updateStatus){
     var prixFCFA=Number(p.prix||0);
     var nom=echapperHTML(p.nom||"Article sans titre");
     var ville=echapperHTML(p.ville||"Localisation non précisée");
-    var vendeur=echapperHTML(p.nom_vendeur||"Vendeur ROCYINTER");
+    var vendeur=echapperHTML((p.type_vendeur==="entreprise"&&p.nom_entreprise)||p.nom_vendeur||"Vendeur ROCYINTER");
     var categorie=echapperHTML(p.categorie||"Autres articles");
     var photos=photosSansBase64(p),photo=photos[0]||"";
     var prix;

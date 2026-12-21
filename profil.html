@@ -111,13 +111,36 @@ html[data-rocy-theme="dark"] .aide-details{background:#142235;color:#E5E7EB}
   <br>
   <label for="photoProfilInput" class="btn-photo">📷 Changer ma photo</label>
   <input type="file" id="photoProfilInput" accept="image/jpeg,image/png,image/webp" hidden>
-  <h1>👤 Mon Profil</h1>
+  <h1 id="identiteProfil">Mon profil</h1>
   <p id="emailProfil">...</p>
   <span id="badgeRole">...</span>
   <span id="badgeKYC">KYC : non_verifie</span>
   <br>
   <span id="badgeStatut">⭐ PRO</span>
   <span id="finPro"></span>
+</div>
+
+<div class="card" id="blocInfosEntreprise" style="display:none">
+  <h2>Identité de l’entreprise</h2>
+  <div class="infos-ligne"><span>Nom commercial</span><b id="profilNomEntreprise">—</b></div>
+  <div class="infos-ligne"><span>IFU</span><b id="profilIfuEntreprise">—</b></div>
+  <div class="infos-ligne"><span>RCCM</span><b id="profilRccmEntreprise">—</b></div>
+  <div class="infos-ligne"><span>Pays / Ville</span><b id="profilLieuEntreprise">—</b></div>
+  <div class="infos-ligne"><span>Téléphone professionnel</span><b id="profilTelEntreprise">—</b></div>
+  <div class="infos-ligne"><span>Email professionnel</span><b id="profilEmailEntreprise">—</b></div>
+  <div class="infos-ligne"><span>Responsable légal</span><b id="profilGerantEntreprise">—</b></div>
+  <div class="infos-ligne"><span>Statut des justificatifs</span><b id="profilStatutEntreprise">—</b></div>
+</div>
+
+<div class="card" id="blocDocumentsEntreprise" style="display:none">
+  <h2>Documents légaux de l’entreprise</h2>
+  <p class="auth-subtle">Dépose les justificatifs IFU et RCCM. Les fichiers sont conservés dans un espace privé et accessibles uniquement à ton compte et aux personnes habilitées à les examiner.</p>
+  <label for="documentEntrepriseType">Type de document</label>
+  <select id="documentEntrepriseType"><option value="ifu">IFU</option><option value="rccm">RCCM</option><option value="autre_legal">Autre document légal</option></select>
+  <label for="documentEntrepriseFichier">Fichier (PDF, JPG, PNG ou WEBP — 6 Mo maximum)</label>
+  <input id="documentEntrepriseFichier" type="file" accept="application/pdf,image/jpeg,image/png,image/webp">
+  <button class="btn" id="btnEnvoyerDocumentEntreprise" type="button" onclick="envoyerDocumentEntreprise()">Envoyer le document</button>
+  <div id="listeDocumentsEntreprise" class="verif-box">Chargement des documents…</div>
 </div>
 
 <div id="blocEmailProfil" style="display:none;background:#FFF3E8;border:1px solid #FFC107;padding:14px;border-radius:12px;margin:14px 0">
@@ -728,6 +751,69 @@ function majAffichageParRole(role,isPro){
    CHARGEMENT DU PROFIL
 ========================= */
 
+async function chargerDocumentsEntreprise(){
+  const zone=el('listeDocumentsEntreprise');
+  if(!zone)return;
+  zone.textContent='Chargement des documents…';
+  const {data,error}=await supabaseClient.from('rocy_documents_entreprise')
+    .select('id,document_type,object_path,statut,motif_decision,soumis_le')
+    .order('soumis_le',{ascending:false});
+  if(error){zone.textContent='Impossible de charger les documents pour le moment.';console.error(error);return;}
+  if(!data||!data.length){zone.textContent='Aucun document envoyé.';return;}
+  const labels={ifu:'IFU',rccm:'RCCM',autre_legal:'Autre document légal'};
+  zone.innerHTML='';
+  for(const doc of data){
+    const row=document.createElement('div');
+    row.className='infos-ligne';
+    const info=document.createElement('span');
+    info.textContent=(labels[doc.document_type]||'Document')+' · '+(doc.statut==='verifie'?'Validé':doc.statut==='refuse'?'Refusé':'En examen');
+    const link=document.createElement('a');
+    link.href='#';link.textContent='Ouvrir';link.addEventListener('click',async ev=>{
+      ev.preventDefault();
+      const {data:urlData,error:urlError}=await supabaseClient.storage.from('rocy-documents-entreprise').createSignedUrl(doc.object_path,60);
+      if(urlError||!urlData?.signedUrl){alert('Document temporairement inaccessible.');return;}
+      window.open(urlData.signedUrl,'_blank','noopener,noreferrer');
+    });
+    row.append(info,link);zone.appendChild(row);
+    if(doc.motif_decision){const note=document.createElement('small');note.textContent=doc.motif_decision;zone.appendChild(note);}
+  }
+}
+
+async function envoyerDocumentEntreprise(){
+  const bouton=el('btnEnvoyerDocumentEntreprise');
+  const fichier=el('documentEntrepriseFichier')?.files?.[0];
+  const type=el('documentEntrepriseType')?.value;
+  if(!fichier){alert('Choisis un fichier avant de continuer.');return;}
+  const types=['application/pdf','image/jpeg','image/png','image/webp'];
+  if(!types.includes(fichier.type)||fichier.size<1||fichier.size>6291456){alert('Format non accepté ou fichier supérieur à 6 Mo.');return;}
+  bouton.disabled=true;
+  let chemin=null,documentEnregistre=false;
+  try{
+    const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+    if(userError||!user)throw new Error('Session expirée.');
+    const nomFichier=fichier.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'document';
+    chemin=user.id+'/'+type+'/'+Date.now()+'-'+nomFichier;
+    const {error:uploadError}=await supabaseClient.storage.from('rocy-documents-entreprise')
+      .upload(chemin,fichier,{contentType:fichier.type,upsert:false});
+    if(uploadError)throw uploadError;
+    const {error:rpcError}=await supabaseClient.rpc('rocy_entreprise_enregistrer_document',{
+      p_document_type:type,p_object_path:chemin,p_mime_type:fichier.type,p_file_size:fichier.size
+    });
+    if(rpcError)throw rpcError;
+    documentEnregistre=true;
+    el('documentEntrepriseFichier').value='';
+    await chargerDocumentsEntreprise();
+    alert('Document envoyé pour examen.');
+  }catch(e){
+    if(chemin&&!documentEnregistre){
+      try{await supabaseClient.storage.from('rocy-documents-entreprise').remove([chemin]);}
+      catch(cleanupError){console.warn('Nettoyage du fichier non référencé impossible :',cleanupError);}
+    }
+    console.error('Dépôt document entreprise :',e);
+    alert('Le document n’a pas pu être envoyé. Vérifie ta connexion et réessaie.');
+  }finally{bouton.disabled=false;}
+}
+
 async function chargerProfil(){
   try{
     const {data:{session}}=await supabaseClient.auth.getSession();
@@ -752,7 +838,7 @@ async function chargerProfil(){
 
     const {data,error}=await supabaseClient
       .from('profils')
-      .select('nom,nom_complet,role,email,telephone,ville,photo_profil,kyc_verifie,kyc_statut,email_verifie,tel_verifie,fin_pro,pro_fin,date_fin_pro')
+      .select('nom,nom_complet,nom_entreprise,type_vendeur,pays_entreprise,ville_entreprise,telephone_entreprise,email_entreprise,ifu_entreprise,rccm_entreprise,gerant_prenom,gerant_nom,adresse_entreprise,entreprise_statut_kyc,role,email,telephone,ville,photo_profil,kyc_verifie,kyc_statut,email_verifie,tel_verifie,fin_pro,pro_fin,date_fin_pro')
       .eq('id',session.user.id)
       .single();
 
@@ -768,12 +854,37 @@ async function chargerProfil(){
     }
 
     monProfil=data;
+    const blocInfosEntreprise=el('blocInfosEntreprise');
+    const estEntreprise=data.role==='vendeur' && data.type_vendeur==='entreprise';
+    if(blocInfosEntreprise && estEntreprise){
+      blocInfosEntreprise.style.display='block';
+      texte('profilNomEntreprise',data.nom_entreprise);
+      texte('profilIfuEntreprise',data.ifu_entreprise);
+      texte('profilRccmEntreprise',data.rccm_entreprise);
+      texte('profilLieuEntreprise',[data.pays_entreprise,data.ville_entreprise].filter(Boolean).join(' / '));
+      texte('profilTelEntreprise',data.telephone_entreprise);
+      texte('profilEmailEntreprise',data.email_entreprise);
+      texte('profilGerantEntreprise',[data.gerant_prenom,data.gerant_nom].filter(Boolean).join(' ') || data.nom_complet || data.nom);
+      texte('profilStatutEntreprise',data.entreprise_statut_kyc==='verifie'?'Documents validés':data.entreprise_statut_kyc==='refuse'?'Documents à corriger':data.entreprise_statut_kyc==='en_attente'?'En cours d’examen':'Non soumis');
+    }
+    const blocDocumentsEntreprise=el('blocDocumentsEntreprise');
+    if(blocDocumentsEntreprise && data.role==='vendeur' && data.type_vendeur==='entreprise'){
+      blocDocumentsEntreprise.style.display='block';
+      await chargerDocumentsEntreprise();
+    }
 
     if(data.photo_profil){
       el('photoProfilImg').src=data.photo_profil;
     }
 
     const email=data.email || session.user.email || '';
+    const identiteCommerciale = data.role==='vendeur' && data.type_vendeur==='entreprise'
+      ? (data.nom_entreprise || data.nom_complet || data.nom || 'Mon profil')
+      : (data.nom_complet || data.nom || 'Mon profil');
+    texte('identiteProfil',identiteCommerciale || 'Mon profil');
+    const nomPersonnel = data.role==='vendeur' && data.type_vendeur==='entreprise'
+      ? [data.gerant_prenom,data.gerant_nom].filter(Boolean).join(' ') || data.nom_complet || data.nom
+      : (data.nom || data.nom_complet);
 
     texte('emailProfil',email);
 
@@ -792,13 +903,13 @@ async function chargerProfil(){
     el('codePays').value=sep.code;
     el('telProfil').value=sep.numero;
 
-    el('nomProfil').value=data.nom || data.nom_complet || '';
+    el('nomProfil').value=nomPersonnel || '';
     el('villeProfil').value=data.ville || '';
 
     majInfoLongueur();
 
     majInfosVue(
-      data.nom || data.nom_complet,
+      nomPersonnel,
       email,
       data.telephone,
       data.ville
