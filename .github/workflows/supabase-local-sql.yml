@@ -1,0 +1,78 @@
+name: ROCYINTER SQL validation (PostgreSQL 17)
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
+      - ".github/workflows/supabase-local-sql.yml"
+  push:
+    branches:
+      - main
+      - feature/rocyinter-native-app
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
+      - ".github/workflows/supabase-local-sql.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-local-database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Load the read-only ROCYINTER schema fixture
+        run: psql "postgresql://postgres:postgres@127.0.0.1:5432/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/rocyinter-local-fixture.sql
+
+      - name: Apply only the three new SQL changes to the disposable local database
+        run: |
+          set -euo pipefail
+          DB_URL="postgresql://postgres:postgres@127.0.0.1:5432/postgres"
+          LOG="/tmp/rocyinter-sql-validation.log"
+          : > "$LOG"
+          for file in \
+            supabase/migrations/20261221200000_acheteur_litiges_mobile.sql \
+            supabase/migrations/20261221200100_filtrage_serveur_messagerie.sql \
+            supabase/migrations/20261221200200_refus_resoumission_annonces.sql
+          do
+            echo "===== APPLYING $file =====" | tee -a "$LOG"
+            if ! psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$file" 2>&1 | tee -a "$LOG"; then
+              echo "===== FAILED: $file =====" | tee -a "$LOG"
+              exit 1
+            fi
+          done
+
+      - name: Upload SQL diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rocyinter-sql-validation-diagnostics
+          path: /tmp/rocyinter-sql-validation.log
+          if-no-files-found: ignore
+
+      - name: Run SQL smoke checks
+        run: psql "postgresql://postgres:postgres@127.0.0.1:5432/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/rocyinter-local-smoke.sql

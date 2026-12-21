@@ -1,0 +1,61 @@
+name: ROCYINTER mobile checks
+
+on:
+  push:
+    branches:
+      - feature/rocyinter-native-app
+    paths:
+      - "app-mobile/**"
+      - ".github/workflows/rocyinter-mobile-check.yml"
+  pull_request:
+    paths:
+      - "app-mobile/**"
+      - ".github/workflows/rocyinter-mobile-check.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app-mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Install base dependencies
+        run: npm install
+      # Expo SDK 58 currently retains minimatch 10.x in its build-time fingerprint tool.
+      # Do not force a major override: it can break Expo's expected minimatch API.
+      - name: Audit production dependencies (high and critical)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Report moderate dependency advisories
+        run: npm audit --omit=dev --audit-level=moderate
+        continue-on-error: true
+      - name: Check Expo dependency compatibility
+        run: npx expo install --check
+      - name: Run Expo Doctor
+        run: npx expo-doctor
+      - name: TypeScript check
+        run: |
+          set -o pipefail
+          npm run typecheck 2>&1 | tee /tmp/rocyinter-typecheck.log
+      - name: Upload TypeScript diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rocyinter-mobile-typecheck-diagnostics
+          path: /tmp/rocyinter-typecheck.log
+          if-no-files-found: ignore
+      - name: Bundle Android app
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: public-build-check-placeholder
+        run: npx expo export --platform android
+      - name: Bundle iOS app
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: public-build-check-placeholder
+        run: npx expo export --platform ios

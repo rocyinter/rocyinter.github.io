@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101C2C">
+<meta name="description" content="Découvrez ROCYINTER, une marketplace conçue pour rapprocher acheteurs et vendeurs au-delà des frontières.">
+<title>À propos de ROCYINTER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="rocy_design_system.css?v=20261219">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="rocy_devise.js?v=19"></script>
+<script src="commun.js?v=8"></script>
+<style>
+:root{--page:#F7F5EF;--surface:#fff;--ink:#101C2C;--muted:#536273;--line:#E3E7EC;--accent:#D6A928}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:Inter,Arial,sans-serif}
+.about-shell{width:min(100% - 32px,1040px);margin:28px auto 56px}
+.about-hero{padding:clamp(28px,5vw,52px);border-radius:26px;background:linear-gradient(125deg,#111827 0%,#202c3d 100%);color:#fff;box-shadow:0 18px 42px rgba(17,24,39,.12)}
+.about-eyebrow{margin:0 0 12px;color:#F2D77A;font-size:.78rem;font-weight:800;letter-spacing:.12em}
+.about-hero h1{margin:0 0 14px;color:#fff;font:800 clamp(1.8rem,4vw,2.8rem)/1.15 Manrope,Inter,sans-serif}
+.about-hero p{max-width:720px;margin:0;color:#e1e7ef;font-size:1.05rem;line-height:1.7}
+.about-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.about-card{padding:24px;border:1px solid var(--line);border-radius:19px;background:var(--surface);box-shadow:0 8px 24px rgba(17,24,39,.04)}
+.about-card h2{margin:0 0 10px;font:800 1.15rem Manrope,Inter,sans-serif}
+.about-card p{margin:0;color:var(--muted);font-size:.96rem;line-height:1.75}
+.about-status{display:inline-flex;margin-bottom:12px;padding:7px 11px;border-radius:999px;background:#F8F0D9;color:#654D12;font-size:.78rem;font-weight:800}
+.about-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.about-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 18px;border-radius:12px;text-decoration:none;font-weight:800}
+.about-primary{background:var(--accent);color:#101C2C}.about-secondary{border:1px solid #D8DEE7;background:#fff;color:#17243A}
+:focus-visible{outline:3px solid #B58B18;outline-offset:3px}
+@media(max-width:620px){.about-shell{width:min(100% - 22px,1040px);margin:16px auto 36px}.about-grid{grid-template-columns:1fr}.about-hero{border-radius:20px}.about-card{padding:19px}}
+html[data-rocy-theme="dark"]{--page:#111827;--surface:#1f2937;--ink:#f3f4f6;--muted:#c1cad7;--line:#374151}
+html[data-rocy-theme="dark"] .about-card{background:var(--surface)}
+</style>
+</head>
+<body>
+<main class="about-shell">
+  <section class="about-hero" aria-labelledby="about-title">
+    <p class="about-eyebrow" data-original="NOTRE PLATEFORME">NOTRE PLATEFORME</p>
+    <h1 id="about-title" data-original="À propos de ROCYINTER">À propos de ROCYINTER</h1>
+    <p data-original="Le commerce, sans frontières. ROCYINTER est une marketplace conçue pour rapprocher les acheteurs et les vendeurs et faciliter les échanges commerciaux au-delà des frontières.">Le commerce, sans frontières. ROCYINTER est une marketplace conçue pour rapprocher les acheteurs et les vendeurs et faciliter les échanges commerciaux au-delà des frontières.</p>
+  </section>
+  <section class="about-grid" aria-label="Présentation de ROCYINTER">
+    <article class="about-card">
+      <h2 data-original="Notre plateforme">Notre plateforme</h2>
+      <p data-original="Un espace commun pour découvrir des articles, entrer en relation avec des vendeurs et réaliser des achats dans un cadre organisé.">Un espace commun pour découvrir des articles, entrer en relation avec des vendeurs et réaliser des achats dans un cadre organisé.</p>
+    </article>
+    <article class="about-card">
+      <span class="about-status" data-original="Contenu en préparation">Contenu en préparation</span>
+      <h2 data-original="Notre histoire et notre mission">Notre histoire et notre mission</h2>
+      <p data-original="Cette rubrique sera complétée progressivement avec l’histoire de ROCYINTER, sa mission, ses engagements, son fonctionnement et les informations institutionnelles.">Cette rubrique sera complétée progressivement avec l’histoire de ROCYINTER, sa mission, ses engagements, son fonctionnement et les informations institutionnelles.</p>
+    </article>
+  </section>
+  <div class="about-actions">
+    <a class="about-primary" href="index.html" data-original="Découvrir la marketplace">Découvrir la marketplace</a>
+    <a class="about-secondary" href="contact.html" data-original="Nous contacter">Nous contacter</a>
+  </div>
+</main>
+</body>
+</html>
