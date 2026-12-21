@@ -33,3 +33,13 @@ jobs:
         run: npx expo-doctor
       - name: TypeScript check
         run: npm run typecheck
+      - name: Bundle Android app
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: public-build-check-placeholder
+        run: npx expo export --platform android
+      - name: Bundle iOS app
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: public-build-check-placeholder
+        run: npx expo export --platform ios
