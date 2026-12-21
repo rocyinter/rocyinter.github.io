@@ -132,6 +132,19 @@ const messages: Record<Language, Record<string, string>> = {
     priceExample:"Ex. 25000",
     cityExample:"Cotonou, Bénin",
 
+    notificationsTitle:"Notifications",
+    notificationsSubtitle:"Retrouvez ici les informations concernant votre compte et vos activités.",
+    notificationsUnreadCount:"Notifications non lues",
+    notificationsDisplayedCount:"Notifications affichées",
+    notificationsLoadError:"Impossible de charger vos notifications.",
+    notificationsRetry:"Vérifiez votre connexion et réessayez.",
+    notificationsEmptyTitle:"Vous êtes à jour",
+    notificationsEmptyText:"Aucune notification pour le moment. Les nouvelles informations apparaîtront ici.",
+    notificationFallbackTitle:"Notification ROCYINTER",
+    notificationUnread:"Non lue",
+    notificationMarkRead:"Marquer comme lue",
+    notificationMarkReadError:"Cette notification n’a pas pu être mise à jour. Réessayez.",
+
   },
   en: {
     tagline:"Trade without borders.", login:"Sign in", marketplace:"INTERNATIONAL MARKETPLACE",
@@ -250,6 +263,19 @@ const messages: Record<Language, Record<string, string>> = {
     deliveryHand:"In-person handover",
     priceExample:"E.g. 25000",
     cityExample:"Cotonou, Benin",
+
+    notificationsTitle:"Notifications",
+    notificationsSubtitle:"Find updates about your account and activity here.",
+    notificationsUnreadCount:"Unread notifications",
+    notificationsDisplayedCount:"Notifications shown",
+    notificationsLoadError:"Unable to load your notifications.",
+    notificationsRetry:"Check your connection and try again.",
+    notificationsEmptyTitle:"You're all caught up",
+    notificationsEmptyText:"No notifications yet. New updates will appear here.",
+    notificationFallbackTitle:"ROCYINTER notification",
+    notificationUnread:"Unread",
+    notificationMarkRead:"Mark as read",
+    notificationMarkReadError:"This notification could not be updated. Please try again.",
 
   },
   es: {
@@ -370,6 +396,19 @@ const messages: Record<Language, Record<string, string>> = {
     priceExample:"Ej. 25000",
     cityExample:"Cotonú, Benín",
 
+    notificationsTitle:"Notificaciones",
+    notificationsSubtitle:"Aquí encontrará información sobre su cuenta y su actividad.",
+    notificationsUnreadCount:"Notificaciones sin leer",
+    notificationsDisplayedCount:"Notificaciones mostradas",
+    notificationsLoadError:"No se pudieron cargar las notificaciones.",
+    notificationsRetry:"Compruebe su conexión e inténtelo de nuevo.",
+    notificationsEmptyTitle:"Está al día",
+    notificationsEmptyText:"Todavía no hay notificaciones. Las novedades aparecerán aquí.",
+    notificationFallbackTitle:"Notificación de ROCYINTER",
+    notificationUnread:"Sin leer",
+    notificationMarkRead:"Marcar como leída",
+    notificationMarkReadError:"No se pudo actualizar esta notificación. Inténtelo de nuevo.",
+
   },
   pt: {
     tagline:"Comércio sem fronteiras.", login:"Entrar", marketplace:"MERCADO INTERNACIONAL",
@@ -488,6 +527,19 @@ const messages: Record<Language, Record<string, string>> = {
     deliveryHand:"Entrega em mãos",
     priceExample:"Ex.: 25000",
     cityExample:"Cotonu, Benim",
+
+    notificationsTitle:"Notificações",
+    notificationsSubtitle:"Encontre aqui informações sobre a sua conta e atividade.",
+    notificationsUnreadCount:"Notificações não lidas",
+    notificationsDisplayedCount:"Notificações apresentadas",
+    notificationsLoadError:"Não foi possível carregar as notificações.",
+    notificationsRetry:"Verifique a ligação e tente novamente.",
+    notificationsEmptyTitle:"Está tudo em dia",
+    notificationsEmptyText:"Ainda não existem notificações. As novidades aparecerão aqui.",
+    notificationFallbackTitle:"Notificação ROCYINTER",
+    notificationUnread:"Não lida",
+    notificationMarkRead:"Marcar como lida",
+    notificationMarkReadError:"Não foi possível atualizar esta notificação. Tente novamente.",
 
   },
   de: {
@@ -608,6 +660,19 @@ const messages: Record<Language, Record<string, string>> = {
     priceExample:"Z. B. 25000",
     cityExample:"Cotonou, Benin",
 
+    notificationsTitle:"Benachrichtigungen",
+    notificationsSubtitle:"Hier finden Sie Informationen zu Ihrem Konto und Ihren Aktivitäten.",
+    notificationsUnreadCount:"Ungelesene Benachrichtigungen",
+    notificationsDisplayedCount:"Angezeigte Benachrichtigungen",
+    notificationsLoadError:"Benachrichtigungen konnten nicht geladen werden.",
+    notificationsRetry:"Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    notificationsEmptyTitle:"Alles auf dem neuesten Stand",
+    notificationsEmptyText:"Noch keine Benachrichtigungen. Neue Informationen erscheinen hier.",
+    notificationFallbackTitle:"ROCYINTER-Benachrichtigung",
+    notificationUnread:"Ungelesen",
+    notificationMarkRead:"Als gelesen markieren",
+    notificationMarkReadError:"Diese Benachrichtigung konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
+
   },
   ar: {
     tagline:"تجارة بلا حدود.", login:"تسجيل الدخول", marketplace:"سوق دولي",
@@ -727,6 +792,19 @@ const messages: Record<Language, Record<string, string>> = {
     priceExample:"مثال: 25000",
     cityExample:"كوتونو، بنين",
 
+    notificationsTitle:"الإشعارات",
+    notificationsSubtitle:"اعثر هنا على المعلومات المتعلقة بحسابك وأنشطتك.",
+    notificationsUnreadCount:"الإشعارات غير المقروءة",
+    notificationsDisplayedCount:"الإشعارات المعروضة",
+    notificationsLoadError:"تعذر تحميل الإشعارات.",
+    notificationsRetry:"تحقق من اتصالك وحاول مرة أخرى.",
+    notificationsEmptyTitle:"كل شيء محدّث",
+    notificationsEmptyText:"لا توجد إشعارات حاليًا. ستظهر المعلومات الجديدة هنا.",
+    notificationFallbackTitle:"إشعار ROCYINTER",
+    notificationUnread:"غير مقروء",
+    notificationMarkRead:"تحديد كمقروء",
+    notificationMarkReadError:"تعذر تحديث هذا الإشعار. حاول مرة أخرى.",
+
   },
   yo: {
     tagline:"Ìṣòwò láìsí ààlà.", login:"Wọlé", marketplace:"ỌJÀ ÀGBÁYÉ",
@@ -845,6 +923,19 @@ const messages: Record<Language, Record<string, string>> = {
     deliveryHand:"Fífúnni lọ́wọ́ ní tààrà",
     priceExample:"Àpẹẹrẹ: 25000",
     cityExample:"Cotonou, Benin",
+
+    notificationsTitle:"Àwọn ìfitónilétí",
+    notificationsSubtitle:"Wà àlàyé nípa àkọọ́lẹ̀ rẹ àti iṣẹ́ rẹ níbí.",
+    notificationsUnreadCount:"Àwọn ìfitónilétí tí a kò tíì kà",
+    notificationsDisplayedCount:"Àwọn ìfitónilétí tí a fihàn",
+    notificationsLoadError:"A kò lè gbé àwọn ìfitónilétí rẹ wá.",
+    notificationsRetry:"Ṣàyẹ̀wò ìsopọ̀ rẹ kí o sì tún gbìyànjú.",
+    notificationsEmptyTitle:"O ti rí gbogbo ìròyìn tuntun",
+    notificationsEmptyText:"Kò sí ìfitónilétí báyìí. Àlàyé tuntun yóò hàn níbí.",
+    notificationFallbackTitle:"Ìfitónilétí ROCYINTER",
+    notificationUnread:"A kò tíì kà á",
+    notificationMarkRead:"Fi àmì sí i pé a ti kà á",
+    notificationMarkReadError:"A kò lè ṣe àtúnṣe ìfitónilétí yìí. Tún gbìyànjú.",
 
   }
 };
