@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mon Profil - RocyInter</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=17"></script>
+<script src="rocy_devise.js?v=19"></script>
 <script src="commun.js?v=8"></script>
 <style>
 :root{--rocy-yellow:#f4c400;--rocy-ink:#171717;--rocy-bg:#f6f7fb;--rocy-card:#fff;--rocy-line:#e7e9ef;--rocy-muted:#68707b;--rocy-shadow:0 10px 30px rgba(20,28,45,.07)}
@@ -233,12 +233,14 @@ html[data-rocy-theme="dark"] .aide-details{background:#142235;color:#E5E7EB}
 <div class="card" id="cardVerification" style="display:none">
   <h2>✅ Vérification Email & Téléphone</h2>
   <p id="texteVerification" style="font-size:13px;color:#666;margin:0 0 10px">
-    L’email est confirmé par Supabase Auth. Pour les vendeurs, le téléphone est vérifié manuellement par l’équipe ROCYINTER, sans SMS.
+    L’email est confirmé par Supabase Auth. Le téléphone est vérifié manuellement par l’équipe ROCYINTER, sans SMS. Cette vérification reste facultative pour tous les comptes.
   </p>
 
   <div class="verif-box">
     <b>📧 Email : <span id="emailAVerifier">-</span></b><br>
-    <span id="statutEmail" class="verif-non">⏳ En attente de confirmation Auth</span>
+    <span id="statutEmail" class="verif-non">⏳ En attente de confirmation Auth</span><br>
+    <button class="btn" id="btnRenvoyerConfirmationEmail" type="button">Renvoyer le lien de confirmation</button>
+    <p id="msgVerificationEmail" role="status"></p>
   </div>
 
   <div class="verif-box">
@@ -310,6 +312,7 @@ if(!supabaseClient){
 
 let monProfil = null;
 let _sessionUserId = null;
+let emailAuthAConfirmer = '';
 
 /* =========================
    OUTILS
@@ -427,14 +430,11 @@ function majAffichageVerification(){
   if(!card) return;
 
   const emailOk = !!(monProfil && monProfil.email_verifie === true);
-  const estVendeur = !!(monProfil && monProfil.role === 'vendeur');
   const telOk = !!(monProfil && monProfil.tel_verifie === true);
   const telephoneBox = el('statutTel')?.closest('.verif-box');
-  if(telephoneBox) telephoneBox.style.display = estVendeur ? 'block' : 'none';
+  if(telephoneBox) telephoneBox.style.display = 'block';
 
-  card.style.display = estVendeur
-    ? ((emailOk && telOk) ? 'none' : 'block')
-    : (emailOk ? 'none' : 'block');
+  card.style.display = (emailOk && telOk) ? 'none' : 'block';
 
   const ve = el('vueEmailVerifie');
   const vt = el('vueTelVerifie');
@@ -451,7 +451,7 @@ function majAffichageVerification(){
 }
 
 function majStatutsVerif(p){
-  texte('emailAVerifier',p.email || '');
+  texte('emailAVerifier',emailAuthAConfirmer || p.email || '');
   texte('telAVerifier',p.telephone || '');
 
   const emailOk = p.email_verifie === true;
@@ -480,6 +480,10 @@ function majStatutsVerif(p){
   champs.forEach(c=>c.disabled=true);
   const demandeBtn=el('btnDemanderVerificationTel');
   if(demandeBtn) demandeBtn.disabled=telOk;
+  const emailBtn=el('btnRenvoyerConfirmationEmail');
+  const emailCible=emailAuthAConfirmer || String(p.email||'');
+  const emailTechnique=emailCible.toLowerCase().endsWith('@rocyinter.bj');
+  if(emailBtn) emailBtn.style.display=(!emailOk && emailCible && !emailTechnique) ? 'inline-flex' : 'none';
 
   majAffichageVerification();
 }
@@ -830,6 +834,7 @@ async function chargerProfil(){
     const authResult=await supabaseClient.auth.getUser();
     if(authResult.error) throw authResult.error;
     const authUser=authResult.data?.user || session.user;
+    emailAuthAConfirmer=String(authUser.new_email || (authUser.email && !authUser.email.toLowerCase().endsWith('@rocyinter.bj') ? authUser.email : '') || '');
 
     if(authUser.email && authUser.email_confirmed_at && !authUser.email.toLowerCase().endsWith('@rocyinter.bj')){
       const syncEmail=await supabaseClient.rpc('rocy_synchroniser_email_profil');
@@ -1285,6 +1290,47 @@ el('btnSauverProfil').addEventListener('click',async function(){
 });
 
 /* =========================
+   CONFIRMATION EMAIL VIA SUPABASE AUTH
+========================= */
+el('btnRenvoyerConfirmationEmail')?.addEventListener('click',async function(){
+  const bouton=el('btnRenvoyerConfirmationEmail');
+  const message=el('msgVerificationEmail');
+  if(!bouton || !supabaseClient) return;
+  bouton.disabled=true;
+  if(message) message.textContent='Envoi du lien de confirmation…';
+  try{
+    const {data,error}=await supabaseClient.auth.getUser();
+    if(error || !data?.user) throw error || new Error('Session expirée.');
+    const utilisateur=data.user;
+    if(utilisateur.email_confirmed_at){
+      const sync=await supabaseClient.rpc('rocy_synchroniser_email_profil');
+      if(sync.error) throw sync.error;
+      if(message) message.textContent='Cette adresse est déjà confirmée. Le statut a été actualisé.';
+      await chargerProfil();
+      return;
+    }
+    const nouvelleAdresse=String(utilisateur.new_email||'').trim();
+    const adresse=nouvelleAdresse || String(utilisateur.email||'').trim();
+    if(!adresse || adresse.toLowerCase().endsWith('@rocyinter.bj')){
+      throw new Error('Ajoute une adresse email personnelle dans tes informations de profil.');
+    }
+    const type=nouvelleAdresse ? 'email_change' : 'signup';
+    const {error:renvoiError}=await supabaseClient.auth.resend({
+      type:type,
+      email:adresse,
+      options:{emailRedirectTo:new URL('profil.html',window.location.href).toString()}
+    });
+    if(renvoiError) throw renvoiError;
+    if(message) message.textContent='Lien de confirmation envoyé. Consulte ta boîte de réception et tes courriers indésirables.';
+  }catch(error){
+    console.error('Confirmation email :',error);
+    if(message) message.textContent='Impossible de renvoyer le lien pour le moment. Vérifie ton adresse et réessaie.';
+  }finally{
+    bouton.disabled=false;
+  }
+});
+
+/* =========================
    DEMANDE DE VERIFICATION TELEPHONE MANUELLE
 ========================= */
 el('btnDemanderVerificationTel')?.addEventListener('click',async function(){
@@ -1295,6 +1341,7 @@ el('btnDemanderVerificationTel')?.addEventListener('click',async function(){
     const {data,error}=await supabaseClient.rpc('rocy_demander_verification_telephone');
     if(error)throw error;
     texte('msgVerificationTel','Demande enregistrée. Notre équipe vérifiera manuellement le numéro de ton profil.');
+    await chargerProfil();
     bouton.textContent='Demande envoyée';
   }catch(error){
     texte('msgVerificationTel','La demande n’a pas pu être enregistrée. Vérifie ton numéro et réessaie.');

@@ -166,16 +166,27 @@
     });
   }
 
-  function nomUtilisateurSupabase(user){
+  function nomUtilisateurSupabase(user,profil){
     if(!user) return "Visiteur";
 
-    var metadata = user.user_metadata || {};
+    var p = profil || {};
+    var typeVendeur = String(p.type_vendeur || "").toLowerCase();
+    var nomEntreprise = String(p.nom_entreprise || "").trim();
+    var nomPersonnel = String(p.nom_complet || p.nom || "").trim();
 
-    return metadata.full_name ||
-           metadata.name ||
-           metadata.nom ||
-           user.email ||
-           "Utilisateur";
+    if(typeVendeur === "entreprise"){
+      return nomEntreprise || "Entreprise";
+    }
+    if(nomPersonnel){
+      return nomPersonnel;
+    }
+
+    var metadata = user.user_metadata || {};
+    var nomMetadata = String(
+      metadata.full_name || metadata.name || metadata.nom || ""
+    ).trim();
+
+    return nomMetadata || "Utilisateur";
   }
 
   // ========== 1. CSS COMMUN ==========
@@ -472,6 +483,8 @@
         '<a href="contact.html" data-original="Contact" data-menu="contact">Contact</a>' +
 
         '<a href="apropos.html" data-original="À Propos" data-menu="apropos">À Propos</a>' +
+
+        '<a href="inscription.html" data-original="Inscription" data-menu="inscription">Inscription</a>' +
 
         '<button class="menuLink rouge" id="btnAuth" onclick="gererAuth()" data-original="Connecter">Connecter</button>' +
 
@@ -1048,13 +1061,14 @@
 
     var bj = document.getElementById("menuBonjour");
 
-    if(bj){bj.textContent=connecte?"Bonjour, "+nomUtilisateurSupabase(acces.user):"Bienvenue";}
+    if(bj){bj.textContent=connecte?"Bonjour, "+nomUtilisateurSupabase(acces.user,acces.profil):"Bienvenue";}
 
     // Liens publics.
     afficherLienMenu("accueil",true);
     afficherLienMenu("conditions",true);
     afficherLienMenu("contact",true);
     afficherLienMenu("apropos",true);
+    afficherLienMenu("inscription",!connecte && acces.charge === true);
 
     // Masquer tous les liens privés par défaut.
     afficherLienMenu("messages",false);
@@ -1318,13 +1332,14 @@
         // Le rôle acheteur/vendeur reste distinct du rôle
         // de collaborateur renvoyé par le RPC.
         var roleProfil = "utilisateur";
+        var profilCompte = null;
 
         etape = "profils";
 
         try{
           var profilResult = await client
             .from("profils")
-            .select("role")
+            .select("role,nom,nom_complet,nom_entreprise,type_vendeur")
             .eq("id",user.id)
             .maybeSingle();
 
@@ -1333,11 +1348,11 @@
               "ROCYINTER : lecture du rôle du profil impossible.",
               profilResult.error
             );
-          }else if(
-            profilResult.data &&
-            profilResult.data.role
-          ){
-            roleProfil = profilResult.data.role;
+          }else if(profilResult.data){
+            profilCompte = profilResult.data;
+            if(profilResult.data.role){
+              roleProfil = profilResult.data.role;
+            }
           }else if(donnees.role){
             roleProfil = donnees.role;
           }
@@ -1405,6 +1420,7 @@
           user_id:user.id,
           role:roleServeur,
           role_profil:roleProfil,
+          profil:profilCompte,
           actif:compteActif,
           compte_bloque:compteBloque,
           est_admin_principal:estPrincipal,

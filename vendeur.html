@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tableau Vendeur - RocyInter</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=17"></script>
+<script src="rocy_devise.js?v=19"></script>
 <script src="commun.js?v=8"></script>
 <style>
 *{box-sizing:border-box}
@@ -425,10 +425,7 @@ function afficherPhotoProfil(profil) {
   var av = document.getElementById("avatarVendeur");
   if (!av) return;
 
-  var photo = profil && (
-    profil.photo_profil || profil.avatar || profil.photo ||
-    profil.avatar_url || profil.image || profil.photo_url
-  );
+  var photo = profil && profil.photo_profil;
 
   if (photo && typeof photo === "string") {
     av.innerHTML = "";
@@ -444,7 +441,7 @@ function afficherPhotoProfil(profil) {
     av.style.background = "transparent";
   } else {
     av.innerHTML = "";
-    av.textContent = ((profil && profil.nom) || "V").charAt(0).toUpperCase();
+    av.textContent = ((profil && (profil.nom_entreprise || profil.nom_complet || profil.nom)) || "V").trim().charAt(0).toUpperCase();
     av.style.background = "#ff6b00";
   }
 }
@@ -479,7 +476,7 @@ function majStatutUI() {
 }
 
 async function chargerProfilVendeur() {
-  var res = await supabaseClient.from("profils").select("nom,nom_complet,prenom,ville,kyc_verifie,kyc_statut,email_verifie,email_technique,tel_verifie,fin_pro,pro_fin,date_fin_pro,statut_pro,pro_impaye,abonnement_impaye,photo_profil,avatar,photo,avatar_url,image,photo_url").eq("id", vendeurIdActuel).maybeSingle();
+  var res = await supabaseClient.from("profils").select("nom,nom_complet,nom_entreprise,type_vendeur,ville,kyc_verifie,kyc_statut,email_verifie,email_technique,tel_verifie,fin_pro,pro_fin,date_fin_pro,statut_pro,photo_profil").eq("id", vendeurIdActuel).maybeSingle();
 
   if (res.error) {
     console.error("Erreur profil vendeur :", res.error.message);
@@ -500,9 +497,9 @@ async function chargerProfilVendeur() {
     return;
   }
 
-  vendeurNomActuel = profilVendeur.nom || profilVendeur.nom_complet || profilVendeur.prenom || "Vendeur";
+  vendeurNomActuel = profilVendeur.type_vendeur === "entreprise" ? (profilVendeur.nom_entreprise || "Entreprise") : (profilVendeur.nom_complet || profilVendeur.nom || "Vendeur");
   document.getElementById("nomVendeur").textContent = "Bonjour, " + vendeurNomActuel + " 👋";
-  document.getElementById("villeVendeur").textContent = "Vendeur - " + (profilVendeur.ville || "Bénin");
+  document.getElementById("villeVendeur").textContent = (profilVendeur.type_vendeur === "entreprise" ? "Entreprise" : "Vendeur") + " - " + (profilVendeur.ville || "Bénin");
   afficherPhotoProfil(profilVendeur);
 
   var kyc = document.getElementById("badgeKYC");

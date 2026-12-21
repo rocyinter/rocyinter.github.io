@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tableau Acheteur - Rocyinter</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=17"></script>
+<script src="rocy_devise.js?v=19"></script>
 <script src="commun.js?v=8"></script>
     <style>
 
@@ -567,16 +567,23 @@ function afficherSuivi(commandeId){
 // =====================================================
 
 async function masquerCommandeAcheteur(commandeId){
-  if(!commandeId)return;
-  if(!confirm("Retirer cette commande impayée de ta liste ? L’enregistrement de la commande et ses traces financières seront conservés."))return;
+  if(!commandeId||!supabaseClient)return;
+  if(!confirm("Retirer cette commande impayée de ta liste ? Le paiement sera d’abord vérifié auprès de FedaPay. Si le paiement est encore en attente, son annulation sera demandée. La commande et ses traces financières seront conservées."))return;
   try{
-    const {data,error}=await supabaseClient.rpc("rocy_acheteur_masquer_commande",{p_commande_id:commandeId});
-    if(error)throw error;
-    if(!data||data.success!==true)throw new Error("Action non confirmée.");
+    const {data,error}=await supabaseClient.functions.invoke(
+      "rocy-acheteur-retirer-commande",
+      {body:{commande_id:commandeId}}
+    );
+    if(error){
+      const message=error?.context?.body?.error||error.message;
+      throw new Error(message||"Le statut du paiement n'a pas pu être vérifié.");
+    }
+    if(!data||data.success!==true)throw new Error(data?.error||"Le retrait n'a pas été confirmé.");
     commandesAcheteur=await chargerCommandesAcheteur();
     afficherCommandes();
+    alert("La commande a été retirée de ta liste. Son enregistrement et ses traces financières sont conservés.");
   }catch(e){
-    console.error("Masquage commande acheteur :",e);
+    console.error("Retrait commande acheteur :",e);
     alert(e?.message||"Cette commande ne peut pas être retirée de la liste.");
   }
 }
