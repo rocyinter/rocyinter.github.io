@@ -493,6 +493,13 @@ CREATE TABLE IF NOT EXISTS public.rocy_mouvements_vendeurs (
 
 -- Public catalogue view and shipment RPC overloads used by the security smoke tests.
 GRANT SELECT ON public.produits TO anon, authenticated;
+CREATE POLICY produits_lecture_publique_anon ON public.produits
+  FOR SELECT TO anon USING (statut='en_ligne');
+CREATE POLICY produits_lecture_authentifiee ON public.produits
+  FOR SELECT TO authenticated USING (
+    statut='en_ligne' OR vendeur_id=auth.uid() OR user_id=auth.uid()
+    OR public.rocy_a_permission('produits.lire')
+  );
 CREATE OR REPLACE VIEW public.rocy_catalogue_public WITH (security_invoker=true) AS
 SELECT id,nom,prix,description,ville,photo,photos,categorie,nom_vendeur,created_at,
        boost_fin,boost_debut,fin_pro_vendeur,1::smallint AS priorite_catalogue,
