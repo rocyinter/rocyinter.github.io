@@ -120,6 +120,18 @@ html[data-rocy-theme="dark"] .aide-details{background:#142235;color:#E5E7EB}
   <span id="finPro"></span>
 </div>
 
+<div class="card" id="blocInfosEntreprise" style="display:none">
+  <h2>Identité de l’entreprise</h2>
+  <div class="infos-ligne"><span>Nom commercial</span><b id="profilNomEntreprise">—</b></div>
+  <div class="infos-ligne"><span>IFU</span><b id="profilIfuEntreprise">—</b></div>
+  <div class="infos-ligne"><span>RCCM</span><b id="profilRccmEntreprise">—</b></div>
+  <div class="infos-ligne"><span>Pays / Ville</span><b id="profilLieuEntreprise">—</b></div>
+  <div class="infos-ligne"><span>Téléphone professionnel</span><b id="profilTelEntreprise">—</b></div>
+  <div class="infos-ligne"><span>Email professionnel</span><b id="profilEmailEntreprise">—</b></div>
+  <div class="infos-ligne"><span>Responsable légal</span><b id="profilGerantEntreprise">—</b></div>
+  <div class="infos-ligne"><span>Statut des justificatifs</span><b id="profilStatutEntreprise">—</b></div>
+</div>
+
 <div class="card" id="blocDocumentsEntreprise" style="display:none">
   <h2>Documents légaux de l’entreprise</h2>
   <p class="auth-subtle">Dépose les justificatifs IFU et RCCM. Les fichiers sont conservés dans un espace privé et accessibles uniquement à ton compte et aux personnes habilitées à les examiner.</p>
@@ -820,7 +832,7 @@ async function chargerProfil(){
 
     const {data,error}=await supabaseClient
       .from('profils')
-      .select('nom,nom_complet,nom_entreprise,type_vendeur,gerant_prenom,gerant_nom,role,email,telephone,ville,photo_profil,kyc_verifie,kyc_statut,email_verifie,tel_verifie,fin_pro,pro_fin,date_fin_pro')
+      .select('nom,nom_complet,nom_entreprise,type_vendeur,pays_entreprise,ville_entreprise,telephone_entreprise,email_entreprise,ifu_entreprise,rccm_entreprise,gerant_prenom,gerant_nom,adresse_entreprise,entreprise_statut_kyc,role,email,telephone,ville,photo_profil,kyc_verifie,kyc_statut,email_verifie,tel_verifie,fin_pro,pro_fin,date_fin_pro')
       .eq('id',session.user.id)
       .single();
 
@@ -836,6 +848,19 @@ async function chargerProfil(){
     }
 
     monProfil=data;
+    const blocInfosEntreprise=el('blocInfosEntreprise');
+    const estEntreprise=data.role==='vendeur' && data.type_vendeur==='entreprise';
+    if(blocInfosEntreprise && estEntreprise){
+      blocInfosEntreprise.style.display='block';
+      texte('profilNomEntreprise',data.nom_entreprise);
+      texte('profilIfuEntreprise',data.ifu_entreprise);
+      texte('profilRccmEntreprise',data.rccm_entreprise);
+      texte('profilLieuEntreprise',[data.pays_entreprise,data.ville_entreprise].filter(Boolean).join(' / '));
+      texte('profilTelEntreprise',data.telephone_entreprise);
+      texte('profilEmailEntreprise',data.email_entreprise);
+      texte('profilGerantEntreprise',[data.gerant_prenom,data.gerant_nom].filter(Boolean).join(' ') || data.nom_complet || data.nom);
+      texte('profilStatutEntreprise',data.entreprise_statut_kyc==='verifie'?'Documents validés':data.entreprise_statut_kyc==='refuse'?'Documents à corriger':data.entreprise_statut_kyc==='en_attente'?'En cours d’examen':'Non soumis');
+    }
     const blocDocumentsEntreprise=el('blocDocumentsEntreprise');
     if(blocDocumentsEntreprise && data.role==='vendeur' && data.type_vendeur==='entreprise'){
       blocDocumentsEntreprise.style.display='block';
