@@ -252,6 +252,7 @@ const messages: Record<Language, Record<string, string>> = {
     emailVerificationSent:"Un nouveau lien de confirmation a été envoyé.",
     emailVerificationError:"Impossible de renvoyer le lien de confirmation.",
     listingResubmitNeedsEdit:"Modifiez au moins un champ de l’annonce (texte, prix, catégorie, livraison ou photo) avant de la soumettre à nouveau.",
+    listingResubmitQuotaError:"Votre quota gratuit est déjà rempli. Mettez une autre annonce en pause ou passez PRO avant de soumettre à nouveau.",
     conditionsLink:"Conditions générales",
     contactLink:"Contact et aide",
 
@@ -494,6 +495,7 @@ const messages: Record<Language, Record<string, string>> = {
     emailVerificationSent:"A new confirmation link has been sent.",
     emailVerificationError:"Unable to resend the confirmation link.",
     listingResubmitNeedsEdit:"Change at least one listing field (text, price, category, delivery or photo) before resubmitting it.",
+    listingResubmitQuotaError:"Your free quota is full. Pause another listing or upgrade to PRO before resubmitting.",
     conditionsLink:"Terms and conditions",
     contactLink:"Contact and help",
 
@@ -736,6 +738,7 @@ const messages: Record<Language, Record<string, string>> = {
     emailVerificationSent:"Se ha enviado un nuevo enlace de confirmación.",
     emailVerificationError:"No se pudo reenviar el enlace de confirmación.",
     listingResubmitNeedsEdit:"Modifica al menos un campo del anuncio (texto, precio, categoría, entrega o foto) antes de volver a enviarlo.",
+    listingResubmitQuotaError:"Tu cuota gratuita está completa. Pausa otro anuncio o cambia a PRO antes de volver a enviarlo.",
     conditionsLink:"Condiciones generales",
     contactLink:"Contacto y ayuda",
 
@@ -978,6 +981,7 @@ const messages: Record<Language, Record<string, string>> = {
     emailVerificationSent:"Foi enviada uma nova ligação de confirmação.",
     emailVerificationError:"Não foi possível reenviar a ligação de confirmação.",
     listingResubmitNeedsEdit:"Altere pelo menos um campo do anúncio (texto, preço, categoria, entrega ou fotografia) antes de o submeter novamente.",
+    listingResubmitQuotaError:"A sua quota gratuita está completa. Coloque outro anúncio em pausa ou passe para PRO antes de o submeter novamente.",
     conditionsLink:"Termos e condições",
     contactLink:"Contacto e ajuda",
 
@@ -1220,6 +1224,7 @@ const messages: Record<Language, Record<string, string>> = {
     emailVerificationSent:"Ein neuer Bestätigungslink wurde gesendet.",
     emailVerificationError:"Der Bestätigungslink konnte nicht erneut gesendet werden.",
     listingResubmitNeedsEdit:"Ändern Sie vor dem erneuten Einreichen mindestens ein Anzeigenfeld (Text, Preis, Kategorie, Lieferung oder Foto).",
+    listingResubmitQuotaError:"Ihr kostenloses Kontingent ist ausgeschöpft. Pausieren Sie ein anderes Angebot oder wechseln Sie zu PRO, bevor Sie es erneut einreichen.",
     conditionsLink:"Allgemeine Geschäftsbedingungen",
     contactLink:"Kontakt und Hilfe",
 
@@ -1462,6 +1467,7 @@ const messages: Record<Language, Record<string, string>> = {
     emailVerificationSent:"تم إرسال رابط تأكيد جديد.",
     emailVerificationError:"تعذرت إعادة إرسال رابط التأكيد.",
     listingResubmitNeedsEdit:"عدّل حقلاً واحداً على الأقل في الإعلان (النص أو السعر أو الفئة أو التوصيل أو الصورة) قبل إعادة إرساله.",
+    listingResubmitQuotaError:"اكتمل الحد المجاني لديك. أوقف إعلاناً آخر مؤقتاً أو انتقل إلى PRO قبل إعادة الإرسال.",
     conditionsLink:"الشروط والأحكام",
     contactLink:"التواصل والمساعدة",
 
@@ -1704,6 +1710,7 @@ const messages: Record<Language, Record<string, string>> = {
     emailVerificationSent:"A ti tún fi ìjápọ̀ ìjẹ́rìí tuntun ránṣẹ́.",
     emailVerificationError:"A kò lè tún fi ìjápọ̀ ìjẹ́rìí ránṣẹ́.",
     listingResubmitNeedsEdit:"Ṣàtúnṣe ó kéré tán apá kan nínú ìpolówó (ọ̀rọ̀, iye owó, ẹ̀ka, ìfijiṣẹ́ tàbí àwòrán) kí o tó tún fi ránṣẹ́.",
+    listingResubmitQuotaError:"Ààlà ọ̀fẹ́ rẹ ti pé. Fi ìpolówó mìíràn sí ìsinmi tàbí lọ sí PRO kí o tó tún fi èyí ránṣẹ́.",
     conditionsLink:"Àwọn àdéhùn",
     contactLink:"Ìbánisọ̀rọ̀ àti ìrànlọ́wọ́",
   }
