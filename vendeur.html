@@ -251,23 +251,33 @@ html[data-rocy-theme="dark"] .vente-detail{background:#1B2738;border-top-color:#
 
   <div id="formEnvoi" class="form-envoi">
     <b style="font-size:11px">📦 Déclarer l'expédition - <span id="nomProduitEnvoi"></span></b>
-    <p data-original="Ajoute le transporteur et le numéro de suivi. Le lien de preuve est facultatif." style="color:#666;font-size:10px;line-height:1.5">
-      Ajoute le transporteur et le numéro de suivi. Le lien de preuve est facultatif.
+    <p data-original="Ajoute le transporteur et le numéro de suivi. La photo de preuve est facultative." style="color:#666;font-size:10px;line-height:1.5">
+      Ajoute le transporteur et le numéro de suivi. La photo de preuve est facultative.
     </p>
 
     <label>Transporteur</label>
-    <select id="transporteurEnvoi">
+    <select id="transporteurEnvoi" onchange="gererTransporteurAutre()">
       <option value="DHL">DHL - Mondial</option>
       <option value="Bus">Bus - Afrique</option>
       <option value="STM">STM - Bénin / Afrique</option>
       <option value="Autre">Autre</option>
     </select>
 
+    <div id="transporteurAutreWrap" style="display:none">
+      <label data-original="Nom du livreur ou de la société">Nom du livreur ou de la société</label>
+      <input id="transporteurAutre" maxlength="120" placeholder="Nom du livreur ou de la société" data-ph-original="Nom du livreur ou de la société">
+    </div>
+
     <label>Numéro de colis / Suivi</label>
     <input id="numeroColis" placeholder="Ex : DHL 1234567890">
 
-    <label>Lien de la preuve d'envoi (facultatif)</label>
-    <input id="preuveEnvoi" type="url" placeholder="https://...">
+    <label data-original="Numéro de téléphone du livreur (facultatif)">Numéro de téléphone du livreur (facultatif)</label>
+    <input id="telephoneLivreur" type="tel" inputmode="tel" maxlength="30" placeholder="Ex : +229 01 00 00 00 00" data-ph-original="Ex : +229 01 00 00 00 00">
+
+    <label data-original="Photo de la preuve d'envoi (facultatif)">Photo de la preuve d'envoi (facultatif)</label>
+    <input id="preuveEnvoi" type="file" accept="image/jpeg,image/png,image/webp" onchange="previsualiserPreuveEnvoi(this)">
+    <small id="aidePreuveEnvoi" data-original="Choisis une photo dans ton téléphone (JPG, PNG ou WebP, 5 Mo maximum)." style="display:block;color:#666;font-size:11px;margin:2px 0 8px">Choisis une photo dans ton téléphone (JPG, PNG ou WebP, 5 Mo maximum).</small>
+    <img id="apercuPreuveEnvoi" alt="Aperçu de la preuve d'expédition" style="display:none;width:100%;max-height:220px;object-fit:contain;background:#fff;border:1px solid #ddd;border-radius:10px;margin:8px 0">
 
     <label>Note pour l'acheteur (facultatif)</label>
     <input id="noteEnvoi" maxlength="500" placeholder="Ex : Colis déposé à DHL Cotonou">
@@ -1069,24 +1079,58 @@ function mettreAJourStatistiques() {
   document.getElementById("soldeEscrow").textContent = "Non disponible";
 }
 
+function gererTransporteurAutre() {
+  var autre = document.getElementById("transporteurEnvoi").value === "Autre";
+  var zone = document.getElementById("transporteurAutreWrap");
+  var champ = document.getElementById("transporteurAutre");
+  zone.style.display = autre ? "block" : "none";
+  champ.required = autre;
+  if (!autre) champ.value = "";
+}
+
+function previsualiserPreuveEnvoi(input) {
+  var fichier = input.files && input.files[0];
+  var apercu = document.getElementById("apercuPreuveEnvoi");
+  var aide = document.getElementById("aidePreuveEnvoi");
+  if (!fichier) {
+    apercu.removeAttribute("src");
+    apercu.style.display = "none";
+    aide.textContent = "Choisis une photo dans ton téléphone (JPG, PNG ou WebP, 5 Mo maximum).";
+    return;
+  }
+  var types = ["image/jpeg", "image/png", "image/webp"];
+  if (types.indexOf(fichier.type) === -1 || fichier.size > 5 * 1024 * 1024) {
+    input.value = "";
+    apercu.removeAttribute("src");
+    apercu.style.display = "none";
+    aide.textContent = "Format non accepté ou photo supérieure à 5 Mo.";
+    alert("Choisis une image JPG, PNG ou WebP de 5 Mo maximum.");
+    return;
+  }
+  if (apercu.dataset.objectUrl) URL.revokeObjectURL(apercu.dataset.objectUrl);
+  var url = URL.createObjectURL(fichier);
+  apercu.dataset.objectUrl = url;
+  apercu.src = url;
+  apercu.style.display = "block";
+  aide.textContent = fichier.name + " · " + (fichier.size / 1024 / 1024).toFixed(2) + " Mo";
+}
+
 function ouvrirPreuveEnvoi(idCommande, nomProduit) {
   var commande = _commandesVendeur.find(function(c) {
     return String(c.id) === String(idCommande);
   });
-
   if (!commande) {
     alert("Commande introuvable.");
     return;
   }
-
   if (String(commande.statut || "").toLowerCase() !== "paiement_confirme") {
     alert("L'expédition n'est pas autorisée : le paiement de cette commande n'est pas confirmé par le système.");
     return;
   }
-
   document.getElementById("idCommandeEnvoi").value = idCommande;
   document.getElementById("nomProduitEnvoi").textContent = nomProduit || "";
   document.getElementById("formEnvoi").style.display = "block";
+  gererTransporteurAutre();
   document.getElementById("formEnvoi").scrollIntoView({behavior:"smooth"});
 }
 
@@ -1094,52 +1138,69 @@ function fermerEnvoi() {
   document.getElementById("formEnvoi").style.display = "none";
   document.getElementById("idCommandeEnvoi").value = "";
   document.getElementById("numeroColis").value = "";
+  document.getElementById("transporteurEnvoi").value = "DHL";
+  document.getElementById("transporteurAutre").value = "";
+  document.getElementById("telephoneLivreur").value = "";
   document.getElementById("preuveEnvoi").value = "";
   document.getElementById("noteEnvoi").value = "";
+  var apercu = document.getElementById("apercuPreuveEnvoi");
+  if (apercu.dataset.objectUrl) URL.revokeObjectURL(apercu.dataset.objectUrl);
+  apercu.removeAttribute("src");
+  delete apercu.dataset.objectUrl;
+  apercu.style.display = "none";
+  document.getElementById("aidePreuveEnvoi").textContent = "Choisis une photo dans ton téléphone (JPG, PNG ou WebP, 5 Mo maximum).";
+  gererTransporteurAutre();
 }
 
 async function confirmerEnvoi() {
   var idCommande = document.getElementById("idCommandeEnvoi").value;
   var numero = document.getElementById("numeroColis").value.trim();
   var transporteur = document.getElementById("transporteurEnvoi").value;
-  var preuve = document.getElementById("preuveEnvoi").value.trim();
+  var nomAutre = document.getElementById("transporteurAutre").value.trim();
+  var telephoneLivreur = document.getElementById("telephoneLivreur").value.trim();
+  var fichierPreuve = document.getElementById("preuveEnvoi").files[0] || null;
   var note = document.getElementById("noteEnvoi").value.trim();
   var bouton = document.getElementById("btnConfirmerEnvoi");
+  var cheminPreuve = null;
 
   if (!idCommande) {
     alert("Commande introuvable.");
     return;
   }
-
   var commande = _commandesVendeur.find(function(c) {
     return String(c.id) === String(idCommande);
   });
-
   if (!commande || String(commande.statut || "").toLowerCase() !== "paiement_confirme") {
     alert("Cette commande n'est pas autorisée à être expédiée.");
     return;
   }
-
   if (!numero) {
     alert("Saisis le numéro de colis ou de suivi.");
     return;
   }
-
   if (numero.length > 150) {
     alert("Le numéro de suivi est trop long.");
     return;
   }
-
-  if (preuve && !/^https?:\/\//i.test(preuve)) {
-    alert("Le lien de preuve doit commencer par https:// ou http://.");
+  if (transporteur === "Autre" && !nomAutre) {
+    alert("Précise le nom du livreur ou de la société de livraison.");
     return;
   }
-
+  if (nomAutre.length > 120 || telephoneLivreur.length > 30) {
+    alert("Vérifie le nom du livreur et son numéro de téléphone.");
+    return;
+  }
+  if (fichierPreuve) {
+    var typesImage = ["image/jpeg", "image/png", "image/webp"];
+    if (typesImage.indexOf(fichierPreuve.type) === -1 || fichierPreuve.size > 5 * 1024 * 1024) {
+      alert("Choisis une image JPG, PNG ou WebP de 5 Mo maximum.");
+      return;
+    }
+  }
   if (note.length > 500) {
     alert("La note ne doit pas dépasser 500 caractères.");
     return;
   }
-
   if (!supabaseClient) {
     alert("Connexion à la base de données indisponible.");
     return;
@@ -1147,29 +1208,50 @@ async function confirmerEnvoi() {
 
   bouton.disabled = true;
   bouton.textContent = "Enregistrement...";
-
   try {
+    if (fichierPreuve) {
+      var extension = fichierPreuve.type === "image/png" ? "png" :
+        (fichierPreuve.type === "image/webp" ? "webp" : "jpg");
+      var identifiantFichier = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      cheminPreuve = vendeurIdActuel + "/" + idCommande + "/" + identifiantFichier + "." + extension;
+
+      var upload = await supabaseClient.storage
+        .from("preuves_expedition")
+        .upload(cheminPreuve, fichierPreuve, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: fichierPreuve.type
+        });
+      if (upload.error) throw upload.error;
+    }
+
     var res = await supabaseClient.rpc("rocy_vendeur_declarer_expedition", {
       p_commande_id:idCommande,
       p_transporteur:transporteur,
       p_numero_colis:numero,
-      p_preuve_envoi:preuve || null,
+      p_transporteur_autre:nomAutre || null,
+      p_telephone_livreur:telephoneLivreur || null,
+      p_preuve_envoi:cheminPreuve,
       p_note:note || null
     });
 
     if (res.error) {
+      if (cheminPreuve) await supabaseClient.storage.from("preuves_expedition").remove([cheminPreuve]);
       console.error("Erreur déclaration expédition :", res.error);
       alert("L’expédition n’a pas pu être enregistrée. Vérifie les informations puis réessaie.");
       return;
     }
-
     alert("Expédition enregistrée. Le suivi de livraison reste une étape distincte.");
     fermerEnvoi();
     await chargerCommandes();
-
   } catch(e) {
+    if (cheminPreuve) {
+      try { await supabaseClient.storage.from("preuves_expedition").remove([cheminPreuve]); } catch(_) {}
+    }
     console.error(e);
-    alert("Une erreur est survenue lors de l'enregistrement.");
+    alert("Une erreur est survenue lors de l'enregistrement de l'expédition ou de la photo.");
   } finally {
     bouton.disabled = false;
     bouton.textContent = "📦 CONFIRMER L'EXPÉDITION";
