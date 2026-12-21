@@ -81,6 +81,13 @@ const messages: Record<Language, Record<string, string>> = {
     trackingDelivered:"Livré par le transporteur",
     trackingIncident:"Incident de livraison",
 
+    myPurchasesButton:"Consulter mes achats",
+    refreshAccount:"Actualiser mes informations",
+    signOut:"Se déconnecter",
+    myAccount:"Mon compte",
+    sellerArea:"Espace vendeur",
+    carrierExample:"Ex. DHL, La Poste, autre",
+
   },
   en: {
     tagline:"Trade without borders.", login:"Sign in", marketplace:"INTERNATIONAL MARKETPLACE",
@@ -148,6 +155,13 @@ const messages: Record<Language, Record<string, string>> = {
     trackingAttempt:"Delivery attempt",
     trackingDelivered:"Delivered by carrier",
     trackingIncident:"Delivery incident",
+
+    myPurchasesButton:"View my purchases",
+    refreshAccount:"Refresh my information",
+    signOut:"Sign out",
+    myAccount:"My account",
+    sellerArea:"Seller area",
+    carrierExample:"E.g. DHL, postal service, other",
 
   },
   es: {
@@ -217,6 +231,13 @@ const messages: Record<Language, Record<string, string>> = {
     trackingDelivered:"Entregado por el transportista",
     trackingIncident:"Incidencia de entrega",
 
+    myPurchasesButton:"Consultar mis compras",
+    refreshAccount:"Actualizar mi información",
+    signOut:"Cerrar sesión",
+    myAccount:"Mi cuenta",
+    sellerArea:"Área del vendedor",
+    carrierExample:"Ej. DHL, servicio postal, otro",
+
   },
   pt: {
     tagline:"Comércio sem fronteiras.", login:"Entrar", marketplace:"MERCADO INTERNACIONAL",
@@ -284,6 +305,13 @@ const messages: Record<Language, Record<string, string>> = {
     trackingAttempt:"Tentativa de entrega",
     trackingDelivered:"Entregue pela transportadora",
     trackingIncident:"Incidente de entrega",
+
+    myPurchasesButton:"Consultar as minhas compras",
+    refreshAccount:"Atualizar as minhas informações",
+    signOut:"Terminar sessão",
+    myAccount:"A minha conta",
+    sellerArea:"Área do vendedor",
+    carrierExample:"Ex.: DHL, serviço postal, outro",
 
   },
   de: {
@@ -353,6 +381,13 @@ const messages: Record<Language, Record<string, string>> = {
     trackingDelivered:"Vom Transportdienst zugestellt",
     trackingIncident:"Zustellproblem",
 
+    myPurchasesButton:"Meine Käufe ansehen",
+    refreshAccount:"Meine Angaben aktualisieren",
+    signOut:"Abmelden",
+    myAccount:"Mein Konto",
+    sellerArea:"Verkäuferbereich",
+    carrierExample:"Z. B. DHL, Postdienst, Sonstiges",
+
   },
   ar: {
     tagline:"تجارة بلا حدود.", login:"تسجيل الدخول", marketplace:"سوق دولي",
@@ -421,6 +456,13 @@ const messages: Record<Language, Record<string, string>> = {
     trackingDelivered:"تم التسليم بواسطة شركة النقل",
     trackingIncident:"مشكلة في التسليم",
 
+    myPurchasesButton:"عرض مشترياتي",
+    refreshAccount:"تحديث معلوماتي",
+    signOut:"تسجيل الخروج",
+    myAccount:"حسابي",
+    sellerArea:"مساحة البائع",
+    carrierExample:"مثال: DHL أو البريد أو غير ذلك",
+
   },
   yo: {
     tagline:"Ìṣòwò láìsí ààlà.", login:"Wọlé", marketplace:"ỌJÀ ÀGBÁYÉ",
@@ -488,6 +530,13 @@ const messages: Record<Language, Record<string, string>> = {
     trackingAttempt:"Ìgbìyànjú fífi dé",
     trackingDelivered:"Olùgbé ọjà ti kéde pé ó ti dé",
     trackingIncident:"Ìṣòro ìfijiṣẹ́",
+
+    myPurchasesButton:"Wo ohun tí mo rà",
+    refreshAccount:"Tún àlàyé mi ṣe",
+    signOut:"Jáde",
+    myAccount:"Àkọọ́lẹ̀ mi",
+    sellerArea:"Àyè olùtajà",
+    carrierExample:"Àpẹẹrẹ: DHL, ilé ìfìwéránṣẹ́, tàbí omiì",
 
   }
 };
