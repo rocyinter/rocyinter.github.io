@@ -19,7 +19,7 @@ const GOLD = "#E6B800";
 
 export default function SignInScreen() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -75,7 +75,7 @@ export default function SignInScreen() {
             <Text style={styles.back}>‹ {t("back")}</Text>
           </Pressable>
           <Text style={styles.brand}>ROCYINTER</Text>
-          <Pressable onPress={() => router.push("/langue")} style={styles.languageButton}><Text style={styles.languageButtonText}>FR / EN</Text></Pressable>
+          <Pressable onPress={() => router.push("/langue")} style={styles.languageButton}><Text style={styles.languageButtonText}>{language.toUpperCase()}</Text></Pressable>
         </View>
         <View style={styles.content}>
           <Text style={styles.eyebrow}>BON RETOUR</Text>
