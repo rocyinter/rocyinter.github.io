@@ -45,6 +45,7 @@ export default function AccountScreen() {
           <Info label={t("countryLabel")} value={profile?.pays||t("notProvided")}/>
           <Info label={t("cityLabel")} value={profile?.ville||t("notProvided")}/>
         </View>
+        <Pressable style={styles.ordersButton} onPress={()=>router.push("/profil")}><Text style={styles.ordersButtonText}>{t("editProfileTitle")}</Text></Pressable>
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{t("accountStateTitle")}</Text>
           <Info label={t("accountLabel")} value={profile?.compte_bloque?t("accessRestricted"):t("activeStatus")}/>
