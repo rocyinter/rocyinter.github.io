@@ -218,6 +218,7 @@ const messages: Record<Language, Record<string, string>> = {
     listingResubmitAction:"Soumettre à nouveau",
     listingResubmitSuccess:"Votre annonce a été soumise à nouveau.",
     listingResubmitError:"Impossible de soumettre à nouveau cette annonce.",
+    listingManagementTitle:"Gestion des annonces",
 
     conditionsLink:"Conditions générales",
     contactLink:"Contact et aide",
@@ -427,6 +428,7 @@ const messages: Record<Language, Record<string, string>> = {
     listingResubmitAction:"Resubmit",
     listingResubmitSuccess:"Your listing has been resubmitted.",
     listingResubmitError:"Unable to resubmit this listing.",
+    listingManagementTitle:"Listing management",
 
     conditionsLink:"Terms and conditions",
     contactLink:"Contact and help",
@@ -636,6 +638,7 @@ const messages: Record<Language, Record<string, string>> = {
     listingResubmitAction:"Volver a enviar",
     listingResubmitSuccess:"Tu anuncio se ha vuelto a enviar.",
     listingResubmitError:"No se pudo volver a enviar este anuncio.",
+    listingManagementTitle:"Gestión de anuncios",
 
     conditionsLink:"Condiciones generales",
     contactLink:"Contacto y ayuda",
@@ -845,6 +848,7 @@ const messages: Record<Language, Record<string, string>> = {
     listingResubmitAction:"Submeter novamente",
     listingResubmitSuccess:"O seu anúncio foi submetido novamente.",
     listingResubmitError:"Não foi possível submeter novamente este anúncio.",
+    listingManagementTitle:"Gestão de anúncios",
 
     conditionsLink:"Termos e condições",
     contactLink:"Contacto e ajuda",
@@ -1054,6 +1058,7 @@ const messages: Record<Language, Record<string, string>> = {
     listingResubmitAction:"Erneut einreichen",
     listingResubmitSuccess:"Ihre Anzeige wurde erneut eingereicht.",
     listingResubmitError:"Diese Anzeige konnte nicht erneut eingereicht werden.",
+    listingManagementTitle:"Anzeigenverwaltung",
 
     conditionsLink:"Allgemeine Geschäftsbedingungen",
     contactLink:"Kontakt und Hilfe",
@@ -1263,6 +1268,7 @@ const messages: Record<Language, Record<string, string>> = {
     listingResubmitAction:"إعادة الإرسال",
     listingResubmitSuccess:"تمت إعادة إرسال إعلانك.",
     listingResubmitError:"تعذرت إعادة إرسال هذا الإعلان.",
+    listingManagementTitle:"إدارة الإعلانات",
 
     conditionsLink:"الشروط والأحكام",
     contactLink:"التواصل والمساعدة",
@@ -1472,6 +1478,7 @@ const messages: Record<Language, Record<string, string>> = {
     listingResubmitAction:"Tún fi ránṣẹ́",
     listingResubmitSuccess:"A tún fi ìpolówó rẹ ránṣẹ́.",
     listingResubmitError:"A kò lè tún fi ìpolówó yìí ránṣẹ́.",
+    listingManagementTitle:"Ìṣàkóso ìpolówó ọjà",
 
     conditionsLink:"Àwọn àdéhùn",
     contactLink:"Ìbánisọ̀rọ̀ àti ìrànlọ́wọ́",
