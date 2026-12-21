@@ -6,6 +6,8 @@ import * as WebBrowser from "expo-web-browser";
 import { supabase } from "../../src/lib/supabase";
 import { useTranslation } from "../../src/i18n";
 import { useAuth } from "../../src/lib/auth";
+import { useCurrency } from "../../src/lib/currency";
+import { CurrencySelector } from "../../src/components/CurrencySelector";
 const NAVY="#17243A";
 const GOLD="#E6B800";
 type ProductDetail = {
@@ -15,7 +17,7 @@ type ProductDetail = {
   boost_debut:string|null;boost_fin:string|null;fin_pro_vendeur:string|null;created_at:string|null;
 };
 export default function ProductDetailScreen(){
- const router=useRouter();const params=useLocalSearchParams<{id:string}>();const {t,language}=useTranslation();const {user}=useAuth();
+ const router=useRouter();const params=useLocalSearchParams<{id:string}>();const {t,language}=useTranslation();const {user}=useAuth();const {formatAmount}=useCurrency();
  const [product,setProduct]=useState<ProductDetail|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState(false);
  const [quantity,setQuantity]=useState("1");const [option,setOption]=useState("");const [ordering,setOrdering]=useState(false);const [orderMessage,setOrderMessage]=useState("");const [orderId,setOrderId]=useState<string|null>(null);
  useEffect(()=>{
@@ -44,8 +46,9 @@ export default function ProductDetailScreen(){
  const qty=Number(quantity);
  const validQuantity=Number.isInteger(qty)&&qty>=1&&qty<=1000;
  const total=amount*qty;
- const price=Number.isFinite(amount)&&amount>0?new Intl.NumberFormat(language==="de"?"de-DE":language==="en"?"en-US":"fr-FR").format(amount)+" FCFA":t("priceConfirm");
- const totalLabel=Number.isSafeInteger(total)&&total>0?new Intl.NumberFormat(language==="de"?"de-DE":language==="en"?"en-US":"fr-FR").format(total)+" FCFA":t("priceConfirm");
+ const locale=language==="de"?"de-DE":language==="en"?"en-US":language==="es"?"es-ES":language==="pt"?"pt-PT":language==="ar"?"ar":"fr-FR";
+ const price=Number.isFinite(amount)&&amount>0?formatAmount(amount,locale):t("priceConfirm");
+ const totalLabel=Number.isSafeInteger(total)&&total>0?formatAmount(total,locale):t("priceConfirm");
 
  async function createOrderAndPay(){
   if(!product)return;
@@ -79,7 +82,7 @@ export default function ProductDetailScreen(){
 
  return (
   <SafeAreaView style={styles.safe}>
-   <View style={styles.header}><Pressable onPress={()=>router.back()}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><Pressable onPress={()=>router.push("/langue")}><Text style={styles.lang}>{language.toUpperCase()}</Text></Pressable></View>
+   <View style={styles.header}><Pressable onPress={()=>router.back()}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><View style={{flexDirection:"row",alignItems:"center",gap:6}}><CurrencySelector /><Pressable onPress={()=>router.push("/langue")}><Text style={styles.lang}>{language.toUpperCase()}</Text></Pressable></View></View>
    {loading?<View style={styles.center}><ActivityIndicator size="large" color={GOLD}/><Text style={styles.muted}>{t("loading")}</Text></View>
    :error||!product?<View style={styles.center}><Text style={styles.title}>{t("unavailable")}</Text><Text style={styles.muted}>{t("loadError")}</Text><Pressable onPress={()=>router.back()} style={styles.action}><Text style={styles.actionText}>{t("back")}</Text></Pressable></View>
    :<ScrollView contentContainerStyle={styles.content}>
