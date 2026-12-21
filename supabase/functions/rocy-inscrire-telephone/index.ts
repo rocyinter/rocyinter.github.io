@@ -126,7 +126,7 @@ Deno.serve(async (req: Request) => {
           !entreprise.rccm_entreprise || entreprise.rccm_entreprise.length > 80 ||
           !entreprise.gerant_prenom || entreprise.gerant_prenom.length > 100 ||
           !entreprise.gerant_nom || entreprise.gerant_nom.length > 100 ||
-          entreprise.adresse_entreprise.length > 250
+          !entreprise.adresse_entreprise || entreprise.adresse_entreprise.length > 250
         )) ||
         body?.conditions_acceptees !== true) {
       return response({ error: "Vérifie les informations saisies puis réessaie." }, 400, origin);
