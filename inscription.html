@@ -57,6 +57,7 @@ html[data-rocy-theme="dark"] #recoveryPanel p{color:#d1d5db}
 .choice button{min-width:0;padding:16px 12px;border:1px solid var(--auth-border);border-radius:15px;background:#fff;color:#283247;font:750 14px/1.45 var(--rocy-font-ui,Inter,Arial,sans-serif);transition:border-color .18s,background .18s,transform .18s}
 .choice button span{display:inline-block;margin-top:3px;color:#7b8494;font-size:12px;font-weight:500}
 .choice button.active{border:2px solid #B58B18;background:#fffbea;color:#6b5300;box-shadow:0 6px 16px rgba(213,173,0,.10)}
+.hidden{display:none!important}
 .info-vendeur,.info-acheteur{display:none;margin:12px 0 16px;padding:13px 15px;border:1px solid #f0df9a;border-radius:13px;background:#fffdf2;color:#665414;font-size:13px;line-height:1.6}
 .phone-fields{display:grid;grid-template-columns:minmax(112px,.36fr) minmax(0,1fr);gap:10px}
 .errInline,.okInline{margin:6px 0 0;font-size:12px;font-weight:650}.errInline{color:#b42318}.okInline{color:#18794e}
@@ -133,6 +134,27 @@ html[data-rocy-theme="dark"] .info-vendeur,html[data-rocy-theme="dark"] .info-ac
 <form onsubmit="inscrire(event)">
 <label for="role" data-original="Ton rôle *">Ton rôle *</label>
 <input type="text" id="role" value="vendeur" readonly>
+<div id="typeVendeurWrap" class="hidden">
+  <label>Type de vendeur *</label>
+  <div class="choice" role="group" aria-label="Type de vendeur">
+    <button type="button" id="btnParticulier" class="active" aria-pressed="true" onclick="choisirTypeVendeur('particulier')">👤 Particulier</button>
+    <button type="button" id="btnEntreprise" aria-pressed="false" onclick="choisirTypeVendeur('entreprise')">🏢 Entreprise</button>
+  </div>
+</div>
+<div id="blocEntreprise" class="hidden">
+  <p class="auth-subtle">Informations légales et commerciales de l’entreprise. Ces informations ne remplacent pas le profil personnel du responsable.</p>
+  <label for="nomEntreprise">Nom légal de l’entreprise *</label><input id="nomEntreprise" maxlength="200" autocomplete="organization" required disabled>
+  <label for="paysEntreprise">Pays de l’entreprise *</label><input id="paysEntreprise" maxlength="100" autocomplete="country-name" required disabled>
+  <label for="villeEntreprise">Ville de l’entreprise *</label><input id="villeEntreprise" maxlength="150" required disabled>
+  <label for="telephoneEntreprise">Téléphone de l’entreprise *</label><input id="telephoneEntreprise" type="tel" maxlength="40" autocomplete="tel" required disabled>
+  <label for="emailEntreprise">Email professionnel *</label><input id="emailEntreprise" type="email" maxlength="254" autocomplete="email" required disabled>
+  <label for="ifuEntreprise">IFU *</label><input id="ifuEntreprise" maxlength="80" required disabled>
+  <label for="rccmEntreprise">RCCM *</label><input id="rccmEntreprise" maxlength="80" required disabled>
+  <label for="gerantPrenom">Prénom du responsable légal *</label><input id="gerantPrenom" maxlength="100" autocomplete="given-name" required disabled>
+  <label for="gerantNom">Nom du responsable légal *</label><input id="gerantNom" maxlength="100" autocomplete="family-name" required disabled>
+  <label for="adresseEntreprise">Adresse professionnelle</label><input id="adresseEntreprise" maxlength="250" autocomplete="street-address" disabled>
+  <p class="auth-subtle">Les justificatifs IFU et RCCM seront déposés de manière privée depuis ton profil après connexion, puis examinés par l’administration.</p>
+</div>
 <label for="nom" data-original="Nom complet *">Nom complet *</label>
 <input type="text" id="nom" data-ph-original="Ex: Rochelle Agossou" placeholder="Ex: Rochelle Agossou" required>
 <label for="email" data-original="Email (optionnel)">Email (optionnel)</label>
@@ -170,6 +192,28 @@ html[data-rocy-theme="dark"] .info-vendeur,html[data-rocy-theme="dark"] .info-ac
 // ===== INSCRIPTION.HTML - CONTENU SEUL - TOUT LE RESTE VIENT DE rocy_devise.js V7 =====
 let supabaseClient = window.RocySupabase || window.supabaseClient || null;
 let roleChoisi = 'vendeur';
+let typeVendeurChoisi = 'particulier';
+
+function choisirTypeVendeur(type){
+  typeVendeurChoisi = type === 'entreprise' ? 'entreprise' : 'particulier';
+  const entreprise = typeVendeurChoisi === 'entreprise';
+  const bloc = document.getElementById('blocEntreprise');
+  const btnP = document.getElementById('btnParticulier');
+  const btnE = document.getElementById('btnEntreprise');
+  if(bloc) bloc.classList.toggle('hidden', !entreprise);
+  if(btnP){btnP.classList.toggle('active',!entreprise);btnP.setAttribute('aria-pressed',String(!entreprise));}
+  if(btnE){btnE.classList.toggle('active',entreprise);btnE.setAttribute('aria-pressed',String(entreprise));}
+  ['nomEntreprise','paysEntreprise','villeEntreprise','telephoneEntreprise','emailEntreprise','ifuEntreprise','rccmEntreprise','gerantPrenom','gerantNom'].forEach(function(id){
+    const el=document.getElementById(id);if(el){el.disabled=!entreprise;el.required=entreprise;}
+  });
+  const adresse=document.getElementById('adresseEntreprise');if(adresse)adresse.disabled=!entreprise;
+  const label=document.querySelector('label[for="nom"]');if(label)label.textContent=entreprise?'Nom complet du responsable légal *':'Nom complet *';
+}
+
+function donneesEntreprise(){
+  const v=id=>String(document.getElementById(id)?.value||'').trim();
+  return {nom_entreprise:v('nomEntreprise'),pays_entreprise:v('paysEntreprise'),ville_entreprise:v('villeEntreprise'),telephone_entreprise:v('telephoneEntreprise'),email_entreprise:v('emailEntreprise'),ifu_entreprise:v('ifuEntreprise'),rccm_entreprise:v('rccmEntreprise'),gerant_prenom:v('gerantPrenom'),gerant_nom:v('gerantNom'),adresse_entreprise:v('adresseEntreprise')};
+}
 
 function afficherErreur(msg){
   var el=document.getElementById('msgErreur');
@@ -178,6 +222,9 @@ function afficherErreur(msg){
 
 function choisir(role){
   roleChoisi = role;
+  var typeWrap=document.getElementById('typeVendeurWrap');
+  if(typeWrap)typeWrap.classList.toggle('hidden',role!=='vendeur');
+  if(role!=='vendeur')choisirTypeVendeur('particulier');
   var elRole = document.getElementById('role');
   var btnV = document.getElementById('btnVendeur');
   var btnA = document.getElementById('btnAcheteur');
@@ -323,7 +370,17 @@ async function inscrire(e){
     return;
   }
 
-  const nom = document.getElementById('nom').value.trim();
+  let nom = document.getElementById('nom').value.trim();
+  const typeVendeur = roleChoisi === 'vendeur' ? typeVendeurChoisi : 'particulier';
+  const entreprise = donneesEntreprise();
+  if(typeVendeur === 'entreprise'){
+    const champs=[entreprise.nom_entreprise,entreprise.pays_entreprise,entreprise.ville_entreprise,entreprise.telephone_entreprise,entreprise.email_entreprise,entreprise.ifu_entreprise,entreprise.rccm_entreprise,entreprise.gerant_prenom,entreprise.gerant_nom];
+    if(champs.some(v=>!v)){afficherErreur('Tous les champs obligatoires de l’entreprise doivent être renseignés.');return;}
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(entreprise.email_entreprise)){afficherErreur('Adresse email professionnelle invalide.');return;}
+    if(!/^\\+?[0-9 ()-]{8,20}$/.test(entreprise.telephone_entreprise)){afficherErreur('Téléphone professionnel invalide.');return;}
+    nom=(entreprise.gerant_prenom+' '+entreprise.gerant_nom).trim();
+    document.getElementById('nom').value=nom;
+  }
   let email = document.getElementById('email').value.trim();
   const tel = getTelephoneComplet();
   const pays = document.getElementById('pays').value;
@@ -369,7 +426,9 @@ async function inscrire(e){
             role:roleChoisi,
             pays:pays,
             ville:ville,
-            conditions_acceptees:true
+            conditions_acceptees:true,
+            type_vendeur:typeVendeur,
+            ...(typeVendeur==='entreprise'?entreprise:{})
           }
         }
       );
@@ -392,7 +451,9 @@ async function inscrire(e){
             role:roleChoisi,
             pays:pays,
             ville:ville,
-            conditions_acceptees:true
+            conditions_acceptees:true,
+            type_vendeur:typeVendeur,
+            ...(typeVendeur==='entreprise'?entreprise:{})
           }
         }
       });
