@@ -8,6 +8,14 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 - Backend Supabase existant : aucune migration ni modification du projet Supabase n'est effectuée par ce socle.
 - Identifiants provisoires : com.rocyinter.app (à confirmer avant publication).
 
+## Synchronisation Supabase et GitHub
+
+- L'historique Supabase et le dossier `supabase/migrations` de `main` contiennent chacun 98 migrations ; les 98 versions et leurs noms correspondent exactement.
+- Les 18 sources qui manquaient dans `main` ont été reconstituées à partir des définitions et du schéma actuellement déployés, puis ajoutées sous leurs versions réelles. Elles ont été vérifiées dans une transaction annulée sur le projet ; elles n'ont pas été rejouées sur les données de production.
+- Le workflow SQL PostgreSQL 17 valide les corrections de paiement manuel, de journal financier, de catalogue public et de permissions du RPC d'expédition.
+- Les visiteurs anonymes lisent le catalogue via `rocy_catalogue_public` et ne disposent que des privilèges de colonnes nécessaires. Les vendeurs connectés conservent leurs droits RLS.
+- L'ancien RPC d'expédition à cinq paramètres est désactivé pour `anon` et `authenticated`. Les clients utilisent le RPC sécurisé à sept paramètres avec preuve dans le bucket privé.
+
 ## Démarrage
 1. Installer une version Node.js compatible avec Expo SDK 58.
 2. Copier .env.example vers .env et renseigner l'URL Supabase et la clé publique anon/publishable.
