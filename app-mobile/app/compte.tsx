@@ -51,15 +51,15 @@ export default function AccountScreen() {
           <Info label="Accès" value={access?.actif===false?"Accès restreint":"Disponible"}/>
           {profile?.role==="vendeur"?<Info label="Abonnement" value={profile?.statut_pro||profile?.abonnement||profile?.statut||"Gratuit"}/>:null}
         </View>
-        <Pressable style={styles.ordersButton} onPress={()=>router.push("/achats")}><Text style={styles.ordersButtonText}{t("myPurchasesButton")}</Text></Pressable>
+        <Pressable style={styles.ordersButton} onPress={()=>router.push("/achats")}><Text style={styles.ordersButtonText}>{t("myPurchasesButton")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/litiges")}><Text style={styles.ordersButtonText}>{t("myLitigationsButton")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/verification")}><Text style={styles.ordersButtonText}>{t("verificationTitle")}</Text></Pressable>
         {profile?.role==="vendeur"?<Pressable style={styles.ordersButton} onPress={()=>router.push("/ventes")}><Text style={styles.ordersButtonText}>{t("sellerOrdersTitle")}</Text></Pressable>:null}
         {profile?.role==="vendeur"?<Pressable style={styles.ordersButton} onPress={()=>router.push("/mes-produits")}><Text style={styles.ordersButtonText}>{t("sellerProductsTitle")}</Text></Pressable>:null}
         {profile?.role==="vendeur"?<Pressable style={styles.ordersButton} onPress={()=>router.push("/retraits")}><Text style={styles.ordersButtonText}>{t("withdrawalTitle")}</Text></Pressable>:null}
         {error?<Text accessibilityRole="alert" style={styles.error}>{error}</Text>:null}
-        <Pressable style={styles.secondary} onPress={()=>void refreshAccount().catch(()=>setError(t("genericAuthError")))}><Text style={styles.secondaryText}{t("refreshAccount")}</Text></Pressable>
-        <Pressable disabled={signingOut} style={styles.signOut} onPress={()=>void signOut()}>{signingOut?<ActivityIndicator color="#FFFFFF"/>:<Text style={styles.signOutText}{t("signOut")}</Text>}</Pressable>
+        <Pressable style={styles.secondary} onPress={()=>void refreshAccount().catch(()=>setError(t("genericAuthError")))}><Text style={styles.secondaryText}>{t("refreshAccount")}</Text></Pressable>
+        <Pressable disabled={signingOut} style={styles.signOut} onPress={()=>void signOut()}>{signingOut?<ActivityIndicator color="#FFFFFF"/>:<Text style={styles.signOutText}>{t("signOut")}</Text>}</Pressable>
       </ScrollView>
     </SafeAreaView>
   );
