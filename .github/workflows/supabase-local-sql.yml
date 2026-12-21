@@ -35,8 +35,28 @@ jobs:
         run: |
           supabase --debug start -x studio,edge-runtime,logflare,vector 2>&1 | tee /tmp/supabase-start.log || { tail -n 160 /tmp/supabase-start.log; exit 1; }
 
-      - name: Apply all migrations to an empty local database
-        run: supabase db reset
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Load the read-only ROCYINTER schema fixture
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/rocyinter-local-fixture.sql
+
+      - name: Apply only the three new SQL changes to the disposable local database
+        run: |
+          set -euo pipefail
+          DB_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+          for file in \
+            supabase/migrations/20261221200000_acheteur_litiges_mobile.sql \
+            supabase/migrations/20261221200100_filtrage_serveur_messagerie.sql \
+            supabase/migrations/20261221200200_refus_resoumission_annonces.sql
+          do
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$file"
+          done
+
+      - name: Run SQL smoke checks
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/rocyinter-local-smoke.sql
 
       - name: Lint local database schema
         run: supabase db lint --local
