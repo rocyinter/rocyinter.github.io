@@ -4,7 +4,7 @@
 -- afin qu'un client modifié ou une requête directe ne puisse pas contourner le contrôle.
 --
 -- Audit préalable effectué en lecture seule :
---   * table : public.messages (RLS activée)
+--   * table : public.messages (RLS activée, colonne contenu de type text)
 --   * INSERT policy : messages_envoi_participants (participants + produit + compte non bloqué)
 --   * SELECT policy : messages_lecture_participants
 --   * bucket privé : storage.buckets.id = 'messages', limite 15 MiB
@@ -30,6 +30,20 @@ BEGIN
   END IF;
 
   IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'messages'
+      AND column_name = 'contenu'
+      AND data_type = 'text'
+  ) THEN
+    RAISE EXCEPTION 'Précondition ROCYINTER : la colonne public.messages.contenu doit exister en text.';
+  END IF;
+
+  IF NOT has_schema_privilege('authenticated', 'rocy_private', 'USAGE') THEN
+    RAISE EXCEPTION 'Précondition ROCYINTER : authenticated doit conserver USAGE sur rocy_private pour les fonctions déjà utilisées par RLS.';
+  END IF;
+
+  IF NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public'
       AND tablename = 'messages'
@@ -52,6 +66,17 @@ BEGIN
     SELECT 1 FROM pg_namespace WHERE nspname = 'rocy_private'
   ) THEN
     RAISE EXCEPTION 'Précondition ROCYINTER : schéma rocy_private introuvable.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'rocy_private'
+      AND p.proname = 'message_contient_coordonnees_interdites'
+      AND pg_get_function_identity_arguments(p.oid) <> 'p_texte text'
+  ) THEN
+    RAISE EXCEPTION 'Précondition ROCYINTER : une fonction homonyme existe avec une signature différente.';
   END IF;
 END;
 $preflight$;
