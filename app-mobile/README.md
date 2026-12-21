@@ -13,8 +13,10 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 
 1. Installer une version Node.js compatible avec Expo SDK 58.
 2. Copier `.env.example` vers `.env` et renseigner l'URL Supabase et la clé publique anon/publishable.
-3. Installer les dépendances avec `npm install`.
-4. Lancer `npx expo install --fix`, puis `npm start`.
+3. Installer les dépendances du routeur natif avec `npx expo install react-native-safe-area-context react-native-screens expo-linking expo-constants expo-status-bar`.
+4. Installer les dépendances du projet avec `npm install`.
+5. Vérifier l’alignement des versions avec `npx expo install --check` et `npx expo-doctor`.
+6. Lancer `npm start`.
 
 ## Sécurité et compatibilité métier
 
@@ -26,8 +28,9 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 
 ## Organisation
 
-- `App.tsx` : point d'entrée natif provisoire.
+- `app/` : navigation native Expo Router et écrans.
 - `src/lib/supabase.ts` : client Supabase de l'application.
+- `src/types/access.ts` : types des profils, rôles collaborateurs et instantané d'accès.
 - Les modules métier et écrans seront ajoutés progressivement après vérification des RPC, Edge Functions, règles RLS et parcours existants.
 
 ## Règle de livraison
