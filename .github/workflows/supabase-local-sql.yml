@@ -55,9 +55,9 @@ jobs:
           LOG="/tmp/rocyinter-sql-validation.log"
           : > "$LOG"
           for file in \
-            supabase/migrations/20261221200000_acheteur_litiges_mobile.sql \
-            supabase/migrations/20261221200100_filtrage_serveur_messagerie.sql \
-            supabase/migrations/20261221200200_refus_resoumission_annonces.sql
+            supabase/migrations/20261221192840_acheteur_litiges_mobile.sql \
+            supabase/migrations/20261221192847_filtrage_serveur_messagerie.sql \
+            supabase/migrations/20261221192854_refus_resoumission_annonces.sql
           do
             echo "===== APPLYING $file =====" | tee -a "$LOG"
             if ! psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$file" 2>&1 | tee -a "$LOG"; then
