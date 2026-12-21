@@ -36,8 +36,15 @@ export default function ProfileScreen(){
     setEmail(profile.email_technique?"":(user?.email||profile.email||""));
     setPhone(profile.telephone||user?.phone||"");
     setCity(profile.ville||"");
-    setPhoto(profile.photo_profil||null);
   },[profile,user?.email,user?.phone]);
+  useEffect(()=>{
+    if(!user)return;
+    let active=true;
+    void supabase.from("profils").select("photo_profil").eq("id",user.id).maybeSingle().then(({data})=>{
+      if(active)setPhoto((data as {photo_profil?:string|null}|null)?.photo_profil||null);
+    });
+    return ()=>{active=false;};
+  },[user?.id]);
 
   async function choosePhoto(){
     if(photoBusy||!user)return;
