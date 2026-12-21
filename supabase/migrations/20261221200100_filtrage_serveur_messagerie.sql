@@ -106,7 +106,7 @@ AS $function$
       OR position('telegram' IN lower(p_texte)) > 0
       OR position('snapchat' IN lower(p_texte)) > 0
       OR position('instagram.com' IN lower(p_texte)) > 0
-      OR p_texte ~* '(https?://|www\\.|t\\.me/|bit\\.ly/|tinyurl\\.com/)'
+      OR p_texte ~* '(https?://|www\.|t\.me/|bit\.ly/|tinyurl\.com/)'
   END;
 $function$;
 
