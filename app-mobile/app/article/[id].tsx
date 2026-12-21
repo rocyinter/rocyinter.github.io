@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Image, Linking, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import * as ExpoLinking from "expo-linking";
+import * as WebBrowser from "expo-web-browser";
 import { supabase } from "../../src/lib/supabase";
 import { useTranslation } from "../../src/i18n";
 import { useAuth } from "../../src/lib/auth";
@@ -58,7 +60,7 @@ export default function ProductDetailScreen(){
    if(checkout.protocol!=="https:"||checkout.hostname.toLowerCase()!=="process.fedapay.com"){
     setOrderMessage(t("paymentUnavailable"));return;
    }
-   const returnUrl=Linking.createURL("paiement-retour");
+   const returnUrl=ExpoLinking.createURL("paiement-retour");
    await WebBrowser.openAuthSessionAsync(checkout.toString(),returnUrl);
    router.push({pathname:"/achats/[id]",params:{id:data}});
    setOrderMessage(t("paymentOpened"));
