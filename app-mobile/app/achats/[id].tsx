@@ -53,7 +53,7 @@ export default function OrderDetailScreen(){
  if(authLoading||loading||!user)return <SafeAreaView style={styles.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
  return <SafeAreaView style={styles.safe}>
   <View style={styles.header}><Pressable onPress={()=>router.replace("/achats")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><Pressable onPress={()=>void load()}><Text style={styles.refresh}>↻</Text></Pressable></View>
-  <ScrollView contentContainerStyle={styles.content} onScrollBeginDrag={()=>{}} >
+  <ScrollView contentContainerStyle={styles.content} >
    {error||!order?<View style={styles.card}><Text style={styles.title}>{error||t("orderDetailError")}</Text><Pressable onPress={()=>router.replace("/achats")} style={styles.button}><Text style={styles.buttonText}>{t("back")}</Text></Pressable></View>:<>
     <Text style={styles.eyebrow}>ESPACE PERSONNEL</Text><Text style={styles.title}>{t("orderDetails")}</Text>
     <View style={styles.card}>
@@ -66,7 +66,7 @@ export default function OrderDetailScreen(){
     </View>
     <Text style={styles.sectionTitle}>{t("trackingTitle")}</Text>
     <View style={styles.card}>
-     {tracking.length===0?<Text style={styles.muted}>{t("noTracking")}</Text>:tracking.map((event,index)=><View key={event.id} style={styles.event}>
+     {tracking.length===0?<Text style={styles.muted}>{t("noTracking")}</Text>:tracking.map(event=><View key={event.id} style={styles.event}>
       <View style={styles.dot}/><View style={styles.eventBody}><Text style={styles.eventTitle}>{stepLabels[event.statut_suivi]||event.statut_suivi}</Text><Text style={styles.eventDate}>{new Date(event.created_at).toLocaleString(language==="en"?"en-US":language==="de"?"de-DE":"fr-FR")}</Text>{!!event.note?<Text style={styles.muted}>{event.note}</Text>:null}{!!event.preuve_livraison?<Text style={styles.proof}>{t("deliveryProofAvailable")}</Text>:null}</View>
      </View>)}
     </View>
