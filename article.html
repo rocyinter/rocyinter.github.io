@@ -696,11 +696,11 @@ async function chargerProduit(){
       le propriétaire connecté avant d'afficher les boutons.
       Un visiteur reste autorisé à consulter le produit.
     */
-    await obtenirSession();
+    const session = await obtenirSession();
 
     const {data,error} = await supabaseClient
-      .from("produits")
-      .select("id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photos,photo_vendeur,nom_vendeur,nom_entreprise,type_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur")
+      .from("rocy_catalogue_public")
+      .select("id,nom,prix,categorie,ville,description,photo,photos,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue")
       .eq("id",produitId)
       .maybeSingle();
 
@@ -717,13 +717,29 @@ async function chargerProduit(){
       return;
     }
 
+    const donneesPubliques = data;
+    let identifiantVendeur = "";
+    if(session?.user?.id){
+      const {data:ownerData,error:ownerError} = await supabaseClient
+        .from("produits")
+        .select("vendeur_id")
+        .eq("id",produitId)
+        .eq("statut","en_ligne")
+        .maybeSingle();
+      if(ownerError){
+        console.warn("Identité vendeur non chargée :",ownerError);
+      }else{
+        identifiantVendeur = String(ownerData?.vendeur_id || "");
+      }
+    }
+
     try{
-      localStorage.setItem("rocy_cache_produit_" + produitId,JSON.stringify(data));
+      localStorage.setItem("rocy_cache_produit_" + produitId,JSON.stringify(donneesPubliques));
     }catch(cacheError){
       console.warn("Cache produit non enregistré :",cacheError);
     }
 
-    afficherProduit(data);
+    afficherProduit({...donneesPubliques,vendeur_id:identifiantVendeur});
 
   }catch(e){
     console.error("Erreur chargement produit :",e);
