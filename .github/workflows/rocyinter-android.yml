@@ -64,6 +64,9 @@ jobs:
           test -s mobile/public/index.html
           test -s mobile/public/rocy_devise.js
           test -s mobile/public/commun.js
+          # Password recovery must return to the public website, not Capacitor's local WebView origin.
+          sed -i 's#redirectTo: window.location.origin + "/connexion.html"#redirectTo: "https://rocyinter.com/connexion.html"#' mobile/public/connexion.html
+          grep -Fq 'redirectTo: "https://rocyinter.com/connexion.html"' mobile/public/connexion.html
           if [ -f "mobile/public/Logo e-commerce Rocyinter dynamique.png" ]; then
             cp "mobile/public/Logo e-commerce Rocyinter dynamique.png" mobile/assets/logo.png
           fi
