@@ -248,6 +248,9 @@ const messages: Record<Language, Record<string, string>> = {
     notVerifiedLabel:"Non vérifié",
     companyProfileTitle:"Informations de l’entreprise",
     companyKycStatus:"Statut des documents entreprise",
+    resendEmailVerification:"Renvoyer le lien de confirmation",
+    emailVerificationSent:"Un nouveau lien de confirmation a été envoyé.",
+    emailVerificationError:"Impossible de renvoyer le lien de confirmation.",
     conditionsLink:"Conditions générales",
     contactLink:"Contact et aide",
 
@@ -486,6 +489,9 @@ const messages: Record<Language, Record<string, string>> = {
     notVerifiedLabel:"Not verified",
     companyProfileTitle:"Company information",
     companyKycStatus:"Company documents status",
+    resendEmailVerification:"Resend confirmation link",
+    emailVerificationSent:"A new confirmation link has been sent.",
+    emailVerificationError:"Unable to resend the confirmation link.",
     conditionsLink:"Terms and conditions",
     contactLink:"Contact and help",
 
@@ -724,6 +730,9 @@ const messages: Record<Language, Record<string, string>> = {
     notVerifiedLabel:"No verificado",
     companyProfileTitle:"Datos de la empresa",
     companyKycStatus:"Estado de los documentos de empresa",
+    resendEmailVerification:"Reenviar el enlace de confirmación",
+    emailVerificationSent:"Se ha enviado un nuevo enlace de confirmación.",
+    emailVerificationError:"No se pudo reenviar el enlace de confirmación.",
     conditionsLink:"Condiciones generales",
     contactLink:"Contacto y ayuda",
 
@@ -962,6 +971,9 @@ const messages: Record<Language, Record<string, string>> = {
     notVerifiedLabel:"Não verificado",
     companyProfileTitle:"Dados da empresa",
     companyKycStatus:"Estado dos documentos da empresa",
+    resendEmailVerification:"Reenviar a ligação de confirmação",
+    emailVerificationSent:"Foi enviada uma nova ligação de confirmação.",
+    emailVerificationError:"Não foi possível reenviar a ligação de confirmação.",
     conditionsLink:"Termos e condições",
     contactLink:"Contacto e ajuda",
 
@@ -1200,6 +1212,9 @@ const messages: Record<Language, Record<string, string>> = {
     notVerifiedLabel:"Nicht verifiziert",
     companyProfileTitle:"Unternehmensangaben",
     companyKycStatus:"Status der Unternehmensdokumente",
+    resendEmailVerification:"Bestätigungslink erneut senden",
+    emailVerificationSent:"Ein neuer Bestätigungslink wurde gesendet.",
+    emailVerificationError:"Der Bestätigungslink konnte nicht erneut gesendet werden.",
     conditionsLink:"Allgemeine Geschäftsbedingungen",
     contactLink:"Kontakt und Hilfe",
 
@@ -1438,6 +1453,9 @@ const messages: Record<Language, Record<string, string>> = {
     notVerifiedLabel:"لم يتم التحقق",
     companyProfileTitle:"معلومات الشركة",
     companyKycStatus:"حالة مستندات الشركة",
+    resendEmailVerification:"إعادة إرسال رابط التأكيد",
+    emailVerificationSent:"تم إرسال رابط تأكيد جديد.",
+    emailVerificationError:"تعذرت إعادة إرسال رابط التأكيد.",
     conditionsLink:"الشروط والأحكام",
     contactLink:"التواصل والمساعدة",
 
@@ -1676,6 +1694,9 @@ const messages: Record<Language, Record<string, string>> = {
     notVerifiedLabel:"A kò tíì jẹ́rìí",
     companyProfileTitle:"Àlàyé ilé-iṣẹ́",
     companyKycStatus:"Ipò àwọn ìwé ilé-iṣẹ́",
+    resendEmailVerification:"Tún fi ìjápọ̀ ìjẹ́rìí ránṣẹ́",
+    emailVerificationSent:"A ti tún fi ìjápọ̀ ìjẹ́rìí tuntun ránṣẹ́.",
+    emailVerificationError:"A kò lè tún fi ìjápọ̀ ìjẹ́rìí ránṣẹ́.",
     conditionsLink:"Àwọn àdéhùn",
     contactLink:"Ìbánisọ̀rọ̀ àti ìrànlọ́wọ́",
   }
