@@ -91,7 +91,7 @@ export default function AdminAccountsScreen(){
    const {error:decisionError}=await supabase.rpc("rocy_admin_decider_document_entreprise",{p_document_id:docTarget.doc.id,p_decision:docTarget.decision,p_motif:docReason.trim()||null});
    if(decisionError)throw decisionError;
    setDocTarget(null);setDocReason("");await load(true);
-   if(selected){const {data}=await supabase.rpc("rocy_admin_lister_documents_entreprise",{p_user_id:selected.id});setDocs(Array.isArray(data)?data as CompanyDoc[]:[]);}
+   if(selected){const {data}=await supabase.rpc("rocy_admin_lister_documents_entreprise",{p_user_id:selected.id});setDocs(parseCompanyDocs(data));}
   }catch{Alert.alert(w.companyDocs,w.docDecisionError);}
   finally{setDocBusy(false);}
  }
