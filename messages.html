@@ -198,6 +198,7 @@ const LIMITE_FICHIER = 15 * 1024 * 1024;
 const DUREE_MAX_AUDIO = 90;
 
 let supa = null;
+let supaPublic = null;
 
 let session = null;
 let utilisateur = null;
@@ -345,8 +346,9 @@ async function initialiser(){
 
   try{
     supa = window.RocySupabase;
+    supaPublic = window.RocySupabasePublic;
 
-    if(!supa || !supa.auth || !supa.from || !supa.storage){
+    if(!supa || !supa.auth || !supa.from || !supa.storage || !supaPublic || !supaPublic.from){
       throw new Error("Client Supabase central ROCYINTER indisponible.");
     }
 
@@ -693,7 +695,7 @@ async function ouvrirDepuisProduit(){
 
     // Le vendeur est récupéré depuis la base.
     // Aucun vendeur_id reçu dans l'URL n'est utilisé.
-    const {data:produit,error} = await supa
+    const {data:produit,error} = await supaPublic
       .from("rocy_catalogue_public")
       .select("id,nom,prix,categorie,ville,description,photo,photos,nom_vendeur,nom_entreprise,type_vendeur,created_at")
       .eq("id",produitId)
