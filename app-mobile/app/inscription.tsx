@@ -31,7 +31,13 @@ export default function SignUpScreen() {
     setError("");
     const isBusiness = role === "vendeur" && sellerType === "entreprise";
     const accountName = isBusiness ? (company.gerant_prenom + " " + company.gerant_nom).trim() : name.trim();
-    const normalizedPhone = phone.trim().startsWith("+") ? "+" + phone.trim().replace(/\D/g,"") : "+229" + phone.trim().replace(/\D/g,"");
+    let normalizedPhone = phone.trim().startsWith("+") ? "+" + phone.trim().replace(/\D/g,"") : "+229" + phone.trim().replace(/\D/g,"");
+    if (normalizedPhone.startsWith("+229")) {
+      let national = normalizedPhone.slice(4);
+      if (national.length === 8) national = "01" + national;
+      else if (national.length === 9 && national.startsWith("1")) national = "0" + national;
+      normalizedPhone = "+229" + national;
+    }
     if (!accountName || !city.trim() || !country.trim() || normalizedPhone.replace(/\D/g,"").length < 8 || normalizedPhone.replace(/\D/g,"").length > 15) {
       setError("Vérifiez votre nom, votre téléphone, votre pays et votre ville.");
       return;
