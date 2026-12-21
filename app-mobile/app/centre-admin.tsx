@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { supabase } from "../src/lib/supabase";
@@ -34,8 +34,14 @@ export default function AdminCenterScreen(){
    supabase.rpc("rocy_admin_lister_messages_archive",{p_limite:100}),
    supabase.rpc("rocy_lire_historique_administratif",{p_limite:200})
   ]);
-  const setters=[setTraces,setAlerts,setArchives,setHistory] as const;
-  jobs.forEach((job,i)=>{if(job.status==="fulfilled"&&!job.value.error){setters[i]((Array.isArray(job.value.data)?job.value.data:[]) as never);}else{setError(true);}});
+   jobs.forEach((job,i)=>{
+   if(job.status!=="fulfilled"||job.value.error){setError(true);return;}
+   const rows=Array.isArray(job.value.data)?job.value.data:[];
+   if(i===0)setTraces(rows as Trace[]);
+   else if(i===1)setAlerts(rows as AlertRow[]);
+   else if(i===2)setArchives(rows as Archive[]);
+   else setHistory(rows as History[]);
+  });
   setBusy(false);setLoaded(true);
  },[allowed,busy]);
  useEffect(()=>{if(!loading&&!allowed)router.replace("/compte");},[loading,allowed,router]);
@@ -62,6 +68,6 @@ export default function AdminCenterScreen(){
   </ScrollView>
  </SafeAreaView>;
 }
-function Section({title,count,empty,children}:{title:string;count:number;empty:string;children:React.ReactNode}){return <View style={s.section}><View style={s.sectionHead}><Text style={s.sectionTitle}>{title}</Text><Text style={s.count}>{count}</Text></View>{count?children:<Text style={s.note}>{empty}</Text>}</View>}
+function Section({title,count,empty,children}:{title:string;count:number;empty:string;children:ReactNode}){return <View style={s.section}><View style={s.sectionHead}><Text style={s.sectionTitle}>{title}</Text><Text style={s.count}>{count}</Text></View>{count?children:<Text style={s.note}>{empty}</Text>}</View>}
 function Meta({label,value}:{label:string;value:string}){return <View style={s.meta}><Text style={s.metaLabel}>{label}</Text><Text selectable style={s.metaValue}>{value}</Text></View>}
 const s=StyleSheet.create({safe:{flex:1,backgroundColor:"#F7F8FA"},header:{minHeight:58,paddingHorizontal:18,backgroundColor:"#FFF",borderBottomWidth:1,borderBottomColor:"#EEF0F3",flexDirection:"row",alignItems:"center",justifyContent:"space-between"},back:{color:NAVY,fontSize:12,fontWeight:"800"},brand:{color:GOLD,fontSize:17,fontWeight:"900",letterSpacing:1},content:{padding:18,paddingBottom:40},title:{color:NAVY,fontSize:24,fontWeight:"900",marginTop:8},subtitle:{color:"#687386",fontSize:13,marginTop:6,marginBottom:14},section:{marginTop:14},sectionHead:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:8},sectionTitle:{color:NAVY,fontSize:16,fontWeight:"900"},count:{color:NAVY,fontSize:12,fontWeight:"900",backgroundColor:"#F1E8C7",paddingHorizontal:9,paddingVertical:4,borderRadius:10},card:{backgroundColor:"#FFF",borderWidth:1,borderColor:"#E9EDF2",borderRadius:13,padding:13,marginBottom:8},cardTitle:{color:NAVY,fontSize:13,fontWeight:"900",marginBottom:6},meta:{flexDirection:"row",justifyContent:"space-between",gap:12,paddingVertical:4},metaLabel:{color:"#687386",fontSize:11,flex:1},metaValue:{color:NAVY,fontSize:11,fontWeight:"700",flex:1,textAlign:"right"},body:{color:NAVY,fontSize:12,lineHeight:18,marginTop:8},detail:{color:"#687386",fontSize:10,lineHeight:15,marginTop:8},note:{color:"#687386",fontSize:12,paddingVertical:12},error:{color:"#B42318",fontSize:12,marginTop:10}});
