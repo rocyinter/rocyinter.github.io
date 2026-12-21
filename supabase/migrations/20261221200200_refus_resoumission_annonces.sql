@@ -21,7 +21,7 @@
 --   * rocy_admin_lister_produits_autorises() existe et exige produits.lire ;
 --   * produits.refuser est déjà dans l'allowlist des permissions et attribué
 --     au rôle gestionnaire_annonces ;
---   * rocy_historique_administratif possède les colonnes utilisées ci-dessous ;
+--   * public.traces_rocy et public.rocy_enregistrer_trace() permettent la traçabilité non financière ;
 --   * rocy_acheteur_creer_commande() vérifie statut = 'en_ligne', mais ne verrouille
 --     pas la ligne produit : le trigger proposé plus bas sérialise commande/refus.
 --
@@ -36,7 +36,7 @@
 --     des champs éditables, afin d'exiger une vraie correction avant resoumission ;
 --   * les paiements, boosts, prix, commandes et mouvements financiers ne sont pas modifiés ;
 --   * motif_refus est lisible par le vendeur propriétaire via la policy SELECT existante ;
---   * la décision est également inscrite dans rocy_historique_administratif.
+--   * la décision est inscrite dans les traces non financières, sans détourner l'historique réservé à la gestion des collaborateurs.
 --
 -- IMPORTANT — Conséquence fonctionnelle :
 --   Une annonce refusée ne peut pas être réactivée par la sélection du quota gratuit
@@ -53,7 +53,7 @@ DO $preflight$
 BEGIN
   IF to_regclass('public.produits') IS NULL
      OR to_regclass('public.commandes') IS NULL
-     OR to_regclass('public.rocy_historique_administratif') IS NULL THEN
+     OR to_regclass('public.traces_rocy') IS NULL THEN
     RAISE EXCEPTION 'Pré-vérification refusée : table métier manquante.';
   END IF;
 
@@ -114,16 +114,14 @@ BEGIN
     RAISE EXCEPTION 'Pré-vérification refusée : colonnes de contrôle des collaborateurs absentes.';
   END IF;
 
-  IF NOT EXISTS (
-    SELECT 1
-    FROM information_schema.columns
-    WHERE table_schema = 'public'
-      AND table_name = 'rocy_historique_administratif'
-      AND column_name IN ('acteur_id', 'action', 'resultat', 'details', 'source')
-    GROUP BY table_name
-    HAVING count(*) = 5
-  ) THEN
-    RAISE EXCEPTION 'Pré-vérification refusée : colonnes de journal administratif incomplètes.';
+  IF to_regprocedure('public.rocy_enregistrer_trace(text,text,text,text,jsonb,text)') IS NULL
+     OR NOT EXISTS (
+       SELECT 1 FROM information_schema.columns
+       WHERE table_schema='public' AND table_name='traces_rocy'
+         AND column_name IN ('user_id','niveau','type_evenement','source','message','details','date_action')
+       GROUP BY table_name HAVING count(*)=7
+     ) THEN
+    RAISE EXCEPTION 'Pré-vérification refusée : fonction de trace ou table de traces incomplète.';
   END IF;
 END;
 $preflight$;
@@ -318,17 +316,11 @@ BEGIN
 
   v_titre := COALESCE(NULLIF(btrim(v_produit.titre), ''), v_produit.nom);
 
-  INSERT INTO public.rocy_historique_administratif (
-    acteur_id,
-    action,
-    resultat,
-    details,
-    source
-  )
-  VALUES (
-    auth.uid(),
-    'annonce_refusee',
-    'annonce_retiree_de_la_publication_apres_verification',
+  PERFORM public.rocy_enregistrer_trace(
+    'warning',
+    'security_event',
+    'admin:annonces',
+    'Annonce refusée après vérification',
     pg_catalog.jsonb_build_object(
       'produit_id', p_id,
       'titre', v_titre,
@@ -337,7 +329,7 @@ BEGIN
       'statut_apres', 'refusee',
       'motif_refus', v_motif
     ),
-    'rpc'
+    NULL
   );
 
   RETURN pg_catalog.jsonb_build_object(
