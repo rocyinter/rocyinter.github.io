@@ -163,6 +163,14 @@ html[data-rocy-theme="dark"] .permission-item{background:#142235;border-color:#3
         <b>Administration ROCYINTER</b>
         <p class="note" id="adminConnecte">Vérification de la session...</p>
       </div>
+      <details class="box admin-section" id="sectionConnexionsUtilisateurs">
+        <summary>🔐 Connexions des utilisateurs</summary>
+        <div class="admin-section-content">
+          <p class="note">Historique des connexions et déconnexions effectivement enregistrées. Les tentatives échouées et les adresses IP ne sont affichées que si elles ont été journalisées.</p>
+          <button class="btnNoir" type="button" onclick="chargerConnexionsUtilisateurs()">Actualiser l’historique</button>
+          <div id="listeConnexionsUtilisateurs"><p class="note">Chargement de l’historique…</p></div>
+        </div>
+      </details>
       <details class="box admin-section">
         <summary>📱 Vérification manuelle des téléphones</summary>
         <div class="admin-section-content">
@@ -918,6 +926,29 @@ async function modifierEtatCollaborateur(userId,nouvelEtat){
 /* =========================================================
    CHARGEMENT PRINCIPAL
 ========================================================= */
+async function chargerConnexionsUtilisateurs(){
+  const box=document.getElementById("listeConnexionsUtilisateurs");
+  if(!box)return;
+  box.innerHTML='<p class="note">Chargement…</p>';
+  try{
+    const rows=await appelerRPC("rocy_admin_lister_connexions");
+    const liste=Array.isArray(rows)?rows:[];
+    if(!liste.length){box.innerHTML='<p class="note">Aucune connexion ou déconnexion enregistrée.</p>';return;}
+    box.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Compte</th><th>Événement</th><th>Date et heure</th><th>Adresse IP</th><th>Détails enregistrés</th></tr></thead><tbody>'+
+      liste.map(function(x){
+        const action=x.action==="connexion"?"Connexion enregistrée":"Déconnexion enregistrée";
+        const date=x.date_evenement?new Date(x.date_evenement).toLocaleString("fr-FR"):"—";
+        return '<tr><td>'+esc(x.nom||"Utilisateur")+'<br><small>'+esc(x.email||"")+'</small></td>'+
+          '<td>'+esc(action)+'</td><td>'+esc(date)+'</td><td>'+esc(x.ip||"Non enregistrée")+'</td>'+
+          '<td>'+esc(x.details||"—")+'</td></tr>';
+      }).join("")+'</tbody></table></div>';
+  }catch(e){
+    console.error("Historique des connexions :",e);
+    box.innerHTML='<p class="note">Impossible de charger l’historique avec les autorisations actuelles.</p>';
+  }
+}
+window.chargerConnexionsUtilisateurs=chargerConnexionsUtilisateurs;
+
 async function chargerAdmin(){
   try{
     const [resUsers,resCmd]=await Promise.all([
@@ -931,7 +962,8 @@ async function chargerAdmin(){
     await Promise.allSettled([
       chargerCollaborateurs(),
       chargerLitiges(),
-      chargerHistoriqueAvantages()
+      chargerHistoriqueAvantages(),
+      chargerConnexionsUtilisateurs()
     ]);
   }catch(e){
     console.error(e);
