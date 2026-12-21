@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { Alert, I18nManager } from "react-native";
 
 export const LANGUAGES = [
   { code: "fr", label: "Français", native: "Français" },
@@ -256,6 +257,8 @@ const messages: Record<Language, Record<string, string>> = {
     listingResubmitQuotaError:"Votre quota gratuit est déjà rempli. Mettez une autre annonce en pause ou passez PRO avant de soumettre à nouveau.",
     conditionsLink:"Conditions générales",
     contactLink:"Contact et aide",
+    rtlRestartTitle:"Redémarrage nécessaire",
+    rtlRestartMessage:"Pour appliquer l’affichage de droite à gauche en arabe, ferme puis rouvre ROCYINTER.",
 
   },
   en: {
@@ -500,6 +503,8 @@ const messages: Record<Language, Record<string, string>> = {
     listingResubmitQuotaError:"Your free quota is full. Pause another listing or upgrade to PRO before resubmitting.",
     conditionsLink:"Terms and conditions",
     contactLink:"Contact and help",
+    rtlRestartTitle:"Restart required",
+    rtlRestartMessage:"To apply the right-to-left Arabic layout, close and reopen ROCYINTER.",
 
   },
   es: {
@@ -744,6 +749,8 @@ const messages: Record<Language, Record<string, string>> = {
     listingResubmitQuotaError:"Tu cuota gratuita está completa. Pausa otro anuncio o cambia a PRO antes de volver a enviarlo.",
     conditionsLink:"Condiciones generales",
     contactLink:"Contacto y ayuda",
+    rtlRestartTitle:"Se necesita reiniciar",
+    rtlRestartMessage:"Para aplicar el diseño de derecha a izquierda en árabe, cierra y vuelve a abrir ROCYINTER.",
 
   },
   pt: {
@@ -988,6 +995,8 @@ const messages: Record<Language, Record<string, string>> = {
     listingResubmitQuotaError:"A sua quota gratuita está completa. Coloque outro anúncio em pausa ou passe para PRO antes de o submeter novamente.",
     conditionsLink:"Termos e condições",
     contactLink:"Contacto e ajuda",
+    rtlRestartTitle:"É necessário reiniciar",
+    rtlRestartMessage:"Para aplicar o layout da direita para a esquerda em árabe, feche e abra novamente a ROCYINTER.",
 
   },
   de: {
@@ -1232,6 +1241,8 @@ const messages: Record<Language, Record<string, string>> = {
     listingResubmitQuotaError:"Ihr kostenloses Kontingent ist ausgeschöpft. Pausieren Sie ein anderes Angebot oder wechseln Sie zu PRO, bevor Sie es erneut einreichen.",
     conditionsLink:"Allgemeine Geschäftsbedingungen",
     contactLink:"Kontakt und Hilfe",
+    rtlRestartTitle:"Neustart erforderlich",
+    rtlRestartMessage:"Damit die arabische Rechts-nach-Links-Darstellung aktiv wird, schließe ROCYINTER und öffne die App erneut.",
 
   },
   ar: {
@@ -1476,6 +1487,8 @@ const messages: Record<Language, Record<string, string>> = {
     listingResubmitQuotaError:"اكتمل الحد المجاني لديك. أوقف إعلاناً آخر مؤقتاً أو انتقل إلى PRO قبل إعادة الإرسال.",
     conditionsLink:"الشروط والأحكام",
     contactLink:"التواصل والمساعدة",
+    rtlRestartTitle:"يلزم إعادة التشغيل",
+    rtlRestartMessage:"لتطبيق اتجاه العرض من اليمين إلى اليسار باللغة العربية، أغلق ROCYINTER ثم افتحه من جديد.",
 
   },
   yo: {
@@ -1720,6 +1733,8 @@ const messages: Record<Language, Record<string, string>> = {
     listingResubmitQuotaError:"Ààlà ọ̀fẹ́ rẹ ti pé. Fi ìpolówó mìíràn sí ìsinmi tàbí lọ sí PRO kí o tó tún fi èyí ránṣẹ́.",
     conditionsLink:"Àwọn àdéhùn",
     contactLink:"Ìbánisọ̀rọ̀ àti ìrànlọ́wọ́",
+    rtlRestartTitle:"A nílò láti tún app bẹ̀rẹ̀",
+    rtlRestartMessage:"Kí ìtọ́sọ́nà ọ̀tun-sí-òsì fún èdè Lárúbáwá lè ṣiṣẹ́, pa ROCYINTER kí o sì tún ṣí i.",
   }
 };
 
@@ -1736,13 +1751,30 @@ export function TranslationProvider({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     void AsyncStorage.getItem("rocyinter.mobile.language").then((stored) => {
-      if (LANGUAGES.some((item) => item.code === stored)) setLanguageState(stored as Language);
+      if (LANGUAGES.some((item) => item.code === stored)) {
+        const next = stored as Language;
+        setLanguageState(next);
+        const shouldRTL = next === "ar";
+        if (I18nManager.isRTL !== shouldRTL) {
+          I18nManager.allowRTL(true);
+          I18nManager.forceRTL(shouldRTL);
+        }
+      }
     });
   }, []);
 
   const setLanguage = useCallback(async (next: Language) => {
+    const shouldRTL = next === "ar";
+    const restartRequired = I18nManager.isRTL !== shouldRTL;
+    if (restartRequired) {
+      I18nManager.allowRTL(true);
+      I18nManager.forceRTL(shouldRTL);
+    }
     setLanguageState(next);
     await AsyncStorage.setItem("rocyinter.mobile.language", next);
+    if (restartRequired) {
+      Alert.alert(messages[next].rtlRestartTitle, messages[next].rtlRestartMessage);
+    }
   }, []);
 
   const value = useMemo<TranslationContextValue>(() => ({
