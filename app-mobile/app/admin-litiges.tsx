@@ -5,6 +5,8 @@ import { useRouter } from "expo-router";
 import { supabase } from "../src/lib/supabase";
 import { useAuth } from "../src/lib/auth";
 import { useTranslation } from "../src/i18n";
+import { useCurrency } from "../src/lib/currency";
+import { CurrencySelector } from "../src/components/CurrencySelector";
 
 const NAVY="#17243A",GOLD="#D6A928",BUCKET="preuves_litiges",HOST="ahoxxzmdjxqvvpphxeow.supabase.co";
 type Litige={id:string;commande_id:string;transaction_id:string;acheteur_id:string;vendeur_id:string;motif:string;description:string;statut:string;decision:string|null;created_at:string;};
@@ -33,6 +35,8 @@ function EvidenceButtons({items,label,onOpen}:{items:unknown[];label:string;onOp
  return <View>{paths.map((path) => ( <Pressable key={path} onPress={() => void onOpen(path)}><Text style={styles.link}>{label}</Text></Pressable> ))}</View>;
 }
 export default function AdminLitigesScreen(){
+ const {formatAmount}=useCurrency();
+ const money=(value:unknown)=>{const n=Number(value);return Number.isFinite(n)?formatAmount(n):"—";};
  const router=useRouter();const {user,access,loading:authLoading}=useAuth();const {language}=useTranslation();const c=locales[language]||locales.fr;
  const principal=access?.est_admin_principal===true;const canRead=principal||access?.permissions?.["litiges.lire"]===true||access?.permissions?.["litiges.instruire"]===true||access?.permissions?.["litiges.traiter"]===true;
  const canInstruct=principal||access?.permissions?.["litiges.instruire"]===true;const canTreat=principal||access?.permissions?.["litiges.traiter"]===true;const canRefund=principal||access?.permissions?.["remboursements.traiter"]===true;
@@ -149,7 +153,7 @@ export default function AdminLitigesScreen(){
  if(authLoading||!user)return <SafeAreaView style={styles.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
  if(!canRead)return <SafeAreaView style={styles.safe}><Text style={styles.error}>{c.access}</Text></SafeAreaView>;
  return <SafeAreaView style={styles.safe}>
-  <View style={styles.header}><Pressable onPress={()=>router.replace("/compte")}><Text style={styles.back}>‹ {c.back}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><View style={{width:48}}/></View>
+  <View style={styles.header}><Pressable onPress={()=>router.replace("/compte")}><Text style={styles.back}>‹ {c.back}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><CurrencySelector /></View>
   <ScrollView contentContainerStyle={styles.content}>
    <Text style={styles.eyebrow}>ROCYINTER · SERVICE LITIGES</Text><Text style={styles.title}>{c.title}</Text><Text style={styles.subtitle}>{c.subtitle}</Text>
    <View style={styles.filters}>{filterOptions.map(o=><Pressable key={o.v} onPress={()=>setFilter(o.v)} style={[styles.filter,filter===o.v&&styles.filterOn]}><Text style={[styles.filterText,filter===o.v&&styles.filterTextOn]}>{o.t}</Text></Pressable>)}</View>
