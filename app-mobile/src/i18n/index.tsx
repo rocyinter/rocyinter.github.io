@@ -118,6 +118,20 @@ const messages: Record<Language, Record<string, string>> = {
     subscriptionLabel:"Abonnement",
     freePlan:"Gratuit",
 
+    categoryPhones:"Téléphones",
+    categoryComputers:"Ordinateurs",
+    categoryClothing:"Vêtements",
+    categoryShoes:"Chaussures",
+    categoryVehicles:"Motos / Voitures",
+    categoryHome:"Maison",
+    categoryOther:"Autre",
+    deliveryDhl:"DHL - Mondiale",
+    deliveryBus:"Bus / STM - Bénin",
+    deliveryDiscuss:"À discuter avec le vendeur",
+    deliveryHand:"Remise en main propre",
+    priceExample:"Ex. 25000",
+    cityExample:"Cotonou, Bénin",
+
   },
   en: {
     tagline:"Trade without borders.", login:"Sign in", marketplace:"INTERNATIONAL MARKETPLACE",
@@ -222,6 +236,20 @@ const messages: Record<Language, Record<string, string>> = {
     availableStatus:"Available",
     subscriptionLabel:"Subscription",
     freePlan:"Free",
+
+    categoryPhones:"Phones",
+    categoryComputers:"Computers",
+    categoryClothing:"Clothing",
+    categoryShoes:"Shoes",
+    categoryVehicles:"Motorbikes / Cars",
+    categoryHome:"Home",
+    categoryOther:"Other",
+    deliveryDhl:"DHL - Worldwide",
+    deliveryBus:"Bus / STM - Benin",
+    deliveryDiscuss:"To discuss with the seller",
+    deliveryHand:"In-person handover",
+    priceExample:"E.g. 25000",
+    cityExample:"Cotonou, Benin",
 
   },
   es: {
@@ -328,6 +356,20 @@ const messages: Record<Language, Record<string, string>> = {
     subscriptionLabel:"Suscripción",
     freePlan:"Gratuito",
 
+    categoryPhones:"Teléfonos",
+    categoryComputers:"Ordenadores",
+    categoryClothing:"Ropa",
+    categoryShoes:"Calzado",
+    categoryVehicles:"Motos / Coches",
+    categoryHome:"Hogar",
+    categoryOther:"Otro",
+    deliveryDhl:"DHL - Mundial",
+    deliveryBus:"Autobús / STM - Benín",
+    deliveryDiscuss:"A convenir con el vendedor",
+    deliveryHand:"Entrega en mano",
+    priceExample:"Ej. 25000",
+    cityExample:"Cotonú, Benín",
+
   },
   pt: {
     tagline:"Comércio sem fronteiras.", login:"Entrar", marketplace:"MERCADO INTERNACIONAL",
@@ -432,6 +474,20 @@ const messages: Record<Language, Record<string, string>> = {
     availableStatus:"Disponível",
     subscriptionLabel:"Subscrição",
     freePlan:"Gratuito",
+
+    categoryPhones:"Telefones",
+    categoryComputers:"Computadores",
+    categoryClothing:"Vestuário",
+    categoryShoes:"Calçado",
+    categoryVehicles:"Motos / Carros",
+    categoryHome:"Casa",
+    categoryOther:"Outro",
+    deliveryDhl:"DHL - Mundial",
+    deliveryBus:"Autocarro / STM - Benim",
+    deliveryDiscuss:"A combinar com o vendedor",
+    deliveryHand:"Entrega em mãos",
+    priceExample:"Ex.: 25000",
+    cityExample:"Cotonu, Benim",
 
   },
   de: {
@@ -538,6 +594,20 @@ const messages: Record<Language, Record<string, string>> = {
     subscriptionLabel:"Abonnement",
     freePlan:"Kostenlos",
 
+    categoryPhones:"Telefone",
+    categoryComputers:"Computer",
+    categoryClothing:"Kleidung",
+    categoryShoes:"Schuhe",
+    categoryVehicles:"Motorräder / Autos",
+    categoryHome:"Haushalt",
+    categoryOther:"Sonstiges",
+    deliveryDhl:"DHL - Weltweit",
+    deliveryBus:"Bus / STM - Benin",
+    deliveryDiscuss:"Mit dem Verkäufer absprechen",
+    deliveryHand:"Persönliche Übergabe",
+    priceExample:"Z. B. 25000",
+    cityExample:"Cotonou, Benin",
+
   },
   ar: {
     tagline:"تجارة بلا حدود.", login:"تسجيل الدخول", marketplace:"سوق دولي",
@@ -643,6 +713,20 @@ const messages: Record<Language, Record<string, string>> = {
     subscriptionLabel:"الاشتراك",
     freePlan:"مجاني",
 
+    categoryPhones:"هواتف",
+    categoryComputers:"أجهزة كمبيوتر",
+    categoryClothing:"ملابس",
+    categoryShoes:"أحذية",
+    categoryVehicles:"دراجات نارية / سيارات",
+    categoryHome:"المنزل",
+    categoryOther:"أخرى",
+    deliveryDhl:"DHL - عالمي",
+    deliveryBus:"الحافلة / STM - بنين",
+    deliveryDiscuss:"يُتفق عليه مع البائع",
+    deliveryHand:"تسليم يدًا بيد",
+    priceExample:"مثال: 25000",
+    cityExample:"كوتونو، بنين",
+
   },
   yo: {
     tagline:"Ìṣòwò láìsí ààlà.", login:"Wọlé", marketplace:"ỌJÀ ÀGBÁYÉ",
@@ -747,6 +831,20 @@ const messages: Record<Language, Record<string, string>> = {
     availableStatus:"Ó ṣeé lò",
     subscriptionLabel:"Ìforúkọsílẹ̀",
     freePlan:"Ọ̀fẹ́",
+
+    categoryPhones:"Fóònù",
+    categoryComputers:"Kọ̀ǹpútà",
+    categoryClothing:"Aṣọ",
+    categoryShoes:"Bàtà",
+    categoryVehicles:"Mọ́tò / Ọkọ̀ ayọ́kẹ́lẹ́",
+    categoryHome:"Ilé",
+    categoryOther:"Omiì",
+    deliveryDhl:"DHL - Kárí ayé",
+    deliveryBus:"Bọ́ọ̀sì / STM - Benin",
+    deliveryDiscuss:"Jíròrò pẹ̀lú olùtajà",
+    deliveryHand:"Fífúnni lọ́wọ́ ní tààrà",
+    priceExample:"Àpẹẹrẹ: 25000",
+    cityExample:"Cotonou, Benin",
 
   }
 };
