@@ -75,6 +75,7 @@ export default function SignInScreen() {
             <Text style={styles.back}>‹ {t("back")}</Text>
           </Pressable>
           <Text style={styles.brand}>ROCYINTER</Text>
+          <Pressable onPress={() => router.push("/langue")} style={styles.languageButton}><Text style={styles.languageButtonText}>FR / EN</Text></Pressable>
         </View>
         <View style={styles.content}>
           <Text style={styles.eyebrow}>BON RETOUR</Text>
@@ -149,6 +150,8 @@ const styles = StyleSheet.create({
   },
   back: { color: NAVY, fontSize: 14, fontWeight: "600" },
   brand: { color: GOLD, fontSize: 19, fontWeight: "900", letterSpacing: 1 },
+  languageButton: { borderWidth: 1, borderColor: "#E5E9EF", borderRadius: 10, paddingHorizontal: 9, paddingVertical: 7 },
+  languageButtonText: { color: NAVY, fontSize: 10, fontWeight: "800" },
   content: { flex: 1, justifyContent: "center", paddingHorizontal: 24, paddingBottom: 36 },
   eyebrow: { color: "#9A7B00", fontSize: 10, fontWeight: "800", letterSpacing: 1.3 },
   title: { color: NAVY, fontSize: 27, fontWeight: "800", marginTop: 8 },
