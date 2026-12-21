@@ -1,0 +1,45 @@
+name: Supabase local SQL validation
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/config.toml"
+      - ".github/workflows/supabase-local-sql.yml"
+  push:
+    branches:
+      - main
+      - feature/rocyinter-native-app
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/config.toml"
+      - ".github/workflows/supabase-local-sql.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-local-database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start local Supabase services
+        run: supabase start -x studio,edge-runtime,logflare,vector
+
+      - name: Apply all migrations to an empty local database
+        run: supabase db reset
+
+      - name: Lint local database schema
+        run: supabase db lint --local
+
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --no-backup
