@@ -27,8 +27,6 @@ jobs:
           node-version: "22.13"
       - name: Install base dependencies
         run: npm install
-      - name: Install Expo Router native peers
-        run: npx expo install react-native-safe-area-context react-native-screens expo-linking expo-constants expo-status-bar
       - name: Check Expo dependency compatibility
         run: npx expo install --check
       - name: Run Expo Doctor
