@@ -7,7 +7,7 @@ import { useTranslation } from "../src/i18n";
 const NAVY="#17243A",GOLD="#E6B800";
 type Product={id:number;nom:string|null;titre:string|null;prix:number|string|null;prix_produit:number|string|null;categorie:string|null;ville:string|null;livraison:string|null;description:string|null;photo:string|null;photo_url:string|null;photos:string[]|null;statut:string|null;created_at:string|null;boost_fin:string|null;boost_debut:string|null};
 type QuotaResult={en_ligne?:number;en_pause_quota?:number;limite?:number};
-export default function categoryLabel(value:string,t:(key:string)=>string){const map:Record<string,string>={"Téléphones":"categoryPhones","Ordinateurs":"categoryComputers","Vêtements":"categoryClothing","Chaussures":"categoryShoes","Motos / Voitures":"categoryVehicles","Maison":"categoryHome","Autre":"categoryOther"};return map[value]?t(map[value]):value;}
+function categoryLabel(value:string,t:(key:string)=>string){const map:Record<string,string>={"Téléphones":"categoryPhones","Ordinateurs":"categoryComputers","Vêtements":"categoryClothing","Chaussures":"categoryShoes","Motos / Voitures":"categoryVehicles","Maison":"categoryHome","Autre":"categoryOther"};return map[value]?t(map[value]):value;}
 export default function SellerProductsScreen(){
  const router=useRouter();const {t,language}=useTranslation();const {user,profile,loading:authLoading}=useAuth();
  const [items,setItems]=useState<Product[]>([]);const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);
