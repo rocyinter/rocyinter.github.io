@@ -7,8 +7,8 @@ import { useAuth } from "../src/lib/auth";
 import { useTranslation } from "../src/i18n";
 const NAVY="#17243A",GOLD="#E6B800",MAX_PHOTO_BYTES=5_000_000;
 type ExistingProduct={id:number;nom:string|null;titre:string|null;prix:number|string|null;categorie:string|null;ville:string|null;livraison:string|null;description:string|null;photo:string|null;photo_url:string|null;photos:string[]|null;vendeur_id:string|null};
-const categories=["Téléphones","Ordinateurs","Vêtements","Chaussures","Motos / Voitures","Maison","Autre"];
-const deliveryOptions=["DHL - Mondiale","Bus / STM - Bénin","À discuter avec le vendeur","Remise en main propre"];
+const categories=[{value:"Téléphones",key:"categoryPhones"},{value:"Ordinateurs",key:"categoryComputers"},{value:"Vêtements",key:"categoryClothing"},{value:"Chaussures",key:"categoryShoes"},{value:"Motos / Voitures",key:"categoryVehicles"},{value:"Maison",key:"categoryHome"},{value:"Autre",key:"categoryOther"}] as const;
+const deliveryOptions=[{value:"DHL - Mondiale",key:"deliveryDhl"},{value:"Bus / STM - Bénin",key:"deliveryBus"},{value:"À discuter avec le vendeur",key:"deliveryDiscuss"},{value:"Remise en main propre",key:"deliveryHand"}] as const;
 export default function PublishProductScreen(){
  const router=useRouter();const {id}=useLocalSearchParams<{id?:string}>();const {user,profile,loading:authLoading}=useAuth();const {t}=useTranslation();
  const editId=useMemo(()=>id&&/^\d+$/.test(id)?Number(id):null,[id]);
@@ -95,14 +95,14 @@ export default function PublishProductScreen(){
  return <SafeAreaView style={styles.safe}>
   <View style={styles.header}><Pressable onPress={()=>router.replace("/mes-produits")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><Text style={styles.lang}> </Text></View>
   <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-   <Text style={styles.eyebrow}>ESPACE VENDEUR</Text><Text style={styles.title}>{editId?t("editProduct"):t("publishProduct")}</Text>
+   <Text style={styles.eyebrow}>{t("sellerArea")}</Text><Text style={styles.title}>{editId?t("editProduct"):t("publishProduct")}</Text>
    {productError?<Text style={styles.error}>{productError}</Text>:null}
    {!emailAllowed?<View style={styles.warning}><Text style={styles.warningText}>{t("sellerEmailRequired")}</Text></View>:null}
    <Text style={styles.label}>{t("productName")} *</Text><TextInput value={name} onChangeText={setName} style={styles.input} placeholder={t("productName")} maxLength={180}/>
-   <Text style={styles.label}>{t("productPrice")} *</Text><TextInput value={price} onChangeText={setPrice} style={styles.input} keyboardType="number-pad" placeholder="Ex. 25000"/>
-   <Text style={styles.label}>{t("productCategory")}</Text><View style={styles.chips}>{categories.map(value=><Pressable key={value} onPress={()=>setCategory(value)} style={[styles.chip,category===value&&styles.chipSelected]}><Text style={[styles.chipText,category===value&&styles.chipTextSelected]}>{value}</Text></Pressable>)}</View>
-   <Text style={styles.label}>{t("productCity")} *</Text><TextInput value={city} onChangeText={setCity} style={styles.input} placeholder="Cotonou, Bénin" maxLength={180}/>
-   <Text style={styles.label}>{t("productDelivery")}</Text><View style={styles.chips}>{deliveryOptions.map(value=><Pressable key={value} onPress={()=>setDelivery(value)} style={[styles.chip,delivery===value&&styles.chipSelected]}><Text style={[styles.chipText,delivery===value&&styles.chipTextSelected]}>{value}</Text></Pressable>)}</View>
+   <Text style={styles.label}>{t("productPrice")} *</Text><TextInput value={price} onChangeText={setPrice} style={styles.input} keyboardType="number-pad" placeholder={t("priceExample")}/>
+   <Text style={styles.label}>{t("productCategory")}</Text><View style={styles.chips}>{categories.map(item=><Pressable key={item.value} onPress={()=>setCategory(item.value)} style={[styles.chip,category===item.value&&styles.chipSelected]}><Text style={[styles.chipText,category===item.value&&styles.chipTextSelected]}>{t(item.key)}</Text></Pressable>)}</View>
+   <Text style={styles.label}>{t("productCity")} *</Text><TextInput value={city} onChangeText={setCity} style={styles.input} placeholder={t("cityExample")} maxLength={180}/>
+   <Text style={styles.label}>{t("productDelivery")}</Text><View style={styles.chips}>{deliveryOptions.map(item=><Pressable key={item.value} onPress={()=>setDelivery(item.value)} style={[styles.chip,delivery===item.value&&styles.chipSelected]}><Text style={[styles.chipText,delivery===item.value&&styles.chipTextSelected]}>{t(item.key)}</Text></Pressable>)}</View>
    <Text style={styles.label}>{t("productDescription")}</Text><TextInput value={description} onChangeText={setDescription} style={[styles.input,styles.textarea]} multiline textAlignVertical="top" maxLength={5000} placeholder={t("productDescription")}/>
    <Text style={styles.label}>{t("productPhotos")}</Text><Text style={styles.hint}>{t("photoLimit")}</Text>
    <View style={styles.photos}>{existingPhotos.map((url,index)=><View key={"old-"+index} style={styles.photoWrap}><Image source={{uri:url}} style={styles.photo}/><Pressable style={styles.remove} onPress={()=>setExistingPhotos(current=>current.filter((_,i)=>i!==index))}><Text style={styles.removeText}>×</Text></Pressable></View>)}{newPhotos.map((asset,index)=><View key={"new-"+index} style={styles.photoWrap}><Image source={{uri:asset.uri}} style={styles.photo}/><Pressable style={styles.remove} onPress={()=>setNewPhotos(current=>current.filter((_,i)=>i!==index))}><Text style={styles.removeText}>×</Text></Pressable></View>)}</View>
