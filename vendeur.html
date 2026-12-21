@@ -251,8 +251,8 @@ html[data-rocy-theme="dark"] .vente-detail{background:#1B2738;border-top-color:#
 
   <div id="formEnvoi" class="form-envoi">
     <b style="font-size:11px">📦 Déclarer l'expédition - <span id="nomProduitEnvoi"></span></b>
-    <p data-original="Ajoute le transporteur et le numéro de suivi. Le lien de preuve est facultatif." style="color:#666;font-size:10px;line-height:1.5">
-      Ajoute le transporteur et le numéro de suivi. Le lien de preuve est facultatif.
+    <p data-original="Ajoute le transporteur et le numéro de suivi. La photo de preuve est facultative." style="color:#666;font-size:10px;line-height:1.5">
+      Ajoute le transporteur et le numéro de suivi. La photo de preuve est facultative.
     </p>
 
     <label>Transporteur</label>
@@ -264,19 +264,19 @@ html[data-rocy-theme="dark"] .vente-detail{background:#1B2738;border-top-color:#
     </select>
 
     <div id="transporteurAutreWrap" style="display:none">
-      <label>Nom du livreur ou de la société</label>
-      <input id="transporteurAutre" maxlength="120" placeholder="Nom du livreur ou de la société">
+      <label data-original="Nom du livreur ou de la société">Nom du livreur ou de la société</label>
+      <input id="transporteurAutre" maxlength="120" placeholder="Nom du livreur ou de la société" data-ph-original="Nom du livreur ou de la société">
     </div>
 
     <label>Numéro de colis / Suivi</label>
     <input id="numeroColis" placeholder="Ex : DHL 1234567890">
 
-    <label>Numéro de téléphone du livreur (facultatif)</label>
-    <input id="telephoneLivreur" type="tel" inputmode="tel" maxlength="30" placeholder="Ex : +229 01 00 00 00 00">
+    <label data-original="Numéro de téléphone du livreur (facultatif)">Numéro de téléphone du livreur (facultatif)</label>
+    <input id="telephoneLivreur" type="tel" inputmode="tel" maxlength="30" placeholder="Ex : +229 01 00 00 00 00" data-ph-original="Ex : +229 01 00 00 00 00">
 
-    <label>Photo de la preuve d'envoi (facultatif)</label>
+    <label data-original="Photo de la preuve d'envoi (facultatif)">Photo de la preuve d'envoi (facultatif)</label>
     <input id="preuveEnvoi" type="file" accept="image/jpeg,image/png,image/webp" onchange="previsualiserPreuveEnvoi(this)">
-    <small id="aidePreuveEnvoi" style="display:block;color:#666;font-size:11px;margin:2px 0 8px">Choisis une photo dans ton téléphone (JPG, PNG ou WebP, 5 Mo maximum).</small>
+    <small id="aidePreuveEnvoi" data-original="Choisis une photo dans ton téléphone (JPG, PNG ou WebP, 5 Mo maximum)." style="display:block;color:#666;font-size:11px;margin:2px 0 8px">Choisis une photo dans ton téléphone (JPG, PNG ou WebP, 5 Mo maximum).</small>
     <img id="apercuPreuveEnvoi" alt="Aperçu de la preuve d'expédition" style="display:none;width:100%;max-height:220px;object-fit:contain;background:#fff;border:1px solid #ddd;border-radius:10px;margin:8px 0">
 
     <label>Note pour l'acheteur (facultatif)</label>
