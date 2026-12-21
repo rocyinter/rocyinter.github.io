@@ -7,7 +7,7 @@ import { useAuth } from "../../src/lib/auth";
 const NAVY="#17243A";
 const GOLD="#E6B800";
 type ProductDetail = {
-  id:number;nom:string;titre:string|null;description:string|null;prix:number|string;prix_produit:number|string|null;
+  id:number;vendeur_id:string;nom:string;titre:string|null;description:string|null;prix:number|string;prix_produit:number|string|null;
   categorie:string|null;ville:string|null;photo_url:string|null;photo:string|null;image_url:string|null;
   photos:string[]|null;images:string[]|null;image_urls:string[]|null;nom_vendeur:string|null;created_at:string|null;
 };
@@ -19,7 +19,7 @@ export default function ProductDetailScreen(){
   let active=true;
   async function load(){
    const id=Number(params.id);if(!Number.isSafeInteger(id)||id<=0){setError(true);setLoading(false);return;}
-   const {data,error:queryError}=await supabase.from("produits").select("id,nom,titre,description,prix,prix_produit,categorie,ville,photo_url,photo,image_url,photos,images,image_urls,nom_vendeur,created_at").eq("id",id).eq("statut","en_ligne").maybeSingle();
+   const {data,error:queryError}=await supabase.from("produits").select("id,vendeur_id,nom,titre,description,prix,prix_produit,categorie,ville,photo_url,photo,image_url,photos,images,image_urls,nom_vendeur,created_at").eq("id",id).eq("statut","en_ligne").maybeSingle();
    if(!active)return;if(queryError||!data)setError(true);else setProduct(data as ProductDetail);setLoading(false);
   }
   void load();return()=>{active=false;};
@@ -80,6 +80,7 @@ export default function ProductDetailScreen(){
      <Text style={styles.sectionTitle}>{language==="fr"?"Description":language==="en"?"Description":language==="es"?"Descripción":language==="pt"?"Descrição":language==="de"?"Beschreibung":language==="ar"?"الوصف":"Àpèjúwe"}</Text>
      <Text style={[styles.description,language==="ar"&&styles.rtl]}>{product.description?.trim()||"—"}</Text>
      {!!product.nom_vendeur?<><View style={styles.separator}/><Text style={styles.sectionTitle}>{language==="fr"?"Vendeur":language==="en"?"Seller":language==="es"?"Vendedor":language==="pt"?"Vendedor":language==="de"?"Verkäufer":language==="ar"?"البائع":"Olùtajà"}</Text><Text style={styles.seller}>{product.nom_vendeur}</Text></>:null}
+     {product.vendeur_id&&user?.id!==product.vendeur_id?<Pressable style={styles.contactButton} onPress={()=>user?router.push({pathname:"/messages",params:{produit_id:String(product.id),vendeur_id:product.vendeur_id,produit_nom:product.titre?.trim()||product.nom,produit_photo:images[0]||"",vendeur_nom:product.nom_vendeur||""}}):router.push("/connexion")}><Text style={styles.contactButtonText}>{({fr:"Contacter le vendeur",en:"Contact seller",es:"Contactar al vendedor",pt:"Contactar o vendedor",de:"Verkäufer kontaktieren",ar:"مراسلة البائع",yo:"Kan sí olùtà"} as Record<string,string>)[language]}</Text></Pressable>:null}
      <View style={styles.orderPanel}>
       <Text style={styles.orderTitle}>{t("orderTitle")}</Text>
       {!user?<><Text style={styles.orderHint}>{t("signInToOrder")}</Text><Pressable onPress={()=>router.push("/connexion")} style={styles.orderButton}><Text style={styles.orderButtonText}>{t("login")}</Text></Pressable></>:<>
@@ -106,7 +107,7 @@ const styles=StyleSheet.create({
  content:{paddingBottom:32},gallery:{width:"100%"},heroImage:{width:360,height:320,backgroundColor:"#EEF0F3"},fallback:{alignItems:"center",justifyContent:"center"},fallbackText:{color:"#A2AAB5",fontSize:16,fontWeight:"900",letterSpacing:2},
  details:{backgroundColor:"#FFFFFF",padding:20,borderTopLeftRadius:22,borderTopRightRadius:22,marginTop:-10},category:{color:"#9A7B00",fontSize:11,fontWeight:"800",textTransform:"uppercase",letterSpacing:1},title:{color:NAVY,fontSize:23,fontWeight:"800",lineHeight:30,marginTop:7},price:{color:NAVY,fontSize:20,fontWeight:"900",marginTop:12},location:{color:"#687386",fontSize:13,marginTop:7},
  separator:{height:1,backgroundColor:"#EEF0F3",marginVertical:20},sectionTitle:{color:NAVY,fontSize:14,fontWeight:"800"},description:{color:"#536273",fontSize:14,lineHeight:23,marginTop:9},rtl:{textAlign:"right",writingDirection:"rtl"},seller:{color:"#536273",fontSize:14,marginTop:8},
- orderPanel:{marginTop:24,padding:16,backgroundColor:"#F7F8FA",borderRadius:16,borderWidth:1,borderColor:"#E8ECF1"},orderTitle:{color:NAVY,fontSize:16,fontWeight:"900",marginBottom:12},orderHint:{color:"#687386",fontSize:13,lineHeight:19},fieldLabel:{color:NAVY,fontSize:12,fontWeight:"700",marginTop:12,marginBottom:7},quantityHint:{color:"#687386",fontSize:10,marginTop:5},input:{minHeight:46,backgroundColor:"#FFFFFF",borderRadius:11,borderWidth:1,borderColor:"#E0E5EB",paddingHorizontal:12,color:NAVY,fontSize:14},
+ contactButton:{minHeight:46,borderWidth:1,borderColor:GOLD,borderRadius:12,alignItems:"center",justifyContent:"center",marginTop:16,paddingHorizontal:12},contactButtonText:{color:NAVY,fontSize:13,fontWeight:"800"},orderPanel:{marginTop:24,padding:16,backgroundColor:"#F7F8FA",borderRadius:16,borderWidth:1,borderColor:"#E8ECF1"},orderTitle:{color:NAVY,fontSize:16,fontWeight:"900",marginBottom:12},orderHint:{color:"#687386",fontSize:13,lineHeight:19},fieldLabel:{color:NAVY,fontSize:12,fontWeight:"700",marginTop:12,marginBottom:7},quantityHint:{color:"#687386",fontSize:10,marginTop:5},input:{minHeight:46,backgroundColor:"#FFFFFF",borderRadius:11,borderWidth:1,borderColor:"#E0E5EB",paddingHorizontal:12,color:NAVY,fontSize:14},
  totalRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10,marginTop:18,paddingVertical:12,borderTopWidth:1,borderTopColor:"#E4E8EE"},totalLabel:{color:"#687386",fontSize:12},totalValue:{color:NAVY,fontSize:16,fontWeight:"900"},
  orderButton:{minHeight:50,backgroundColor:NAVY,borderRadius:12,alignItems:"center",justifyContent:"center",marginTop:12,paddingHorizontal:12},orderButtonText:{color:"#FFFFFF",fontSize:13,fontWeight:"800",textAlign:"center"},disabled:{opacity:0.45},orderMessage:{color:"#536273",fontSize:12,lineHeight:18,marginTop:12},purchasesLink:{paddingVertical:12,alignItems:"center"},purchasesLinkText:{color:"#123B5D",fontSize:12,fontWeight:"800"},
  center:{flex:1,alignItems:"center",justifyContent:"center",padding:26},muted:{color:"#687386",fontSize:13,lineHeight:20,textAlign:"center",marginTop:9},action:{marginTop:18,paddingHorizontal:20,paddingVertical:11,backgroundColor:NAVY,borderRadius:12},actionText:{color:"#FFFFFF",fontSize:13,fontWeight:"700"}
