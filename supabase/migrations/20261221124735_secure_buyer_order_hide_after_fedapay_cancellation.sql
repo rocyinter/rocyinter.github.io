@@ -61,7 +61,7 @@ begin
 
   return jsonb_build_object('success', true, 'commande_id', p_commande_id, 'masquee', true);
 end;
-$function$
+$function$;
 
 REVOKE ALL ON FUNCTION public.rocy_acheteur_masquer_commande_apres_annulation_fedapay(uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.rocy_acheteur_masquer_commande_apres_annulation_fedapay(uuid) TO service_role;
