@@ -80,5 +80,11 @@ BEGIN
      OR NOT has_function_privilege('authenticated','public.rocy_vendeur_declarer_expedition(uuid,text,text,text,text,text,text)','EXECUTE') THEN
     RAISE EXCEPTION 'Legacy shipment RPC is still callable or secure shipment RPC is unavailable';
   END IF;
+  IF has_table_privilege('anon','public.annonces','SELECT')
+     OR has_table_privilege('authenticated','public.annonces','SELECT')
+     OR EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='annonces'
+       AND policyname IN ('Tout le monde peut créer','Tout le monde peut voir')) THEN
+    RAISE EXCEPTION 'Legacy announcements table is still exposed to client roles';
+  END IF;
 END;
-$$;
+$;
