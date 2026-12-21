@@ -51,7 +51,7 @@ export default function ProfileScreen(){
       if(result.canceled)return;
       const asset=result.assets[0];
       if(!asset?.base64)throw new Error("photo");
-      if((asset.fileSize??0)>MAX_PHOTO)throw new Error("size");
+      if((asset.fileSize??Math.ceil(asset.base64.length*0.75))>MAX_PHOTO)throw new Error("size");
       const mime=asset.mimeType||"image/jpeg";
       if(!["image/jpeg","image/png","image/webp"].includes(mime))throw new Error("mime");
       const dataUri=`data:${mime};base64,${asset.base64}`;
@@ -100,6 +100,20 @@ export default function ProfileScreen(){
     }finally{setSaving(false);}
   }
 
+  async function resendEmailVerification(){
+    if(!user)return;
+    setError("");setMessage("");
+    try{
+      const target=(user.new_email||user.email||"").trim().toLowerCase();
+      if(!target||target.endsWith("@rocyinter.bj"))throw new Error("email");
+      const type=user.new_email?"email_change":"signup";
+      const redirectTo=Linking.createURL("auth/callback",{queryParams:{flow:"confirmation"}});
+      const {error:resendError}=await supabase.auth.resend({type,email:target,options:{emailRedirectTo:redirectTo}});
+      if(resendError)throw resendError;
+      setMessage(t("emailVerificationSent"));
+    }catch(e){setError(t("emailVerificationError"));}
+  }
+
   async function requestPhoneVerification(){
     if(verificationBusy)return;
     setVerificationBusy(true);setError("");setMessage("");
@@ -141,6 +155,7 @@ export default function ProfileScreen(){
         <Field label={t("profileName")} value={name} onChangeText={setName}/>
         <Field label={t("profileEmail")} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none"/>
         <Text style={s.hint}>{t("emailVerificationLabel")}: {profile.email_verifie?t("verifiedLabel"):t("notVerifiedLabel")}</Text>
+        {user.new_email||(!profile.email_verifie&&!!user.email)?<Pressable style={s.secondary} onPress={()=>void resendEmailVerification()}><Text style={s.secondaryText}>{t("resendEmailVerification")}</Text></Pressable>:null}
         <Field label={t("profilePhone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad"/>
         <Text style={s.hint}>{t("profilePhoneFormatHint")}</Text>
         <Text style={s.hint}>{t("phoneVerificationLabel")}: {profile.tel_verifie?t("verifiedLabel"):t("notVerifiedLabel")}</Text>
