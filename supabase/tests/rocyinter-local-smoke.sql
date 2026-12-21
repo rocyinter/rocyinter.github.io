@@ -44,7 +44,7 @@ BEGIN
   ) THEN RAISE EXCEPTION 'Buyer evidence upload policy missing'; END IF;
 
   IF position('reference_paiement=v_reference' in
-       regexp_replace(pg_get_functiondef('public.rocy_admin_declarer_paiement_manuel(uuid,text,text,text)'::regprocedure), '\\s+', '', 'g')) = 0 THEN
+       regexp_replace(pg_get_functiondef('public.rocy_admin_declarer_paiement_manuel(uuid,text,text,text)'::regprocedure), '\s+', '', 'g')) = 0 THEN
     RAISE EXCEPTION 'Manual payout reference is not copied to reference_paiement';
   END IF;
 
@@ -81,4 +81,4 @@ BEGIN
     RAISE EXCEPTION 'Legacy shipment RPC is still callable or secure shipment RPC is unavailable';
   END IF;
 END;
-$;
+$$;
