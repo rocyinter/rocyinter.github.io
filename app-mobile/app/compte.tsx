@@ -53,6 +53,8 @@ export default function AccountScreen() {
         </View>
         {access?.est_admin_principal===true?<Pressable style={styles.ordersButton} onPress={()=>router.push("/collaborateurs")}><Text style={styles.ordersButtonText}>{t("collaboratorsTitle")}</Text></Pressable>:null}
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/notifications")}><Text style={styles.ordersButtonText}>{t("notificationsTitle")}</Text></Pressable>
+        <Pressable style={styles.ordersButton} onPress={()=>router.push("/conditions")}><Text style={styles.ordersButtonText}>{t("conditionsLink")}</Text></Pressable>
+        <Pressable style={styles.ordersButton} onPress={()=>router.push("/contact")}><Text style={styles.ordersButtonText}>{t("contactLink")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/achats")}><Text style={styles.ordersButtonText}>{t("myPurchasesButton")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/litiges")}><Text style={styles.ordersButtonText}>{t("myLitigationsButton")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/verification")}><Text style={styles.ordersButtonText}>{t("verificationTitle")}</Text></Pressable>
