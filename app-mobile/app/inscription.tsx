@@ -77,7 +77,7 @@ export default function SignUpScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <View style={styles.top}><Pressable onPress={() => router.back()}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text></View>
+        <View style={styles.top}><Pressable onPress={() => router.back()}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><Pressable onPress={() => router.push("/langue")} style={styles.languageButton}><Text style={styles.languageButtonText}>FR / EN</Text></Pressable></View>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Text style={styles.eyebrow}>BIENVENUE</Text><Text style={styles.title}>{t("createTitle")}</Text><Text style={styles.sub}>{t("createSubtitle")}</Text>
           <Text style={styles.label}>{t("iWant")}</Text><View style={styles.row}>
@@ -128,7 +128,7 @@ function Field({ label,value,onChangeText,keyboardType,secureTextEntry }: { labe
 }
 
 const styles = StyleSheet.create({
-  safe:{flex:1,backgroundColor:"#FFFFFF"},flex:{flex:1},top:{minHeight:60,paddingHorizontal:20,flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:1,borderBottomColor:"#EEF0F3"},back:{color:NAVY,fontSize:14,fontWeight:"600"},brand:{color:GOLD,fontSize:19,fontWeight:"900"},
+  safe:{flex:1,backgroundColor:"#FFFFFF"},flex:{flex:1},top:{minHeight:60,paddingHorizontal:20,flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:1,borderBottomColor:"#EEF0F3"},back:{color:NAVY,fontSize:14,fontWeight:"600"},brand:{color:GOLD,fontSize:19,fontWeight:"900"},languageButton:{borderWidth:1,borderColor:"#E5E9EF",borderRadius:10,paddingHorizontal:9,paddingVertical:7},languageButtonText:{color:NAVY,fontSize:10,fontWeight:"800"},
   body:{paddingHorizontal:22,paddingTop:24,paddingBottom:42},eyebrow:{color:"#9A7B00",fontSize:10,fontWeight:"800",letterSpacing:1.3},title:{color:NAVY,fontSize:26,fontWeight:"800",marginTop:8},sub:{color:"#687386",fontSize:13,marginTop:7,marginBottom:14},
   label:{color:NAVY,fontSize:13,fontWeight:"700",marginTop:15,marginBottom:7},input:{minHeight:48,borderRadius:12,borderWidth:1,borderColor:"#E3E7ED",paddingHorizontal:13,color:NAVY,fontSize:14,backgroundColor:"#FFFFFF"},row:{flexDirection:"row",gap:10},choice:{flex:1,minHeight:46,borderWidth:1,borderColor:"#E3E7ED",borderRadius:12,alignItems:"center",justifyContent:"center"},choiceOn:{borderColor:"#347C83",backgroundColor:"#EDF3F7"},choiceText:{color:NAVY,fontSize:13,fontWeight:"700"},
   panel:{marginTop:16,padding:14,borderRadius:14,backgroundColor:"#FBF6E8",borderWidth:1,borderColor:"#E9D9A8"},panelTitle:{color:NAVY,fontSize:14,fontWeight:"800"},helper:{color:"#687386",fontSize:11,lineHeight:17,marginTop:8},terms:{flexDirection:"row",alignItems:"center",gap:10,marginTop:18},error:{color:"#B42318",fontSize:12,lineHeight:18,marginTop:14},submit:{minHeight:52,backgroundColor:NAVY,borderRadius:14,alignItems:"center",justifyContent:"center",marginTop:22},submitText:{color:"#FFFFFF",fontSize:14,fontWeight:"800"},link:{alignItems:"center",paddingVertical:18},linkText:{color:"#123B5D",fontSize:12,fontWeight:"700"}
