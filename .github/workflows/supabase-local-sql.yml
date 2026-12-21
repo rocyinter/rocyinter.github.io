@@ -58,8 +58,8 @@ jobs:
             supabase/migrations/20261221192840_acheteur_litiges_mobile.sql \
             supabase/migrations/20261221192847_filtrage_serveur_messagerie.sql \
             supabase/migrations/20261221192854_refus_resoumission_annonces.sql \
-            supabase/migrations/20261221201346_corriger_reference_paiement_manuel_et_separer_journal_financier.sql \\
-            supabase/migrations/20261221203759_retirer_lecture_directe_anonyme_produits.sql \\
+            supabase/migrations/20261221201346_corriger_reference_paiement_manuel_et_separer_journal_financier.sql \
+            supabase/migrations/20261221203759_retirer_lecture_directe_anonyme_produits.sql \
             supabase/migrations/20261221204409_desactiver_ancien_rpc_expedition_non_securise.sql
           do
             echo "===== APPLYING $file =====" | tee -a "$LOG"
