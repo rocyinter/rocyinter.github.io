@@ -57,7 +57,7 @@ jobs:
           for file in \
             supabase/migrations/20261221192840_acheteur_litiges_mobile.sql \
             supabase/migrations/20261221192847_filtrage_serveur_messagerie.sql \
-            supabase/migrations/20261221192854_refus_resoumission_annonces.sql \\
+            supabase/migrations/20261221192854_refus_resoumission_annonces.sql \
             supabase/migrations/20261221201346_corriger_reference_paiement_manuel_et_separer_journal_financier.sql
           do
             echo "===== APPLYING $file =====" | tee -a "$LOG"
