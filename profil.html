@@ -312,6 +312,7 @@ if(!supabaseClient){
 
 let monProfil = null;
 let _sessionUserId = null;
+let emailAuthAConfirmer = '';
 
 /* =========================
    OUTILS
@@ -450,7 +451,7 @@ function majAffichageVerification(){
 }
 
 function majStatutsVerif(p){
-  texte('emailAVerifier',p.email || '');
+  texte('emailAVerifier',emailAuthAConfirmer || p.email || '');
   texte('telAVerifier',p.telephone || '');
 
   const emailOk = p.email_verifie === true;
@@ -480,8 +481,9 @@ function majStatutsVerif(p){
   const demandeBtn=el('btnDemanderVerificationTel');
   if(demandeBtn) demandeBtn.disabled=telOk;
   const emailBtn=el('btnRenvoyerConfirmationEmail');
-  const emailTechnique=String(p.email||'').toLowerCase().endsWith('@rocyinter.bj');
-  if(emailBtn) emailBtn.style.display=(!emailOk && p.email && !emailTechnique) ? 'inline-flex' : 'none';
+  const emailCible=emailAuthAConfirmer || String(p.email||'');
+  const emailTechnique=emailCible.toLowerCase().endsWith('@rocyinter.bj');
+  if(emailBtn) emailBtn.style.display=(!emailOk && emailCible && !emailTechnique) ? 'inline-flex' : 'none';
 
   majAffichageVerification();
 }
@@ -832,6 +834,7 @@ async function chargerProfil(){
     const authResult=await supabaseClient.auth.getUser();
     if(authResult.error) throw authResult.error;
     const authUser=authResult.data?.user || session.user;
+    emailAuthAConfirmer=String(authUser.new_email || (authUser.email && !authUser.email.toLowerCase().endsWith('@rocyinter.bj') ? authUser.email : '') || '');
 
     if(authUser.email && authUser.email_confirmed_at && !authUser.email.toLowerCase().endsWith('@rocyinter.bj')){
       const syncEmail=await supabaseClient.rpc('rocy_synchroniser_email_profil');
