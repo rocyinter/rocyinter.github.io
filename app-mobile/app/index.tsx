@@ -24,7 +24,9 @@ function productTitle(item: CatalogProduct) {
 function productPrice(item: CatalogProduct) {
   const value = item.prix ?? item.prix_produit;
   if (value === null || value === undefined) return "Prix à confirmer";
-  return `${new Intl.NumberFormat("fr-FR").format(value)} FCFA`;
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return "Prix à confirmer";
+  return `${new Intl.NumberFormat("fr-FR").format(amount)} FCFA`;
 }
 
 function productImage(item: CatalogProduct) {
