@@ -101,8 +101,9 @@ La parité fonctionnelle complète n'est pas encore déclarée : il reste à con
 - src/types/access.ts : rôles et instantané d'accès.
 
 ## Audit des dépendances
-- Le contrôle CI bloque les vulnérabilités npm de sévérité élevée ou critique dans les dépendances de production.
-- L'audit actuel signale trois alertes modérées liées à `minimatch` dans l'outillage de fingerprint Expo SDK 58 (`@expo/fingerprint`). L'équipe Expo conserve actuellement la branche 10.x pour des raisons de compatibilité d'API ; le correctif automatique proposé par npm forcerait une rétrogradation majeure d'Expo. Aucun override risqué ni rétrogradation n'a été appliqué ; les alertes modérées restent visibles et seront réévaluées avec une mise à jour Expo compatible.
+- Le contrôle CI des dépendances de production est passé : `npm audit --omit=dev` signale zéro vulnérabilité, y compris au seuil modéré.
+- Les dépendances transitives vulnérables `minimatch` et `plist` sont corrigées par des overrides compatibles dans `package.json`, sans rétrograder Expo.
+- Sur le dernier contrôle réussi : compatibilité Expo, Expo Doctor, TypeScript et bundles Android/iOS ont tous réussi.
 
 ## Règle de livraison
 Développement sur feature/rocyinter-native-app. Aucun changement direct sur main, aucune fusion, publication sur les stores ou modification du site sans autorisation explicite.
