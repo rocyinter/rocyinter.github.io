@@ -281,6 +281,7 @@ BEGIN
     FROM storage.objects o
     WHERE o.bucket_id = 'preuves_litiges'
       AND o.name = p_preuve_path
+      AND o.owner_id = v_uid::text
       AND o.metadata->>'mimetype' IN ('image/jpeg', 'image/png', 'image/webp', 'application/pdf')
       AND COALESCE(NULLIF(o.metadata->>'size', '')::bigint, 0) BETWEEN 1 AND 10485760
   ) THEN
@@ -377,6 +378,7 @@ USING (
   AND (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
   AND (storage.foldername(name))[2] = 'acheteur'
   AND (storage.foldername(name))[3] = (SELECT auth.uid())::text
+  AND owner_id = (SELECT auth.uid())::text
   AND public.rocy_acheteur_peut_supprimer_preuve_litige(
     CASE
       WHEN (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
