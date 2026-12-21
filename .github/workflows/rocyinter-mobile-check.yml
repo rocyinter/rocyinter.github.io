@@ -27,6 +27,8 @@ jobs:
           node-version: "22.13"
       - name: Install base dependencies
         run: npm install
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=moderate
       - name: Check Expo dependency compatibility
         run: npx expo install --check
       - name: Run Expo Doctor
