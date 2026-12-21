@@ -1,4 +1,4 @@
-import { supabase } from "../../lib/supabase";
+import { supabasePublic } from "../../lib/supabase";
 
 export type CatalogProduct = {
   id: number;
@@ -20,7 +20,7 @@ export type CatalogProduct = {
 };
 
 export async function loadPublicCatalog(): Promise<CatalogProduct[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabasePublic
     .from("rocy_catalogue_public")
     .select(
       "id,nom,prix,description,ville,photo,photos,categorie,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue"
