@@ -692,7 +692,7 @@ function afficherCommandes(){
 
     if(statut==="en_attente_paiement"){
       html+='<button class="btn-small" style="margin-top:8px;background:#fff;border:1px solid #9aa3af;color:#374151" '+
-        'onclick="masquerCommandeAcheteur(\\''+echapperHTML(id)+'\\')">Retirer de ma liste</button>';
+        'onclick="masquerCommandeAcheteur(\''+echapperHTML(id)+'\')">Retirer de ma liste</button>';
     }
 
     const confirmationDate=confirmation?.created_at
