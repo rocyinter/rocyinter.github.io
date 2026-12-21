@@ -76,6 +76,14 @@ export default function PublishProductScreen(){
     ?await supabase.rpc("rocy_modifier_produit_avec_photos",{p_id:editId,...payload})
     :await supabase.rpc("rocy_publier_produit_avec_photos",payload);
    if(result.error)throw result.error;
+   if(editId){
+    const marker="/storage/v1/object/public/photos-produits/";
+    const removedPaths=existingPhotos.filter(url=>!finalPhotos.includes(url)).map(url=>{
+     const index=url.indexOf(marker);if(index<0)return null;
+     try{const path=decodeURIComponent(url.slice(index+marker.length));return path.startsWith(user.id+"/")?path:null;}catch{return null;}
+    }).filter((path):path is string=>!!path);
+    if(removedPaths.length)await supabase.storage.from("photos-produits").remove(removedPaths).catch(()=>undefined);
+   }
    router.replace("/mes-produits");
   }catch(err){
    if(uploadedPaths.length)await supabase.storage.from("photos-produits").remove(uploadedPaths).catch(()=>undefined);
