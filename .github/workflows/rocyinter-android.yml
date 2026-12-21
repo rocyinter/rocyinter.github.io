@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feature/rocyinter-mobile-app
+      - main
     paths:
       - 'mobile/**'
       - '.github/workflows/rocyinter-android.yml'
