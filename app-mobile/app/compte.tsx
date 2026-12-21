@@ -66,6 +66,7 @@ export default function AccountScreen() {
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/notifications")}><Text style={styles.ordersButtonText}>{t("notificationsTitle")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/conditions")}><Text style={styles.ordersButtonText}>{t("conditionsLink")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/contact")}><Text style={styles.ordersButtonText}>{t("contactLink")}</Text></Pressable>
+        <Pressable style={styles.ordersButton} onPress={()=>router.push("/a-propos")}><Text style={styles.ordersButtonText}>{({fr:"À propos de ROCYINTER",en:"About ROCYINTER",es:"Acerca de ROCYINTER",pt:"Sobre a ROCYINTER",de:"Über ROCYINTER",ar:"من نحن",yo:"Nípa ROCYINTER"} as Record<string,string>)[language]}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/achats")}><Text style={styles.ordersButtonText}>{t("myPurchasesButton")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/litiges")}><Text style={styles.ordersButtonText}>{t("myLitigationsButton")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/verification")}><Text style={styles.ordersButtonText}>{t("verificationTitle")}</Text></Pressable>
