@@ -14,7 +14,15 @@
       "package": "com.rocyinter.app"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ROCYINTER utilise vos photos pour joindre une preuve d’expédition.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }
