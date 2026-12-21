@@ -4,12 +4,14 @@ import { useRouter } from "expo-router";
 import { supabase } from "../src/lib/supabase";
 import { useAuth } from "../src/lib/auth";
 import { useTranslation } from "../src/i18n";
+import { useCurrency } from "../src/lib/currency";
+import { CurrencySelector } from "../src/components/CurrencySelector";
 const NAVY="#17243A",GOLD="#E6B800";
 type Product={id:number;nom:string|null;titre:string|null;prix:number|string|null;motif_refus?:string|null;prix_produit:number|string|null;categorie:string|null;ville:string|null;livraison:string|null;description:string|null;photo:string|null;photo_url:string|null;photos:string[]|null;statut:string|null;created_at:string|null;boost_fin:string|null;boost_debut:string|null};
 type QuotaResult={en_ligne?:number;en_pause_quota?:number;limite?:number};
 function categoryLabel(value:string,t:(key:string)=>string){const map:Record<string,string>={"Téléphones":"categoryPhones","Ordinateurs":"categoryComputers","Vêtements":"categoryClothing","Chaussures":"categoryShoes","Motos / Voitures":"categoryVehicles","Maison":"categoryHome","Autre":"categoryOther"};return map[value]?t(map[value]):value;}
 export default function SellerProductsScreen(){
- const router=useRouter();const {t,language}=useTranslation();const {user,profile,loading:authLoading}=useAuth();
+ const router=useRouter();const {t,language}=useTranslation();const {formatAmount}=useCurrency();const {user,profile,loading:authLoading}=useAuth();
  const [items,setItems]=useState<Product[]>([]);const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);
  const [error,setError]=useState("");const [message,setMessage]=useState("");const [isPro,setIsPro]=useState<boolean|null>(null);
  const [selectedIds,setSelectedIds]=useState<number[]>([]);const [savingQuota,setSavingQuota]=useState(false);const [freeBoostAvailable,setFreeBoostAvailable]=useState<boolean|null>(null);const [proMonths,setProMonths]=useState("1");const [checkoutBusy,setCheckoutBusy]=useState(false);const [boostingId,setBoostingId]=useState<number|null>(null);const [resubmittingId,setResubmittingId]=useState<number|null>(null);
@@ -93,7 +95,7 @@ export default function SellerProductsScreen(){
  const showQuota=profile?.role==="vendeur"&&isPro===false&&(eligible.length>5||paused>0);
  if(authLoading||!user||loading)return <SafeAreaView style={styles.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
  return <SafeAreaView style={styles.safe}>
-  <View style={styles.header}><Pressable onPress={()=>router.replace("/compte")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><Pressable onPress={()=>void load(true)}><Text style={styles.refresh}>↻</Text></Pressable></View>
+  <View style={styles.header}><Pressable onPress={()=>router.replace("/compte")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><CurrencySelector /><Pressable onPress={()=>void load(true)}><Text style={styles.refresh}>↻</Text></Pressable></View>
   <FlatList data={items} keyExtractor={item=>String(item.id)} contentContainerStyle={styles.content} onRefresh={()=>void load(true)} refreshing={refreshing}
    ListHeaderComponent={<><Text style={styles.eyebrow}>{t("sellerArea")}</Text><Text style={styles.title}>{t("sellerProductsTitle")}</Text><Text style={styles.subtitle}>{t("sellerProductsSubtitle")}</Text>
     <Pressable style={styles.primary} onPress={()=>router.push("/publier")}><Text style={styles.primaryText}>＋ {t("publishProduct")}</Text></Pressable>
@@ -104,7 +106,7 @@ export default function SellerProductsScreen(){
      <Text style={styles.quotaCount}>{online} / 5</Text>
      {eligible.map(p=><Pressable key={p.id} style={styles.quotaItem} onPress={()=>toggleQuota(p.id)}>
       <View style={[styles.check,selectedIds.includes(p.id)&&styles.checked]}>{selectedIds.includes(p.id)?<Text style={styles.checkMark}>✓</Text>:null}</View>
-      <View style={{flex:1}}><Text style={styles.quotaName}>{p.nom||p.titre||t("article")} · {Number(p.prix??p.prix_produit??0).toLocaleString("fr-FR")} FCFA</Text><Text style={styles.quotaState}>{p.statut==="en_ligne"?t("onlineStatus"):t("pausedStatus")}</Text></View>
+      <View style={{flex:1}}><Text style={styles.quotaName}>{p.nom||p.titre||t("article")} · {formatAmount(p.prix??p.prix_produit??0)}</Text><Text style={styles.quotaState}>{p.statut==="en_ligne"?t("onlineStatus"):t("pausedStatus")}</Text></View>
      </Pressable>)}
      <Pressable style={[styles.primary,savingQuota&&styles.disabled]} disabled={savingQuota} onPress={()=>void saveQuota()}>{savingQuota?<ActivityIndicator color="#FFFFFF"/>:<Text style={styles.primaryText}>{t("quotaSave")}</Text>}</Pressable>
     </View>:null}
@@ -117,7 +119,7 @@ export default function SellerProductsScreen(){
     return <View style={styles.card}>
      <View style={styles.productRow}>
       {image?<Image source={{uri:image}} style={styles.photo}/>:<View style={styles.photoPlaceholder}><Text style={styles.photoPlaceholderText}>ROCY</Text></View>}
-      <View style={{flex:1}}><Text style={styles.productName}>{item.nom||item.titre||t("article")}</Text><Text style={styles.price}>{Number.isFinite(amount)?amount.toLocaleString(language==="en"?"en-US":"fr-FR")+" FCFA":"—"}</Text><Text style={styles.status}>{status}</Text></View>
+      <View style={{flex:1}}><Text style={styles.productName}>{item.nom||item.titre||t("article")}</Text><Text style={styles.price}>{Number.isFinite(amount)?formatAmount(amount,language==="en"?"en-US":"fr-FR"):"—"}</Text><Text style={styles.status}>{status}</Text></View>
      </View>
      {!!item.ville&&<Text style={styles.detail}>{item.ville}{item.categorie?" · "+categoryLabel(item.categorie,t):""}</Text>}
      {item.statut==="refusee"?<><Text style={styles.refusalReason}>{t("listingRejectionReason")}: {item.motif_refus||t("listingRejectionNoReason")}</Text><Pressable disabled={resubmittingId===item.id} style={[styles.resubmit,resubmittingId===item.id&&{opacity:0.55}]} onPress={()=>Alert.alert(t("listingResubmitTitle"),t("listingResubmitConfirm"),[{text:t("back"),style:"cancel"},{text:t("listingResubmitAction"),onPress:()=>void resubmit(item.id)}])}>{resubmittingId===item.id?<ActivityIndicator color={NAVY}/>:<Text style={styles.resubmitText}>{t("listingResubmitAction")}</Text>}</Pressable></>:null}
