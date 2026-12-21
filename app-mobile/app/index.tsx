@@ -125,6 +125,10 @@ export default function HomeScreen() {
             );
           }} />
       )}
+      <View style={styles.footerLinks}>
+        <Pressable onPress={() => router.push("/conditions")}><Text style={styles.footerLink}>{t("conditionsLink")}</Text></Pressable>
+        <Pressable onPress={() => router.push("/contact")}><Text style={styles.footerLink}>{t("contactLink")}</Text></Pressable>
+      </View>
     </SafeAreaView>
   );
 }
@@ -141,5 +145,6 @@ const styles = StyleSheet.create({
   card:{flex:1,backgroundColor:"#FFFFFF",borderRadius:16,overflow:"hidden",borderWidth:1,borderColor:"#EEF0F3"},productImage:{width:"100%",aspectRatio:1.15,backgroundColor:"#F0F2F5"},imageFallback:{alignItems:"center",justifyContent:"center"},fallbackText:{color:"#A2AAB5",fontWeight:"800",letterSpacing:1},
   cardBody:{padding:11},productName:{color:NAVY,fontSize:13,fontWeight:"700",minHeight:34},category:{color:"#7A8493",fontSize:11,marginTop:5},price:{color:NAVY,fontSize:13,fontWeight:"800",marginTop:8},location:{color:"#8993A2",fontSize:11,marginTop:5},
   centerState:{flex:1,alignItems:"center",justifyContent:"center",padding:28},stateTitle:{color:NAVY,fontSize:16,fontWeight:"800",textAlign:"center"},stateText:{color:"#687386",fontSize:13,textAlign:"center",lineHeight:20,marginTop:8},
-  retryButton:{marginTop:16,backgroundColor:NAVY,paddingHorizontal:20,paddingVertical:11,borderRadius:12},retryText:{color:"#FFFFFF",fontWeight:"700",fontSize:13},emptyState:{padding:28,alignItems:"center"}
+  retryButton:{marginTop:16,backgroundColor:NAVY,paddingHorizontal:20,paddingVertical:11,borderRadius:12},retryText:{color:"#FFFFFF",fontWeight:"700",fontSize:13},emptyState:{padding:28,alignItems:"center"},
+  footerLinks:{paddingHorizontal:18,paddingVertical:14,borderTopWidth:1,borderTopColor:"#E5E9EF",backgroundColor:"#FFFFFF",flexDirection:"row",justifyContent:"center",gap:24},footerLink:{color:"#123B5D",fontSize:12,fontWeight:"700"}
 });
