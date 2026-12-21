@@ -33,7 +33,7 @@ export default function ProfileScreen(){
   useEffect(()=>{
     if(!profile)return;
     setName(profile.nom||profile.nom_complet||"");
-    setEmail(profile.email_technique?"":(user?.email||profile.email||""));
+    setEmail(profile.email_technique?"":(user?.new_email||user?.email||profile.email||""));
     setPhone(profile.telephone||user?.phone||"");
     setCity(profile.ville||"");
   },[profile,user?.email,user?.phone]);
@@ -86,7 +86,7 @@ export default function ProfileScreen(){
       if(!samePhone&&!validInternationalPhone(cleanPhone)){setError(t("profilePhoneInvalid"));return;}
 
       let emailPending=false;
-      const currentEmail=(user.email||"").toLowerCase();
+      const currentEmail=(user.new_email||user.email||"").toLowerCase();
       if(cleanEmail&&cleanEmail!==currentEmail){
         const redirectTo=Linking.createURL("auth/callback",{queryParams:{flow:"confirmation"}});
         const {error:emailError}=await supabase.auth.updateUser({email:cleanEmail},{emailRedirectTo:redirectTo});
