@@ -69,7 +69,7 @@ export default function AdminAccountsScreen(){
   if(row.role==="vendeur"&&row.type_vendeur==="entreprise"&&canManageKyc){
    setDocsLoading(true);
    const {data,error:docsError}=await supabase.rpc("rocy_admin_lister_documents_entreprise",{p_user_id:row.id});
-   if(!docsError)setDocs(Array.isArray(data)?data as CompanyDoc[]:[]);
+   if(!docsError)setDocs(parseCompanyDocs(data));
    else setDocs([]);
    setDocsLoading(false);
   }
@@ -179,6 +179,7 @@ export default function AdminAccountsScreen(){
   </Modal>
  </SafeAreaView>;
 }
+function parseCompanyDocs(data:unknown):CompanyDoc[]{try{return Array.isArray(data)?data.map(item=>typeof item==="string"?JSON.parse(item):item) as CompanyDoc[]:[];}catch{return [];}}
 function Stat({label,value}:{label:string;value:number|undefined}){return <View style={s.stat}><Text style={s.statLabel}>{label}</Text><Text style={s.statValue}>{value??"—"}</Text></View>;}
 function Info({label,value}:{label:string;value:string}){return <View style={s.info}><Text style={s.infoLabel}>{label}</Text><Text style={s.infoValue}>{value}</Text></View>;}
 function Filter({label,options,value,onChange}:{label:string;options:string[][];value:string;onChange:(v:string)=>void}){
