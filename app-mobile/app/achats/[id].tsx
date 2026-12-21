@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { supabase } from "../../src/lib/supabase";
 import { useAuth } from "../../src/lib/auth";
@@ -13,7 +13,7 @@ const orderLabels:Record<string,string>={en_attente_paiement:"En attente de paie
 export default function OrderDetailScreen(){
  const router=useRouter();const {id}=useLocalSearchParams<{id:string}>();const {user,loading:authLoading}=useAuth();const {t,language}=useTranslation();
  const [order,setOrder]=useState<Order|null>(null);const [tracking,setTracking]=useState<Tracking[]>([]);const [confirmation,setConfirmation]=useState<Confirmation|null>(null);
- const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);const [confirming,setConfirming]=useState(false);const [error,setError]=useState("");const [message,setMessage]=useState("");
+ const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);const [confirming,setConfirming]=useState(false);const [error,setError]=useState("");const [message,setMessage]=useState("");const [disputeForm,setDisputeForm]=useState(false);const [disputeReason,setDisputeReason]=useState("");const [disputeDescription,setDisputeDescription]=useState("");const [disputeSending,setDisputeSending]=useState(false);const [disputeSubmitted,setDisputeSubmitted]=useState(false);
  const load=useCallback(async()=>{
   setError("");
   try{
@@ -38,6 +38,17 @@ export default function OrderDetailScreen(){
   if(!authLoading&&!user)router.replace("/connexion");
   else if(user)void load();
  },[authLoading,user,router,load]);
+ async function openDispute(){
+  if(!id||!confirmation)return;
+  const reason=disputeReason.trim(),description=disputeDescription.trim();
+  if(!reason){setMessage(t("disputeReasonRequired"));return;}
+  if(description.length<10||description.length>5000){setMessage(t("disputeDescriptionInvalid"));return;}
+  setDisputeSending(true);setMessage("");
+  const {error:rpcError}=await supabase.rpc("rocy_ouvrir_litige",{p_commande_id:id,p_motif:reason,p_description:description});
+  if(rpcError)setMessage(t("disputeError"));
+  else{setDisputeSubmitted(true);setDisputeForm(false);setMessage(t("disputeOpened"));}
+  setDisputeSending(false);
+ }
  async function confirmReceipt(){
   if(!id)return;
   setConfirming(true);setMessage("");
@@ -47,7 +58,7 @@ export default function OrderDetailScreen(){
   setConfirming(false);
  }
  const latest=tracking[tracking.length-1]?.statut_suivi;
- const canConfirm=latest==="livre_transporteur"&&!confirmation;
+ const canConfirm=latest==="livre_transporteur"&&!confirmation;const confirmationTime=confirmation?new Date(confirmation.created_at).getTime():0;const canOpenDispute=!!confirmation&&Date.now()>=confirmationTime&&Date.now()-confirmationTime<=48*60*60*1000&&!disputeSubmitted;
  const amount=order?Number(order.montant_total??order.total):NaN;
  const formattedAmount=Number.isFinite(amount)?new Intl.NumberFormat(language==="en"?"en-US":language==="de"?"de-DE":"fr-FR").format(amount)+" FCFA":"—";
  if(authLoading||loading||!user)return <SafeAreaView style={styles.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
@@ -76,6 +87,14 @@ export default function OrderDetailScreen(){
      :<><Text style={styles.muted}>{t("receiptRule")}</Text>{canConfirm?<Pressable disabled={confirming} onPress={()=>void confirmReceipt()} style={[styles.button,confirming&&styles.disabled]}>{confirming?<ActivityIndicator color="#FFFFFF"/>:<Text style={styles.buttonText}>{t("confirmReceipt")}</Text>}</Pressable>:null}</>}
      {!!message?<Text style={styles.message}>{message}</Text>:null}
     </View>
+    {canOpenDispute?<View style={styles.card}>
+     <Text style={styles.sectionTitle}>{t("disputeTitle")}</Text><Text style={styles.muted}>{t("disputeRule")}</Text>
+     {!disputeForm?<Pressable onPress={()=>{setDisputeForm(true);setMessage("");}} style={styles.outlineButton}><Text style={styles.outlineButtonText}>{t("disputeOpen")}</Text></Pressable>:<>
+      <Text style={styles.inputLabel}>{t("disputeReason")}</Text><TextInput value={disputeReason} onChangeText={setDisputeReason} maxLength={160} style={styles.input} placeholder={t("disputeReason")}/>
+      <Text style={styles.inputLabel}>{t("disputeDescription")}</Text><TextInput value={disputeDescription} onChangeText={setDisputeDescription} maxLength={5000} multiline textAlignVertical="top" style={[styles.input,styles.textarea]} placeholder={t("disputeDescription")}/>
+      <Pressable disabled={disputeSending} onPress={()=>void openDispute()} style={[styles.button,disputeSending&&styles.disabled]}>{disputeSending?<ActivityIndicator color="#FFFFFF"/>:<Text style={styles.buttonText}>{t("disputeSubmit")}</Text>}</Pressable>
+     </>}{!!message?<Text style={styles.message}>{message}</Text>:null}
+    </View>:null}
     <Pressable onPress={()=>void load()} style={styles.secondary}><Text style={styles.secondaryText}>{t("refreshOrder")}</Text></Pressable>
    </>}
   </ScrollView>
@@ -86,5 +105,5 @@ const styles=StyleSheet.create({
  safe:{flex:1,backgroundColor:"#F7F8FA"},header:{height:62,paddingHorizontal:18,backgroundColor:"#FFFFFF",borderBottomWidth:1,borderBottomColor:"#EDF0F3",flexDirection:"row",alignItems:"center",justifyContent:"space-between"},back:{color:NAVY,fontSize:14,fontWeight:"700"},brand:{color:GOLD,fontSize:18,fontWeight:"900",letterSpacing:1},refresh:{color:NAVY,fontSize:22,fontWeight:"700"},
  content:{padding:20,paddingBottom:36},eyebrow:{color:"#9A7B00",fontSize:10,fontWeight:"800",letterSpacing:1.2},title:{color:NAVY,fontSize:23,fontWeight:"900",marginTop:8,marginBottom:14},card:{backgroundColor:"#FFFFFF",borderRadius:15,borderWidth:1,borderColor:"#EEF0F3",padding:16,marginBottom:18},product:{color:NAVY,fontSize:16,fontWeight:"900",marginBottom:6},muted:{color:"#687386",fontSize:12,lineHeight:19},info:{paddingVertical:10,borderBottomWidth:1,borderBottomColor:"#F0F2F5",flexDirection:"row",justifyContent:"space-between",gap:12},infoLabel:{color:"#687386",fontSize:12,flex:1},infoValue:{color:NAVY,fontSize:12,fontWeight:"700",flex:1,textAlign:"right"},sectionTitle:{color:NAVY,fontSize:15,fontWeight:"900",marginBottom:10},
  event:{flexDirection:"row",gap:12,paddingVertical:10,borderBottomWidth:1,borderBottomColor:"#F0F2F5"},dot:{width:9,height:9,borderRadius:5,backgroundColor:GOLD,marginTop:4},eventBody:{flex:1},eventTitle:{color:NAVY,fontSize:13,fontWeight:"800"},eventDate:{color:"#8993A2",fontSize:10,marginTop:4},proof:{color:"#536273",fontSize:11,marginTop:5},success:{color:"#16794A",fontSize:13,fontWeight:"800",marginBottom:5},message:{color:"#536273",fontSize:12,lineHeight:18,marginTop:12},
- button:{minHeight:48,backgroundColor:NAVY,borderRadius:12,alignItems:"center",justifyContent:"center",marginTop:14,paddingHorizontal:12},buttonText:{color:"#FFFFFF",fontSize:13,fontWeight:"800"},disabled:{opacity:0.5},secondary:{minHeight:46,borderRadius:12,borderWidth:1,borderColor:"#DCE2E9",alignItems:"center",justifyContent:"center"},secondaryText:{color:NAVY,fontSize:12,fontWeight:"800"}
+ inputLabel:{color:NAVY,fontSize:12,fontWeight:"700",marginTop:12,marginBottom:6},input:{minHeight:44,borderWidth:1,borderColor:"#DCE2E9",borderRadius:10,paddingHorizontal:12,color:NAVY,fontSize:13,backgroundColor:"#FFFFFF"},textarea:{minHeight:110,paddingTop:12},outlineButton:{minHeight:46,borderRadius:12,borderWidth:1,borderColor:GOLD,alignItems:"center",justifyContent:"center",marginTop:14,paddingHorizontal:12},outlineButtonText:{color:NAVY,fontSize:13,fontWeight:"800"},button:{minHeight:48,backgroundColor:NAVY,borderRadius:12,alignItems:"center",justifyContent:"center",marginTop:14,paddingHorizontal:12},buttonText:{color:"#FFFFFF",fontSize:13,fontWeight:"800"},disabled:{opacity:0.5},secondary:{minHeight:46,borderRadius:12,borderWidth:1,borderColor:"#DCE2E9",alignItems:"center",justifyContent:"center"},secondaryText:{color:NAVY,fontSize:12,fontWeight:"800"}
 });
