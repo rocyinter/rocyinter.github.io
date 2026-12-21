@@ -4,6 +4,8 @@ import { useRouter } from "expo-router";
 import { supabase } from "../src/lib/supabase";
 import { useAuth } from "../src/lib/auth";
 import { useTranslation } from "../src/i18n";
+import { useCurrency } from "../src/lib/currency";
+import { CurrencySelector } from "../src/components/CurrencySelector";
 
 const NAVY="#17243A";
 const GOLD="#E6B800";
@@ -19,6 +21,7 @@ function statusLabel(status:string|null,t:(key:string)=>string) {
 export default function PurchasesScreen() {
   const router=useRouter();
   const {t,language}=useTranslation();
+  const {formatAmount}=useCurrency();
   const {user,loading:authLoading}=useAuth();
   const [items,setItems]=useState<Purchase[]>([]);
   const [loading,setLoading]=useState(true);
@@ -44,6 +47,7 @@ export default function PurchasesScreen() {
       <View style={styles.header}>
         <Pressable onPress={()=>router.replace("/compte")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable>
         <Text style={styles.brand}>ROCYINTER</Text>
+        <CurrencySelector />
         <Pressable onPress={()=>router.push("/langue")}><Text style={styles.lang}>{language.toUpperCase()}</Text></Pressable>
       </View>
       <FlatList data={items} keyExtractor={item=>item.id} contentContainerStyle={styles.content}
@@ -58,7 +62,7 @@ export default function PurchasesScreen() {
             <Text style={styles.product}>{item.nom_produit||t("article")}</Text>
             {!!item.nom_vendeur&&<Text style={styles.seller}>{t("sellerLabel")} : {item.nom_vendeur}</Text>}
             <View style={styles.meta}><Text style={styles.metaText}>{t("quantity")} : {item.qty??1}</Text>{!!item.taille&&<Text style={styles.metaText}>{t("optionLabel")} : {item.taille}</Text>}</View>
-            <View style={styles.bottom}><View><Text style={styles.amount}>{Number.isFinite(amount)?new Intl.NumberFormat(language==="en"?"en-US":"fr-FR").format(amount)+" FCFA" :t("priceConfirm")}</Text>{!!formattedDate&&<Text style={styles.date}>{formattedDate}</Text>}</View><Text style={styles.status}>{statusLabel(item.statut,t)}</Text></View>
+            <View style={styles.bottom}><View><Text style={styles.amount}>{Number.isFinite(amount)?formatAmount(amount,language==="en"?"en-US":"fr-FR"):t("priceConfirm")}</Text>{!!formattedDate&&<Text style={styles.date}>{formattedDate}</Text>}</View><Text style={styles.status}>{statusLabel(item.statut,t)}</Text></View>
           </Pressable>;
         }}/>
     </SafeAreaView>
