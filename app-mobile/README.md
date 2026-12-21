@@ -61,10 +61,13 @@ Les parcours natifs déjà présents couvrent notamment le catalogue, l'authenti
 Les modules suivants restent à intégrer ou à finaliser avant de considérer l'application au même niveau fonctionnel que le site :
 
 - Messagerie native complète (texte, photos, vidéos et messages audio). Le site filtre actuellement les numéros, e-mails et coordonnées externes côté interface seulement. Une proposition SQL de déclencheur PostgreSQL est préparée dans `docs/supabase/messagerie-filtrage-serveur-proposition.sql` : elle conserve les policies RLS et le bucket privé `messages`, et bloque les textes interdits côté serveur. Elle n'a pas été exécutée ni testée sur une base de développement ou de production. La détection des coordonnées intégrées aux médias (OCR/transcription) n'est pas couverte ; la messagerie native reste à finaliser après revue et tests autorisés.
-- Administration des annonces (modération, validation/refus), service client et messagerie interne native, et traitement administratif des litiges. Les espaces commandes/livraisons, finances, KYC et collaborateurs principal sont désormais présents ; les opérations de remboursement/retour liées aux litiges restent à intégrer dans l'interface mobile.
+- Administration des litiges : liste filtrable, consultation du dossier et de l'historique, démarrage de l'instruction, notes, demandes de preuve, rapports finaux, décision vendeur/acheteur/amiable et répartition calculée par la RPC existante. Déclaration manuelle du remboursement et confirmation de retour avec justificatifs privés ; l'exécution financière reste manuelle et le séquestre ne se débloque pas depuis l'application.
+- Administration des annonces (modération, validation/refus) et service client : à intégrer après audit et, si nécessaire, préparation autorisée des RPC serveur. L'audit de production n'a pas trouvé de RPC de validation/refus d'annonce dédiée ; l'application ne doit donc pas simuler ces actions par une mise à jour directe de table.
+- Messagerie interne native : interface à finaliser après revue et tests de la proposition de protection serveur. Les médias restent soumis aux règles Storage existantes.
 - Retour FedaPay vers l'application, sans jamais remplacer la confirmation du webhook.
 - Configuration des liens profonds d'authentification dans Supabase et essais sur appareils Android et iOS.
-- Test de la proposition SQL de lecture du règlement des litiges dans un environnement de développement avant toute autorisation de production.
+- Test de la proposition SQL acheteur de lecture de son dossier et de dépôt de preuves dans un environnement de développement avant toute autorisation de production.
+- Test de la proposition SQL de filtrage serveur de la messagerie dans un environnement de développement ; aucune exécution SQL de cette proposition n'a été faite.
 
 La parité ne sera déclarée qu'après les contrôles fonctionnels, de sécurité, de permissions, de traduction et les essais sur appareils réels.
 
@@ -83,5 +86,6 @@ La parité ne sera déclarée qu'après les contrôles fonctionnels, de sécurit
 Développement sur feature/rocyinter-native-app. Aucun changement direct sur main, aucune fusion, publication sur les stores ou modification du site sans autorisation explicite.
 
 - Espace acheteur — litiges : écran de liste et dossier individuel, ouverture d'un litige depuis la commande avec la RPC existante, dépôt de justificatifs dans le bucket privé `preuves_litiges`, puis transmission via les RPC acheteur dédiées. Le suivi en lecture seule du remboursement acheteur et du retour de marchandise est intégré à l'interface ; sa RPC reste uniquement proposée dans `docs/supabase/acheteur-litiges-proposition.sql` et n'est pas disponible en production tant qu'elle n'a pas été testée et autorisée.
+- Administration mobile des litiges : écran dédié accessible aux collaborateurs autorisés par `litiges.lire`, `litiges.instruire`, `litiges.traiter` et `remboursements.traiter`. Les pièces acheteur sont ouvrables depuis les références d'instruction lorsque la policy Storage acheteur proposée sera activée ; remboursements et retours restent soumis aux permissions et aux contrôles RPC.
 
 - Quantité de commande : de 1 à 1 000 articles inclus, conformément à `rocy_acheteur_creer_commande`.
