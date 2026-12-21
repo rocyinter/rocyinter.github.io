@@ -42,5 +42,32 @@ BEGIN
     WHERE schemaname='storage' AND tablename='objects'
       AND policyname='preuves_litiges_depot_acheteur'
   ) THEN RAISE EXCEPTION 'Buyer evidence upload policy missing'; END IF;
+
+  IF position('reference_paiement = v_reference' in
+       pg_get_functiondef('public.rocy_admin_declarer_paiement_manuel(uuid,text,text,text)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'Manual payout reference is not copied to reference_paiement';
+  END IF;
+
+  IF position('rocy_journal_financier' in
+       pg_get_functiondef('public.rocy_acheteur_confirmer_reception(uuid,text)'::regprocedure)) > 0
+     OR position('rocy_historique_administratif' in
+       pg_get_functiondef('public.rocy_acheteur_confirmer_reception(uuid,text)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'Buyer receipt confirmation is not separated from the financial journal';
+  END IF;
+
+  IF position('rocy_journal_financier' in
+       pg_get_functiondef('public.rocy_admin_changer_commande(uuid,text)'::regprocedure)) > 0
+     OR position('rocy_historique_administratif' in
+       pg_get_functiondef('public.rocy_admin_changer_commande(uuid,text)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'Administrative order authorization is not separated from the financial journal';
+  END IF;
+
+  IF position('rocy_journal_financier' in
+       pg_get_functiondef('public.rocy_vendeur_contester_retrait(uuid,text)'::regprocedure)) > 0
+     OR position('rocy_historique_administratif' in
+       pg_get_functiondef('public.rocy_vendeur_contester_retrait(uuid,text)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'Seller withdrawal dispute is not separated from the financial journal';
+  END IF;
+
 END;
-$$;
+$;
