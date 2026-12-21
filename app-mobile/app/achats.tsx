@@ -54,12 +54,12 @@ export default function PurchasesScreen() {
           const amount=Number(item.montant_total??item.total);
           const date=item.date_commande||item.created_at;
           const formattedDate=date&&!Number.isNaN(Date.parse(date))?new Date(date).toLocaleDateString(language==="en"?"en-US":language==="de"?"de-DE":"fr-FR"):"";
-          return <View style={styles.card}>
+          return <Pressable style={styles.card} onPress={()=>router.push(`/achats/${item.id}`)}>
             <Text style={styles.product}>{item.nom_produit||"Article ROCYINTER"}</Text>
             {!!item.nom_vendeur&&<Text style={styles.seller}>Vendeur : {item.nom_vendeur}</Text>}
             <View style={styles.meta}><Text style={styles.metaText}>Quantité : {item.qty??1}</Text>{!!item.taille&&<Text style={styles.metaText}>Option : {item.taille}</Text>}</View>
             <View style={styles.bottom}><View><Text style={styles.amount}>{Number.isFinite(amount)?new Intl.NumberFormat(language==="en"?"en-US":"fr-FR").format(amount)+" FCFA":"Montant à confirmer"}</Text>{!!formattedDate&&<Text style={styles.date}>{formattedDate}</Text>}</View><Text style={styles.status}>{statusLabel(item.statut)}</Text></View>
-          </View>;
+          </Pressable>;
         }}/>
     </SafeAreaView>
   );
