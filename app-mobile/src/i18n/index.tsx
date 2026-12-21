@@ -36,7 +36,7 @@ const messages: Record<Language, Record<string, string>> = {
     acceptTerms:"J’accepte les Conditions générales d’utilisation de ROCYINTER.",
     createAction:"Créer mon compte", alreadyAccount:"Déjà un compte ? Se connecter",
     enterCredentials:"Renseignez votre adresse e-mail ou votre téléphone et votre mot de passe.",
-    genericAuthError:"Identifiants incorrects ou connexion temporairement indisponible."
+    genericAuthError:"Identifiants incorrects ou connexion temporairement indisponible.",
     orderTitle:"Commander cet article",quantity:"Quantité",optionOptional:"Option / taille (facultatif)",orderTotal:"Total estimé",orderPay:"Créer la commande et payer",openingPayment:"Préparation du paiement…",orderCreated:"Votre commande a été créée.",paymentOpened:"Le paiement s’est ouvert. Sa confirmation sera vérifiée automatiquement par ROCYINTER.",paymentUnavailable:"La commande existe, mais le paiement n’a pas pu être ouvert. Consultez Mes achats avant de réessayer.",viewPurchases:"Consulter mes achats",signInToOrder:"Connectez-vous pour commander.",invalidQuantity:"Saisissez une quantité entière comprise entre 1 et 1 000.",
     orderFailed:"Impossible de créer la commande. Vérifiez votre compte et réessayez.",
     orderDetails:"Détail de la commande",orderDetailError:"Impossible de charger cette commande.",trackingTitle:"Suivi de livraison",noTracking:"Aucune étape de livraison n’a encore été publiée.",deliveryProofAvailable:"Une preuve de livraison est disponible.",receiptTitle:"Confirmation de réception",receiptRule:"Confirmez uniquement lorsque le transporteur vous a effectivement remis le colis. Cette confirmation n’entraîne pas la libération des fonds.",confirmReceipt:"Confirmer la réception",receiptAlreadyConfirmed:"Vous avez déjà confirmé la réception.",receiptSaved:"Votre confirmation a été enregistrée. Les fonds restent bloqués selon la procédure ROCYINTER.",receiptConfirmError:"La réception ne peut pas être confirmée pour le moment. Vérifiez le statut de livraison ou contactez le support.",refreshOrder:"Actualiser la commande",
@@ -63,7 +63,7 @@ const messages: Record<Language, Record<string, string>> = {
     acceptTerms:"I accept ROCYINTER's Terms and Conditions.",
     createAction:"Create account", alreadyAccount:"Already have an account? Sign in",
     enterCredentials:"Enter your email or phone number and password.",
-    genericAuthError:"Incorrect details or connection temporarily unavailable."
+    genericAuthError:"Incorrect details or connection temporarily unavailable.",
     orderTitle:"Order this product",quantity:"Quantity",optionOptional:"Option / size (optional)",orderTotal:"Estimated total",orderPay:"Create order and pay",openingPayment:"Preparing payment…",orderCreated:"Your order has been created.",paymentOpened:"The payment page has opened. ROCYINTER will verify its confirmation automatically.",paymentUnavailable:"The order exists, but payment could not be opened. Check My purchases before trying again.",viewPurchases:"View my purchases",signInToOrder:"Sign in to place an order.",invalidQuantity:"Enter a whole number between 1 and 1,000.",
     orderFailed:"The order could not be created. Check your account and try again.",
     orderDetails:"Order details",orderDetailError:"This order could not be loaded.",trackingTitle:"Delivery tracking",noTracking:"No delivery updates have been published yet.",deliveryProofAvailable:"Delivery evidence is available.",receiptTitle:"Receipt confirmation",receiptRule:"Confirm only after the carrier has physically handed you the parcel. This confirmation does not release the funds.",confirmReceipt:"Confirm receipt",receiptAlreadyConfirmed:"You have already confirmed receipt.",receiptSaved:"Your confirmation has been recorded. Funds remain blocked under ROCYINTER's process.",receiptConfirmError:"Receipt cannot be confirmed right now. Check the delivery status or contact support.",refreshOrder:"Refresh order",
@@ -90,7 +90,7 @@ const messages: Record<Language, Record<string, string>> = {
     acceptTerms:"Acepto las condiciones generales de ROCYINTER.",
     createAction:"Crear cuenta", alreadyAccount:"¿Ya tienes cuenta? Iniciar sesión",
     enterCredentials:"Introduce tu correo o teléfono y tu contraseña.",
-    genericAuthError:"Datos incorrectos o conexión temporalmente no disponible."
+    genericAuthError:"Datos incorrectos o conexión temporalmente no disponible.",
     orderTitle:"Pedir este producto",quantity:"Cantidad",optionOptional:"Opción / talla (opcional)",orderTotal:"Total estimado",orderPay:"Crear pedido y pagar",openingPayment:"Preparando el pago…",orderCreated:"Tu pedido ha sido creado.",paymentOpened:"Se abrió la página de pago. ROCYINTER verificará automáticamente la confirmación.",paymentUnavailable:"El pedido existe, pero no se pudo abrir el pago. Consulta Mis compras antes de volver a intentarlo.",viewPurchases:"Ver mis compras",signInToOrder:"Inicia sesión para realizar un pedido.",invalidQuantity:"Introduce un número entero entre 1 y 1.000.",
     orderFailed:"No se pudo crear el pedido. Comprueba tu cuenta e inténtalo de nuevo.",
     orderDetails:"Detalles del pedido",orderDetailError:"No se pudo cargar este pedido.",trackingTitle:"Seguimiento de entrega",noTracking:"Aún no se han publicado actualizaciones de entrega.",deliveryProofAvailable:"Hay una prueba de entrega disponible.",receiptTitle:"Confirmación de recepción",receiptRule:"Confirma solo cuando el transportista te haya entregado físicamente el paquete. Esta confirmación no libera los fondos.",confirmReceipt:"Confirmar recepción",receiptAlreadyConfirmed:"Ya has confirmado la recepción.",receiptSaved:"Tu confirmación ha sido registrada. Los fondos siguen bloqueados según el proceso de ROCYINTER.",receiptConfirmError:"No se puede confirmar la recepción ahora. Comprueba el estado de entrega o contacta con soporte.",refreshOrder:"Actualizar pedido",
@@ -117,7 +117,7 @@ const messages: Record<Language, Record<string, string>> = {
     acceptTerms:"Aceito os Termos e Condições da ROCYINTER.",
     createAction:"Criar conta", alreadyAccount:"Já tem uma conta? Entrar",
     enterCredentials:"Introduza o seu e-mail ou telefone e a palavra-passe.",
-    genericAuthError:"Dados incorretos ou ligação temporariamente indisponível."
+    genericAuthError:"Dados incorretos ou ligação temporariamente indisponível.",
     orderTitle:"Encomendar este produto",quantity:"Quantidade",optionOptional:"Opção / tamanho (opcional)",orderTotal:"Total estimado",orderPay:"Criar encomenda e pagar",openingPayment:"A preparar o pagamento…",orderCreated:"A sua encomenda foi criada.",paymentOpened:"A página de pagamento foi aberta. A ROCYINTER verificará automaticamente a confirmação.",paymentUnavailable:"A encomenda existe, mas não foi possível abrir o pagamento. Consulte As minhas compras antes de tentar novamente.",viewPurchases:"Ver as minhas compras",signInToOrder:"Inicie sessão para fazer uma encomenda.",invalidQuantity:"Introduza um número inteiro entre 1 e 1.000.",
     orderFailed:"Não foi possível criar a encomenda. Verifique a sua conta e tente novamente.",
     orderDetails:"Detalhes da encomenda",orderDetailError:"Não foi possível carregar esta encomenda.",trackingTitle:"Acompanhamento da entrega",noTracking:"Ainda não foram publicadas atualizações de entrega.",deliveryProofAvailable:"Existe um comprovativo de entrega disponível.",receiptTitle:"Confirmação de receção",receiptRule:"Confirme apenas depois de o transportador lhe entregar fisicamente a encomenda. Esta confirmação não liberta os fundos.",confirmReceipt:"Confirmar receção",receiptAlreadyConfirmed:"Já confirmou a receção.",receiptSaved:"A sua confirmação foi registada. Os fundos permanecem bloqueados segundo o processo ROCYINTER.",receiptConfirmError:"Não é possível confirmar a receção neste momento. Verifique o estado da entrega ou contacte o suporte.",refreshOrder:"Atualizar encomenda",
@@ -144,7 +144,7 @@ const messages: Record<Language, Record<string, string>> = {
     acceptTerms:"Ich akzeptiere die Allgemeinen Geschäftsbedingungen von ROCYINTER.",
     createAction:"Konto erstellen", alreadyAccount:"Bereits ein Konto? Anmelden",
     enterCredentials:"Geben Sie Ihre E-Mail oder Telefonnummer und Ihr Passwort ein.",
-    genericAuthError:"Falsche Angaben oder Verbindung vorübergehend nicht verfügbar."
+    genericAuthError:"Falsche Angaben oder Verbindung vorübergehend nicht verfügbar.",
     orderTitle:"Dieses Produkt bestellen",quantity:"Menge",optionOptional:"Option / Größe (optional)",orderTotal:"Geschätzter Gesamtbetrag",orderPay:"Bestellung erstellen und bezahlen",openingPayment:"Zahlung wird vorbereitet…",orderCreated:"Ihre Bestellung wurde erstellt.",paymentOpened:"Die Zahlungsseite wurde geöffnet. ROCYINTER prüft die Bestätigung automatisch.",paymentUnavailable:"Die Bestellung besteht, aber die Zahlung konnte nicht geöffnet werden. Prüfen Sie Meine Käufe, bevor Sie es erneut versuchen.",viewPurchases:"Meine Käufe ansehen",signInToOrder:"Melden Sie sich an, um zu bestellen.",invalidQuantity:"Geben Sie eine ganze Zahl zwischen 1 und 1.000 ein.",
     orderFailed:"Die Bestellung konnte nicht erstellt werden. Prüfen Sie Ihr Konto und versuchen Sie es erneut.",
     orderDetails:"Bestelldetails",orderDetailError:"Diese Bestellung konnte nicht geladen werden.",trackingTitle:"Sendungsverfolgung",noTracking:"Es wurden noch keine Lieferaktualisierungen veröffentlicht.",deliveryProofAvailable:"Ein Liefernachweis ist verfügbar.",receiptTitle:"Empfang bestätigen",receiptRule:"Bestätigen Sie den Empfang erst, wenn der Zusteller Ihnen das Paket tatsächlich übergeben hat. Diese Bestätigung gibt das Geld nicht frei.",confirmReceipt:"Empfang bestätigen",receiptAlreadyConfirmed:"Sie haben den Empfang bereits bestätigt.",receiptSaved:"Ihre Bestätigung wurde gespeichert. Das Geld bleibt gemäß dem ROCYINTER-Verfahren gesperrt.",receiptConfirmError:"Der Empfang kann derzeit nicht bestätigt werden. Prüfen Sie den Lieferstatus oder kontaktieren Sie den Support.",refreshOrder:"Bestellung aktualisieren",
@@ -171,7 +171,7 @@ const messages: Record<Language, Record<string, string>> = {
     acceptTerms:"أوافق على الشروط والأحكام الخاصة بـ ROCYINTER.",
     createAction:"إنشاء حساب", alreadyAccount:"لديك حساب بالفعل؟ تسجيل الدخول",
     enterCredentials:"أدخل بريدك الإلكتروني أو رقم هاتفك وكلمة المرور.",
-    genericAuthError:"بيانات غير صحيحة أو الاتصال غير متاح مؤقتًا."
+    genericAuthError:"بيانات غير صحيحة أو الاتصال غير متاح مؤقتًا.",
     orderTitle:"اطلب هذا المنتج",quantity:"الكمية",optionOptional:"الخيار / المقاس (اختياري)",orderTotal:"الإجمالي التقديري",orderPay:"إنشاء الطلب والدفع",openingPayment:"جارٍ تجهيز الدفع…",orderCreated:"تم إنشاء طلبك.",paymentOpened:"تم فتح صفحة الدفع. ستتحقق ROCYINTER تلقائيًا من تأكيد الدفع.",paymentUnavailable:"تم إنشاء الطلب، لكن تعذر فتح الدفع. راجع مشترياتي قبل المحاولة مجددًا.",viewPurchases:"عرض مشترياتي",signInToOrder:"سجّل الدخول لإجراء الطلب.",invalidQuantity:"أدخل عددًا صحيحًا بين 1 و1000.",
     orderFailed:"تعذر إنشاء الطلب. تحقق من حسابك وحاول مرة أخرى.",
     orderDetails:"تفاصيل الطلب",orderDetailError:"تعذر تحميل هذا الطلب.",trackingTitle:"تتبع التسليم",noTracking:"لم تُنشر تحديثات التسليم بعد.",deliveryProofAvailable:"إثبات التسليم متاح.",receiptTitle:"تأكيد الاستلام",receiptRule:"أكّد الاستلام فقط بعد أن يسلّمك الناقل الطرد فعليًا. هذا التأكيد لا يؤدي إلى تحرير الأموال.",confirmReceipt:"تأكيد الاستلام",receiptAlreadyConfirmed:"لقد أكدت الاستلام بالفعل.",receiptSaved:"تم تسجيل تأكيدك. تظل الأموال محجوزة وفق إجراءات ROCYINTER.",receiptConfirmError:"يتعذر تأكيد الاستلام الآن. تحقق من حالة التسليم أو اتصل بالدعم.",refreshOrder:"تحديث الطلب",
@@ -198,7 +198,10 @@ const messages: Record<Language, Record<string, string>> = {
     acceptTerms:"Mo gba àwọn òfin àti ìlànà ROCYINTER.",
     createAction:"Ṣẹ̀dá àkọọ́lẹ̀", alreadyAccount:"O ti ní àkọọ́lẹ̀? Wọlé",
     enterCredentials:"Tẹ ímeèlì tàbí nọ́mbà fóònù rẹ àti ọ̀rọ̀ aṣínà.",
-    genericAuthError:"Àlàyé kò tọ́ tàbí ìsopọ̀ kò sí fún ìgbà díẹ̀."
+    genericAuthError:"Àlàyé kò tọ́ tàbí ìsopọ̀ kò sí fún ìgbà díẹ̀.",
+    orderTitle:"Pàṣẹ ọjà yìí",quantity:"Iye",optionOptional:"Àṣàyàn / ìwọ̀n (kò pọn dandan)",orderTotal:"Àpapọ̀ owó tí a fojú díwọ̀n",orderPay:"Ṣẹ̀dá àṣẹ kí o sì sanwó",openingPayment:"Ń pèsè ìsanwó…",orderCreated:"A ti ṣẹ̀dá àṣẹ rẹ.",paymentOpened:"Ojú ìwé ìsanwó ti ṣí. ROCYINTER yóò ṣàyẹ̀wò ìmúdájú rẹ̀ láìfọwọ́sí.",paymentUnavailable:"A ti ṣẹ̀dá àṣẹ náà, ṣùgbọ́n a kò lè ṣí ìsanwó. Ṣàyẹ̀wò Àwọn rírà mi kí o tó tún gbìyànjú.",viewPurchases:"Wo àwọn rírà mi",signInToOrder:"Wọlé kí o tó pàṣẹ.",invalidQuantity:"Tẹ iye odidi láàárín 1 sí 1,000.",
+    orderFailed:"A kò lè ṣẹ̀dá àṣẹ náà. Ṣàyẹ̀wò àkọọ́lẹ̀ rẹ kí o sì tún gbìyànjú.",
+    orderDetails:"Àlàyé àṣẹ",orderDetailError:"A kò lè ṣí àṣẹ yìí.",trackingTitle:"Ìtọ́pinpin ìfijiṣẹ́",noTracking:"A kò tíì tẹ ìròyìn ìfijiṣẹ́ kankan jáde.",deliveryProofAvailable:"Ẹ̀rí ìfijiṣẹ́ wà.",receiptTitle:"Ìmúdájú gbígbà ọjà",receiptRule:"Jẹ́rìí gbígbà ọjà lẹ́yìn tí olùgbé ọjà bá fi í fún ọ ní ọwọ́. Ìmúdájú yìí kò tú owó escrow sílẹ̀.",confirmReceipt:"Jẹ́rìí pé o gba ọjà",receiptAlreadyConfirmed:"O ti jẹ́rìí gbígbà ọjà tẹ́lẹ̀.",receiptSaved:"A ti gba ìmúdájú rẹ. Owó ṣì wà ní ìdènà gẹ́gẹ́ bí ìlànà ROCYINTER.",receiptConfirmError:"A kò lè jẹ́rìí gbígbà ọjà báyìí. Ṣàyẹ̀wò ipò ìfijiṣẹ́ tàbí kàn sí ìrànlọ́wọ́.",refreshOrder:"Tún àṣẹ ṣe"
   }
 };
 
@@ -217,9 +220,6 @@ export function TranslationProvider({ children }: { children: React.ReactNode })
     void AsyncStorage.getItem("rocyinter.mobile.language").then((stored) => {
       if (LANGUAGES.some((item) => item.code === stored)) setLanguageState(stored as Language);
     });
-    orderTitle:"Pàṣẹ ọjà yìí",quantity:"Iye",optionOptional:"Àṣàyàn / ìwọ̀n (kò pọn dandan)",orderTotal:"Àpapọ̀ owó tí a fojú díwọ̀n",orderPay:"Ṣẹ̀dá àṣẹ kí o sì sanwó",openingPayment:"Ń pèsè ìsanwó…",orderCreated:"A ti ṣẹ̀dá àṣẹ rẹ.",paymentOpened:"Ojú ìwé ìsanwó ti ṣí. ROCYINTER yóò ṣàyẹ̀wò ìmúdájú rẹ̀ láìfọwọ́sí.",paymentUnavailable:"A ti ṣẹ̀dá àṣẹ náà, ṣùgbọ́n a kò lè ṣí ìsanwó. Ṣàyẹ̀wò Àwọn rírà mi kí o tó tún gbìyànjú.",viewPurchases:"Wo àwọn rírà mi",signInToOrder:"Wọlé kí o tó pàṣẹ.",invalidQuantity:"Tẹ iye odidi láàárín 1 sí 1,000.",
-    orderFailed:"A kò lè ṣẹ̀dá àṣẹ náà. Ṣàyẹ̀wò àkọọ́lẹ̀ rẹ kí o sì tún gbìyànjú.",
-    orderDetails:"Àlàyé àṣẹ",orderDetailError:"A kò lè ṣí àṣẹ yìí.",trackingTitle:"Ìtọ́pinpin ìfijiṣẹ́",noTracking:"A kò tíì tẹ ìròyìn ìfijiṣẹ́ kankan jáde.",deliveryProofAvailable:"Ẹ̀rí ìfijiṣẹ́ wà.",receiptTitle:"Ìmúdájú gbígbà ọjà",receiptRule:"Jẹ́rìí gbígbà ọjà lẹ́yìn tí olùgbé ọjà bá fi í fún ọ ní ọwọ́. Ìmúdájú yìí kò tú owó escrow sílẹ̀.",confirmReceipt:"Jẹ́rìí pé o gba ọjà",receiptAlreadyConfirmed:"O ti jẹ́rìí gbígbà ọjà tẹ́lẹ̀.",receiptSaved:"A ti gba ìmúdájú rẹ. Owó ṣì wà ní ìdènà gẹ́gẹ́ bí ìlànà ROCYINTER.",receiptConfirmError:"A kò lè jẹ́rìí gbígbà ọjà báyìí. Ṣàyẹ̀wò ipò ìfijiṣẹ́ tàbí kàn sí ìrànlọ́wọ́.",refreshOrder:"Tún àṣẹ ṣe",
   }, []);
 
   const setLanguage = useCallback(async (next: Language) => {
