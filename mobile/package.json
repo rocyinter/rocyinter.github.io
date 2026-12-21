@@ -9,12 +9,12 @@
     "android:debug": "cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
-    "@capacitor/android": "^9.1.1",
-    "@capacitor/core": "^9.1.1",
-    "@capacitor/splash-screen": "^9.0.0"
+    "@capacitor/android": "9.1.1",
+    "@capacitor/core": "9.1.1",
+    "@capacitor/splash-screen": "9.0.0"
   },
   "devDependencies": {
-    "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^9.1.1"
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.1.1"
   }
 }
