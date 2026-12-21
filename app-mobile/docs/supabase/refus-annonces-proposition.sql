@@ -24,7 +24,7 @@
 --
 -- Choix de sécurité :
 --   * le refus passe uniquement par une RPC SECURITY DEFINER étroite ;
---   * auth.uid() et rocy_a_permission('produits.refuser') sont obligatoires ;
+--   * auth.uid() et le statut de collaborateur actif sont obligatoires ;
 --   * l'annonce doit être actuellement en_ligne ;
 --   * une annonce associée à AU MOINS UNE commande existante est protégée contre
 --     le refus par cette RPC, afin de ne pas perturber une commande ou son historique ;
@@ -201,8 +201,16 @@ BEGIN
     RAISE EXCEPTION 'Authentification requise.';
   END IF;
 
-  IF NOT public.rocy_a_permission('produits.refuser') THEN
-    RAISE EXCEPTION 'Permission produits.refuser requise.';
+  IF NOT (
+    COALESCE((public.rocy_mes_acces()->>'est_admin_principal')::boolean,false)
+    OR EXISTS (
+      SELECT 1 FROM public.rocy_collaborateurs c
+      JOIN public.profils pr ON pr.id=c.user_id
+      WHERE c.user_id=auth.uid() AND c.actif IS TRUE
+        AND COALESCE(pr.compte_bloque,false)=false
+    )
+  ) THEN
+    RAISE EXCEPTION 'Action réservée aux collaborateurs actifs.';
   END IF;
 
   IF p_id IS NULL THEN
@@ -321,4 +329,78 @@ REVOKE ALL ON FUNCTION public.rocy_verifier_produit_avant_commande()
 -- M. Vérifier que l'édition vendeur et le choix du quota gratuit ne réactivent
 --    pas une annonce refusée.
 --
+
+-- ---------------------------------------------------------------------------
+-- 5) Liste dédiée : tous les collaborateurs actifs peuvent consulter les
+--    annonces à vérifier et les annonces refusées, indépendamment de leur rôle.
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.rocy_admin_lister_annonces_a_verifier()
+RETURNS SETOF public.produits
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE v_uid uuid := auth.uid();
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Authentification requise.'; END IF;
+  IF NOT (
+    COALESCE((public.rocy_mes_acces()->>'est_admin_principal')::boolean,false)
+    OR EXISTS (
+      SELECT 1 FROM public.rocy_collaborateurs c
+      JOIN public.profils pr ON pr.id=c.user_id
+      WHERE c.user_id=v_uid AND c.actif IS TRUE
+        AND COALESCE(pr.compte_bloque,false)=false
+    )
+  ) THEN RAISE EXCEPTION 'Accès réservé aux collaborateurs actifs.'; END IF;
+  RETURN QUERY
+  SELECT p.* FROM public.produits p
+  WHERE p.statut IN ('en_ligne','refusee')
+  ORDER BY p.created_at DESC NULLS LAST
+  LIMIT 500;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.rocy_admin_lister_annonces_a_verifier() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.rocy_admin_lister_annonces_a_verifier() TO authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 6) Nouvelle soumission explicite par le vendeur après correction.
+--    La remise en ligne suit la règle de publication immédiate ; aucune
+--    validation préalable n'est introduite.
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.rocy_vendeur_resoumettre_annonce(p_id bigint)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE v_uid uuid := auth.uid(); v_produit public.produits%ROWTYPE;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'Connexion obligatoire.'; END IF;
+  IF public.rocy_compte_est_bloque() THEN RAISE EXCEPTION 'Compte bloqué.'; END IF;
+  SELECT p.* INTO v_produit FROM public.produits p
+  WHERE p.id=p_id AND (p.vendeur_id=v_uid OR p.user_id=v_uid)
+  FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Annonce introuvable ou accès non autorisé.'; END IF;
+  IF v_produit.statut IS DISTINCT FROM 'refusee' THEN
+    RAISE EXCEPTION 'Seule une annonce refusée peut être soumise à nouveau.';
+  END IF;
+  IF NULLIF(btrim(v_produit.nom),'') IS NULL OR v_produit.prix IS NULL
+     OR v_produit.prix<=0 OR NULLIF(btrim(v_produit.ville),'') IS NULL THEN
+    RAISE EXCEPTION 'Complétez le nom, le prix et la ville avant de soumettre à nouveau.';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.commandes c WHERE c.produit_id=p_id) THEN
+    RAISE EXCEPTION 'Cette annonce est liée à une commande et ne peut pas être resoumise automatiquement.';
+  END IF;
+  UPDATE public.produits p
+  SET statut='en_ligne',motif_refus=NULL,refuse_par=NULL,refuse_le=NULL
+  WHERE p.id=p_id AND (p.vendeur_id=v_uid OR p.user_id=v_uid);
+  RETURN pg_catalog.jsonb_build_object('success',true,'produit_id',p_id,'statut','en_ligne');
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.rocy_vendeur_resoumettre_annonce(bigint) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.rocy_vendeur_resoumettre_annonce(bigint) TO authenticated;
+
 -- Aucun test ci-dessus n'a été exécuté. Aucun changement Supabase n'a été appliqué.
