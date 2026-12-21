@@ -13,17 +13,18 @@ import {
 } from "react-native";
 import { CatalogProduct, loadPublicCatalog } from "../src/features/catalog/catalog";
 import { useRouter } from "expo-router";
+import { useTranslation } from "../src/i18n";
 
 const GOLD = "#E6B800";
 const NAVY = "#17243A";
 
-function productTitle(item: CatalogProduct) {
-  return item.titre?.trim() || item.nom?.trim() || "Article ROCYINTER";
+function productTitle(item: CatalogProduct, fallback: string) {
+  return item.titre?.trim() || item.nom?.trim() || fallback;
 }
 
-function productPrice(item: CatalogProduct) {
+function productPrice(item: CatalogProduct, fallback: string) {
   const value = item.prix ?? item.prix_produit;
-  if (value === null || value === undefined) return "Prix à confirmer";
+  if (value === null || value === undefined) return fallback;
   const amount = Number(value);
   if (!Number.isFinite(amount)) return "Prix à confirmer";
   return `${new Intl.NumberFormat("fr-FR").format(amount)} FCFA`;
@@ -35,6 +36,7 @@ function productImage(item: CatalogProduct) {
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { t, language } = useTranslation();
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -48,7 +50,7 @@ export default function HomeScreen() {
     try {
       setProducts(await loadPublicCatalog());
     } catch {
-      setError("Impossible de charger les articles pour le moment. Réessayez.");
+      setError("{t("loadError")}");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -60,56 +62,61 @@ export default function HomeScreen() {
   }, [load]);
 
   const filteredProducts = useMemo(() => {
-    const term = search.trim().toLocaleLowerCase("fr");
+    const term = search.trim().toLocaleLowerCase(language);
     if (!term) return products;
     return products.filter((item) =>
-      [productTitle(item), item.categorie ?? "", item.ville ?? "", item.description ?? ""]
+      [productTitle(item, t("article")), item.categorie ?? "", item.ville ?? "", item.description ?? ""]
         .join(" ")
-        .toLocaleLowerCase("fr")
+        .toLocaleLowerCase(language)
         .includes(term)
     );
-  }, [products, search]);
+  }, [products, search, language, t]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.header}>
         <View>
           <Text style={styles.brand}>ROCYINTER</Text>
-          <Text style={styles.tagline}>Le commerce, sans frontières.</Text>
+          <Text style={styles.tagline}>{t("tagline")}</Text>
         </View>
-        <Pressable style={styles.loginButton} onPress={() => router.push("/connexion")}>
-          <Text style={styles.loginButtonText}>Connexion</Text>
-        </Pressable>
+        <View style={styles.headerActions}>
+          <Pressable style={styles.languageButton} onPress={() => router.push("/langue")}>
+            <Text style={styles.languageButtonText}>{language.toUpperCase()}</Text>
+          </Pressable>
+          <Pressable style={styles.loginButton} onPress={() => router.push("/connexion")}>
+          <Text style={styles.loginButtonText}>{t("login")}</Text>
+          </Pressable>
+        </View>
       </View>
 
       <View style={styles.intro}>
-        <Text style={styles.eyebrow}>MARKETPLACE INTERNATIONALE</Text>
-        <Text style={styles.heading}>Découvrez les articles</Text>
+        <Text style={styles.eyebrow}>{t("marketplace")}</Text>
+        <Text style={styles.heading}>{t("discover")}</Text>
         <Text style={styles.subheading}>
-          Des vendeurs et des produits réunis sur une même marketplace.
+          {t("intro")}
         </Text>
         <TextInput
           value={search}
           onChangeText={setSearch}
-          placeholder="Rechercher un article, une catégorie..."
+          placeholder={t("search")}
           placeholderTextColor="#8993A2"
           style={styles.search}
           returnKeyType="search"
-          accessibilityLabel="Rechercher dans le catalogue"
+          accessibilityLabel={t("searchAccessibility")}
         />
       </View>
 
       {loading ? (
         <View style={styles.centerState}>
           <ActivityIndicator size="large" color={GOLD} />
-          <Text style={styles.stateText}>Chargement du catalogue…</Text>
+          <Text style={styles.stateText}>{t("loading")}</Text>
         </View>
       ) : error ? (
         <View style={styles.centerState}>
-          <Text style={styles.stateTitle}>Catalogue indisponible</Text>
+          <Text style={styles.stateTitle}>{t("unavailable")}</Text>
           <Text style={styles.stateText}>{error}</Text>
           <Pressable style={styles.retryButton} onPress={() => void load()}>
-            <Text style={styles.retryText}>Réessayer</Text>
+            <Text style={styles.retryText}>{t("retry")}</Text>
           </Pressable>
         </View>
       ) : (
@@ -129,17 +136,17 @@ export default function HomeScreen() {
           ListHeaderComponent={
             <Text style={styles.results}>
               {search.trim()
-                ? `${filteredProducts.length} résultat(s)`
-                : "Articles récemment publiés"}
+                ? `${filteredProducts.length} ${t("results")}`
+                : t("recent")}
             </Text>
           }
           ListEmptyComponent={
             <View style={styles.emptyState}>
-              <Text style={styles.stateTitle}>Aucun article à afficher</Text>
+              <Text style={styles.stateTitle}>{t("empty")}</Text>
               <Text style={styles.stateText}>
                 {search.trim()
-                  ? "Essayez un autre mot-clé."
-                  : "Les nouveaux articles apparaîtront ici dès leur publication."}
+                  ? t("tryOther")
+                  : t("noProducts")}
               </Text>
             </View>
           }
@@ -156,12 +163,12 @@ export default function HomeScreen() {
                 )}
                 <View style={styles.cardBody}>
                   <Text style={styles.productName} numberOfLines={2}>
-                    {productTitle(item)}
+                    {productTitle(item, t("article"))}
                   </Text>
                   {!!item.categorie && (
                     <Text style={styles.category} numberOfLines={1}>{item.categorie}</Text>
                   )}
-                  <Text style={styles.price}>{productPrice(item)}</Text>
+                  <Text style={styles.price}>{productPrice(item, t("priceConfirm"))}</Text>
                   {!!item.ville && (
                     <Text style={styles.location} numberOfLines={1}>{item.ville}</Text>
                   )}
@@ -190,6 +197,9 @@ const styles = StyleSheet.create({
   },
   brand: { color: GOLD, fontSize: 24, fontWeight: "900", letterSpacing: 1.1 },
   tagline: { color: "#687386", fontSize: 11, marginTop: 2 },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
+  languageButton: { borderWidth: 1, borderColor: "#E5E9EF", paddingHorizontal: 10, paddingVertical: 9, borderRadius: 11 },
+  languageButtonText: { color: NAVY, fontWeight: "800", fontSize: 11 },
   loginButton: { backgroundColor: NAVY, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12 },
   loginButtonText: { color: "#FFFFFF", fontWeight: "700", fontSize: 12 },
   intro: { paddingHorizontal: 20, paddingTop: 22, paddingBottom: 16 },
