@@ -401,3 +401,70 @@ USING (
 --   - après clôture : lecture conservée, nouveau dépôt refusé.
 --   - vérifier que le dossier acheteur n'expose aucune note_enquete, preuve_examinee,
 --     rapport_final, donnée financière de règlement ou identifiant du vendeur.
+
+
+-- 8) Suivi acheteur du règlement : lecture strictement limitée à son propre litige.
+-- Seuls le montant destiné à l'acheteur, l'état de remboursement,
+-- l'obligation de retour et l'état de réception du retour sont exposés.
+-- Aucune référence, preuve, donnée vendeur, retenue, commission ou note interne.
+CREATE OR REPLACE FUNCTION public.rocy_acheteur_consulter_suivi_reglement_litige(
+  p_litige_id uuid
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path TO pg_catalog, public, pg_temp
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_result jsonb;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'Authentification requise';
+  END IF;
+  IF p_litige_id IS NULL THEN
+    RAISE EXCEPTION 'Identifiant du litige obligatoire';
+  END IF;
+
+  SELECT jsonb_build_object(
+    'remboursement_montant',
+      CASE WHEN r.remboursement_acheteur > 0
+        THEN r.remboursement_acheteur ELSE NULL END,
+    'remboursement_statut', r.remboursement_statut,
+    'retour_requis', r.retour_marchandise,
+    'retour_statut', r.retour_statut,
+    'updated_at', r.updated_at
+  )
+  INTO v_result
+  FROM public.rocy_litiges l
+  JOIN public.commandes c
+    ON c.id = l.commande_id
+   AND c.acheteur_id = v_uid
+  JOIN public.rocy_reglements_litiges r
+    ON r.litige_id = l.id
+   AND r.commande_id = l.commande_id
+   AND r.transaction_id = l.transaction_id
+   AND r.acheteur_id = v_uid
+   AND r.vendeur_id = l.vendeur_id
+  WHERE l.id = p_litige_id
+    AND l.acheteur_id = v_uid
+  LIMIT 1;
+
+  -- NULL signifie qu'aucun règlement consultable n'est encore associé.
+  -- Ne pas révéler si un dossier appartenant à un autre compte existe.
+  RETURN v_result;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.rocy_acheteur_consulter_suivi_reglement_litige(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.rocy_acheteur_consulter_suivi_reglement_litige(uuid) TO authenticated;
+
+-- Tests obligatoires en environnement de développement avant toute production :
+--   * A litige de A : seul le montant de remboursement acheteur et les états autorisés sortent.
+--   * A litige de B : retourne NULL, sans révéler l'existence du dossier.
+--   * Un dossier sans règlement associé : retourne NULL sans erreur.
+--   * Vérifier qu'aucune référence, preuve/path, note interne, retenue,
+--     commission, montant vendeur ou donnée de transaction ne sort du JSON.
+--   * Vérifier les trois états remboursement et les trois états de retour.
+--   * Confirmer que l'exécution de cette RPC ne modifie aucune ligne.
