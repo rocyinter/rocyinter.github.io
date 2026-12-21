@@ -9,7 +9,8 @@ const NAVY="#17243A", GOLD="#D6A928";
 type Order={id:string;nom_produit?:string|null;nom_acheteur?:string|null;nom_vendeur?:string|null;montant_total?:number|null;total?:number|null;statut?:string|null;transporteur?:string|null;numero_colis?:string|null;created_at?:string|null;date_commande?:string|null};
 type Tracking={id:string;statut_suivi:string;preuve_livraison:string|null;note:string|null;created_at:string|null};
 const stages=["pris_en_charge","en_transit","tentative_livraison","livre_transporteur","incident"] as const;
-const transitions:Record<string|null,string[]>={null:["pris_en_charge"],pris_en_charge:["en_transit","incident"],en_transit:["tentative_livraison","livre_transporteur","incident"],tentative_livraison:["en_transit","livre_transporteur","incident"],incident:["en_transit","tentative_livraison"],livre_transporteur:[]};
+const transitions:Record<string,string[]>={pris_en_charge:["en_transit","incident"],en_transit:["tentative_livraison","livre_transporteur","incident"],tentative_livraison:["en_transit","livre_transporteur","incident"],incident:["en_transit","tentative_livraison"],livre_transporteur:[]};
+function nextStages(last:string|null):string[]{return last?transitions[last]||[]:["pris_en_charge"];}
 
 const words:Record<string,any>={
  fr:{title:"Administration des commandes",subtitle:"Consultez les commandes autorisées et gérez le suivi logistique selon vos permissions.",back:"Retour",loading:"Chargement des commandes…",error:"Impossible de charger les commandes.",empty:"Aucune commande à afficher.",orders:"Commandes",product:"Produit",buyer:"Acheteur",seller:"Vendeur",total:"Total",status:"Statut",date:"Date",tracking:"Suivi de livraison",open:"Consulter le suivi",noTracking:"Aucune étape de suivi enregistrée.",history:"Historique du transport",stage:"Étape suivante",proof:"Preuve HTTPS (obligatoire si livré)",note:"Note (facultative)",save:"Enregistrer l’étape",saved:"Étape de livraison enregistrée.",noMoney:"Le suivi ne confirme pas la réception de l’acheteur et ne débloque aucun fonds.",proofRequired:"Une preuve HTTPS est obligatoire pour déclarer le colis livré par le transporteur.",proofInvalid:"Le lien de preuve doit commencer par https://.",confirmTitle:"Enregistrer cette étape ?",confirmBody:"Le serveur vérifiera l’ordre des étapes, le paiement et les droits. Aucun fonds ne sera débloqué.",cancel:"Annuler",confirm:"Confirmer",access:"Cet espace nécessite la permission de lecture des commandes.",stages:{pris_en_charge:"Pris en charge",en_transit:"En transit",tentative_livraison:"Tentative de livraison",livre_transporteur:"Livré par le transporteur",incident:"Incident"}},
@@ -66,7 +67,7 @@ export default function AdminOrdersScreen(){
    if(rpcError)throw rpcError;
    const list=rows(data) as Tracking[];setTracking(list);
    const last=list.length?list[list.length-1].statut_suivi:null;
-   setStage(transitions[last]?.[0]||"");
+   setStage(nextStages(last)[0]||"");
   }catch{setMessage(c.error);}
   finally{setDetailLoading(false);}
  }
@@ -80,7 +81,7 @@ export default function AdminOrdersScreen(){
 
  const availableStages=useMemo(()=>{
   const last=tracking.length?tracking[tracking.length-1].statut_suivi:null;
-  return transitions[last]||[];
+  return nextStages(last);
  },[tracking]);
 
  async function saveStage(){
