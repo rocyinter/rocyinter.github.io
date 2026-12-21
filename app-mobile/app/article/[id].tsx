@@ -58,7 +58,9 @@ export default function ProductDetailScreen(){
    if(checkout.protocol!=="https:"||checkout.hostname.toLowerCase()!=="process.fedapay.com"){
     setOrderMessage(t("paymentUnavailable"));return;
    }
-   await Linking.openURL(checkout.toString());
+   const returnUrl=Linking.createURL("paiement-retour");
+   await WebBrowser.openAuthSessionAsync(checkout.toString(),returnUrl);
+   router.push({pathname:"/achats/[id]",params:{id:data}});
    setOrderMessage(t("paymentOpened"));
   }catch{
    setOrderMessage(createdOrderId?t("paymentUnavailable"):t("orderFailed"));
