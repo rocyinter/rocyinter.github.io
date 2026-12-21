@@ -50,7 +50,7 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 
 ## Limites en attente d'audit
 - Le retour FedaPay configuré côté serveur redirige actuellement vers la page acheteur du site web. Le retour direct vers l'application native nécessite une évolution serveur distincte et autorisée ; en attendant, l'utilisateur peut revenir manuellement dans l'application.
-- La récupération de mot de passe et les liens de confirmation e-mail nécessitent de vérifier et configurer les URL de redirection autorisées Supabase pour le schéma natif avant activation.
+- Les parcours natifs de confirmation e-mail et de récupération de mot de passe sont préparés en PKCE avec retour `rocyinter://auth/callback?flow=confirmation` ou `rocyinter://auth/callback?flow=recovery`. Avant activation, ces deux URL doivent être ajoutées à la liste des redirections autorisées dans Supabase Auth. Cette configuration n’a pas été modifiée en production ; les liens doivent être testés sur un build Android et iOS.
 - Les actions logistiques après déclaration d'expédition, la gestion vendeur des retours/annulations et les parcours de remboursement restent à auditer avant intégration.
 
 ## Organisation
