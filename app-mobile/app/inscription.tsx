@@ -2,12 +2,14 @@ import { useState } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { supabase } from "../src/lib/supabase";
+import { useTranslation } from "../src/i18n";
 
 const NAVY = "#17243A";
 const GOLD = "#E6B800";
 
 export default function SignUpScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [role, setRole] = useState<"acheteur" | "vendeur">("vendeur");
   const [sellerType, setSellerType] = useState<"particulier" | "entreprise">("particulier");
   const [name, setName] = useState("");
@@ -68,26 +70,26 @@ export default function SignUpScreen() {
       }
       Alert.alert("Compte créé", email.trim() ? "Vérifiez votre boîte e-mail si une confirmation est demandée, puis connectez-vous." : "Vous pouvez maintenant vous connecter avec votre téléphone et votre mot de passe.", [{ text:"Continuer", onPress:() => router.replace("/connexion") }]);
     } catch {
-      setError("Impossible de terminer l’inscription. Vérifiez les informations ou connectez-vous si vous avez déjà un compte.");
+      setError(t("genericAuthError"));
     } finally { setBusy(false); }
   }
 
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <View style={styles.top}><Pressable onPress={() => router.back()}><Text style={styles.back}>‹ Retour</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text></View>
+        <View style={styles.top}><Pressable onPress={() => router.back()}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text></View>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-          <Text style={styles.eyebrow}>BIENVENUE</Text><Text style={styles.title}>Créez votre compte</Text><Text style={styles.sub}>Commencez gratuitement sur ROCYINTER.</Text>
-          <Text style={styles.label}>Je souhaite</Text><View style={styles.row}>
-            <Choice title="Vendre" active={role === "vendeur"} onPress={() => setRole("vendeur")} />
-            <Choice title="Acheter" active={role === "acheteur"} onPress={() => { setRole("acheteur"); setSellerType("particulier"); }} />
+          <Text style={styles.eyebrow}>BIENVENUE</Text><Text style={styles.title}>{t("createTitle")}</Text><Text style={styles.sub}>{t("createSubtitle")}</Text>
+          <Text style={styles.label}>{t("iWant")}</Text><View style={styles.row}>
+            <Choice title={t("sell")} active={role === "vendeur"} onPress={() => setRole("vendeur")} />
+            <Choice title={t("buy")} active={role === "acheteur"} onPress={() => { setRole("acheteur"); setSellerType("particulier"); }} />
           </View>
-          {role === "vendeur" ? <><Text style={styles.label}>Type de vendeur</Text><View style={styles.row}>
-            <Choice title="Particulier" active={sellerType === "particulier"} onPress={() => setSellerType("particulier")} />
-            <Choice title="Entreprise" active={sellerType === "entreprise"} onPress={() => setSellerType("entreprise")} />
+          {role === "vendeur" ? <><Text style={styles.label}>{t("sellerType")}</Text><View style={styles.row}>
+            <Choice title={t("individual")} active={sellerType === "particulier"} onPress={() => setSellerType("particulier")} />
+            <Choice title={t("company")} active={sellerType === "entreprise"} onPress={() => setSellerType("entreprise")} />
           </View></> : null}
           {role === "vendeur" && sellerType === "entreprise" ? <View style={styles.panel}>
-            <Text style={styles.panelTitle}>Informations de l’entreprise</Text>
+            <Text style={styles.panelTitle}>{t("companyInfo")}</Text>
             <Text style={styles.helper}>Les justificatifs IFU et RCCM seront déposés de manière privée depuis le profil après connexion.</Text>
             {updateField("Nom légal",company.nom_entreprise,"nom_entreprise")}
             {updateField("Pays",company.pays_entreprise,"pays_entreprise")}
@@ -100,18 +102,18 @@ export default function SignUpScreen() {
             {updateField("Nom du responsable",company.gerant_nom,"gerant_nom")}
             {updateField("Adresse professionnelle",company.adresse_entreprise,"adresse_entreprise")}
           </View> : null}
-          {!(role === "vendeur" && sellerType === "entreprise") ? <Field label="Nom complet" value={name} onChangeText={setName} /> : null}
-          <Field label="Téléphone (indicatif inclus, ex. +229...)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
-          <Field label="E-mail (facultatif)" value={email} onChangeText={setEmail} keyboardType="email-address" />
+          {!(role === "vendeur" && sellerType === "entreprise") ? <Field label={t("name")} value={name} onChangeText={setName} /> : null}
+          <Field label={t("phone") + " (+229...)"} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+          <Field label={t("optionalEmail")} value={email} onChangeText={setEmail} keyboardType="email-address" />
           <Text style={styles.helper}>Vous pouvez vous inscrire avec votre téléphone seul et ajouter votre véritable e-mail plus tard depuis votre profil.</Text>
-          <Field label="Pays" value={country} onChangeText={setCountry} />
-          <Field label="Ville" value={city} onChangeText={setCity} />
+          <Field label={t("country")} value={country} onChangeText={setCountry} />
+          <Field label={t("city")} value={city} onChangeText={setCity} />
           <Field label="Mot de passe (8 caractères minimum)" value={password} onChangeText={setPassword} secureTextEntry />
-          <Field label="Confirmer le mot de passe" value={confirm} onChangeText={setConfirm} secureTextEntry />
-          <View style={styles.terms}><Switch value={accepted} onValueChange={setAccepted} trackColor={{ true:GOLD }} /><Text style={styles.helper}>J’accepte les Conditions générales d’utilisation de ROCYINTER.</Text></View>
+          <Field label={t("confirmPassword")} value={confirm} onChangeText={setConfirm} secureTextEntry />
+          <View style={styles.terms}><Switch value={accepted} onValueChange={setAccepted} trackColor={{ true:GOLD }} /><Text style={styles.helper}>{t("acceptTerms")}</Text></View>
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-          <Pressable disabled={busy} onPress={() => void register()} style={styles.submit}>{busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>Créer mon compte</Text>}</Pressable>
-          <Pressable onPress={() => router.push("/connexion")} style={styles.link}><Text style={styles.linkText}>Déjà un compte ? Se connecter</Text></Pressable>
+          <Pressable disabled={busy} onPress={() => void register()} style={styles.submit}>{busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>{t("createAction")}</Text>}</Pressable>
+          <Pressable onPress={() => router.push("/connexion")} style={styles.link}><Text style={styles.linkText}>{t("alreadyAccount")}</Text></Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
