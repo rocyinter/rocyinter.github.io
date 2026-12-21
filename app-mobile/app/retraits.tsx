@@ -126,7 +126,7 @@ export default function WithdrawalsScreen(){
     <FlatList data={items} keyExtractor={item=>item.id} contentContainerStyle={styles.content}
       onRefresh={()=>void load(true)} refreshing={refreshing}
       ListHeaderComponent={<>
-        <Text style={styles.eyebrow}>ESPACE VENDEUR</Text>
+        <Text style={styles.eyebrow}>{t("sellerArea")}</Text>
         <Text style={styles.title}>{t("withdrawalTitle")}</Text>
         <Text style={styles.subtitle}>{t("withdrawalSubtitle")}</Text>
         <View style={styles.form}>
