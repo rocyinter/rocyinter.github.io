@@ -55,7 +55,7 @@ Les parcours natifs déjà présents couvrent notamment le catalogue, l'authenti
 
 Les modules suivants restent à intégrer ou à finaliser avant de considérer l'application au même niveau fonctionnel que le site :
 
-- Messagerie native complète (texte, photos, vidéos et messages audio). L'audit du site a relevé que le blocage des numéros, e-mails et coordonnées externes est actuellement appliqué côté interface ; les politiques RLS de la table `messages` ne reproduisent pas ce contrôle. Il faut traiter ce point côté serveur avant de livrer l'envoi mobile.
+- Messagerie native complète (texte, photos, vidéos et messages audio). L'audit a confirmé que le site filtre actuellement les numéros, e-mails et coordonnées externes côté interface seulement. Une proposition SQL de déclencheur PostgreSQL a été préparée dans `docs/supabase/messagerie-filtrage-serveur-proposition.sql` : elle conserve les policies RLS et le bucket privé `messages`, et bloque les textes interdits au niveau serveur. Cette proposition n'a pas été exécutée ni testée sur une base de développement ou de production ; la messagerie native reste donc à finaliser après revue et tests autorisés.
 - Espaces d'administration et de collaborateurs selon les permissions : annonces, commandes, livraisons, service client, litiges, KYC et finances. La gestion des collaborateurs par l'administrateur principal est préparée ; les autres modules d'administration restent à construire.
 - Pages natives des conditions, du contact et de l'aide.
 - Retour FedaPay vers l'application, sans jamais remplacer la confirmation du webhook.
