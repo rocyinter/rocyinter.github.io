@@ -873,7 +873,7 @@ async function chargerProfil(){
 
     const email=data.email || session.user.email || '';
     const identiteCommerciale = data.role==='vendeur' && data.type_vendeur==='entreprise'
-      ? (data.nom_entreprise || '')
+      ? (data.nom_entreprise || data.nom_complet || data.nom || 'Mon profil')
       : (data.nom_complet || data.nom || 'Mon profil');
     texte('identiteProfil',identiteCommerciale || 'Mon profil');
     const nomPersonnel = data.role==='vendeur' && data.type_vendeur==='entreprise'
