@@ -10,10 +10,10 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 
 ## Synchronisation Supabase et GitHub
 
-- L'historique Supabase et le dossier `supabase/migrations` de `main` contiennent chacun 98 migrations ; les 98 versions et leurs noms correspondent exactement.
+- L'historique Supabase et le dossier `supabase/migrations` de `main` contiennent chacun 99 migrations ; les 98 versions et leurs noms correspondent exactement.
 - Les 18 sources qui manquaient dans `main` ont été reconstituées à partir des définitions et du schéma actuellement déployés, puis ajoutées sous leurs versions réelles. Elles ont été vérifiées dans une transaction annulée sur le projet ; elles n'ont pas été rejouées sur les données de production.
-- Le workflow SQL PostgreSQL 17 valide les corrections de paiement manuel, de journal financier, de catalogue public et de permissions du RPC d'expédition.
-- Les visiteurs anonymes lisent le catalogue via `rocy_catalogue_public` et ne disposent que des privilèges de colonnes nécessaires. Les vendeurs connectés conservent leurs droits RLS.
+- Le workflow SQL PostgreSQL 17 valide les corrections de paiement manuel, de journal financier, de catalogue public, de fermeture de l'ancienne table `annonces` et de permissions du RPC d'expédition.
+- Les visiteurs anonymes lisent le catalogue via `rocy_catalogue_public` et ne disposent que des privilèges de colonnes nécessaires. L'ancienne table `annonces`, vide et non utilisée par les interfaces actuelles, n'est plus accessible aux rôles clients. La table `commissions` reste publique uniquement pour ses barèmes.
 - L'ancien RPC d'expédition à cinq paramètres est désactivé pour `anon` et `authenticated`. Les clients utilisent le RPC sécurisé à sept paramètres avec preuve dans le bucket privé.
 
 ## Démarrage
