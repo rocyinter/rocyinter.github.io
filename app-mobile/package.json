@@ -2,7 +2,7 @@
   "name": "rocyinter-mobile",
   "version": "1.0.0",
   "private": true,
-  "main": "node_modules/expo/AppEntry.js",
+  "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2",
+    "expo-router": "~58.1.1",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "expo": "~58.1.4",
     "react": "19.3.0",
