@@ -19,40 +19,41 @@ export default function AboutScreen(){
  const router=useRouter();
  const {language}=useTranslation();
  const c=copy[language]||copy.fr;
+ const rtl=language==="ar";
  return(
   <SafeAreaView style={styles.safe}>
-   <View style={styles.header}>
-    <Pressable onPress={()=>router.back()}><Text style={styles.back}>‹ {c.back}</Text></Pressable>
+   <View style={[styles.header,rtl&&styles.rtlHeader]}>
+    <Pressable onPress={()=>router.back()}><Text style={[styles.back,rtl&&styles.rtlText]}>‹ {c.back}</Text></Pressable>
     <Text style={styles.brand}>ROCYINTER</Text>
     <View style={styles.spacer}/>
    </View>
    <ScrollView contentContainerStyle={styles.content}>
     <View style={styles.hero}>
-     <Text style={styles.eyebrow}>{c.eyebrow}</Text>
-     <Text style={styles.title}>{c.title}</Text>
-     <Text style={styles.intro}>{c.hero}</Text>
+     <Text style={[styles.eyebrow,rtl&&styles.rtlText]}>{c.eyebrow}</Text>
+     <Text style={[styles.title,rtl&&styles.rtlText]}>{c.title}</Text>
+     <Text style={[styles.intro,rtl&&styles.rtlText]}>{c.hero}</Text>
     </View>
     <View style={styles.grid}>
      <View style={styles.card}>
-      <Text style={styles.cardTitle}>{c.platformTitle}</Text>
-      <Text style={styles.body}>{c.platformBody}</Text>
+      <Text style={[styles.cardTitle,rtl&&styles.rtlText]}>{c.platformTitle}</Text>
+      <Text style={[styles.body,rtl&&styles.rtlText]}>{c.platformBody}</Text>
      </View>
      <View style={styles.card}>
-      <Text style={styles.status}>{c.status}</Text>
-      <Text style={styles.cardTitle}>{c.historyTitle}</Text>
-      <Text style={styles.body}>{c.historyBody}</Text>
+      <Text style={[styles.status,rtl&&styles.rtlText]}>{c.status}</Text>
+      <Text style={[styles.cardTitle,rtl&&styles.rtlText]}>{c.historyTitle}</Text>
+      <Text style={[styles.body,rtl&&styles.rtlText]}>{c.historyBody}</Text>
      </View>
     </View>
-    <View style={styles.actions}>
-     <Pressable style={styles.primary} onPress={()=>router.push("/")}><Text style={styles.primaryText}>{c.discover}</Text></Pressable>
-     <Pressable style={styles.secondary} onPress={()=>router.push("/contact")}><Text style={styles.secondaryText}>{c.contact}</Text></Pressable>
+    <View style={[styles.actions,rtl&&styles.rtlActions]}>
+     <Pressable style={styles.primary} onPress={()=>router.push("/")}><Text style={[styles.primaryText,rtl&&styles.rtlText]}>{c.discover}</Text></Pressable>
+     <Pressable style={styles.secondary} onPress={()=>router.push("/contact")}><Text style={[styles.secondaryText,rtl&&styles.rtlText]}>{c.contact}</Text></Pressable>
     </View>
    </ScrollView>
   </SafeAreaView>
  );
 }
 const styles=StyleSheet.create({
- safe:{flex:1,backgroundColor:"#F7F5EF"},
+ safe:{flex:1,backgroundColor:"#F7F5EF"},rtlText:{textAlign:"right",writingDirection:"rtl"},rtlHeader:{flexDirection:"row-reverse"},rtlActions:{flexDirection:"row-reverse"},
  header:{minHeight:58,backgroundColor:"#FFFFFF",borderBottomWidth:1,borderBottomColor:"#E5E9EF",paddingHorizontal:18,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
  back:{color:NAVY,fontSize:14,fontWeight:"700"},brand:{color:NAVY,fontSize:17,fontWeight:"900",letterSpacing:1},spacer:{width:42},
  content:{padding:18,gap:14},
