@@ -4,6 +4,8 @@ import { useRouter } from "expo-router";
 import { supabase } from "../src/lib/supabase";
 import { useAuth } from "../src/lib/auth";
 import { useTranslation } from "../src/i18n";
+import { useCurrency } from "../src/lib/currency";
+import { CurrencySelector } from "../src/components/CurrencySelector";
 const NAVY="#17243A",GOLD="#D6A928";
 type Product={id:number;nom:string|null;titre:string|null;prix:number|string|null;ville:string|null;categorie:string|null;description:string|null;photo:string|null;photo_url:string|null;photos:string[]|null;statut:string|null;motif_refus:string|null;vendeur_nom:string|null;nom_vendeur:string|null};
 const words:Record<string,Record<string,string>>={
@@ -16,6 +18,7 @@ ar:{title:"إدارة الإعلانات",subtitle:"راجع الإعلانات 
 yo:{title:"Ìṣàkóso ìpolówó ọjà",subtitle:"Ṣàyẹ̀wò àwọn ìpolówó tí a tẹ̀ jáde, kí o sì kọ èyí tí kò bá òfin mu sílẹ̀.",loading:"Ń gbé wọlé…",error:"A kò lè gbé àwọn ìpolówó wọlé.",empty:"Kò sí ìpolówó.",all:"Gbogbo",online:"Ó wà lórí ayélujára",rejected:"A kọ̀",seller:"Olùtajà",reason:"Ìdí tí a fi kọ̀ (ọ̀rọ̀ 10 sí 1,000)",reject:"Kọ ìpolówó sílẹ̀",confirm:"Jẹ́rìí ìkọ̀?",confirmText:"A ó yọ ìpolówó náà kúrò, olùtajà yóò sì rí ìdí náà.",cancel:"Fagilé",done:"A kọ ìpolówó náà sílẹ̀. Olùtajà lè rí ìdí náà.",failed:"A kò lè fi ìkọ̀ náà pamọ́.",back:"Padà",noSeller:"A kò sọ olùtajà",reasonTitle:"Ìdí ìkọ̀",needReason:"Tẹ ìdí tó ní ọ̀rọ̀ 10 sí 1,000."}
 };
 export default function AdminListingsScreen(){
+ const {formatAmount}=useCurrency();
  const router=useRouter();const {language}=useTranslation();const {user,access,loading:authLoading}=useAuth();
  const [items,setItems]=useState<Product[]>([]),[loading,setLoading]=useState(true),[refreshing,setRefreshing]=useState(false),[error,setError]=useState(""),[selected,setSelected]=useState<number|null>(null),[reason,setReason]=useState(""),[busy,setBusy]=useState(false),[filter,setFilter]=useState<"all"|"online"|"rejected">("all");
  const w=words[language]||words.fr;
@@ -27,11 +30,11 @@ export default function AdminListingsScreen(){
  async function reject(p:Product){if(busy)return;setBusy(true);const {error:e}=await supabase.rpc("rocy_admin_refuser_produit",{p_id:p.id,p_motif:reason.trim()});if(e)Alert.alert(w.title,w.failed);else{setReason("");setSelected(null);Alert.alert(w.title,w.done);await load(true);}setBusy(false);}
  if(authLoading||!user||loading)return <SafeAreaView style={s.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
  return <SafeAreaView style={s.safe}>
- <View style={s.header}><Pressable onPress={()=>router.replace("/compte")}><Text style={s.back}>‹ {w.back}</Text></Pressable><Text style={s.brand}>ROCYINTER</Text><Pressable onPress={()=>void load(true)}><Text style={s.refresh}>↻</Text></Pressable></View>
+ <View style={s.header}><Pressable onPress={()=>router.replace("/compte")}><Text style={s.back}>‹ {w.back}</Text></Pressable><Text style={s.brand}>ROCYINTER</Text><CurrencySelector /><Pressable onPress={()=>void load(true)}><Text style={s.refresh}>↻</Text></Pressable></View>
  <FlatList data={visible} keyExtractor={p=>String(p.id)} contentContainerStyle={s.content} onRefresh={()=>void load(true)} refreshing={refreshing}
  ListHeaderComponent={<><Text style={s.eyebrow}>ROCYINTER</Text><Text style={s.title}>{w.title}</Text><Text style={s.subtitle}>{w.subtitle}</Text><View style={s.filters}>{(["all","online","rejected"] as const).map(f=><Pressable key={f} onPress={()=>setFilter(f)} style={[s.filter,filter===f&&s.active]}><Text style={[s.filterText,filter===f&&s.activeText]}>{w[f]}</Text></Pressable>)}</View></>}
  ListEmptyComponent={<Text style={s.empty}>{error||w.empty}</Text>}
- renderItem={({item})=>{const image=item.photo||item.photo_url||item.photos?.[0];const isSelected=selected===item.id;return <View style={s.card}><View style={s.row}>{image?<Image source={{uri:image}} style={s.photo}/>:<View style={s.placeholder}><Text style={s.placeholderText}>ROCY</Text></View>}<View style={{flex:1}}><Text style={s.name}>{item.nom||item.titre||"ROCYINTER"}</Text><Text style={s.meta}>{Number(item.prix||0).toLocaleString("fr-FR")} FCFA · {item.ville||"—"}</Text><Text style={s.meta}>{w.seller}: {item.vendeur_nom||item.nom_vendeur||w.noSeller}</Text>{item.categorie?<Text style={s.meta}>{item.categorie}</Text>:null}{item.description?<Text style={s.description} numberOfLines={4}>{item.description}</Text>:null}<Text style={s.status}>{item.statut==="refusee"?w.rejected:w.online}</Text></View></View>
+ renderItem={({item})=>{const image=item.photo||item.photo_url||item.photos?.[0];const isSelected=selected===item.id;return <View style={s.card}><View style={s.row}>{image?<Image source={{uri:image}} style={s.photo}/>:<View style={s.placeholder}><Text style={s.placeholderText}>ROCY</Text></View>}<View style={{flex:1}}><Text style={s.name}>{item.nom||item.titre||"ROCYINTER"}</Text><Text style={s.meta}>{formatAmount(item.prix||0)} · {item.ville||"—"}</Text><Text style={s.meta}>{w.seller}: {item.vendeur_nom||item.nom_vendeur||w.noSeller}</Text>{item.categorie?<Text style={s.meta}>{item.categorie}</Text>:null}{item.description?<Text style={s.description} numberOfLines={4}>{item.description}</Text>:null}<Text style={s.status}>{item.statut==="refusee"?w.rejected:w.online}</Text></View></View>
  {item.statut==="refusee"&&item.motif_refus?<Text style={s.reasonRead}>{w.reasonTitle}: {item.motif_refus}</Text>:null}
  {item.statut==="en_ligne"?(isSelected?<><TextInput value={reason} onChangeText={setReason} multiline maxLength={1000} placeholder={w.reason} style={s.input}/><Pressable disabled={busy} style={s.reject} onPress={()=>confirmReject(item)}>{busy?<ActivityIndicator color="#FFFFFF"/>:<Text style={s.rejectText}>{w.reject}</Text>}</Pressable><Pressable onPress={()=>{setSelected(null);setReason("");}}><Text style={s.cancel}>{w.cancel}</Text></Pressable></>:<Pressable style={s.reject} onPress={()=>{setSelected(item.id);setReason("");}}><Text style={s.rejectText}>{w.reject}</Text></Pressable>):null}
  </View>;}}/>
