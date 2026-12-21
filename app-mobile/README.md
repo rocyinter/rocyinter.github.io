@@ -106,7 +106,7 @@ La parité fonctionnelle complète n'est pas encore déclarée : il reste à con
 - Sur le dernier contrôle réussi : compatibilité Expo, Expo Doctor, TypeScript et bundles Android/iOS ont tous réussi.
 
 ## Règle de livraison
-Développement sur feature/rocyinter-native-app. Aucun changement direct sur main, aucune fusion, publication sur les stores ou modification du site sans autorisation explicite.
+`main` est la source de vérité pour le site et l'application native. La branche `feature/rocyinter-native-app` est divergente et ne doit pas être fusionnée aveuglément. Les APK debug sont construits par GitHub Actions ; aucune signature de production ni publication sur les stores n'est effectuée sans validation spécifique.
 
 
 - Quantité de commande : de 1 à 1 000 articles inclus, conformément à `rocy_acheteur_creer_commande`.
@@ -115,7 +115,7 @@ Développement sur feature/rocyinter-native-app. Aucun changement direct sur mai
 ## Retour FedaPay dans l'application native
 
 - Le checkout FedaPay est ouvert dans une session navigateur système superposée à l'application via `expo-web-browser` (`openAuthSessionAsync`).
-- Le callback serveur préparé dans `supabase/functions/rocy-creer-paiement/index.ts` pointe vers `https://rocyinter.com/fedapay-retour.html`, qui renvoie ensuite vers le schéma natif `rocyinter://paiement-retour`.
+- Le callback serveur déployé dans `rocy-creer-paiement` (version 16) pointe vers `https://rocyinter.com/fedapay-retour.html`, qui renvoie ensuite vers le schéma natif `rocyinter://paiement-retour`.
 - La route native `/paiement-retour` rouvre le détail de la commande et déclenche sa relecture depuis Supabase.
 - Le paramètre de statut FedaPay n'est jamais utilisé comme preuve de paiement. Seuls le webhook FedaPay et l'état enregistré côté serveur font autorité.
 - `fedapay-retour.html` est présent dans `main` et le code de retour est déployé dans la version 16 de `rocy-creer-paiement`. Il reste à tester le parcours sur appareils Android et iOS.
