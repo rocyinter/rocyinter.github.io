@@ -1,4 +1,4 @@
-name: Supabase local SQL validation
+name: ROCYINTER SQL validation (PostgreSQL 17)
 
 on:
   pull_request:
