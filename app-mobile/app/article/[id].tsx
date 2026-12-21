@@ -63,7 +63,6 @@ export default function ProductDetailScreen(){
    const returnUrl=ExpoLinking.createURL("paiement-retour");
    await WebBrowser.openAuthSessionAsync(checkout.toString(),returnUrl);
    router.push({pathname:"/achats/[id]",params:{id:data}});
-   setOrderMessage(t("paymentOpened"));
   }catch{
    setOrderMessage(createdOrderId?t("paymentUnavailable"):t("orderFailed"));
   }finally{setOrdering(false);}
