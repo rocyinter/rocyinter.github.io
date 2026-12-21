@@ -357,49 +357,7 @@ USING (
   AND array_length(storage.foldername(name), 1) = 3
   AND (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
   AND (storage.foldername(name))[2] = 'acheteur'
-  AND (storage.foldername(name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
-    CASE
-      WHEN (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-      THEN ((storage.foldername(name))[1])::uuid
-      ELSE NULL
-    END
-  )
-);
-
-DROP POLICY IF EXISTS preuves_litiges_suppression_acheteur_orpheline ON storage.objects;
-CREATE POLICY preuves_litiges_suppression_acheteur_orpheline
-ON storage.objects
-FOR DELETE
-TO authenticated
-USING (
-  bucket_id = 'preuves_litiges'
-  AND array_length(storage.foldername(name), 1) = 3
-  AND (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-  AND (storage.foldername(name))[2] = 'acheteur'
-  AND (storage.foldername(name))[3] = (SELECT auth.uid())::text
-  AND owner_id = (SELECT auth.uid())::text
-  AND public.rocy_acheteur_peut_supprimer_preuve_litige(
-    CASE
-      WHEN (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-      THEN ((storage.foldername(name))[1])::uuid
-      ELSE NULL
-    END,
-    name
-  )
-);
-
--- 7) Contrôles de revue à effectuer sur une branche Supabase de développement :
---   - utilisateur A : liste uniquement ses litiges ; lecture d'un UUID appartenant à B refusée.
---   - utilisateur B : même test croisé, sans fuite d'existence ou de données.
---   - acheteur A : upload refusé sur litige de B, sur litige fermé, ou dossier inexistant.
---   - acheteur A : upload autorisé seulement sous <litige>/acheteur/<A>/...
---   - lecture d'une preuve : autorisée pour l'acheteur propriétaire et les collaborateurs
---     litiges habilités ; refusée pour tout autre compte connecté.
---   - suppression : possible uniquement si la preuve n'a pas été transmise dans une instruction.
---   - après clôture : lecture conservée, nouveau dépôt refusé.
---   - vérifier que le dossier acheteur n'expose aucune note_enquete, preuve_examinee,
---     rapport_final, donnée financière de règlement ou identifiant du vendeur.
-
+  AND (storage.foldername(name))[3] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
   AND owner_id = (storage.foldername(name))[3]
   AND public.rocy_utilisateur_peut_lire_preuve_litige(
     CASE
@@ -439,7 +397,7 @@ USING (
 --   - acheteur A : upload autorisé seulement sous <litige>/acheteur/<A>/...
 --   - lecture d'une preuve : autorisée pour l'acheteur propriétaire et les collaborateurs
 --     litiges habilités ; refusée pour tout autre compte connecté.
---   - suppression : possible uniquement si la preuve n'a pas été transmise dans une instruction.
+--   - suppression : possible uniquement si la preuve n'a été référencée dans aucune instruction.
 --   - après clôture : lecture conservée, nouveau dépôt refusé.
 --   - vérifier que le dossier acheteur n'expose aucune note_enquete, preuve_examinee,
 --     rapport_final, donnée financière de règlement ou identifiant du vendeur.
