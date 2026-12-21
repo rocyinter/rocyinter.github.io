@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
+import * as Linking from "expo-linking";
 import { supabase } from "../src/lib/supabase";
 import { useTranslation } from "../src/i18n";
 
@@ -61,14 +62,15 @@ export default function SignUpScreen() {
     try {
       const metadata = { nom_complet:accountName, nom:accountName, telephone:normalizedPhone, role, pays:country.trim(), ville:city.trim(), conditions_acceptees:true, type_vendeur:isBusiness ? "entreprise" : "particulier", ...(isBusiness ? company : {}) };
       if (email.trim()) {
-        const { data, error: authError } = await supabase.auth.signUp({ email:email.trim().toLowerCase(), password, options:{ data:metadata } });
+        const emailRedirectTo = Linking.createURL("auth/callback", { queryParams: { flow: "confirmation" } });
+        const { data, error: authError } = await supabase.auth.signUp({ email:email.trim().toLowerCase(), password, options:{ data:metadata, emailRedirectTo } });
         if (authError) throw authError;
         if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error("Compte existant");
       } else {
         const { data, error: fnError } = await supabase.functions.invoke("rocy-inscrire-telephone", { body:{ telephone:normalizedPhone, password, nom:accountName, role, pays:country.trim(), ville:city.trim(), conditions_acceptees:true, type_vendeur:isBusiness ? "entreprise" : "particulier", ...(isBusiness ? company : {}) } });
         if (fnError || data?.success !== true || !data?.user_id) throw new Error("Inscription impossible");
       }
-      Alert.alert("Compte créé", email.trim() ? "Vérifiez votre boîte e-mail si une confirmation est demandée, puis connectez-vous." : "Vous pouvez maintenant vous connecter avec votre téléphone et votre mot de passe.", [{ text:"Continuer", onPress:() => router.replace("/connexion") }]);
+      Alert.alert("Compte créé", email.trim() ? "Si une confirmation est demandée, ouvrez le lien reçu sur cet appareil pour terminer l’activation de votre compte." : "Vous pouvez maintenant vous connecter avec votre téléphone et votre mot de passe.", [{ text:"Continuer", onPress:() => router.replace("/connexion") }]);
     } catch {
       setError(t("genericAuthError"));
     } finally { setBusy(false); }
