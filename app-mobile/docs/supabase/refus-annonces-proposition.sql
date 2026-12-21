@@ -79,8 +79,9 @@ BEGIN
   END IF;
 
   IF to_regprocedure('public.rocy_mes_acces()') IS NULL
-     OR to_regprocedure('public.rocy_compte_est_bloque()') IS NULL THEN
-    RAISE EXCEPTION 'Pré-vérification refusée : fonctions d''accès ou de blocage absentes.';
+     OR to_regprocedure('public.rocy_compte_est_bloque()') IS NULL
+     OR to_regprocedure('public.rocy_pro_est_actif(uuid)') IS NULL THEN
+    RAISE EXCEPTION 'Pré-vérification refusée : fonctions d''accès, de blocage ou de statut PRO absentes.';
   END IF;
 
   IF to_regclass('public.rocy_collaborateurs') IS NULL
