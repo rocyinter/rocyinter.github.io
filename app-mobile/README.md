@@ -26,6 +26,12 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 - Préserver les règles actuelles de ROCYINTER : profils acheteur/vendeur, collaborateurs, commissions, abonnements, boosts, FedaPay, séquestre, livraisons, retraits, litiges et KYC.
 - Les évolutions du schéma Supabase feront l'objet d'un audit et d'une autorisation distincts.
 
+## Parcours déjà posés
+
+- Catalogue public natif : lecture des seuls articles `produits.statut = en_ligne`, conformément à la politique RLS publique existante.
+- Connexion par e-mail/mot de passe ou téléphone via la fonction Edge `rocy-connexion-telephone` existante.
+- Inscription acheteur/vendeur, vendeur particulier/entreprise, téléphone seul ou e-mail, avec les mêmes métadonnées et validations métier que le parcours web.
+
 ## Organisation
 
 - `app/` : navigation native Expo Router et écrans.
