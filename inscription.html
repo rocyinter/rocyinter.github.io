@@ -216,7 +216,7 @@ function choisirTypeVendeur(type){
 
 function donneesEntreprise(){
   const v=id=>String(document.getElementById(id)?.value||'').trim();
-  return {nom_entreprise:v('nomEntreprise'),pays_entreprise:v('paysEntreprise'),ville_entreprise:v('villeEntreprise'),telephone_entreprise:(v('indicatifEntreprise')+v('telephoneEntreprise').replace(/\\D/g,'')),email_entreprise:v('emailEntreprise'),ifu_entreprise:v('ifuEntreprise'),rccm_entreprise:v('rccmEntreprise'),gerant_prenom:v('gerantPrenom'),gerant_nom:v('gerantNom'),adresse_entreprise:v('adresseEntreprise')};
+  return {nom_entreprise:v('nomEntreprise'),pays_entreprise:v('paysEntreprise'),ville_entreprise:v('villeEntreprise'),telephone_entreprise:(v('indicatifEntreprise')+v('telephoneEntreprise').replace(/\D/g,'')),email_entreprise:v('emailEntreprise'),ifu_entreprise:v('ifuEntreprise'),rccm_entreprise:v('rccmEntreprise'),gerant_prenom:v('gerantPrenom'),gerant_nom:v('gerantNom'),adresse_entreprise:v('adresseEntreprise')};
 }
 
 function afficherErreur(msg){
