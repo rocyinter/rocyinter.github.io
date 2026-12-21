@@ -48,7 +48,7 @@ export default function SellerProductsScreen(){
   else{const result=(data??{}) as QuotaResult;setMessage(t("quotaSaved")+" "+Number(result.en_ligne??selectedIds.length)+" / 5");await load(true);}
   setSavingQuota(false);
  }
- async function resubmit(id:number){const {data,error:rpcError}=await supabase.rpc("rocy_vendeur_resoumettre_annonce",{p_id:id});if(rpcError||!(data as {success?:boolean}|null)?.success){setMessage(t("listingResubmitError"));return;}setMessage(t("listingResubmitSuccess"));await load(true);}
+ async function resubmit(id:number){const {data,error:rpcError}=await supabase.rpc("rocy_vendeur_resoumettre_annonce",{p_id:id});if(rpcError){const serverMessage=rpcError.message.toLowerCase();setMessage(serverMessage.includes("corrigez au moins un champ")?t("listingResubmitNeedsEdit"):serverMessage.includes("limite gratuite atteinte")?t("quotaError"):t("listingResubmitError"));return;}if(!(data as {success?:boolean}|null)?.success){setMessage(t("listingResubmitError"));return;}setMessage(t("listingResubmitSuccess"));await load(true);}
  function confirmDelete(product:Product){
   Alert.alert(t("deleteProduct"),t("confirmDeleteProduct"),[
    {text:t("back"),style:"cancel"},
