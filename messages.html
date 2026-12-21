@@ -694,8 +694,8 @@ async function ouvrirDepuisProduit(){
     // Le vendeur est récupéré depuis la base.
     // Aucun vendeur_id reçu dans l'URL n'est utilisé.
     const {data:produit,error} = await supa
-      .from("produits")
-      .select("id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id")
+      .from("rocy_catalogue_public")
+      .select("id,nom,prix,categorie,ville,description,photo,photos,nom_vendeur,nom_entreprise,type_vendeur,created_at")
       .eq("id",produitId)
       .single();
 
@@ -705,7 +705,12 @@ async function ouvrirDepuisProduit(){
       throw new Error("Produit introuvable.");
     }
 
-    const vendeurId = String(produit.vendeur_id || "");
+    const {data:vendeurData,error:vendeurError} = await supa.rpc(
+      "rocy_lire_vendeur_produit",
+      {p_produit_id:produitId}
+    );
+    if(vendeurError) throw vendeurError;
+    const vendeurId = String(vendeurData || "");
 
     if(!vendeurId){
       throw new Error("Le vendeur de ce produit n'est pas renseigné.");
@@ -716,13 +721,8 @@ async function ouvrirDepuisProduit(){
       return;
     }
 
-    const nomProduit = valeurProduit(produit,[
-      "nom","nom_produit","titre","libelle"
-    ]) || "Produit";
-
-    const photoProduit = valeurProduit(produit,[
-      "photo","photo_produit","image","image_url","photo_url"
-    ]) || "";
+    const nomProduit = String(produit.nom || "Produit");
+    const photoProduit = String(produit.photo || produit.photos?.[0] || "");
 
     const key = String(produit.id) + "|" + vendeurId;
 
