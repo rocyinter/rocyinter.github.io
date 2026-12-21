@@ -428,6 +428,7 @@ const params = new URLSearchParams(window.location.search);
 const produitId = params.get("id");
 
 let supabaseClient = null;
+let supabasePublicClient = null;
 let sessionUtilisateur = null;
 
 let prixProduit = 0;
@@ -663,7 +664,8 @@ async function ouvrirChat(){
 
 function chargerSupabase(){
   supabaseClient=window.RocySupabase||null;
-  if(!supabaseClient||!supabaseClient.auth||!supabaseClient.from||!supabaseClient.functions){
+  supabasePublicClient=window.RocySupabasePublic||null;
+  if(!supabaseClient||!supabaseClient.auth||!supabaseClient.from||!supabaseClient.functions||!supabasePublicClient||!supabasePublicClient.from){
     el("nomProduit").textContent = "Service temporairement indisponible.";
     afficherErreurProduit("Le client Supabase central ROCYINTER n'est pas initialisé.",null);
     return;
@@ -698,7 +700,7 @@ async function chargerProduit(){
     */
     const session = await obtenirSession();
 
-    const {data,error} = await supabaseClient
+    const {data,error} = await supabasePublicClient
       .from("rocy_catalogue_public")
       .select("id,nom,prix,categorie,ville,description,photo,photos,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue")
       .eq("id",produitId)
