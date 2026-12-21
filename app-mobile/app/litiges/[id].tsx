@@ -6,6 +6,8 @@ import * as DocumentPicker from "expo-document-picker";
 import { supabase } from "../../src/lib/supabase";
 import { useAuth } from "../../src/lib/auth";
 import { useTranslation } from "../../src/i18n";
+import { useCurrency } from "../../src/lib/currency";
+import { CurrencySelector } from "../../src/components/CurrencySelector";
 
 const NAVY="#17243A",GOLD="#E6B800",MAX_FILE_SIZE=10*1024*1024;
 const ALLOWED=["image/jpeg","image/png","image/webp","application/pdf"];
@@ -17,7 +19,7 @@ function parse(value:unknown):unknown{if(typeof value==="string"){try{return JSO
 function inferMime(name:string){const ext=name.toLowerCase().split(".").pop();return ext==="jpg"||ext==="jpeg"?"image/jpeg":ext==="png"?"image/png":ext==="webp"?"image/webp":ext==="pdf"?"application/pdf":"";}
 function safeName(name:string){return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||"preuve";}
 export default function DisputeDetailScreen(){
- const router=useRouter();const {id}=useLocalSearchParams<{id:string}>();const {user,loading:authLoading}=useAuth();const {t,language}=useTranslation();
+ const router=useRouter();const {id}=useLocalSearchParams<{id:string}>();const {user,loading:authLoading}=useAuth();const {t,language}=useTranslation();const {formatAmount}=useCurrency();
  const [data,setData]=useState<CaseData|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState("");const [note,setNote]=useState("");const [file,setFile]=useState<LocalFile|null>(null);const [sending,setSending]=useState(false);const [message,setMessage]=useState("");const [opening,setOpening]=useState("");
  const load=useCallback(async()=>{
   setLoading(true);setError("");
@@ -95,7 +97,7 @@ export default function DisputeDetailScreen(){
  const canSubmit=data?.litige.statut==="ouvert"||data?.litige.statut==="en_examen";
  if(authLoading||!user||loading)return <SafeAreaView style={styles.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
  return <SafeAreaView style={styles.safe}>
-  <View style={styles.header}><Pressable onPress={()=>router.replace("/litiges")}><Text style={styles.back}>‹ {t("litigationBack")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><Pressable onPress={()=>void load()}><Text style={styles.refresh}>↻</Text></Pressable></View>
+  <View style={styles.header}><Pressable onPress={()=>router.replace("/litiges")}><Text style={styles.back}>‹ {t("litigationBack")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><View style={{flexDirection:"row",alignItems:"center",gap:6}}><CurrencySelector /><Pressable onPress={()=>void load()}><Text style={styles.refresh}>↻</Text></Pressable></View></View>
   <ScrollView contentContainerStyle={styles.content}>
    {error||!data?<View style={styles.card}><Text style={styles.title}>{error||t("litigationDetailError")}</Text></View>:<>
     <Text style={styles.eyebrow}>ROCYINTER</Text><Text style={styles.title}>{t("litigationTitle")}</Text>
@@ -109,7 +111,7 @@ export default function DisputeDetailScreen(){
     </View>
     {data.reglement?<View style={styles.card}>
      <Text style={styles.sectionHeading}>{t("litigationSettlementTitle")}</Text>
-     {data.reglement.remboursement_montant!=null?<Info label={t("litigationRefundAmount")} value={new Intl.NumberFormat(language==="en"?"en-US":language==="de"?"de-DE":"fr-FR").format(Number(data.reglement.remboursement_montant))+" FCFA"}/>:null}
+     {data.reglement.remboursement_montant!=null?<Info label={t("litigationRefundAmount")} value={formatAmount(Number(data.reglement.remboursement_montant),language==="en"?"en-US":language==="de"?"de-DE":"fr-FR")}/>:null}
      <Info label={t("litigationRefundStatus")} value={data.reglement.remboursement_statut==="a_effectuer"?t("litigationRefundPending"):data.reglement.remboursement_statut==="declare_execute"?t("litigationRefundDeclared"):t("litigationRefundNotRequired")}/>
      <Info label={t("litigationReturnStatus")} value={!data.reglement.retour_requis?t("litigationReturnNotRequired"):data.reglement.retour_statut==="retour_recu"?t("litigationReturnReceived"):t("litigationReturnPending")}/>
      <Text style={styles.hint}>{t("litigationSettlementReadOnly")}</Text>
