@@ -96,6 +96,7 @@ AS $function$
     WHEN p_texte IS NULL OR btrim(p_texte) = '' THEN false
     ELSE
       p_texte ~ '[0-9]{8,}'
+      OR p_texte ~ '(^|[^0-9])[0-9]{2}([[:space:].-]?[0-9]{2}){3}([^0-9]|$)'
       OR position('whatsapp' IN lower(p_texte)) > 0
       OR position('facebook' IN lower(p_texte)) > 0
       OR position('@' IN p_texte) > 0
@@ -119,6 +120,12 @@ DO $tests$
 BEGIN
   IF NOT rocy_private.message_contient_coordonnees_interdites('Appelez-moi au 97000000') THEN
     RAISE EXCEPTION 'Test échoué : numéro de téléphone non détecté.';
+  END IF;
+  IF NOT rocy_private.message_contient_coordonnees_interdites('Appelez-moi au 97 00 00 00') THEN
+    RAISE EXCEPTION 'Test échoué : numéro espacé non détecté.';
+  END IF;
+  IF NOT rocy_private.message_contient_coordonnees_interdites('Appelez-moi au 97-00-00-00') THEN
+    RAISE EXCEPTION 'Test échoué : numéro avec séparateurs non détecté.';
   END IF;
   IF NOT rocy_private.message_contient_coordonnees_interdites('contact@example.com') THEN
     RAISE EXCEPTION 'Test échoué : adresse e-mail non détectée.';
