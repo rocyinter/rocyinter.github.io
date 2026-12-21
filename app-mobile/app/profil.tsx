@@ -191,7 +191,7 @@ export default function ProfileScreen(){
 function Field({label,value,onChangeText,keyboardType="default",autoCapitalize="sentences"}:{label:string;value:string;onChangeText:(v:string)=>void;keyboardType?:"default"|"email-address"|"phone-pad";autoCapitalize?:"none"|"sentences"}){
   return <View style={s.field}>
     <Text style={s.label}>{label}</Text>
-    <TextInput value={value} onChangeText={onChangeText} keyboardType={keyboardType} autoCapitalize={autoCapitalize} autoCorrect={false} style={s.input}/>
+    <TextInput accessibilityLabel={label} value={value} onChangeText={onChangeText} keyboardType={keyboardType} autoCapitalize={autoCapitalize} autoCorrect={false} style={s.input}/>
   </View>;
 }
 function Info({label,value}:{label:string;value:string}){
