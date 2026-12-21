@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "ROCYINTER",
+    "slug": "rocyinter",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "rocyinter",
+    "ios": {
+      "bundleIdentifier": "com.rocyinter.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.rocyinter.app"
+    }
+  }
+}
