@@ -20,10 +20,10 @@ export default function AccountScreen() {
     await refreshAccount().catch(()=>undefined);router.replace("/");
   }
   if(loading||!user)return <SafeAreaView style={styles.safe}><ActivityIndicator color={GOLD}/></SafeAreaView>;
-  const roleLabel=profile?.role==="vendeur"?t("sell"):profile?.role==="admin"?"Administration":t("buy");
-  const displayName=profile?.nom_complet||profile?.nom||user.email||user.phone||"Compte ROCYINTER";
+  const roleLabel=profile?.role==="vendeur"?t("profileSeller"):profile?.role==="admin"?t("profileAdmin"):t("profileBuyer");
+  const displayName=profile?.nom_complet||profile?.nom||user.email||user.phone||t("myAccount");
   const accessRole=access?.role;
-  const collaboratorLabels:Record<string,string>={admin_principal:"Administration principale",admin_secondaire:"Administration secondaire",gestionnaire_annonces:"Gestion des annonces",gestionnaire_commandes:"Gestion des commandes",gestionnaire_financier:"Gestion financière",service_client:"Service client"};
+  const collaboratorLabels:Record<string,string>={admin_principal:t("collaboratorPrincipalAdmin"),admin_secondaire:t("collaboratorSecondaryAdmin"),gestionnaire_annonces:t("collaboratorListingManager"),gestionnaire_commandes:t("collaboratorOrderManager"),gestionnaire_financier:t("collaboratorFinanceManager"),service_client:t("collaboratorCustomerService")};
   const showAdditionalRole=!!accessRole&&accessRole!==profile?.role&&accessRole!=="utilisateur";
   return (
     <SafeAreaView style={styles.safe}>
@@ -33,23 +33,23 @@ export default function AccountScreen() {
         <Pressable onPress={()=>router.push("/langue")}><Text style={styles.lang}>{language.toUpperCase()}</Text></Pressable>
       </View>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.eyebrow}>ESPACE PERSONNEL</Text><Text style={styles.title}>{displayName}</Text><Text style={styles.subtitle}>{user.email||user.phone||" "}</Text>
+        <Text style={styles.eyebrow}>{t("personalArea")}</Text><Text style={styles.title}>{displayName}</Text><Text style={styles.subtitle}>{user.email||user.phone||" "}</Text>
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Mon compte</Text>
-          <Info label="Type de profil" value={roleLabel}/>
-          {showAdditionalRole?<Info label="Fonction complémentaire" value={collaboratorLabels[String(accessRole)]||"Responsabilité complémentaire"}/>:null}
-          {profile?.role==="vendeur"?<Info label="Type de vendeur" value={profile.type_vendeur==="entreprise"?"Entreprise":"Particulier"}/>:null}
-          {profile?.nom_entreprise?<Info label="Entreprise" value={profile.nom_entreprise}/>:null}
-          <Info label="Téléphone" value={profile?.telephone||user.phone||"Non renseigné"}/>
-          <Info label="E-mail" value={profile?.email||user.email||"Non renseigné"}/>
-          <Info label="Pays" value={profile?.pays||"Non renseigné"}/>
-          <Info label="Ville" value={profile?.ville||"Non renseignée"}/>
+          <Text style={styles.cardTitle}>{t("myAccount")}</Text>
+          <Info label={t("profileTypeLabel")} value={roleLabel}/>
+          {showAdditionalRole?<Info label={t("additionalRoleLabel")} value={collaboratorLabels[String(accessRole)]||t("additionalResponsibility")}/>:null}
+          {profile?.role==="vendeur"?<Info label={t("sellerTypeLabel")} value={profile.type_vendeur==="entreprise"?t("sellerTypeCompany"):t("sellerTypeIndividual")}/>:null}
+          {profile?.nom_entreprise?<Info label={t("companyLabel")} value={profile.nom_entreprise}/>:null}
+          <Info label={t("phoneLabel")} value={profile?.telephone||user.phone||t("notProvided")}/>
+          <Info label={t("emailLabel")} value={profile?.email||user.email||"Non renseigné"}/>
+          <Info label={t("countryLabel")} value={profile?.pays||"Non renseigné"}/>
+          <Info label={t("cityLabel")} value={profile?.ville||t("notProvided")}/>
         </View>
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>État du compte</Text>
-          <Info label="Compte" value={profile?.compte_bloque?"Accès restreint":"Actif"}/>
-          <Info label="Accès" value={access?.actif===false?"Accès restreint":"Disponible"}/>
-          {profile?.role==="vendeur"?<Info label="Abonnement" value={profile?.statut_pro||profile?.abonnement||profile?.statut||"Gratuit"}/>:null}
+          <Text style={styles.cardTitle}>{t("accountStateTitle")}</Text>
+          <Info label={t("accountLabel")} value={profile?.compte_bloque?t("accessRestricted"):t("activeStatus")}/>
+          <Info label={t("accessLabel")} value={access?.actif===false?t("accessRestricted"):t("availableStatus")}/>
+          {profile?.role==="vendeur"?<Info label={t("subscriptionLabel")} value={profile?.statut_pro||profile?.abonnement||profile?.statut||t("freePlan")}/>:null}
         </View>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/achats")}><Text style={styles.ordersButtonText}>{t("myPurchasesButton")}</Text></Pressable>
         <Pressable style={styles.ordersButton} onPress={()=>router.push("/litiges")}><Text style={styles.ordersButtonText}>{t("myLitigationsButton")}</Text></Pressable>
