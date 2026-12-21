@@ -29,7 +29,7 @@ begin
   values(v_uid,'document_entreprise_soumis','Dépôt privé d’un justificatif légal : '||p_document_type,v_email,'profil',now(),now());
   return v_id;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.rocy_admin_decider_document_entreprise(p_document_id uuid, p_decision text, p_motif text DEFAULT NULL::text)
  RETURNS jsonb
@@ -77,7 +77,7 @@ begin
     v_email,'comptes',now(),now());
   return jsonb_build_object('document_id',p_document_id,'statut',p_decision);
 end;
-$function$
+$function$;
 
 REVOKE ALL ON FUNCTION public.rocy_entreprise_enregistrer_document(text,text,text,bigint) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.rocy_admin_decider_document_entreprise(uuid,text,text) FROM PUBLIC, anon;
