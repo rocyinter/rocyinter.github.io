@@ -48,7 +48,7 @@ jobs:
       - name: Load the read-only ROCYINTER schema fixture
         run: psql "postgresql://postgres:postgres@127.0.0.1:5432/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/rocyinter-local-fixture.sql
 
-      - name: Apply only the three new SQL changes to the disposable local database
+      - name: Apply the pending ROCYINTER SQL migrations to the disposable local database
         run: |
           set -euo pipefail
           DB_URL="postgresql://postgres:postgres@127.0.0.1:5432/postgres"
@@ -57,7 +57,8 @@ jobs:
           for file in \
             supabase/migrations/20261221192840_acheteur_litiges_mobile.sql \
             supabase/migrations/20261221192847_filtrage_serveur_messagerie.sql \
-            supabase/migrations/20261221192854_refus_resoumission_annonces.sql
+            supabase/migrations/20261221192854_refus_resoumission_annonces.sql \\
+            supabase/migrations/20261221201346_corriger_reference_paiement_manuel_et_separer_journal_financier.sql
           do
             echo "===== APPLYING $file =====" | tee -a "$LOG"
             if ! psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$file" 2>&1 | tee -a "$LOG"; then
