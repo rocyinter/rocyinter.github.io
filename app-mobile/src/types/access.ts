@@ -1,4 +1,4 @@
-export type ProfileRole = "acheteur" | "vendeur";
+export type ProfileRole = "acheteur" | "vendeur" | "admin";
 
 export type CollaboratorRole =
   | "admin_secondaire"
@@ -7,16 +7,24 @@ export type CollaboratorRole =
   | "gestionnaire_financier"
   | "service_client";
 
+export type EffectiveRole =
+  | ProfileRole
+  | CollaboratorRole
+  | "admin_principal"
+  | "utilisateur"
+  | null;
+
 /**
- * Snapshot returned by the existing access RPC.
- * It is used to adapt navigation only; the database remains authoritative
- * and every protected operation must be checked server-side.
+ * Exact client-side shape returned by public.rocy_mes_acces().
+ * This snapshot only adapts the interface; Supabase RLS and RPCs
+ * remain authoritative for every protected read or write.
  */
 export interface AccessSnapshot {
-  user_id: string;
-  role_profil: ProfileRole | null;
-  role: CollaboratorRole | null;
-  actif: boolean;
-  est_admin_principal: boolean;
+  connecte: boolean;
+  user_id?: string;
+  role?: EffectiveRole;
+  actif?: boolean;
+  est_admin_principal?: boolean;
+  compte_bloque?: boolean;
   permissions: Record<string, boolean>;
 }
