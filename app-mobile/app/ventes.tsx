@@ -80,7 +80,7 @@ export default function SellerOrdersScreen(){
  return <SafeAreaView style={styles.safe}>
   <View style={styles.header}><Pressable onPress={()=>router.replace("/compte")}><Text style={styles.back}>‹ {t("back")}</Text></Pressable><Text style={styles.brand}>ROCYINTER</Text><Pressable onPress={()=>void load(true)}><Text style={styles.refresh}>↻</Text></Pressable></View>
   <FlatList data={items} keyExtractor={item=>item.id} contentContainerStyle={styles.content} onRefresh={()=>void load(true)} refreshing={refreshing}
-   ListHeaderComponent={<><Text style={styles.eyebrow}>ESPACE VENDEUR</Text><Text style={styles.title}>{t("sellerOrdersTitle")}</Text><Text style={styles.subtitle}>{t("sellerOrdersSubtitle")}</Text></>}
+   ListHeaderComponent={<><Text style={styles.eyebrow}>{t("sellerArea")}</Text><Text style={styles.title}>{t("sellerOrdersTitle")}</Text><Text style={styles.subtitle}>{t("sellerOrdersSubtitle")}</Text></>}
    ListEmptyComponent={<View style={styles.empty}><Text style={styles.emptyTitle}>{error||t("sellerEmpty")}</Text></View>}
    renderItem={({item})=>{
     const amount=Number(item.montant_total??item.total);const status=item.statut||"";
@@ -89,7 +89,7 @@ export default function SellerOrdersScreen(){
     const canShip=status==="paiement_confirme";
     const isOpen=activeId===item.id;
     return <View style={styles.card}>
-     <Text style={styles.product}>{item.nom_produit||"Article ROCYINTER"}</Text>
+     <Text style={styles.product}>{item.nom_produit||t("article")}</Text>
      <Text style={styles.detail}>{t("buyer")} : {item.nom_acheteur||"—"}</Text>
      {!!item.ville_acheteur&&<Text style={styles.detail}>{t("buyerCity")} : {item.ville_acheteur}</Text>}
      <View style={styles.meta}><Text style={styles.detail}>{t("quantity")}: {item.qty??1}</Text>{!!item.taille&&<Text style={styles.detail}>{item.taille}</Text>}</View>
@@ -97,7 +97,7 @@ export default function SellerOrdersScreen(){
      {status==="envoye"?<View style={styles.shipped}><Text style={styles.shippedText}>{item.transporteur==="autre"?(item.transporteur_autre||""):item.transporteur||""}{item.numero_colis?" · "+item.numero_colis:""}</Text></View>:null}
      {canShip&&!isOpen?<Pressable style={styles.button} onPress={()=>openForm(item.id)}><Text style={styles.buttonText}>{t("submitShipment")}</Text></Pressable>:null}
      {canShip&&isOpen?<View style={styles.form}>
-      <Text style={styles.label}>{t("carrier")}</Text><TextInput value={carrier} onChangeText={setCarrier} autoCapitalize="words" style={styles.input} placeholder="Ex. DHL, La Poste, autre"/>
+      <Text style={styles.label}>{t("carrier")}</Text><TextInput value={carrier} onChangeText={setCarrier} autoCapitalize="words" style={styles.input} placeholder={t("carrierExample")}/>
       {carrier.trim().toLowerCase()==="autre"?<><Text style={styles.label}>{t("otherCarrier")}</Text><TextInput value={otherCarrier} onChangeText={setOtherCarrier} style={styles.input} placeholder={t("otherCarrier")}/></>:null}
       <Text style={styles.label}>{t("trackingNumber")}</Text><TextInput value={trackingNumber} onChangeText={setTrackingNumber} style={styles.input} autoCapitalize="characters" placeholder={t("trackingNumber")}/>
       <Text style={styles.label}>{t("deliveryPhone")}</Text><TextInput value={deliveryPhone} onChangeText={setDeliveryPhone} style={styles.input} keyboardType="phone-pad" placeholder={t("deliveryPhone")}/>
