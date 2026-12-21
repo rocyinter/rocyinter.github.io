@@ -7,6 +7,9 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN
     CREATE ROLE authenticated NOLOGIN;
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN
+    CREATE ROLE service_role NOLOGIN;
+  END IF;
 END;
 $roles$;
 
@@ -486,3 +489,23 @@ CREATE TABLE IF NOT EXISTS public.rocy_mouvements_vendeurs (
   montant bigint,
   statut text
 );
+
+
+-- Public catalogue view and shipment RPC overloads used by the security smoke tests.
+GRANT SELECT ON public.produits TO anon, authenticated;
+CREATE OR REPLACE VIEW public.rocy_catalogue_public WITH (security_invoker=true) AS
+SELECT id,nom,prix,description,ville,photo,photos,categorie,nom_vendeur,created_at,
+       boost_fin,boost_debut,fin_pro_vendeur,1::smallint AS priorite_catalogue,
+       nom_entreprise,type_vendeur
+FROM public.produits
+WHERE statut='en_ligne';
+GRANT SELECT ON public.rocy_catalogue_public TO anon,authenticated;
+
+CREATE OR REPLACE FUNCTION public.rocy_vendeur_declarer_expedition(
+  uuid,text,text,text,text
+) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+CREATE OR REPLACE FUNCTION public.rocy_vendeur_declarer_expedition(
+  uuid,text,text,text,text,text,text
+) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+GRANT EXECUTE ON FUNCTION public.rocy_vendeur_declarer_expedition(uuid,text,text,text,text) TO authenticated,service_role;
+GRANT EXECUTE ON FUNCTION public.rocy_vendeur_declarer_expedition(uuid,text,text,text,text,text,text) TO authenticated,service_role;
