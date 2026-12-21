@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AppState } from "react-native";
 import { ActivityIndicator, Alert, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { supabase } from "../../src/lib/supabase";
@@ -45,6 +46,15 @@ export default function OrderDetailScreen(){
   if(!authLoading&&!user)router.replace("/connexion");
   else if(user)void load();
  },[authLoading,user,router,load]);
+ const appState=useRef(AppState.currentState);
+ useEffect(()=>{
+  const subscription=AppState.addEventListener("change",nextState=>{
+   const wasBackground=appState.current==="background"||appState.current==="inactive";
+   appState.current=nextState;
+   if(wasBackground&&nextState==="active"&&user)void load();
+  });
+  return ()=>subscription.remove();
+ },[load,user]);
  async function openDispute(){
   if(!id||!confirmation)return;
   const reason=disputeReason.trim(),description=disputeDescription.trim();
