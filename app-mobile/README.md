@@ -31,6 +31,8 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 - Inscription acheteur/vendeur ; le type particulier/entreprise reste réservé au profil vendeur.
 - Restauration de session et espace Mon compte en lecture du profil personnel.
 - Centre de notifications natif : lecture des notifications personnelles via `rocy_lister_mes_notifications`, compteur des non lues et marquage individuel comme lu via `rocy_notification_marquer_lue` ; les RPC contrôlent le propriétaire côté serveur.
+- Conditions générales natives : affichage des neuf sections publiées sur le site et enregistrement de l'acceptation dans `profils.conditions_acceptees`, uniquement pour le compte connecté. Les libellés de l'écran sont traduits dans les sept langues ; le texte juridique source est conservé en français et signalé comme tel.
+- Centre de contact et d'aide natif : FAQ filtrables par acheteur/vendeur/paiement, préparation d'un message WhatsApp et accès e-mail ; l'application n'envoie pas le message à la place de l'utilisateur. Interface et FAQ disponibles dans les sept langues.
 - Historique des achats via rocy_acheteur_mes_commandes, limité aux commandes de l'utilisateur connecté.
 - Détail de commande avec suivi logistique via rocy_livraison_consulter_suivi et consultation de la confirmation de réception.
 - Confirmation de réception via rocy_acheteur_confirmer_reception, qui n'effectue aucun déblocage de fonds ; les contrôles d'éligibilité restent côté serveur.
@@ -55,9 +57,8 @@ Les parcours natifs déjà présents couvrent notamment le catalogue, l'authenti
 
 Les modules suivants restent à intégrer ou à finaliser avant de considérer l'application au même niveau fonctionnel que le site :
 
-- Messagerie native complète (texte, photos, vidéos et messages audio). L'audit a confirmé que le site filtre actuellement les numéros, e-mails et coordonnées externes côté interface seulement. Une proposition SQL de déclencheur PostgreSQL a été préparée dans `docs/supabase/messagerie-filtrage-serveur-proposition.sql` : elle conserve les policies RLS et le bucket privé `messages`, et bloque les textes interdits au niveau serveur. Cette proposition n'a pas été exécutée ni testée sur une base de développement ou de production ; la messagerie native reste donc à finaliser après revue et tests autorisés.
+- Messagerie native complète (texte, photos, vidéos et messages audio). Le site filtre actuellement les numéros, e-mails et coordonnées externes côté interface seulement. Une proposition SQL de déclencheur PostgreSQL est préparée dans `docs/supabase/messagerie-filtrage-serveur-proposition.sql` : elle conserve les policies RLS et le bucket privé `messages`, et bloque les textes interdits côté serveur. Elle n'a pas été exécutée ni testée sur une base de développement ou de production. La détection des coordonnées intégrées aux médias (OCR/transcription) n'est pas couverte ; la messagerie native reste à finaliser après revue et tests autorisés.
 - Espaces d'administration et de collaborateurs selon les permissions : annonces, commandes, livraisons, service client, litiges, KYC et finances. La gestion des collaborateurs par l'administrateur principal est préparée ; les autres modules d'administration restent à construire.
-- Pages natives des conditions, du contact et de l'aide.
 - Retour FedaPay vers l'application, sans jamais remplacer la confirmation du webhook.
 - Configuration des liens profonds d'authentification dans Supabase et essais sur appareils Android et iOS.
 - Test de la proposition SQL de lecture du règlement des litiges dans un environnement de développement avant toute autorisation de production.
