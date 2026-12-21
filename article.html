@@ -720,16 +720,14 @@ async function chargerProduit(){
     const donneesPubliques = data;
     let identifiantVendeur = "";
     if(session?.user?.id){
-      const {data:ownerData,error:ownerError} = await supabaseClient
-        .from("produits")
-        .select("vendeur_id")
-        .eq("id",produitId)
-        .eq("statut","en_ligne")
-        .maybeSingle();
-      if(ownerError){
-        console.warn("Identité vendeur non chargée :",ownerError);
+      const {data:vendeurData,error:vendeurError} = await supabaseClient.rpc(
+        "rocy_lire_vendeur_produit",
+        {p_produit_id:produitId}
+      );
+      if(vendeurError){
+        console.warn("Identité vendeur non chargée :",vendeurError);
       }else{
-        identifiantVendeur = String(ownerData?.vendeur_id || "");
+        identifiantVendeur = String(vendeurData || "");
       }
     }
 
