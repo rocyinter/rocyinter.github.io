@@ -70,4 +70,4 @@ BEGIN
   END IF;
 
 END;
-$;
+$$;
