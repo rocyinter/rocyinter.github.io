@@ -90,7 +90,7 @@ export default function SignInScreen() {
             style={styles.input}
             autoCapitalize="none"
             autoCorrect={false}
-            keyboardType="email-address"
+            keyboardType="default"
             textContentType="username"
             editable={!loading}
           />
