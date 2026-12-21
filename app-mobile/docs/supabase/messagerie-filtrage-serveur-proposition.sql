@@ -106,6 +106,7 @@ AS $function$
       OR position('telegram' IN lower(p_texte)) > 0
       OR position('snapchat' IN lower(p_texte)) > 0
       OR position('instagram.com' IN lower(p_texte)) > 0
+      OR p_texte ~* '(https?://|www\\.|t\\.me/|bit\\.ly/|tinyurl\\.com/)'
   END;
 $function$;
 
@@ -147,6 +148,12 @@ BEGIN
   END IF;
   IF NOT rocy_private.message_contient_coordonnees_interdites('instagram.com/compte') THEN
     RAISE EXCEPTION 'Test échoué : Instagram non détecté.';
+  END IF;
+  IF NOT rocy_private.message_contient_coordonnees_interdites('https://example.com/contact') THEN
+    RAISE EXCEPTION 'Test échoué : URL HTTPS non détectée.';
+  END IF;
+  IF NOT rocy_private.message_contient_coordonnees_interdites('www.example.com/contact') THEN
+    RAISE EXCEPTION 'Test échoué : URL www non détectée.';
   END IF;
   IF rocy_private.message_contient_coordonnees_interdites('Bonjour, votre commande est prête.') THEN
     RAISE EXCEPTION 'Test échoué : message normal rejeté.';
