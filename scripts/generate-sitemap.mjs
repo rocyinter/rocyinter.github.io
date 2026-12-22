@@ -11,8 +11,6 @@ const SITEMAP_CHUNK_SIZE = 10000;
 // Cloudflare de production. Par défaut, conserver les URL article.html?id=...
 const SEO_ROUTES_ACTIVE = process.env.ROCY_SEO_ROUTES_ACTIVE === "true";
 
-if (!SUPABASE_KEY) throw new Error("SUPABASE_PUBLISHABLE_KEY is required.");
-
 function xml(value) {
   return String(value ?? "").replace(/[<>&"']/g, (char) => ({
     "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;"
@@ -127,6 +125,7 @@ function urlset(entries) {
 }
 
 async function main() {
+  if (!SUPABASE_KEY) throw new Error("SUPABASE_PUBLISHABLE_KEY is required.");
   const catalogue = await fetchAllPublishedListings();
   await mkdir(".", { recursive: true });
 
