@@ -70,7 +70,7 @@ BEGIN
   END IF;
 
   IF has_table_privilege('anon','public.produits','SELECT')
-     OR has_column_privilege('anon','public.produits','nom','SELECT')
+     OR NOT has_column_privilege('anon','public.produits','nom','SELECT')
      OR has_column_privilege('anon','public.produits','vendeur_email','SELECT')
      OR NOT has_table_privilege('anon','public.rocy_catalogue_public','SELECT') THEN
     RAISE EXCEPTION 'Anonymous product access is not restricted to public catalogue columns';
@@ -87,15 +87,11 @@ BEGIN
     RAISE EXCEPTION 'Legacy announcements table is still exposed to client roles';
   END IF;
 
-  IF (SELECT c.relowner::regrole::text FROM pg_class c WHERE c.oid='public.rocy_catalogue_public'::regclass) <> 'rocy_catalogue_reader'
-     OR NOT (SELECT c.reloptions @> ARRAY['security_invoker=false','security_barrier=true'] FROM pg_class c WHERE c.oid='public.rocy_catalogue_public'::regclass)
-     OR NOT (SELECT r.rolbypassrls AND NOT r.rolcanlogin FROM pg_roles r WHERE r.rolname='rocy_catalogue_reader')
-     OR has_schema_privilege('rocy_catalogue_reader','public','CREATE')
-     OR NOT has_column_privilege('rocy_catalogue_reader','public.produits','nom','SELECT')
-     OR has_column_privilege('rocy_catalogue_reader','public.produits','vendeur_email','SELECT')
+  IF (SELECT c.relowner::regrole::text FROM pg_class c WHERE c.oid='public.rocy_catalogue_public'::regclass) <> 'postgres'
+     OR NOT (SELECT c.reloptions @> ARRAY['security_invoker=true','security_barrier=true'] FROM pg_class c WHERE c.oid='public.rocy_catalogue_public'::regclass)
      OR EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='rocy_catalogue_public'
        AND column_name IN ('vendeur_id','user_id','vendeur_email','telephone_vendeur')) THEN
-    RAISE EXCEPTION 'Public catalogue view owner or projection is not least-privilege';
+    RAISE EXCEPTION 'Public catalogue view owner, invoker mode, or projection is incorrect';
   END IF;
 
   IF has_function_privilege('anon','public.rocy_lire_vendeur_produit(bigint)','EXECUTE')
@@ -108,8 +104,8 @@ BEGIN
       AND qual ILIKE '%vendeur_id%' AND qual ILIKE '%user_id%'
       AND qual ILIKE '%rocy_a_permission%'
       AND qual NOT ILIKE '%statut%')
-     OR EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='produits'
-      AND policyname='produits_lecture_publique_anon') THEN
+     OR NOT EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='produits'
+      AND policyname='produits_lecture_publique_anon' AND qual ILIKE '%en_ligne%') THEN
     RAISE EXCEPTION 'Product RLS still permits public reads of private product rows';
   END IF;
 END;
