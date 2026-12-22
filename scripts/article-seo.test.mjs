@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+test("an unresolved announcement starts as noindex and is indexed only after loading", async () => {
+  const html = await readFile(new URL("../article.html", import.meta.url), "utf8");
+  assert.match(html, /<meta name="robots" content="noindex,follow">/);
+  assert.match(html, /definirMetaSeo\("name","robots","index,follow,max-image-preview:large"\)/);
+});
+
+test("the Worker preview reads article HTML from the same working branch", async () => {
+  const config = await readFile(new URL("../wrangler.toml", import.meta.url), "utf8");
+  assert.match(config, /raw\.githubusercontent\.com\/rocyinter\/rocyinter\.github\.io\/work\/seo-international-catalogue\/article\.html/);
+});

@@ -13,13 +13,17 @@
 <meta property="og:title" content="ROCYINTER - Acheter et vendre partout dans le monde">
 <meta property="og:description" content="Découvrez des produits et des vendeurs au-delà des frontières, en toute confiance.">
 <meta property="og:url" content="https://rocyinter.com/">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ROCYINTER - Acheter et vendre partout dans le monde">
+<meta name="twitter:description" content="Découvrez des produits et des vendeurs au-delà des frontières, en toute confiance.">
+<meta property="og:image" content="https://rocyinter.com/Logo%20e-commerce%20Rocyinter%20dynamique.png">
+<meta name="twitter:image" content="https://rocyinter.com/Logo%20e-commerce%20Rocyinter%20dynamique.png">
 <script type="application/ld+json" id="rocyOrganizationSchema">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://rocyinter.com/#organization","name":"ROCYINTER","url":"https://rocyinter.com/","email":"rocyinter@gmail.com","telephone":"+2290148270448"},{"@type":"WebSite","@id":"https://rocyinter.com/#website","url":"https://rocyinter.com/","name":"ROCYINTER","publisher":{"@id":"https://rocyinter.com/#organization"},"inLanguage":["fr","en","es","pt","de","ar","yo"]}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=20"></script>
+<script src="rocy_devise.js?v=21"></script>
 <script src="commun.js?v=8"></script>
 <style>
 #rocySplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#D6A928 0%,#9A7620 34%,#123B5D 72%,#101C2C 100%);opacity:1;visibility:visible;transition:opacity .42s ease,visibility .42s ease}
@@ -693,7 +697,7 @@ async function chargerProduits(force){
     if(!pageCatalogue.search&&pageCatalogue.cursor&&tousProduits.length<=pageCatalogue.limit){
       try{localStorage.setItem("rocy_produits_cache_v3",JSON.stringify(page));}catch(e){}
     }
-    afficher(tousProduits,true);
+    afficher(tousProduits,true,etaitPageSuivante?page:null);
     mettreAJourPagination();
   }catch(err){
     console.error("Erreur chargement catalogue :",err);
@@ -750,12 +754,13 @@ function mettreAJourSchemaCatalogue(produits){
   document.head.appendChild(script);
 }
 
-function afficher(produits,updateStatus){
+function afficher(produits,updateStatus,nouveauxProduits){
   var liste=document.getElementById("listeProduits"),statut=document.getElementById("statut");
   if(!liste)return;
   if(!produits.length){
     if(statut)statut.textContent="Aucun article ne correspond à votre recherche.";
-    liste.innerHTML="";return;
+    if(!Array.isArray(nouveauxProduits))liste.innerHTML="";
+    return;
   }
   if(statut)statut.textContent=produits.length+" article(s) affiché(s)";
   var compteur=document.getElementById("compteurCatalogue");
@@ -764,7 +769,8 @@ function afficher(produits,updateStatus){
   if(zoneRetry)zoneRetry.style.display="none";
   var tries=produits.slice(); // Le serveur fournit déjà le classement global, pagination comprise.
   try{mettreAJourSchemaCatalogue(tries);}catch(e){console.warn("Données structurées du catalogue indisponibles :",e);}
-  liste.innerHTML=tries.map(function(p){
+  var aRendre=Array.isArray(nouveauxProduits)?nouveauxProduits:tries;
+  var cartes=aRendre.map(function(p){
     var prixFCFA=Number(p.prix||0);
     var nom=echapperHTML(p.nom||"Article sans titre");
     var ville=echapperHTML(p.ville||"Localisation non précisée");
@@ -785,6 +791,11 @@ function afficher(produits,updateStatus){
       '<span class="card-category">'+categorie+'</span>'+
       '<span class="card-seller">'+vendeur+'</span></div></a>';
   }).join("");
+  if(Array.isArray(nouveauxProduits)){
+    if(cartes)liste.insertAdjacentHTML("beforeend",cartes);
+  }else{
+    liste.innerHTML=cartes;
+  }
   try{demarrerRotationAccueil();}catch(e){console.warn("Rotation des photos indisponible :",e);}
   try{if(typeof window.RocyConvertirPrixPage==="function")window.RocyConvertirPrixPage();}catch(e){console.warn("Conversion des prix différée :",e);}
   try{if(typeof window.traduireTouteLaPage==="function")window.traduireTouteLaPage();}catch(e){console.warn("Traduction du catalogue différée :",e);}

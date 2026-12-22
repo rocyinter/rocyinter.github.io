@@ -1,0 +1,61 @@
+name: SEO Edge Worker checks
+
+on:
+  push:
+    branches:
+      - work/seo-international-catalogue
+    paths:
+      - "cloudflare/**"
+      - "scripts/generate-sitemap.mjs"
+      - "scripts/generate-sitemap.test.mjs"
+      - "scripts/article-seo.test.mjs"
+      - "scripts/translation-engine.test.mjs"
+      - "scripts/language-coverage.test.mjs"
+      - "*.html"
+      - "rocy_devise.js"
+      - "wrangler.toml"
+      - ".github/workflows/seo-edge-check.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "cloudflare/**"
+      - "scripts/generate-sitemap.mjs"
+      - "scripts/generate-sitemap.test.mjs"
+      - "scripts/article-seo.test.mjs"
+      - "scripts/translation-engine.test.mjs"
+      - "scripts/language-coverage.test.mjs"
+      - "*.html"
+      - "rocy_devise.js"
+      - "wrangler.toml"
+      - ".github/workflows/seo-edge-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  worker-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker syntax
+        run: node --check cloudflare/worker.mjs
+      - name: Run Worker tests
+        run: node --test cloudflare/worker.test.mjs
+      - name: Check sitemap generator syntax
+        run: node --check scripts/generate-sitemap.mjs
+      - name: Run sitemap URL mode tests
+        run: node --test scripts/generate-sitemap.test.mjs
+      - name: Run article SEO fallback tests
+        run: node --test scripts/article-seo.test.mjs
+      - name: Check ROCYINTER language engine syntax
+        run: node --check rocy_devise.js
+      - name: Run translation privacy and dynamic-content tests
+        run: node --test scripts/translation-engine.test.mjs
+      - name: Run language coverage tests
+        run: node --test scripts/language-coverage.test.mjs

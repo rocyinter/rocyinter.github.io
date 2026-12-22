@@ -1,0 +1,59 @@
+name: Deploy ROCYINTER SEO Worker preview
+
+on:
+  push:
+    branches:
+      - work/seo-international-catalogue
+    paths:
+      - "cloudflare/**"
+      - "article.html"
+      - "wrangler.toml"
+      - ".github/workflows/seo-edge-deploy-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rocyinter-seo-worker-preview
+  cancel-in-progress: false
+
+jobs:
+  deploy-preview:
+    if: github.ref == 'refs/heads/work/seo-international-catalogue'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout preview branch
+        uses: actions/checkout@v4
+        with:
+          ref: work/seo-international-catalogue
+
+      - name: Check Worker syntax
+        run: node --check cloudflare/worker.mjs
+
+      - name: Run Worker tests
+        run: node --test cloudflare/worker.test.mjs
+
+      - name: Deploy to workers.dev only
+        id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+          secrets: |
+            SUPABASE_PUBLISHABLE_KEY
+        env:
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+
+      - name: Show preview URL
+        if: success()
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          if [ -n "$DEPLOYMENT_URL" ]; then
+            echo "Worker preview: $DEPLOYMENT_URL"
+          else
+            echo "Deployment succeeded. Check the Wrangler output above for the workers.dev URL."
+          fi

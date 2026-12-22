@@ -855,153 +855,371 @@
   window.majTexteCommission =
     window.majTexteCommission || function(){};
 
-  // ========== 4. TRADUCTION AUTO PARTOUT ==========
+  // ========== 4. MOTEUR DE TRADUCTION CENTRAL ==========
+  // Les textes d'interface sont traduits sans remplacer le HTML des composants.
+  // Les conversations et zones contenant des données privées restent locales.
 
-  window.LANGUE_ACTUELLE =
-    localStorage.getItem("rocy_lang") || "fr";
-
+  window.LANGUE_ACTUELLE = (function(){
+    try{
+      var saved = localStorage.getItem("rocy_lang") || "fr";
+      return ["fr","en","es","pt","de","ar","yo"].indexOf(saved) !== -1 ? saved : "fr";
+    }catch(e){ return "fr"; }
+  })();
   window.LANGUE = window.LANGUE_ACTUELLE;
 
   window.NOMS_LANG = {
-    fr:"Français",
-    en:"English",
-    es:"Español",
-    pt:"Português",
-    de:"Deutsch",
-    ar:"العربية",
-    yo:"Yoruba"
+    fr:"Français", en:"English", es:"Español", pt:"Português",
+    de:"Deutsch", ar:"العربية", yo:"Yoruba"
   };
 
-  // Synchroniser la langue et le sens de lecture du document.
   function appliquerLangueDocument(langue){
-    var code = window.NOMS_LANG && window.NOMS_LANG[langue] ? langue : "fr";
+    var code = window.NOMS_LANG[langue] ? langue : "fr";
     document.documentElement.lang = code;
     document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
     document.documentElement.setAttribute("data-rocy-lang",code);
   }
 
-  window.cacheTraduction = {};
+  var ROCY_TRAD_CACHE_VERSION = "v2";
+  var ROCY_TRAD_CACHE_MAX = 1200;
+  var rocyTradTextes = new WeakMap();
+  var rocyTradAttributs = new WeakMap();
+  var rocyTradEtat = new WeakMap();
+  var rocyTradGeneration = 0;
+  var rocyTradObserver = null;
+  var rocyTradScanProgramme = false;
 
+  window.cacheTraduction = {};
   try{
-    window.cacheTraduction =
-      JSON.parse(localStorage.getItem("rocy_trad_cache")||"{}");
-  }catch(e){
-    window.cacheTraduction = {};
-  }
+    var cacheStocke = JSON.parse(localStorage.getItem("rocy_trad_cache_v2") || "{}");
+    if(cacheStocke && typeof cacheStocke === "object" && !Array.isArray(cacheStocke)){
+      window.cacheTraduction = cacheStocke;
+    }
+  }catch(e){ window.cacheTraduction = {}; }
 
   window.sauverCacheTrad = function(){
     try{
-      localStorage.setItem(
-        "rocy_trad_cache",
-        JSON.stringify(window.cacheTraduction)
-      );
+      var cles = Object.keys(window.cacheTraduction);
+      if(cles.length > ROCY_TRAD_CACHE_MAX){
+        cles.slice(0,cles.length-ROCY_TRAD_CACHE_MAX).forEach(function(k){
+          delete window.cacheTraduction[k];
+        });
+      }
+      localStorage.setItem("rocy_trad_cache_v2",JSON.stringify(window.cacheTraduction));
     }catch(e){}
   };
 
+  function texteTraduisible(texte){
+    var t = String(texte || "").trim();
+    if(!t || t.length < 2 || !/[A-Za-zÀ-ÿ\u00C0-\u024F]/.test(t)) return false;
+    if(/^(https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|[A-F0-9-]{24,})$/i.test(t)) return false;
+    if(/^[\d\s.,:;/%()+\-€$£¥₦₵]+$/.test(t)) return false;
+    if(/^(ROCYINTER|ROCY INTER)$/i.test(t)) return false;
+    return true;
+  }
+
+  function elementProtegeDeTraduction(el){
+    if(!el || el.nodeType !== 1) return false;
+    if(el.closest(
+      'script,style,noscript,code,pre,[contenteditable="true"],' +
+      '[data-rocy-no-translate],[data-rocy-private],[data-private],' +
+      '[data-user-content],[data-dynamic-private],.user-generated-private,.private-content,' +
+      '#langBox,#langLabel,.lang-option,.lang-check,' +
+      '.chat,.conversation,.conversation-list,.conversation-messages,.chat-message,' +
+      '.message,.message-content,.message-bubble,.notification-item,' +
+      '.product-card,.produit-card,.annonce-card,.order-card,.transaction-row,' +
+      '.withdrawal-row,.account-row,.kyc-record,.litige-item,.document-list,' +
+      '#fil,#zoneMsg,#messagesList,#conversationList,#teteNom,#teteProduit,' +
+      '#listeProduits,#listeCommandes,#listeTransactions,#listeRetraits,#listeJournal,' +
+      '#accountRows,#dossiers,#liste,#list,#detail,#nomProduit,#descProduit,' +
+      '#villeProduit,#nomVendeur,#infoVendeur,#zoneDocuments,#documentsEnvoyes,' +
+      '#listeDocuments,#listeNotifications,#emailCompte,#telephoneCompte,' +
+      '#nomComplet,#donneesProfil,#vueNom,#vueEmail,#vueTel,#vueVille,' +
+      '#nomAcheteur,#villeAcheteur,#villeVendeur,#profilNomEntreprise,' +
+      '#profilIfuEntreprise,#profilRccmEntreprise,#profilTelEntreprise,' +
+      '#profilEmailEntreprise,#profilGerantEntreprise,#profilStatutEntreprise,' +
+      '#identiteProfil,#listeDocumentsEntreprise,#listeProduitsVendeur,#listeAchats,#listeVentes,' +
+      '#mesRetraits,#detailBox,#detailNom,#detailLieu,#detailDesc,' +
+      '#profileDetails,#profileTitle,#companyDocsList,#listeRapports,' +
+      '#miniaturesProduit,#photoProduit,#selectionQuotaBox,#kycVue,#cible,' +
+      '#listeConnexionsUtilisateurs,#listeVerificationsTelephoneAdmin,' +
+      '#resultatsCollaborateurs,#compteSelectionne,#listeCollaborateurs,#listeLitiges,' +
+      '#detailLitige,#listeProImpaye,#tableHistoriqueAvantages,#tableCommandes,' +
+      '#detailSuiviCommande,#listeTracesTechniques,#listeAlertes,#listeMessagesArchives,' +
+      '#tableHistoriqueAdministratif,#nomUtilisateur,#emailUtilisateur,#telephonesContenu,' +
+      '#produitsContenu,#commandesContenu,#livraisonsContenu,#suiviLivraisonDetail,' +
+      '#messagesContenu,#litigesContenu,#dossierLitige,#resume,table td,dd'
+    )) return true;
+    return false;
+  }
+
   window.traduireAuto = async function(texte,langueCible){
-    if(!texte || !texte.trim()) return texte;
-    if(langueCible === "fr") return texte;
+    var source = String(texte == null ? "" : texte);
+    var langue = window.NOMS_LANG[langueCible] ? langueCible : "fr";
+    if(langue === "fr" || !texteTraduisible(source)) return source;
 
-    var cle = langueCible + "||" + texte;
+    var debut = (source.match(/^\s*/) || [""])[0];
+    var fin = (source.match(/\s*$/) || [""])[0];
+    var contenu = source.slice(debut.length,source.length-fin.length);
+    if(!contenu || !texteTraduisible(contenu)) return source;
 
-    if(window.cacheTraduction[cle]){
-      return window.cacheTraduction[cle];
-    }
+    var cle = langue + "||" + contenu;
+    if(window.cacheTraduction[cle]) return debut + window.cacheTraduction[cle] + fin;
 
     try{
-      var url =
-        "https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl=" +
-        langueCible + "&dt=t&q=" + encodeURIComponent(texte);
-
-      var r = await fetch(url);
-      var j = await r.json();
-      var trad = "";
-
-      if(j && j[0]){
-        for(var i=0;i<j[0].length;i++){
-          trad += j[0][i][0];
-        }
+      var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl=" +
+        langue + "&dt=t&q=" + encodeURIComponent(contenu);
+      var reponse = await fetch(url,{method:"GET",credentials:"omit"});
+      if(!reponse.ok) return source;
+      var json = await reponse.json();
+      var traduction = "";
+      if(json && Array.isArray(json[0])){
+        json[0].forEach(function(part){
+          if(part && typeof part[0] === "string") traduction += part[0];
+        });
       }
-
-      if(!trad) trad = texte;
-
-      trad = trad
-        .replace(/Rocy Inter/gi,"ROCY INTER")
-        .replace(/Rocyinter/gi,"ROCY INTER");
-
-      window.cacheTraduction[cle] = trad;
+      if(!traduction.trim()) return source;
+      traduction = traduction
+        .replace(/Rocy Inter/gi,"ROCYINTER")
+        .replace(/Rocyinter/gi,"ROCYINTER")
+        .trim();
+      window.cacheTraduction[cle] = traduction;
       window.sauverCacheTrad();
-
-      return trad;
+      return debut + traduction + fin;
     }catch(e){
-      return texte;
+      return source;
     }
   };
 
-  window.traduireTouteLaPage = function(){
-    if(window.LANGUE_ACTUELLE === "fr"){
-      document.querySelectorAll("[data-original]").forEach(function(el){
-        el.textContent = el.getAttribute("data-original");
-      });
+  function originalAttribut(el,nom){
+    var valeurs = rocyTradAttributs.get(el);
+    if(!valeurs){ valeurs = {}; rocyTradAttributs.set(el,valeurs); }
+    if(!Object.prototype.hasOwnProperty.call(valeurs,nom)){
+      valeurs[nom] = el.getAttribute(nom);
+    }
+    return valeurs[nom];
+  }
 
-      document.querySelectorAll("[data-ph-original]").forEach(function(el){
-        el.placeholder = el.getAttribute("data-ph-original");
-      });
+  function traiterNoeudTexte(noeud,langue,generation,taches){
+    if(!noeud || noeud.nodeType !== 3 || !noeud.parentElement) return;
+    if(elementProtegeDeTraduction(noeud.parentElement)) return;
+    var parent=noeud.parentElement;
+    if(parent.closest("input,textarea,select,option") && parent.tagName !== "OPTION") return;
 
+    var etatPrecedent=rocyTradEtat.get(noeud);
+    var original=rocyTradTextes.has(noeud) ? rocyTradTextes.get(noeud) : noeud.nodeValue;
+
+    // Un script de la page peut remplacer le texte d'un noeud déjà traduit.
+    // Dans ce cas, sa nouvelle valeur devient la nouvelle source.
+    if(etatPrecedent &&
+       noeud.nodeValue!==(etatPrecedent.traduction || etatPrecedent.original) &&
+       noeud.nodeValue!==original){
+      original=noeud.nodeValue;
+      rocyTradTextes.set(noeud,original);
+      rocyTradEtat.delete(noeud);
+      etatPrecedent=null;
+    }else if(!rocyTradTextes.has(noeud)){
+      rocyTradTextes.set(noeud,original);
+    }
+
+    if(langue === "fr"){
+      if(etatPrecedent && etatPrecedent.traduction &&
+         noeud.nodeValue===etatPrecedent.traduction){
+        noeud.nodeValue=etatPrecedent.original;
+      }else if(noeud.nodeValue!==original){
+        original=noeud.nodeValue;
+        rocyTradTextes.set(noeud,original);
+      }
+      rocyTradEtat.delete(noeud);
       return;
     }
 
-    var els = document.querySelectorAll("[data-original]");
+    if(!texteTraduisible(original)) return;
+    var signature=langue+"|"+original;
+    var etatActuel=rocyTradEtat.get(noeud);
+    if(etatActuel && etatActuel.signature===signature &&
+       etatActuel.traduction!==null) return;
+    rocyTradEtat.set(noeud,{signature:signature,original:original,traduction:null});
 
-    els.forEach(function(el,idx){
-      setTimeout(function(){
-        window.traduireAuto(
-          el.getAttribute("data-original"),
-          window.LANGUE_ACTUELLE
-        ).then(function(t){
-          if(el.isConnected) el.textContent = t;
-        });
-      },100 + idx*100);
+    taches.push(async function(){
+      var traduction=await window.traduireAuto(original,langue);
+      var etatFinal=rocyTradEtat.get(noeud);
+      if(generation===rocyTradGeneration && noeud.isConnected &&
+         rocyTradTextes.get(noeud)===original &&
+         etatFinal && etatFinal.signature===signature){
+        noeud.nodeValue=traduction;
+        rocyTradEtat.set(noeud,{signature:signature,original:original,traduction:traduction});
+      }
+    });
+  }
+
+  function traiterAttribut(el,nom,langue,generation,taches){
+    if(elementProtegeDeTraduction(el)) return;
+    if(!el.hasAttribute(nom)) return;
+    if(nom==="value" &&
+       !(el.tagName==="BUTTON" ||
+         (el.tagName==="INPUT" && /^(button|submit|reset)$/i.test(el.type||"")))) return;
+
+    var valeurs=rocyTradAttributs.get(el);
+    if(!valeurs){valeurs={};rocyTradAttributs.set(el,valeurs);}
+    var valeurActuelle=el.getAttribute(nom);
+    var original=Object.prototype.hasOwnProperty.call(valeurs,nom) ? valeurs[nom] : valeurActuelle;
+    var etat=rocyTradEtat.get(el);
+    var precedent=etat && etat[nom];
+
+    if(precedent &&
+       valeurActuelle!==(precedent.traduction || precedent.original) &&
+       valeurActuelle!==original){
+      original=valeurActuelle;
+      valeurs[nom]=original;
+      precedent=null;
+    }else if(!Object.prototype.hasOwnProperty.call(valeurs,nom)){
+      valeurs[nom]=original;
+    }
+
+    if(original == null || !texteTraduisible(original)) return;
+    if(langue === "fr"){
+      if(precedent && precedent.traduction && valeurActuelle===precedent.traduction){
+        el.setAttribute(nom,original);
+      }else if(valeurActuelle!==original){
+        valeurs[nom]=valeurActuelle;
+      }
+      if(etat) delete etat[nom];
+      return;
+    }
+
+    var signature=langue+"|"+nom+"|"+original;
+    if(precedent && precedent.signature===signature &&
+       precedent.traduction!==null) return;
+    if(!etat){etat={};rocyTradEtat.set(el,etat);}
+    etat[nom]={signature:signature,original:original,traduction:null};
+
+    taches.push(async function(){
+      var traduction=await window.traduireAuto(original,langue);
+      var etatFinal=rocyTradEtat.get(el);
+      if(generation===rocyTradGeneration && el.isConnected &&
+         valeurs[nom]===original && etatFinal &&
+         etatFinal[nom] && etatFinal[nom].signature===signature){
+        el.setAttribute(nom,traduction);
+        etatFinal[nom]={signature:signature,original:original,traduction:traduction};
+      }
+    });
+  }
+
+  async function executerTachesTraduction(taches,generation){
+    var index=0;
+    var nombreWorkers=Math.min(4,taches.length);
+    async function worker(){
+      while(index<taches.length && generation===rocyTradGeneration){
+        var i=index++;
+        try{ await taches[i](); }catch(e){}
+      }
+    }
+    await Promise.all(Array.from({length:nombreWorkers},worker));
+  }
+
+  window.traduireTouteLaPage = function(){
+    var langue=window.NOMS_LANG[window.LANGUE_ACTUELLE] ? window.LANGUE_ACTUELLE : "fr";
+    appliquerLangueDocument(langue);
+    var generation=++rocyTradGeneration;
+    var taches=[];
+    var racine=document.body || document.documentElement;
+    if(!racine) return Promise.resolve();
+
+    // Restaurer les textes connus avant chaque changement de langue.
+    var walker=document.createTreeWalker(racine,NodeFilter.SHOW_TEXT);
+    var noeuds=[];
+    while(walker.nextNode()) noeuds.push(walker.currentNode);
+    noeuds.forEach(function(n){ traiterNoeudTexte(n,langue,generation,taches); });
+
+    var elements=racine.querySelectorAll("*");
+    var attributs=["placeholder","title","aria-label","alt","value"];
+    elements.forEach(function(el){
+      attributs.forEach(function(nom){ traiterAttribut(el,nom,langue,generation,taches); });
     });
 
-    document.querySelectorAll("[data-ph-original]").forEach(function(el,idx){
-      setTimeout(function(){
-        window.traduireAuto(
-          el.getAttribute("data-ph-original"),
-          window.LANGUE_ACTUELLE
-        ).then(function(t){
-          if(el.isConnected) el.placeholder = t;
-        });
-      },100 + idx*100);
-    });
+    // Les métadonnées et le titre d'une fiche d'annonce peuvent contenir
+    // le nom ou la description saisis par un membre : ne pas les transmettre
+    // au service tiers de traduction.
+    var cheminPage=(window.location.pathname||"").toLowerCase();
+    var pageAnnonce=/\/article\.html$/.test(cheminPage) || /\/annonce\//.test(cheminPage);
+    if(!pageAnnonce){
+      var metas=document.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"]');
+      metas.forEach(function(el){ traiterAttribut(el,"content",langue,generation,taches); });
+
+      if(!rocyTradTextes.has(document.documentElement)){
+        rocyTradTextes.set(document.documentElement,document.title || "");
+      }
+      var titreOriginal=rocyTradTextes.get(document.documentElement);
+      if(titreOriginal){
+        if(langue==="fr") document.title=titreOriginal;
+        else if(texteTraduisible(titreOriginal)){
+          taches.push(async function(){
+            var titre=await window.traduireAuto(titreOriginal,langue);
+            if(generation===rocyTradGeneration) document.title=titre;
+          });
+        }
+      }
+    }
+    return executerTachesTraduction(taches,generation);
   };
 
   window.traduireProduitsAffiches = window.traduireTouteLaPage;
 
+  function programmerScanTraduction(){
+    if(rocyTradScanProgramme) return;
+    rocyTradScanProgramme=true;
+    Promise.resolve().then(function(){
+      rocyTradScanProgramme=false;
+      if(window.LANGUE_ACTUELLE!=="fr") window.traduireTouteLaPage();
+    });
+  }
+
+  function installerObservateurTraduction(){
+    if(rocyTradObserver || !document.body || typeof MutationObserver==="undefined") return;
+    rocyTradObserver=new MutationObserver(function(mutations){
+      if(window.LANGUE_ACTUELLE==="fr") return;
+      var utile=mutations.some(function(m){
+        if(m.type==="childList") return true;
+        if(m.type==="characterData"){
+          var etat=rocyTradEtat.get(m.target);
+          return !(etat && etat.traduction && m.target.nodeValue===etat.traduction);
+        }
+        return m.type==="attributes" &&
+          ["placeholder","title","aria-label","alt","value"].indexOf(m.attributeName)!==-1;
+      });
+      if(utile) programmerScanTraduction();
+    });
+    rocyTradObserver.observe(document.body,{
+      subtree:true,childList:true,characterData:true,attributes:true,
+      attributeFilter:["placeholder","title","aria-label","alt","value"]
+    });
+  }
+
   window.changerLangue = function(v){
     if(!window.NOMS_LANG[v]) return;
-
-    window.LANGUE_ACTUELLE = v;
-    window.LANGUE = v;
+    window.LANGUE_ACTUELLE=v;
+    window.LANGUE=v;
     appliquerLangueDocument(v);
+    try{localStorage.setItem("rocy_lang",v);}catch(e){}
 
-    localStorage.setItem("rocy_lang",v);
+    var box=document.getElementById("langBox");
+    if(box) box.style.display="none";
+    var ll=document.getElementById("langLabel");
+    if(ll) ll.textContent=window.NOMS_LANG[v] || "Français";
+    document.querySelectorAll("#langBox [data-lang]").forEach(function(option){
+      var active=option.getAttribute("data-lang")===v;
+      option.setAttribute("aria-pressed",active?"true":"false");
+      var check=option.querySelector(".lang-check");
+      if(check) check.textContent=active?"✓":"";
+    });
+    var bouton=document.querySelector("#rocyHeader .langBtn");
+    if(bouton) bouton.setAttribute("aria-expanded","false");
+    if(typeof window.fermerMenu==="function") window.fermerMenu();
 
-    var box = document.getElementById("langBox");
-    if(box) box.style.display = "none";
-
-    var ll = document.getElementById("langLabel");
-    if(ll) ll.innerText = window.NOMS_LANG[v] || "Français";
-    document.querySelectorAll("#langBox [data-lang]").forEach(function(option){var active=option.getAttribute("data-lang")===v;option.setAttribute("aria-pressed",active?"true":"false");var check=option.querySelector(".lang-check");if(check)check.textContent=active?"✓":"";});
-    var langButton=document.querySelector("#rocyHeader .langBtn");if(langButton)langButton.setAttribute("aria-expanded","false");
-
-    window.fermerMenu();
     window.traduireTouteLaPage();
-
-    if(typeof window.RocyChargerTauxLive === "function"){
-      window.RocyChargerTauxLive();
-    }
+    if(typeof window.RocyChargerTauxLive==="function") window.RocyChargerTauxLive();
   };
+
 
   // ========== 5. MENU / LANGUE / AUTH SUPABASE ==========
 
@@ -1764,6 +1982,7 @@
       installerDesignSystem();
       appliquerLangueDocument(window.LANGUE_ACTUELLE);
       window.RocyInjecterEntetePied();
+      installerObservateurTraduction();
 
       var themeEnregistre = "light";
       try{ themeEnregistre = localStorage.getItem("rocy_theme") || "light"; }catch(e){}
