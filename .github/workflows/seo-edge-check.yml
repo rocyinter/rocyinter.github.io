@@ -43,3 +43,5 @@ jobs:
         run: node --check scripts/generate-sitemap.mjs
       - name: Check ROCYINTER language engine syntax
         run: node --check rocy_devise.js
+      - name: Run translation privacy and dynamic-content tests
+        run: node --test scripts/translation-engine.test.mjs
