@@ -359,6 +359,10 @@ async function renderArticle(request, id, env) {
   headers.set("x-robots-tag", "index, follow, max-image-preview:large");
   headers.delete("content-length");
   headers.delete("content-encoding");
+  // raw.githubusercontent.com serves source-file CSP headers that are unsafe for the rendered site.
+  // Do not propagate those policies: they block the page's images and scripts on the Worker origin.
+  headers.delete("content-security-policy");
+  headers.delete("content-security-policy-report-only");
   headers.delete("etag");
   headers.delete("last-modified");
 
