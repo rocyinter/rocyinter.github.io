@@ -119,7 +119,7 @@ export default function HomeScreen() {
             const boostStart = item.boost_debut ? new Date(item.boost_debut).getTime() : 0;
             const boostEnd = item.boost_fin ? new Date(item.boost_fin).getTime() : 0;
             const boosted = Number.isFinite(boostEnd) && boostEnd > Date.now() && (!boostStart || boostStart <= Date.now());
-            const seller = item.type_vendeur === "entreprise" && item.nom_entreprise ? item.nom_entreprise : item.nom_vendeur;
+            const seller = (item.type_vendeur === "entreprise" && item.nom_entreprise?.trim()) || item.nom_vendeur?.trim() || "Nom du vendeur non renseigné";
             return (
               <Pressable style={styles.card} onPress={() => router.push({ pathname: "/article/[id]", params: { id: String(item.id) } })}>
                 {image ? <Image source={{ uri: image }} style={styles.productImage} resizeMode="cover" /> :
