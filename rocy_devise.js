@@ -922,8 +922,17 @@
     if(el.closest(
       'script,style,noscript,code,pre,[contenteditable="true"],' +
       '[data-rocy-no-translate],[data-rocy-private],[data-private],' +
-      '.chat-message,.message-content,.message-bubble,.conversation-messages,' +
-      '.user-generated-private,.private-content,[data-user-content]'
+      '[data-user-content],[data-dynamic-private],.user-generated-private,.private-content,' +
+      '.chat,.conversation,.conversation-list,.conversation-messages,.chat-message,' +
+      '.message,.message-content,.message-bubble,.notification-item,' +
+      '.product-card,.produit-card,.annonce-card,.order-card,.transaction-row,' +
+      '.withdrawal-row,.account-row,.kyc-record,.litige-item,.document-list,' +
+      '#fil,#zoneMsg,#messagesList,#conversationList,#teteNom,#teteProduit,' +
+      '#listeProduits,#listeCommandes,#listeTransactions,#listeRetraits,#listeJournal,' +
+      '#accountRows,#dossiers,#liste,#list,#detail,#nomProduit,#descProduit,' +
+      '#villeProduit,#nomVendeur,#infoVendeur,#zoneDocuments,#documentsEnvoyes,' +
+      '#listeDocuments,#listeNotifications,#emailCompte,#telephoneCompte,' +
+      '#nomComplet,#donneesProfil,table td,dd'
     )) return true;
     return false;
   }
@@ -932,12 +941,18 @@
     var source = String(texte == null ? "" : texte);
     var langue = window.NOMS_LANG[langueCible] ? langueCible : "fr";
     if(langue === "fr" || !texteTraduisible(source)) return source;
-    var cle = langue + "||" + source.trim();
-    if(window.cacheTraduction[cle]) return window.cacheTraduction[cle];
+
+    var debut = (source.match(/^\\s*/) || [""])[0];
+    var fin = (source.match(/\\s*$/) || [""])[0];
+    var contenu = source.slice(debut.length,source.length-fin.length);
+    if(!contenu || !texteTraduisible(contenu)) return source;
+
+    var cle = langue + "||" + contenu;
+    if(window.cacheTraduction[cle]) return debut + window.cacheTraduction[cle] + fin;
 
     try{
       var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl=" +
-        langue + "&dt=t&q=" + encodeURIComponent(source.trim());
+        langue + "&dt=t&q=" + encodeURIComponent(contenu);
       var reponse = await fetch(url,{method:"GET",credentials:"omit"});
       if(!reponse.ok) return source;
       var json = await reponse.json();
@@ -950,10 +965,11 @@
       if(!traduction.trim()) return source;
       traduction = traduction
         .replace(/Rocy Inter/gi,"ROCYINTER")
-        .replace(/Rocyinter/gi,"ROCYINTER");
+        .replace(/Rocyinter/gi,"ROCYINTER")
+        .trim();
       window.cacheTraduction[cle] = traduction;
       window.sauverCacheTrad();
-      return traduction;
+      return debut + traduction + fin;
     }catch(e){
       return source;
     }
@@ -973,22 +989,49 @@
     if(elementProtegeDeTraduction(noeud.parentElement)) return;
     var parent=noeud.parentElement;
     if(parent.closest("input,textarea,select,option") && parent.tagName !== "OPTION") return;
+
+    var etatPrecedent=rocyTradEtat.get(noeud);
     var original=rocyTradTextes.has(noeud) ? rocyTradTextes.get(noeud) : noeud.nodeValue;
-    if(!rocyTradTextes.has(noeud)) rocyTradTextes.set(noeud,original);
+
+    // Un script de la page peut remplacer le texte d'un noeud déjà traduit.
+    // Dans ce cas, sa nouvelle valeur devient la nouvelle source.
+    if(etatPrecedent && etatPrecedent.traduction &&
+       noeud.nodeValue!==etatPrecedent.traduction &&
+       noeud.nodeValue!==original){
+      original=noeud.nodeValue;
+      rocyTradTextes.set(noeud,original);
+      rocyTradEtat.delete(noeud);
+      etatPrecedent=null;
+    }else if(!rocyTradTextes.has(noeud)){
+      rocyTradTextes.set(noeud,original);
+    }
+
     if(langue === "fr"){
-      if(noeud.nodeValue !== original) noeud.nodeValue=original;
+      if(etatPrecedent && etatPrecedent.traduction &&
+         noeud.nodeValue===etatPrecedent.traduction){
+        noeud.nodeValue=etatPrecedent.original;
+      }else if(noeud.nodeValue!==original){
+        original=noeud.nodeValue;
+        rocyTradTextes.set(noeud,original);
+      }
       rocyTradEtat.delete(noeud);
       return;
     }
+
     if(!texteTraduisible(original)) return;
-    var etat=langue+"|"+original;
-    if(rocyTradEtat.get(noeud) === etat) return;
-    rocyTradEtat.set(noeud,etat);
+    var signature=langue+"|"+original;
+    var etatActuel=rocyTradEtat.get(noeud);
+    if(etatActuel && etatActuel.signature===signature) return;
+    rocyTradEtat.set(noeud,{signature:signature,original:original,traduction:null});
+
     taches.push(async function(){
       var traduction=await window.traduireAuto(original,langue);
+      var etatFinal=rocyTradEtat.get(noeud);
       if(generation===rocyTradGeneration && noeud.isConnected &&
-         rocyTradTextes.get(noeud)===original){
+         rocyTradTextes.get(noeud)===original &&
+         etatFinal && etatFinal.signature===signature){
         noeud.nodeValue=traduction;
+        rocyTradEtat.set(noeud,{signature:signature,original:original,traduction:traduction});
       }
     });
   }
@@ -996,22 +1039,50 @@
   function traiterAttribut(el,nom,langue,generation,taches){
     if(elementProtegeDeTraduction(el)) return;
     if(!el.hasAttribute(nom)) return;
-    var original=originalAttribut(el,nom);
+    if(nom==="value" &&
+       !(el.tagName==="BUTTON" ||
+         (el.tagName==="INPUT" && /^(button|submit|reset)$/i.test(el.type||"")))) return;
+
+    var valeurs=rocyTradAttributs.get(el);
+    if(!valeurs){valeurs={};rocyTradAttributs.set(el,valeurs);}
+    var valeurActuelle=el.getAttribute(nom);
+    var original=Object.prototype.hasOwnProperty.call(valeurs,nom) ? valeurs[nom] : valeurActuelle;
+    var etat=rocyTradEtat.get(el);
+    var precedent=etat && etat[nom];
+
+    if(precedent && precedent.traduction &&
+       valeurActuelle!==precedent.traduction && valeurActuelle!==original){
+      original=valeurActuelle;
+      valeurs[nom]=original;
+      precedent=null;
+    }else if(!Object.prototype.hasOwnProperty.call(valeurs,nom)){
+      valeurs[nom]=original;
+    }
+
     if(original == null || !texteTraduisible(original)) return;
     if(langue === "fr"){
-      if(el.getAttribute(nom)!==original) el.setAttribute(nom,original);
+      if(precedent && precedent.traduction && valeurActuelle===precedent.traduction){
+        el.setAttribute(nom,original);
+      }else if(valeurActuelle!==original){
+        valeurs[nom]=valeurActuelle;
+      }
+      if(etat) delete etat[nom];
       return;
     }
-    var etat=rocyTradEtat.get(el);
+
     var signature=langue+"|"+nom+"|"+original;
-    if(etat && etat[nom]===signature) return;
+    if(precedent && precedent.signature===signature) return;
     if(!etat){etat={};rocyTradEtat.set(el,etat);}
-    etat[nom]=signature;
+    etat[nom]={signature:signature,original:original,traduction:null};
+
     taches.push(async function(){
       var traduction=await window.traduireAuto(original,langue);
+      var etatFinal=rocyTradEtat.get(el);
       if(generation===rocyTradGeneration && el.isConnected &&
-         originalAttribut(el,nom)===original){
+         valeurs[nom]===original && etatFinal &&
+         etatFinal[nom] && etatFinal[nom].signature===signature){
         el.setAttribute(nom,traduction);
+        etatFinal[nom]={signature:signature,original:original,traduction:traduction};
       }
     });
   }
@@ -1043,7 +1114,7 @@
     noeuds.forEach(function(n){ traiterNoeudTexte(n,langue,generation,taches); });
 
     var elements=racine.querySelectorAll("*");
-    var attributs=["placeholder","title","aria-label","alt"];
+    var attributs=["placeholder","title","aria-label","alt","value"];
     elements.forEach(function(el){
       attributs.forEach(function(nom){ traiterAttribut(el,nom,langue,generation,taches); });
     });
@@ -1084,14 +1155,19 @@
     rocyTradObserver=new MutationObserver(function(mutations){
       if(window.LANGUE_ACTUELLE==="fr") return;
       var utile=mutations.some(function(m){
-        return m.type==="childList" || (m.type==="attributes" &&
-          ["placeholder","title","aria-label","alt"].indexOf(m.attributeName)!==-1);
+        if(m.type==="childList") return true;
+        if(m.type==="characterData"){
+          var etat=rocyTradEtat.get(m.target);
+          return !(etat && etat.traduction && m.target.nodeValue===etat.traduction);
+        }
+        return m.type==="attributes" &&
+          ["placeholder","title","aria-label","alt","value"].indexOf(m.attributeName)!==-1;
       });
       if(utile) programmerScanTraduction();
     });
     rocyTradObserver.observe(document.body,{
-      subtree:true,childList:true,attributes:true,
-      attributeFilter:["placeholder","title","aria-label","alt"]
+      subtree:true,childList:true,characterData:true,attributes:true,
+      attributeFilter:["placeholder","title","aria-label","alt","value"]
     });
   }
 
