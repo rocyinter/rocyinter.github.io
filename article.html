@@ -4,7 +4,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Produit - Rocyinter</title>
+<title>Annonce sur ROCYINTER | Marketplace internationale</title>
+<meta name="description" content="Découvrez cette annonce sur ROCYINTER, la marketplace internationale pour acheter et vendre en toute confiance.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://rocyinter.com/">
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="ROCYINTER">
+<meta property="og:title" content="Annonce sur ROCYINTER">
+<meta property="og:description" content="Découvrez cette annonce sur ROCYINTER.">
+<meta property="og:url" content="https://rocyinter.com/">
+<meta property="og:locale" content="fr_BJ">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Annonce sur ROCYINTER">
+<meta name="twitter:description" content="Découvrez cette annonce sur ROCYINTER.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -276,13 +288,13 @@ html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#F5F7FB;border-co
 
 <div class="container">
   <div class="product-media" style="position:relative">
-    <img id="photoProduit" class="main-img" src="" alt="Photo produit">
+    <img id="photoProduit" class="main-img" src="" alt="Photo du produit" decoding="async" fetchpriority="high">
     <div id="miniaturesProduit" aria-label="Autres photos du produit"></div>
     <span id="badgeBoost" style="display:none;position:absolute;top:10px;left:10px" class="badgeBoost">⭐ À LA UNE - BOOSTÉ</span>
   </div>
 
   <div class="product-details">
-  <h2 id="nomProduit">Chargement du produit...</h2>
+  <h1 id="nomProduit">Chargement du produit...</h1>
   <div id="erreurProduit" class="erreur"></div>
 
   <p class="price"><span id="prixProduit" data-prix="0"></span></p>
@@ -465,6 +477,108 @@ let secondesAudioChat = 0;
 
 function el(id){
   return document.getElementById(id);
+}
+
+function texteSeo(valeur,limite){
+  return String(valeur==null?"":valeur)
+    .replace(/<[^>]*>/g," ")
+    .replace(/&nbsp;/gi," ")
+    .replace(/&amp;/gi,"&")
+    .replace(/\s+/g," ")
+    .trim()
+    .slice(0,limite);
+}
+
+function definirMetaSeo(attribut,nom,valeur){
+  var selecteur="meta["+attribut+"=\\""+nom+"\\"]";
+  var balise=document.head.querySelector(selecteur);
+  if(!balise){
+    balise=document.createElement("meta");
+    balise.setAttribute(attribut,nom);
+    document.head.appendChild(balise);
+  }
+  balise.setAttribute("content",valeur);
+}
+
+function actualiserSeoProduit(produit){
+  var nom=texteSeo(produit.nom,120)||"Annonce ROCYINTER";
+  var description=texteSeo(produit.description,320)||
+    "Découvrez "+nom+" sur ROCYINTER, la marketplace internationale pour acheter et vendre en toute confiance.";
+  if(description.length>160)description=description.slice(0,157).replace(/\s+\S*$/,"")+"…";
+  var url="https://rocyinter.com/article.html?id="+encodeURIComponent(produitId);
+  var photos=normaliserPhotosAffichage(produit).filter(function(src){return /^https?:\/\//i.test(src);});
+  var image=photos[0]||"";
+  document.title=nom+" | Acheter sur ROCYINTER";
+  definirMetaSeo("name","description",description);
+  definirMetaSeo("name","robots","index,follow,max-image-preview:large");
+  definirMetaSeo("property","og:type","product");
+  definirMetaSeo("property","og:site_name","ROCYINTER");
+  definirMetaSeo("property","og:title",document.title);
+  definirMetaSeo("property","og:description",description);
+  definirMetaSeo("property","og:url",url);
+  definirMetaSeo("property","og:locale","fr_BJ");
+  definirMetaSeo("name","twitter:card",image?"summary_large_image":"summary");
+  definirMetaSeo("name","twitter:title",document.title);
+  definirMetaSeo("name","twitter:description",description);
+  if(image){
+    definirMetaSeo("property","og:image",image);
+    definirMetaSeo("name","twitter:image",image);
+  }
+  var canonique=document.head.querySelector('link[rel="canonical"]');
+  if(!canonique){canonique=document.createElement("link");canonique.rel="canonical";document.head.appendChild(canonique);}
+  canonique.href=url;
+  var ancien=document.getElementById("rocyProductSchema");
+  if(ancien)ancien.remove();
+  var categorie=texteSeo(produit.categorie,100);
+  var estService=/service|prestation/i.test(categorie);
+  var schema={
+    "@context":"https://schema.org",
+    "@type":estService?"Service":"Product",
+    "@id":url+"#annonce",
+    "name":nom,
+    "description":description,
+    "url":url,
+    "inLanguage":"fr-BJ"
+  };
+  if(categorie)schema.category=categorie;
+  if(photos.length)schema.image=photos;
+  if(!estService)schema.sku=String(produit.id||produitId);
+  var prix=Number(produit.prix);
+  if(Number.isFinite(prix)&&prix>=0){
+    schema.offers={
+      "@type":"Offer",
+      "url":url,
+      "priceCurrency":"XOF",
+      "price":String(prix),
+      "seller":{
+        "@type":produit.type_vendeur==="entreprise"?"Organization":"Person",
+        "name":texteSeo((produit.type_vendeur==="entreprise"&&produit.nom_entreprise)||produit.nom_vendeur,120)||"Vendeur ROCYINTER"
+      }
+    };
+  }
+  var filAriane={
+    "@context":"https://schema.org",
+    "@type":"BreadcrumbList",
+    "itemListElement":[
+      {"@type":"ListItem","position":1,"name":"Accueil","item":"https://rocyinter.com/"},
+      {"@type":"ListItem","position":2,"name":"Annonces","item":"https://rocyinter.com/"},
+      {"@type":"ListItem","position":3,"name":nom,"item":url}
+    ]
+  };
+  var script=document.createElement("script");
+  script.type="application/ld+json";
+  script.id="rocyProductSchema";
+  script.textContent=JSON.stringify({"@context":"https://schema.org","@graph":[schema,filAriane]}).replace(/</g,"\\u003c");
+  document.head.appendChild(script);
+}
+
+function marquerAnnonceIndisponible(){
+  document.title="Annonce indisponible | ROCYINTER";
+  definirMetaSeo("name","robots","noindex,follow");
+  var canonique=document.head.querySelector('link[rel="canonical"]');
+  if(canonique)canonique.remove();
+  var schema=document.getElementById("rocyProductSchema");
+  if(schema)schema.remove();
 }
 
 function fmtMontantSafe(valeur){
@@ -679,12 +793,14 @@ function chargerSupabase(){
 
 async function chargerProduit(){
   if(!produitId || !/^\d+$/.test(produitId)){
+    marquerAnnonceIndisponible();
     el("nomProduit").textContent = "Identifiant de produit invalide.";
     afficherErreurProduit("L'adresse ne contient pas un identifiant numérique valide.",null);
     return;
   }
 
   if(!supabaseClient){
+    marquerAnnonceIndisponible();
     el("nomProduit").textContent = "Connexion au service impossible.";
     return;
   }
@@ -707,6 +823,7 @@ async function chargerProduit(){
       .maybeSingle();
 
     if(error){
+      marquerAnnonceIndisponible();
       console.error("Erreur chargement produit :",error);
       el("nomProduit").textContent = "Impossible de charger ce produit.";
       afficherErreurProduit("Supabase n'a pas pu exécuter la lecture du produit.",error);
@@ -714,6 +831,7 @@ async function chargerProduit(){
     }
 
     if(!data){
+      marquerAnnonceIndisponible();
       el("nomProduit").textContent = "Produit introuvable.";
       afficherErreurProduit("Aucun produit visible avec l'identifiant " + produitId + ".",null);
       return;
@@ -739,9 +857,11 @@ async function chargerProduit(){
       console.warn("Cache produit non enregistré :",cacheError);
     }
 
+    actualiserSeoProduit(donneesPubliques);
     afficherProduit({...donneesPubliques,vendeur_id:identifiantVendeur});
 
   }catch(e){
+    marquerAnnonceIndisponible();
     console.error("Erreur chargement produit :",e);
     el("nomProduit").textContent = "Erreur de chargement du produit.";
     afficherErreurProduit("Une erreur réseau ou JavaScript est survenue.",e);
@@ -770,7 +890,7 @@ function afficherPhotoGalerie(index){
     bouton.className="miniature-produit"+(i===indexPhotoProduit?" active":"");
     bouton.setAttribute("aria-label","Afficher la photo "+(i+1));
     bouton.setAttribute("aria-pressed",i===indexPhotoProduit?"true":"false");
-    const img=document.createElement("img");img.src=photo;img.alt="Photo "+(i+1)+" du produit";
+    const img=document.createElement("img");img.src=photo;img.alt="Photo "+(i+1)+" de "+(nomProduitActuel||"l’annonce");
     bouton.appendChild(img);bouton.addEventListener("click",()=>{afficherPhotoGalerie(i);relancerRotationGalerie();});
     miniatures.appendChild(bouton);
   });
@@ -796,6 +916,7 @@ function afficherProduit(p){
   afficherPhotoGalerie(0);
   relancerRotationGalerie();
   el("nomProduit").textContent = p.nom || "Produit";
+  el("photoProduit").alt = "Photo de "+(p.nom||"l’annonce");
   el("prixProduit").dataset.prix = p.prix || 0;
   el("prixProduit").textContent = fmtMontantSafe(p.prix);
   el("stockProduit").textContent = p.stock != null ? "Stock : " + p.stock : "";
