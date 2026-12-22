@@ -5,7 +5,7 @@ workers_dev = true
 
 [vars]
 SUPABASE_URL = "https://ahoxxzmdjxqvvpphxeow.supabase.co"
-GITHUB_PAGES_HTML_URL = "https://raw.githubusercontent.com/rocyinter/rocyinter.github.io/main/article.html"
+GITHUB_PAGES_HTML_URL = "https://raw.githubusercontent.com/rocyinter/rocyinter.github.io/work/seo-international-catalogue/article.html"
 
 # Aucun route de production n'est déclaré ici volontairement.
 # Le Worker doit d'abord être testé sur son URL workers.dev.
