@@ -141,6 +141,7 @@ test("translation preserves surrounding whitespace and restores the French sourc
 
 test("private messages, financial rows and listing content are never sent to the translation endpoint", async () => {
   const h = makeHarness();
+  h.document.title = "";
   const messageBox = new FakeElement("DIV", {}, ["message"]);
   const financeBox = new FakeElement("DIV", { id: "listeTransactions" });
   const listingBox = new FakeElement("DIV", { id: "nomProduit" });
