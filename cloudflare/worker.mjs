@@ -1,4 +1,5 @@
 const SITE_ORIGIN = "https://rocyinter.com";
+const DEFAULT_ORIGIN_HTML_URL = "https://raw.githubusercontent.com/rocyinter/rocyinter.github.io/main/article.html";
 const LOGO_URL = SITE_ORIGIN + "/Logo%20e-commerce%20Rocyinter%20dynamique.png";
 const CATALOGUE_COLUMNS = [
   "id", "nom", "prix", "description", "ville", "photo", "photos",
@@ -231,16 +232,23 @@ async function renderArticle(request, id, env) {
     return Response.redirect(canonical, 301);
   }
 
-  const originUrl = new URL(request.url);
-  originUrl.pathname = "/article.html";
-  originUrl.search = "?id=" + encodeURIComponent(String(product.id));
-  originUrl.hash = "";
+  const originHtmlUrl = env.GITHUB_PAGES_HTML_URL || DEFAULT_ORIGIN_HTML_URL;
+  let originUrl;
+  try {
+    originUrl = new URL(originHtmlUrl);
+    if (originUrl.protocol !== "https:" || originUrl.hostname !== "raw.githubusercontent.com") {
+      throw new Error("Invalid GitHub Pages source URL.");
+    }
+  } catch (_) {
+    return noIndexResponse("La source de la fiche est mal configurée.", 503);
+  }
 
   let originResponse;
   try {
     originResponse = await fetch(new Request(originUrl.toString(), {
       method: "GET",
-      headers: request.headers
+      redirect: "manual",
+      headers: { Accept: "text/html" }
     }));
   } catch (_) {
     return noIndexResponse("Le service est momentanément indisponible.", 503);
@@ -248,11 +256,6 @@ async function renderArticle(request, id, env) {
 
   if (!originResponse.ok) {
     return noIndexResponse("La fiche est momentanément indisponible.", 502);
-  }
-
-  const contentType = originResponse.headers.get("content-type") || "";
-  if (!contentType.toLowerCase().includes("text/html")) {
-    return noIndexResponse("Réponse HTML invalide pour cette fiche.", 502);
   }
 
   let html;
