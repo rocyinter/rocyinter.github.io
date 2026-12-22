@@ -5,6 +5,9 @@ const SUPABASE_URL = (process.env.SUPABASE_URL || "https://ahoxxzmdjxqvvpphxeow.
 const SUPABASE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
 const PAGE_SIZE = 1000;
 const SITEMAP_CHUNK_SIZE = 10000;
+// Les URL /annonce/* ne sont publiées qu'après activation réelle des routes
+// Cloudflare de production. Par défaut, conserver les URL article.html?id=...
+const SEO_ROUTES_ACTIVE = process.env.ROCY_SEO_ROUTES_ACTIVE === "true";
 
 if (!SUPABASE_KEY) throw new Error("SUPABASE_PUBLISHABLE_KEY is required.");
 
@@ -104,7 +107,9 @@ function slugify(value) {
 }
 
 function urlEntry(row) {
-  const loc = SITE + "/annonce/" + encodeURIComponent(String(row.id)) + "/" + slugify(row.nom);
+  const legacyLoc = SITE + "/article.html?id=" + encodeURIComponent(String(row.id));
+  const seoLoc = SITE + "/annonce/" + encodeURIComponent(String(row.id)) + "/" + slugify(row.nom);
+  const loc = SEO_ROUTES_ACTIVE ? seoLoc : legacyLoc;
   const candidates = Array.isArray(row.photos) ? row.photos : [];
   const image = candidates.find(validImage) || (validImage(row.photo) ? row.photo : "");
   const imageTag = image
