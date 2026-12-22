@@ -8,6 +8,7 @@ on:
       - "cloudflare/**"
       - "scripts/generate-sitemap.mjs"
       - "article.html"
+      - "rocy_devise.js"
       - "wrangler.toml"
       - ".github/workflows/seo-edge-check.yml"
   pull_request:
@@ -17,6 +18,7 @@ on:
       - "cloudflare/**"
       - "scripts/generate-sitemap.mjs"
       - "article.html"
+      - "rocy_devise.js"
       - "wrangler.toml"
       - ".github/workflows/seo-edge-check.yml"
 
@@ -39,3 +41,5 @@ jobs:
         run: node --test cloudflare/worker.test.mjs
       - name: Check sitemap generator syntax
         run: node --check scripts/generate-sitemap.mjs
+      - name: Check ROCYINTER language engine syntax
+        run: node --check rocy_devise.js
