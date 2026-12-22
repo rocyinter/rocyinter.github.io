@@ -740,7 +740,7 @@ function afficher(produits,updateStatus){
     var prixFCFA=Number(p.prix||0);
     var nom=echapperHTML(p.nom||"Article sans titre");
     var ville=echapperHTML(p.ville||"Localisation non précisée");
-    var vendeur=echapperHTML((p.type_vendeur==="entreprise"&&p.nom_entreprise)||p.nom_vendeur||"Vendeur ROCYINTER");
+    var vendeur=echapperHTML((p.type_vendeur==="entreprise"&&p.nom_entreprise)||p.nom_vendeur||"Nom du vendeur non renseigné");
     var categorie=echapperHTML(p.categorie||"Autres articles");
     var photos=photosSansBase64(p),photo=photos[0]||"";
     var prix;
