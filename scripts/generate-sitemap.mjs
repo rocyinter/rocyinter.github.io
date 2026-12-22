@@ -20,7 +20,7 @@ function validImage(value) {
 
 async function fetchCataloguePage(afterId) {
   const url = new URL(SUPABASE_URL + "/rest/v1/rocy_catalogue_public");
-  url.searchParams.set("select", "id,photo,photos");
+  url.searchParams.set("select", "id,nom,photo,photos");
   url.searchParams.set("order", "id.asc");
   url.searchParams.set("limit", String(PAGE_SIZE));
   if (afterId !== null) url.searchParams.set("id", "gt." + afterId);
@@ -91,8 +91,20 @@ async function fetchAllPublishedListings() {
   throw new Error("Safety stop: catalogue exceeded 1,000,000 published rows.");
 }
 
+function slugify(value) {
+  const slug = String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/g, "");
+  return slug || "annonce";
+}
+
 function urlEntry(row) {
-  const loc = SITE + "/article.html?id=" + encodeURIComponent(String(row.id));
+  const loc = SITE + "/annonce/" + encodeURIComponent(String(row.id)) + "/" + slugify(row.nom);
   const candidates = Array.isArray(row.photos) ? row.photos : [];
   const image = candidates.find(validImage) || (validImage(row.photo) ? row.photo : "");
   const imageTag = image
