@@ -1126,21 +1126,27 @@
       attributs.forEach(function(nom){ traiterAttribut(el,nom,langue,generation,taches); });
     });
 
-    // Les métadonnées de page sont traduites sans toucher aux scripts.
-    var metas=document.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"]');
-    metas.forEach(function(el){ traiterAttribut(el,"content",langue,generation,taches); });
+    // Les métadonnées et le titre d'une fiche d'annonce peuvent contenir
+    // le nom ou la description saisis par un membre : ne pas les transmettre
+    // au service tiers de traduction.
+    var cheminPage=(window.location.pathname||"").toLowerCase();
+    var pageAnnonce=/\/article\.html$/.test(cheminPage) || /\/annonce\//.test(cheminPage);
+    if(!pageAnnonce){
+      var metas=document.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"]');
+      metas.forEach(function(el){ traiterAttribut(el,"content",langue,generation,taches); });
 
-    if(!rocyTradTextes.has(document.documentElement)){
-      rocyTradTextes.set(document.documentElement,document.title || "");
-    }
-    var titreOriginal=rocyTradTextes.get(document.documentElement);
-    if(titreOriginal){
-      if(langue==="fr") document.title=titreOriginal;
-      else if(texteTraduisible(titreOriginal)){
-        taches.push(async function(){
-          var titre=await window.traduireAuto(titreOriginal,langue);
-          if(generation===rocyTradGeneration) document.title=titre;
-        });
+      if(!rocyTradTextes.has(document.documentElement)){
+        rocyTradTextes.set(document.documentElement,document.title || "");
+      }
+      var titreOriginal=rocyTradTextes.get(document.documentElement);
+      if(titreOriginal){
+        if(langue==="fr") document.title=titreOriginal;
+        else if(texteTraduisible(titreOriginal)){
+          taches.push(async function(){
+            var titre=await window.traduireAuto(titreOriginal,langue);
+            if(generation===rocyTradGeneration) document.title=titre;
+          });
+        }
       }
     }
     return executerTachesTraduction(taches,generation);
