@@ -10,9 +10,10 @@ Application mobile **native** Android et iOS, indépendante du site web. Cette a
 
 ## Synchronisation Supabase et GitHub
 
-- L'historique Supabase et le dossier `supabase/migrations` de `main` contiennent chacun 101 migrations ; les 98 versions et leurs noms correspondent exactement.
+- L'historique Supabase et le dossier `supabase/migrations` de `main` contiennent chacun 102 migrations ; les 102 versions et leurs noms correspondent exactement.
 - Les 18 sources qui manquaient dans `main` ont été reconstituées à partir des définitions et du schéma actuellement déployés, puis ajoutées sous leurs versions réelles. Elles ont été vérifiées dans une transaction annulée sur le projet ; elles n'ont pas été rejouées sur les données de production.
 - Le workflow SQL PostgreSQL 17 valide les corrections de paiement manuel, de journal financier, de catalogue public, de fermeture de l'ancienne table `annonces` et de permissions du RPC d'expédition.
+- Les 11 Edge Functions actives de Supabase ont toutes leur source `index.ts` dans `main` ; les contenus ont été comparés et correspondent. Les valeurs `verify_jwt` de `supabase/config.toml` correspondent aux 11 fonctions déployées.
 - Les visiteurs et acheteurs lisent le catalogue via `rocy_catalogue_public`, dont le propriétaire technique sans connexion ne possède que les droits de lecture des colonnes publiques. Aucun rôle client ne lit directement les colonnes privées de `produits` ; la lecture directe authentifiée est limitée aux annonces du vendeur et aux accès administratifs autorisés par RLS. L'ancienne table `annonces`, vide et non utilisée par les interfaces actuelles, n'est plus accessible aux rôles clients. La table `commissions` reste publique uniquement pour ses barèmes.
 - L'ancien RPC d'expédition à cinq paramètres est désactivé pour `anon` et `authenticated`. Les clients utilisent le RPC sécurisé à sept paramètres avec preuve dans le bucket privé. Les pages produit et messagerie obtiennent l'identifiant vendeur par `rocy_lire_vendeur_produit`, sans lire les colonnes privées de la table.
 
