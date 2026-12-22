@@ -18,6 +18,7 @@ on:
     paths:
       - "cloudflare/**"
       - "scripts/generate-sitemap.mjs"
+      - "scripts/generate-sitemap.test.mjs"
       - "article.html"
       - "rocy_devise.js"
       - "wrangler.toml"
@@ -42,6 +43,8 @@ jobs:
         run: node --test cloudflare/worker.test.mjs
       - name: Check sitemap generator syntax
         run: node --check scripts/generate-sitemap.mjs
+      - name: Run sitemap URL mode tests
+        run: node --test scripts/generate-sitemap.test.mjs
       - name: Check ROCYINTER language engine syntax
         run: node --check rocy_devise.js
       - name: Run translation privacy and dynamic-content tests
