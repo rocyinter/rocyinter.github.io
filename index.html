@@ -5,6 +5,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ROCYINTER - Acheter et vendre partout dans le monde</title>
+<meta name="description" content="ROCYINTER est une marketplace internationale pour acheter et vendre des produits et services en toute confiance. Découvrez les annonces et les vendeurs.">
+<link rel="canonical" href="https://rocyinter.com/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ROCYINTER">
+<meta property="og:title" content="ROCYINTER - Acheter et vendre partout dans le monde">
+<meta property="og:description" content="Découvrez des produits et des vendeurs au-delà des frontières, en toute confiance.">
+<meta property="og:url" content="https://rocyinter.com/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json" id="rocyOrganizationSchema">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://rocyinter.com/#organization","name":"ROCYINTER","url":"https://rocyinter.com/","email":"rocyinter@gmail.com","telephone":"+2290148270448"},{"@type":"WebSite","@id":"https://rocyinter.com/#website","url":"https://rocyinter.com/","name":"ROCYINTER","publisher":{"@id":"https://rocyinter.com/#organization"},"inLanguage":["fr","en","es","pt","de","ar","yo"]}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -501,7 +511,7 @@ html[data-rocy-theme="dark"] #popupComment h3{color:#F1F5F9}
 </div>
 
 <div class="barre-prix">
-  <span class="compteur" id="statut" aria-live="polite"></span>
+  <span class="compteur" id="statut" aria-live="polite" role="status">Chargement des articles…</span>
 </div>
 <div class="grid" id="listeProduits" aria-live="polite"></div>
 <div id="zonePagination" class="pagination-zone" style="display:none">
@@ -723,6 +733,23 @@ function isBooste(p){
   return Number.isFinite(fin) && fin > maintenant && (!debut || (Number.isFinite(debut) && debut <= maintenant));
 }
 
+function mettreAJourSchemaCatalogue(produits){
+  var id="rocyCatalogueSchema",ancien=document.getElementById(id);
+  if(ancien)ancien.remove();
+  if(!Array.isArray(produits)||!produits.length)return;
+  var items=produits.slice(0,24).map(function(p,index){
+    var item={"@type":"ListItem","position":index+1,"name":String(p.nom||"Article ROCYINTER"),"url":"https://rocyinter.com/article.html?id="+encodeURIComponent(p.id)};
+    var photo=photosSansBase64(p)[0];
+    if(photo)item.image=photo;
+    return item;
+  });
+  var schema={"@context":"https://schema.org","@type":"ItemList","name":"Annonces publiées sur ROCYINTER","itemListElement":items};
+  var script=document.createElement("script");
+  script.type="application/ld+json";script.id=id;
+  script.textContent=JSON.stringify(schema).replace(/</g,"\\u003c");
+  document.head.appendChild(script);
+}
+
 function afficher(produits,updateStatus){
   var liste=document.getElementById("listeProduits"),statut=document.getElementById("statut");
   if(!liste)return;
@@ -736,6 +763,7 @@ function afficher(produits,updateStatus){
   var zoneRetry=document.getElementById("zoneRetry");
   if(zoneRetry)zoneRetry.style.display="none";
   var tries=produits.slice(); // Le serveur fournit déjà le classement global, pagination comprise.
+  try{mettreAJourSchemaCatalogue(tries);}catch(e){console.warn("Données structurées du catalogue indisponibles :",e);}
   liste.innerHTML=tries.map(function(p){
     var prixFCFA=Number(p.prix||0);
     var nom=echapperHTML(p.nom||"Article sans titre");
@@ -764,6 +792,8 @@ function afficher(produits,updateStatus){
 window.chargerProduits=chargerProduits;
 
 document.addEventListener("DOMContentLoaded",function(){
+  var statutInitial=document.getElementById("statut");
+  if(statutInitial)statutInitial.textContent="Chargement des articles…";
   var cacheAffiche=afficherCacheImmediat();
   if(cacheAffiche){
     var statut=document.getElementById("statut");
