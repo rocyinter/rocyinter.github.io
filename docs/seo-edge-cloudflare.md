@@ -4,7 +4,7 @@
 
 Cette Worker Cloudflare fournit un vrai HTML initial pour les fiches d'annonces publiques. Les robots de partage et les moteurs reçoivent ainsi le titre, la description, l'image, l'URL canonique et les données structurées avant toute exécution JavaScript.
 
-Le site principal reste hébergé sur GitHub Pages. Le Worker ne traite que les URL de fiches lorsqu'il sera activé ; il ne remplace ni le site, ni Supabase, ni Brevo.
+Le site principal reste hébergé sur GitHub Pages. Le Worker de production traite actuellement les requêtes du domaine et enrichit les URL de fiches ; il ne remplace ni le site, ni Supabase, ni Brevo.
 
 ## Fonctionnement
 
@@ -17,7 +17,7 @@ Le site principal reste hébergé sur GitHub Pages. Le Worker ne traite que les 
 - Les autres pages continuent d'être servies par l'origine existante.
 - Le Worker de prévisualisation doit utiliser un nom distinct (`rocyinter-seo-edge-preview`) et lire la version `article.html` de la branche de travail. Il ne doit recevoir aucune route du domaine public.
 - Le Worker de production (`rocyinter-seo-edge`) est déjà attaché aux routes `rocyinter.com/*` et `www.rocyinter.com/*`. Il intercepte donc toutes les requêtes de ces hôtes et transmet les chemins non SEO à l'origine avec `fetch(request)`.
-- Tant que les routes de production ne sont pas activées, le sitemap conserve les URL historiques `article.html?id=...` pour ne pas publier de liens `/annonce/*` qui répondraient 404 sur le site public.
+- Les routes de production étant déjà actives, le sitemap doit publier les URL canoniques `/annonce/{id}/{slug}` et non les anciennes URL `article.html?id=...` qui redirigent.
 
 ## Configuration locale
 
