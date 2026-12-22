@@ -36,7 +36,11 @@ function mockFetch(productData = product) {
     assert.equal(url.hostname, "raw.githubusercontent.com");
     return new Response(originHtml, {
       status: 200,
-      headers: { "content-type": "text/plain; charset=utf-8" }
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+        "content-security-policy-report-only": "default-src 'none'"
+      }
     });
   };
   return calls;
@@ -65,6 +69,8 @@ test("SEO route reads HTML from GitHub raw without calling the proxied public do
   const html = await response.text();
 
   assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-security-policy"), null);
+  assert.equal(response.headers.get("content-security-policy-report-only"), null);
   assert.ok(calls.some((url) => url.hostname === "raw.githubusercontent.com"));
   assert.ok(calls.every((url) => url.hostname !== "rocyinter.com"));
   assert.match(html, /<base href="https:\/\/rocyinter\.com\/">/);
