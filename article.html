@@ -437,7 +437,7 @@ const LIMITE_FICHIER = 15 * 1024 * 1024;
 const DUREE_MAX_AUDIO = 90;
 
 const params = new URLSearchParams(window.location.search);
-const routeAnnonce = window.location.pathname.match(/^\/annonce\/(\\d{1,18})(?:\/|$)/);
+const routeAnnonce = window.location.pathname.match(/^\/annonce\/(\d{1,18})(?:\/|$)/);
 const produitId = params.get("id") || (routeAnnonce ? routeAnnonce[1] : null);
 
 let supabaseClient = null;
@@ -507,7 +507,7 @@ function actualiserSeoProduit(produit){
   var description=texteSeo(produit.description,320)||
     "Découvrez "+nom+" sur ROCYINTER, la marketplace internationale pour acheter et vendre en toute confiance.";
   if(description.length>160)description=description.slice(0,157).replace(/\s+\S*$/,"")+"…";
-  var cheminAnnonce=window.location.pathname.match(/^\/annonce\/\\d{1,18}(?:\/|$)/)
+  var cheminAnnonce=window.location.pathname.match(/^\/annonce\/\d{1,18}(?:\/|$)/)
     ?window.location.pathname.replace(/\/+$/,"")
     :"";
   var url=cheminAnnonce
