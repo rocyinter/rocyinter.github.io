@@ -7,7 +7,6 @@
 <title>Annonce sur ROCYINTER | Marketplace internationale</title>
 <meta name="description" content="Découvrez cette annonce sur ROCYINTER, la marketplace internationale pour acheter et vendre en toute confiance.">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="https://rocyinter.com/">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="ROCYINTER">
 <meta property="og:title" content="Annonce sur ROCYINTER">
@@ -490,8 +489,9 @@ function texteSeo(valeur,limite){
 }
 
 function definirMetaSeo(attribut,nom,valeur){
-  var selecteur="meta["+attribut+"=\\""+nom+"\\"]";
-  var balise=document.head.querySelector(selecteur);
+  var balise=Array.from(document.head.querySelectorAll("meta")).find(function(meta){
+    return meta.getAttribute(attribut)===nom;
+  });
   if(!balise){
     balise=document.createElement("meta");
     balise.setAttribute(attribut,nom);
@@ -501,14 +501,14 @@ function definirMetaSeo(attribut,nom,valeur){
 }
 
 function actualiserSeoProduit(produit){
-  var nom=texteSeo(produit.nom,120)||"Annonce ROCYINTER";
+  var nom=texteSeo(produit.nom,100)||"Annonce ROCYINTER";
   var description=texteSeo(produit.description,320)||
     "Découvrez "+nom+" sur ROCYINTER, la marketplace internationale pour acheter et vendre en toute confiance.";
   if(description.length>160)description=description.slice(0,157).replace(/\s+\S*$/,"")+"…";
   var url="https://rocyinter.com/article.html?id="+encodeURIComponent(produitId);
   var photos=normaliserPhotosAffichage(produit).filter(function(src){return /^https?:\/\//i.test(src);});
   var image=photos[0]||"";
-  document.title=nom+" | Acheter sur ROCYINTER";
+  document.title=nom.slice(0,65)+" | ROCYINTER";
   definirMetaSeo("name","description",description);
   definirMetaSeo("name","robots","index,follow,max-image-preview:large");
   definirMetaSeo("property","og:type","product");
@@ -530,15 +530,14 @@ function actualiserSeoProduit(produit){
   var ancien=document.getElementById("rocyProductSchema");
   if(ancien)ancien.remove();
   var categorie=texteSeo(produit.categorie,100);
-  var estService=/service|prestation/i.test(categorie);
+  var estService=/service|prestation/i.test(categorie+" "+nom+" "+description);
   var schema={
-    "@context":"https://schema.org",
     "@type":estService?"Service":"Product",
     "@id":url+"#annonce",
     "name":nom,
     "description":description,
     "url":url,
-    "inLanguage":"fr-BJ"
+    "mainEntityOfPage":{"@type":"WebPage","@id":url}
   };
   if(categorie)schema.category=categorie;
   if(photos.length)schema.image=photos;
@@ -550,19 +549,20 @@ function actualiserSeoProduit(produit){
       "url":url,
       "priceCurrency":"XOF",
       "price":String(prix),
-      "seller":{
-        "@type":produit.type_vendeur==="entreprise"?"Organization":"Person",
-        "name":texteSeo((produit.type_vendeur==="entreprise"&&produit.nom_entreprise)||produit.nom_vendeur,120)||"Vendeur ROCYINTER"
-      }
     };
+    var nomVendeurSeo=texteSeo((produit.type_vendeur==="entreprise"&&produit.nom_entreprise)||produit.nom_vendeur,120);
+    if(nomVendeurSeo){
+      schema.offers.seller={
+        "@type":produit.type_vendeur==="entreprise"?"Organization":"Person",
+        "name":nomVendeurSeo
+      };
+    }
   }
   var filAriane={
-    "@context":"https://schema.org",
     "@type":"BreadcrumbList",
     "itemListElement":[
       {"@type":"ListItem","position":1,"name":"Accueil","item":"https://rocyinter.com/"},
-      {"@type":"ListItem","position":2,"name":"Annonces","item":"https://rocyinter.com/"},
-      {"@type":"ListItem","position":3,"name":nom,"item":url}
+      {"@type":"ListItem","position":2,"name":nom,"item":url}
     ]
   };
   var script=document.createElement("script");
