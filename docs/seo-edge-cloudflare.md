@@ -15,7 +15,8 @@ Le site principal reste hébergé sur GitHub Pages. Le Worker ne traite que les 
 - Il ne transmet aucun cookie ni en-tête d’authentification du visiteur à GitHub. Le HTML est ensuite enrichi côté serveur ; les scripts existants continuent de charger depuis le domaine public grâce à la balise `<base>`.
 - Une annonce absente ou non publiée renvoie une 404 avec `noindex`.
 - Les autres pages continuent d'être servies par l'origine existante.
-- L'aperçu `workers.dev` lit la version `article.html` de la branche de travail afin de tester le même code que le Worker.
+- Le Worker de prévisualisation doit utiliser un nom distinct (`rocyinter-seo-edge-preview`) et lire la version `article.html` de la branche de travail. Il ne doit recevoir aucune route du domaine public.
+- Le Worker de production (`rocyinter-seo-edge`) est déjà attaché aux routes `rocyinter.com/*` et `www.rocyinter.com/*`. Il intercepte donc toutes les requêtes de ces hôtes et transmet les chemins non SEO à l'origine avec `fetch(request)`.
 - Tant que les routes de production ne sont pas activées, le sitemap conserve les URL historiques `article.html?id=...` pour ne pas publier de liens `/annonce/*` qui répondraient 404 sur le site public.
 
 ## Configuration locale
@@ -32,9 +33,13 @@ Exemple de création du secret (à exécuter uniquement dans le terminal du prop
 npx wrangler secret put SUPABASE_PUBLISHABLE_KEY
 ```
 
-## Activation Cloudflare : volontairement non effectuée
+## État Cloudflare vérifié le 22 décembre 2026
 
-Aucune route n'est configurée dans `wrangler.toml`. Le générateur de sitemap utilise `ROCY_SEO_ROUTES_ACTIVE=false` par défaut et publie donc les URL historiques. Après activation effective des routes de production, cette variable pourra passer à `true` dans `.github/workflows/generate-sitemap.yml`. Avant un déploiement Worker de production, `GITHUB_PAGES_HTML_URL` devra pointer vers la version `main/article.html` et non vers la branche de prévisualisation.
+Les routes de production sont déjà actives sur `rocyinter.com/*` et `www.rocyinter.com/*`, attachées au Worker `rocyinter-seo-edge`. Le Worker de production lit actuellement `article.html` depuis la branche `work/seo-international-catalogue`. Le fichier `article.html` a été comparé sur `main` et cette branche : les deux versions ont exactement le même SHA au moment du contrôle.
+
+Le workflow de prévisualisation ne doit plus déployer sur le Worker de production. Il utilise désormais un nom distinct `rocyinter-seo-edge-preview`, sans route de domaine public. La source du Worker de production devra être stabilisée sur `main` lors d'une mise à jour contrôlée de ses bindings, en conservant le secret `SUPABASE_PUBLISHABLE_KEY`.
+
+Le sitemap publié contient encore l'ancienne URL `article.html?id=14`, qui redirige vers l'URL canonique `/annonce/14/prestations-de-services`. Le générateur doit publier les URL canoniques après vérification du fonctionnement réel des routes.
 
 Après tests et autorisation distincte, les deux routes minimales à créer dans la zone Cloudflare sont :
 
