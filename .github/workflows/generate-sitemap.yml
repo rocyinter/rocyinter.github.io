@@ -38,6 +38,7 @@ jobs:
         env:
           SUPABASE_URL: https://ahoxxzmdjxqvvpphxeow.supabase.co
           SUPABASE_PUBLISHABLE_KEY: sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3
+          ROCY_SEO_ROUTES_ACTIVE: "false"
 
       - name: Commit sitemap only when changed
         run: |
