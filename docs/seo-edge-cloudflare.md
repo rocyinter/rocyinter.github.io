@@ -41,14 +41,9 @@ Le workflow de prévisualisation ne doit plus déployer sur le Worker de product
 
 Le sitemap publié contient encore l'ancienne URL `article.html?id=14`, qui redirige vers l'URL canonique `/annonce/14/prestations-de-services`. Le générateur doit publier les URL canoniques après vérification du fonctionnement réel des routes.
 
-Après tests et autorisation distincte, les deux routes minimales à créer dans la zone Cloudflare sont :
+Les deux routes de production actuellement observées sont `rocyinter.com/*` et `www.rocyinter.com/*`. Elles doivent rester attachées au Worker de production `rocyinter-seo-edge`. Ne pas créer de Custom Domain ni modifier les enregistrements DNS GitHub Pages dans le cadre de cette correction.
 
-- `rocyinter.com/annonce/*`
-- `rocyinter.com/article.html*`
-
-Elles doivent être attachées au Worker `rocyinter-seo-edge`. Les routes Cloudflare exigent un enregistrement DNS proxifié pour le nom d'hôte concerné. Il faut conserver les quatre enregistrements A GitHub Pages et ne pas remplacer l'origine. Ne pas créer de Custom Domain sur l'apex : ce Worker est une couche devant l'origine GitHub Pages, pas un nouvel hébergeur du site entier.
-
-Avant toute activation, contrôler le statut DNS réel, le HTTPS GitHub Pages, les redirections apex/www et le comportement de l'origine depuis le Worker. En cas d'échec, retirer les deux routes suffit à revenir au service GitHub Pages existant.
+Le sitemap doit maintenant publier les URL canoniques `/annonce/{id}/{slug}` puisque les routes de production sont déjà actives. Le workflow de génération a été réglé sur `ROCY_SEO_ROUTES_ACTIVE=true`; il sera exécuté sur `main` après intégration contrôlée de cette branche.
 
 ## Limite multilingue
 
