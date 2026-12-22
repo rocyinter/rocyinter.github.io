@@ -923,6 +923,7 @@
       'script,style,noscript,code,pre,[contenteditable="true"],' +
       '[data-rocy-no-translate],[data-rocy-private],[data-private],' +
       '[data-user-content],[data-dynamic-private],.user-generated-private,.private-content,' +
+      '#langBox,#langLabel,.lang-option,.lang-check,' +
       '.chat,.conversation,.conversation-list,.conversation-messages,.chat-message,' +
       '.message,.message-content,.message-bubble,.notification-item,' +
       '.product-card,.produit-card,.annonce-card,.order-card,.transaction-row,' +
@@ -942,8 +943,8 @@
     var langue = window.NOMS_LANG[langueCible] ? langueCible : "fr";
     if(langue === "fr" || !texteTraduisible(source)) return source;
 
-    var debut = (source.match(/^\\s*/) || [""])[0];
-    var fin = (source.match(/\\s*$/) || [""])[0];
+    var debut = (source.match(/^\s*/) || [""])[0];
+    var fin = (source.match(/\s*$/) || [""])[0];
     var contenu = source.slice(debut.length,source.length-fin.length);
     if(!contenu || !texteTraduisible(contenu)) return source;
 
