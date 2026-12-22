@@ -9,7 +9,7 @@ on:
       - "scripts/generate-sitemap.mjs"
       - "scripts/generate-sitemap.test.mjs"
       - "scripts/translation-engine.test.mjs"
-      - "article.html"
+      - "*.html"
       - "rocy_devise.js"
       - "wrangler.toml"
       - ".github/workflows/seo-edge-check.yml"
@@ -21,7 +21,8 @@ on:
       - "scripts/generate-sitemap.mjs"
       - "scripts/generate-sitemap.test.mjs"
       - "scripts/translation-engine.test.mjs"
-      - "article.html"
+      - "scripts/language-coverage.test.mjs"
+      - "*.html"
       - "rocy_devise.js"
       - "wrangler.toml"
       - ".github/workflows/seo-edge-check.yml"
@@ -51,3 +52,5 @@ jobs:
         run: node --check rocy_devise.js
       - name: Run translation privacy and dynamic-content tests
         run: node --test scripts/translation-engine.test.mjs
+      - name: Run language coverage tests
+        run: node --test scripts/language-coverage.test.mjs
