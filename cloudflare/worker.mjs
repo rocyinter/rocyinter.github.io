@@ -398,12 +398,12 @@ export async function handleRequest(request, env) {
   }
 
   if (url.pathname.startsWith("/annonce/")) {
-    const match = url.pathname.match(/^\\/annonce\\/(\\d{1,18})(?:\\/[^/]+)?\\/?$/);
+    const match = url.pathname.match(/^\/annonce\/(\d{1,18})(?:\/[^/]+)?\/?$/);
     if (!match) return noIndexResponse("Adresse d'annonce invalide.", 404);
     return renderArticle(request, match[1], env);
   }
 
-  const adminPath = url.pathname.replace(/\\/+$/, "") || "/";
+  const adminPath = url.pathname.replace(/\/+$/, "") || "/";
   if (ADMIN_NOINDEX_PATHS.has(adminPath)) {
     const originResponse = await fetch(request);
     const headers = new Headers(originResponse.headers);
