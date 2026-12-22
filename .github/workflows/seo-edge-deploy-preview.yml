@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - work/seo-international-catalogue
+    paths:
+      - "cloudflare/**"
+      - "article.html"
+      - "wrangler.toml"
+      - ".github/workflows/seo-edge-deploy-preview.yml"
   workflow_dispatch:
 
 permissions:
