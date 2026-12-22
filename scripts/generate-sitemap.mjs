@@ -18,48 +18,77 @@ function validImage(value) {
   return typeof value === "string" && /^https?:\/\//i.test(value) && !/^data:/i.test(value);
 }
 
-async function fetchCataloguePage(offset) {
+async function fetchCataloguePage(afterId) {
   const url = new URL(SUPABASE_URL + "/rest/v1/rocy_catalogue_public");
   url.searchParams.set("select", "id,photo,photos");
   url.searchParams.set("order", "id.asc");
   url.searchParams.set("limit", String(PAGE_SIZE));
-  url.searchParams.set("offset", String(offset));
+  if (afterId !== null) url.searchParams.set("id", "gt." + afterId);
 
-  const response = await fetch(url, {
-    headers: {
-      apikey: SUPABASE_KEY,
-      Authorization: "Bearer " + SUPABASE_KEY,
-      Accept: "application/json"
-    },
-    signal: AbortSignal.timeout(30000)
-  });
+  let lastError;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const response = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY,
+          Accept: "application/json"
+        },
+        signal: AbortSignal.timeout(30000)
+      });
 
-  if (!response.ok) {
-    const detail = (await response.text()).slice(0, 500);
-    throw new Error("Supabase catalogue returned HTTP " + response.status + ": " + detail);
+      if (response.ok) {
+        const rows = await response.json();
+        if (!Array.isArray(rows)) throw new Error("Supabase catalogue response is not an array.");
+        return rows;
+      }
+
+      const detail = (await response.text()).slice(0, 500);
+      lastError = new Error("Supabase catalogue returned HTTP " + response.status + ": " + detail);
+      if (response.status !== 408 && response.status !== 429 && response.status < 500) {
+        throw lastError;
+      }
+    } catch (error) {
+      lastError = error;
+      if (attempt === 3) throw error;
+      if (error && /^Supabase catalogue returned HTTP 4(?!08|29)/.test(error.message || "")) {
+        throw error;
+      }
+    }
+
+    if (attempt < 3) {
+      await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
+    }
   }
 
-  const rows = await response.json();
-  if (!Array.isArray(rows)) throw new Error("Supabase catalogue response is not an array.");
-  return rows;
+  throw lastError || new Error("Unable to fetch the public catalogue.");
 }
 
 async function fetchAllPublishedListings() {
   const all = [];
   const seen = new Set();
+  let afterId = null;
 
-  for (let offset = 0; offset < 1000000; offset += PAGE_SIZE) {
-    const page = await fetchCataloguePage(offset);
+  for (let pageNumber = 0; pageNumber < 1000; pageNumber++) {
+    const page = await fetchCataloguePage(afterId);
+    if (!page.length) return all;
+
     for (const row of page) {
       const id = String(row.id ?? "");
       if (!/^\d+$/.test(id) || seen.has(id)) continue;
       seen.add(id);
       all.push(row);
     }
+
+    const nextId = String(page[page.length - 1].id ?? "");
+    if (!/^\d+$/.test(nextId) || nextId === afterId) {
+      throw new Error("Catalogue pagination stopped because the ID cursor did not advance.");
+    }
+    afterId = nextId;
     if (page.length < PAGE_SIZE) return all;
   }
 
-  throw new Error("Safety stop: catalogue exceeded 1,000,000 rows.");
+  throw new Error("Safety stop: catalogue exceeded 1,000,000 published rows.");
 }
 
 function urlEntry(row) {
