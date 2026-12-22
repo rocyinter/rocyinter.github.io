@@ -4,7 +4,8 @@ import worker, { handleRequest, slugify } from "./worker.mjs";
 
 const env = {
   SUPABASE_URL: "https://project.supabase.co",
-  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test"
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+  GITHUB_PAGES_HTML_URL: "https://raw.githubusercontent.com/rocyinter/rocyinter.github.io/main/article.html"
 };
 const product = {
   id: 42,
@@ -32,9 +33,10 @@ function mockFetch() {
         headers: { "content-type": "application/json" }
       });
     }
+    assert.equal(url.hostname, "raw.githubusercontent.com");
     return new Response(originHtml, {
       status: 200,
-      headers: { "content-type": "text/html; charset=utf-8" }
+      headers: { "content-type": "text/plain; charset=utf-8" }
     });
   };
   return calls;
@@ -54,8 +56,8 @@ test("legacy article query redirects to the canonical SEO URL", async () => {
     "https://rocyinter.com/annonce/42/chaussures-en-cuir-veritable");
 });
 
-test("SEO route returns server-rendered metadata and keeps the original app assets", async () => {
-  mockFetch();
+test("SEO route reads HTML from GitHub raw without calling the proxied public domain", async () => {
+  const calls = mockFetch();
   const request = new Request(
     "https://rocyinter.com/annonce/42/chaussures-en-cuir-veritable"
   );
@@ -63,6 +65,8 @@ test("SEO route returns server-rendered metadata and keeps the original app asse
   const html = await response.text();
 
   assert.equal(response.status, 200);
+  assert.ok(calls.some((url) => url.hostname === "raw.githubusercontent.com"));
+  assert.ok(calls.every((url) => url.hostname !== "rocyinter.com"));
   assert.match(html, /<base href="https:\/\/rocyinter\.com\/">/);
   assert.match(html, /<title>Chaussures en cuir véritable \| ROCYINTER<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/rocyinter\.com\/annonce\/42\/chaussures-en-cuir-veritable">/);
@@ -70,6 +74,23 @@ test("SEO route returns server-rendered metadata and keeps the original app asse
   assert.match(html, /id="rocyEdgeProductSchema"/);
   assert.match(html, /src="rocy_devise\.js"/);
   assert.doesNotMatch(html, /Ancienne description/);
+});
+
+
+test("origin redirects are not followed", async () => {
+  globalThis.fetch = async (input, init) => {
+    const url = new URL(typeof input === "string" ? input : input.url);
+    if (url.hostname === "project.supabase.co") {
+      return new Response(JSON.stringify([product]), { status: 200 });
+    }
+    assert.equal(init?.redirect, "manual");
+    return new Response(null, { status: 302, headers: { location: "https://rocyinter.com/article.html?id=42" } });
+  };
+  const response = await handleRequest(
+    new Request("https://rocyinter.com/annonce/42/chaussures-en-cuir-veritable"),
+    env
+  );
+  assert.equal(response.status, 502);
 });
 
 test("unknown listings return a noindex 404", async () => {
