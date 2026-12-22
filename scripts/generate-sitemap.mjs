@@ -69,7 +69,7 @@ async function fetchAllPublishedListings() {
   const seen = new Set();
   let afterId = null;
 
-  for (let pageNumber = 0; pageNumber < 1000; pageNumber++) {
+  for (let pageNumber = 0; pageNumber < 1001; pageNumber++) {
     const page = await fetchCataloguePage(afterId);
     if (!page.length) return all;
 
