@@ -515,14 +515,14 @@ html[data-rocy-theme="dark"] #popupComment h3{color:#F1F5F9}
 </div>
 
 <div class="barre-prix">
-  <span class="compteur" id="statut" aria-live="polite" role="status">Chargement des articles…</span>
+  <span class="compteur" id="statut" data-nosnippet aria-live="polite" role="status">Chargement des articles…</span>
 </div>
 <div class="grid" id="listeProduits" aria-live="polite"></div>
 <div id="zonePagination" class="pagination-zone" style="display:none">
   <button id="btnChargerPlus" type="button" onclick="chargerPageSuivante()" data-original="Afficher plus d’articles">Afficher plus d’articles</button>
 </div>
 
-<div id="zoneRetry" style="text-align:center;padding:0 12px 16px;display:none">
+<div id="zoneRetry" data-nosnippet style="text-align:center;padding:0 12px 16px;display:none">
 <span id="txtErreur" style="font-size:11px;color:#666" data-original="Erreur réseau">Erreur réseau</span>
 <button class="btn-retry" id="btnRetry" onclick="chargerProduits(true)" data-original="Réessayer">Réessayer</button>
 </div>
