@@ -11,7 +11,8 @@ Le site principal reste hébergé sur GitHub Pages. Le Worker ne traite que les 
 - URL canonique d'une annonce : `https://rocyinter.com/annonce/{id}/{slug}`.
 - Les anciennes URL `article.html?id={id}` sont redirigées en 301 vers la nouvelle URL.
 - Le Worker lit uniquement la vue publique `rocy_catalogue_public`, avec la clé Supabase publishable/anon.
-- Il récupère ensuite le HTML existant de `article.html?id={id}`, conserve le parcours et les scripts de la page, puis injecte les métadonnées SEO côté serveur.
+- Il récupère le fichier HTML `article.html` depuis `raw.githubusercontent.com` (source GitHub Pages), sans repasser par `rocyinter.com` et donc sans rappeler la route Worker.
+- Il ne transmet aucun cookie ni en-tête d’authentification du visiteur à GitHub. Le HTML est ensuite enrichi côté serveur ; les scripts existants continuent de charger depuis le domaine public grâce à la balise `<base>`.
 - Une annonce absente ou non publiée renvoie une 404 avec `noindex`.
 - Les autres pages continuent d'être servies par l'origine existante.
 
@@ -19,7 +20,7 @@ Le site principal reste hébergé sur GitHub Pages. Le Worker ne traite que les 
 
 1. Installer Wrangler dans un environnement de développement.
 2. Définir le secret Worker `SUPABASE_PUBLISHABLE_KEY` avec la clé publishable/anon du projet ROCYINTER. Ne jamais utiliser la clé service_role.
-3. Les variables `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` sont lues par le Worker.
+3. Les variables `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` sont lues par le Worker. `GITHUB_PAGES_HTML_URL` désigne le fichier HTML brut sur GitHub (`raw.githubusercontent.com`) ; il ne doit jamais pointer vers `rocyinter.com`.
 4. Lancer les tests avec `node --test cloudflare/worker.test.mjs`.
 5. Lancer un aperçu local avec Wrangler et vérifier au minimum une annonce publiée, une annonce indisponible et une ancienne URL.
 
