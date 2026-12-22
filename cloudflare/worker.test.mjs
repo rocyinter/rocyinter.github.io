@@ -133,3 +133,38 @@ test("unknown listings return a noindex 404", async () => {
   assert.equal(response.status, 404);
   assert.equal(response.headers.get("x-robots-tag"), "noindex, follow");
 });
+
+
+test("administrative HTML routes receive noindex/nofollow without affecting public pages", async () => {
+  const adminPaths = [
+    "/admin.html",
+    "/centre_admin.html",
+    "/finances.html",
+    "/litiges.html",
+    "/comptes.html",
+    "/collaborateurs.html",
+    "/gestion-annonces.html",
+    "/kyc.html",
+    "/migration_photos.html"
+  ];
+  globalThis.fetch = async () => new Response("<!doctype html><title>Admin</title>", {
+    status: 200,
+    headers: { "content-type": "text/html; charset=utf-8" }
+  });
+
+  for (const path of adminPaths) {
+    const response = await worker.fetch(
+      new Request("https://rocyinter.com" + path + "?check=1"),
+      env
+    );
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow");
+  }
+
+  const publicResponse = await worker.fetch(
+    new Request("https://rocyinter.com/"),
+    env
+  );
+  assert.equal(publicResponse.status, 200);
+  assert.equal(publicResponse.headers.get("x-robots-tag"), null);
+});
