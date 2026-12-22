@@ -965,6 +965,8 @@ async function lancerPaiement(commandeId){
     if(!data||data.success!==true||typeof data.checkout_url!=="string")throw new Error(data?.error||"FedaPay n'a pas retourné de lien de paiement.");
     const url=new URL(data.checkout_url);
     if(url.protocol!=="https:"||url.hostname.toLowerCase()!=="process.fedapay.com")throw new Error("Le lien reçu n'est pas un lien FedaPay de production.");
+    // Marqueur de retour du parcours WEB uniquement ; il ne confirme jamais le paiement.
+    try{sessionStorage.setItem("rocy_fedapay_web_commande",String(commandeId));}catch(_){}
     window.location.assign(url.href);
   }catch(e){
     console.error("Préparation paiement FedaPay :",e);
