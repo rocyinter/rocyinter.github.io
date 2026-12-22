@@ -1,0 +1,41 @@
+name: SEO Edge Worker checks
+
+on:
+  push:
+    branches:
+      - work/seo-international-catalogue
+    paths:
+      - "cloudflare/**"
+      - "scripts/generate-sitemap.mjs"
+      - "article.html"
+      - "wrangler.toml"
+      - ".github/workflows/seo-edge-check.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "cloudflare/**"
+      - "scripts/generate-sitemap.mjs"
+      - "article.html"
+      - "wrangler.toml"
+      - ".github/workflows/seo-edge-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  worker-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker syntax
+        run: node --check cloudflare/worker.mjs
+      - name: Run Worker tests
+        run: node --test cloudflare/worker.test.mjs
+      - name: Check sitemap generator syntax
+        run: node --check scripts/generate-sitemap.mjs
