@@ -697,7 +697,7 @@ async function chargerProduits(force){
     if(!pageCatalogue.search&&pageCatalogue.cursor&&tousProduits.length<=pageCatalogue.limit){
       try{localStorage.setItem("rocy_produits_cache_v3",JSON.stringify(page));}catch(e){}
     }
-    afficher(tousProduits,true);
+    afficher(tousProduits,true,etaitPageSuivante?page:null);
     mettreAJourPagination();
   }catch(err){
     console.error("Erreur chargement catalogue :",err);
@@ -754,12 +754,13 @@ function mettreAJourSchemaCatalogue(produits){
   document.head.appendChild(script);
 }
 
-function afficher(produits,updateStatus){
+function afficher(produits,updateStatus,nouveauxProduits){
   var liste=document.getElementById("listeProduits"),statut=document.getElementById("statut");
   if(!liste)return;
   if(!produits.length){
     if(statut)statut.textContent="Aucun article ne correspond à votre recherche.";
-    liste.innerHTML="";return;
+    if(!Array.isArray(nouveauxProduits))liste.innerHTML="";
+    return;
   }
   if(statut)statut.textContent=produits.length+" article(s) affiché(s)";
   var compteur=document.getElementById("compteurCatalogue");
@@ -768,7 +769,8 @@ function afficher(produits,updateStatus){
   if(zoneRetry)zoneRetry.style.display="none";
   var tries=produits.slice(); // Le serveur fournit déjà le classement global, pagination comprise.
   try{mettreAJourSchemaCatalogue(tries);}catch(e){console.warn("Données structurées du catalogue indisponibles :",e);}
-  liste.innerHTML=tries.map(function(p){
+  var aRendre=Array.isArray(nouveauxProduits)?nouveauxProduits:tries;
+  var cartes=aRendre.map(function(p){
     var prixFCFA=Number(p.prix||0);
     var nom=echapperHTML(p.nom||"Article sans titre");
     var ville=echapperHTML(p.ville||"Localisation non précisée");
@@ -789,6 +791,11 @@ function afficher(produits,updateStatus){
       '<span class="card-category">'+categorie+'</span>'+
       '<span class="card-seller">'+vendeur+'</span></div></a>';
   }).join("");
+  if(Array.isArray(nouveauxProduits)){
+    if(cartes)liste.insertAdjacentHTML("beforeend",cartes);
+  }else{
+    liste.innerHTML=cartes;
+  }
   try{demarrerRotationAccueil();}catch(e){console.warn("Rotation des photos indisponible :",e);}
   try{if(typeof window.RocyConvertirPrixPage==="function")window.RocyConvertirPrixPage();}catch(e){console.warn("Conversion des prix différée :",e);}
   try{if(typeof window.traduireTouteLaPage==="function")window.traduireTouteLaPage();}catch(e){console.warn("Traduction du catalogue différée :",e);}
