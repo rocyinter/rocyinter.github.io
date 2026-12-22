@@ -1,4 +1,6 @@
 import { mkdir, readdir, unlink, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const SITE = "https://rocyinter.com";
 const SUPABASE_URL = (process.env.SUPABASE_URL || "https://ahoxxzmdjxqvvpphxeow.supabase.co").replace(/\/+$/, "");
@@ -106,10 +108,10 @@ function slugify(value) {
   return slug || "annonce";
 }
 
-function urlEntry(row) {
+export function urlEntry(row, routesActive = SEO_ROUTES_ACTIVE) {
   const legacyLoc = SITE + "/article.html?id=" + encodeURIComponent(String(row.id));
   const seoLoc = SITE + "/annonce/" + encodeURIComponent(String(row.id)) + "/" + slugify(row.nom);
-  const loc = SEO_ROUTES_ACTIVE ? seoLoc : legacyLoc;
+  const loc = routesActive ? seoLoc : legacyLoc;
   const candidates = Array.isArray(row.photos) ? row.photos : [];
   const image = candidates.find(validImage) || (validImage(row.photo) ? row.photo : "");
   const imageTag = image
@@ -124,40 +126,46 @@ function urlset(entries) {
     entries.join("\n") + "\n</urlset>\n";
 }
 
-const catalogue = await fetchAllPublishedListings();
-await mkdir(".", { recursive: true });
+async function main() {
+  const catalogue = await fetchAllPublishedListings();
+  await mkdir(".", { recursive: true });
 
-const coreEntries = [
-  SITE + "/",
-  SITE + "/conditions.html",
-  SITE + "/contact.html",
-  SITE + "/apropos.html"
-].map((loc) => "<url><loc>" + xml(loc) + "</loc></url>");
+  const coreEntries = [
+    SITE + "/",
+    SITE + "/conditions.html",
+    SITE + "/contact.html",
+    SITE + "/apropos.html"
+  ].map((loc) => "<url><loc>" + xml(loc) + "</loc></url>");
 
-await writeFile("sitemap-core.xml", urlset(coreEntries), "utf8");
+  await writeFile("sitemap-core.xml", urlset(coreEntries), "utf8");
 
-const shardNames = [];
-for (let start = 0; start < catalogue.length; start += SITEMAP_CHUNK_SIZE) {
-  const part = catalogue.slice(start, start + SITEMAP_CHUNK_SIZE);
-  const name = "sitemap-annonces-" + String(shardNames.length + 1).padStart(4, "0") + ".xml";
-  await writeFile(name, urlset(part.map(urlEntry)), "utf8");
-  shardNames.push(name);
-}
-
-const existing = await readdir(".");
-for (const name of existing) {
-  if (/^sitemap-annonces-\d{4}\.xml$/.test(name) && !shardNames.includes(name)) {
-    await unlink(name);
+  const shardNames = [];
+  for (let start = 0; start < catalogue.length; start += SITEMAP_CHUNK_SIZE) {
+    const part = catalogue.slice(start, start + SITEMAP_CHUNK_SIZE);
+    const name = "sitemap-annonces-" + String(shardNames.length + 1).padStart(4, "0") + ".xml";
+    await writeFile(name, urlset(part.map((row) => urlEntry(row))), "utf8");
+    shardNames.push(name);
   }
+
+  const existing = await readdir(".");
+  for (const name of existing) {
+    if (/^sitemap-annonces-\\d{4}\\.xml$/.test(name) && !shardNames.includes(name)) {
+      await unlink(name);
+    }
+  }
+
+  const sitemapFiles = ["sitemap-core.xml", ...shardNames];
+  const indexEntries = sitemapFiles.map((name) =>
+    "<sitemap><loc>" + xml(SITE + "/" + name) + "</loc></sitemap>"
+  );
+  const indexXml = '<?xml version="1.0" encoding="UTF-8"?>\\n' +
+    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' +
+    indexEntries.join("\\n") + "\\n</sitemapindex>\\n";
+
+  await writeFile("sitemap.xml", indexXml, "utf8");
+  console.log("Sitemap refreshed: " + catalogue.length + " published listings across " + shardNames.length + " listing sitemap(s).");
 }
 
-const sitemapFiles = ["sitemap-core.xml", ...shardNames];
-const indexEntries = sitemapFiles.map((name) =>
-  "<sitemap><loc>" + xml(SITE + "/" + name) + "</loc></sitemap>"
-);
-const indexXml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
-  '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  indexEntries.join("\n") + "\n</sitemapindex>\n";
-
-await writeFile("sitemap.xml", indexXml, "utf8");
-console.log("Sitemap refreshed: " + catalogue.length + " published listings across " + shardNames.length + " listing sitemap(s).");
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  await main();
+}
