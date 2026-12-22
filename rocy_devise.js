@@ -1882,6 +1882,7 @@
       installerDesignSystem();
       appliquerLangueDocument(window.LANGUE_ACTUELLE);
       window.RocyInjecterEntetePied();
+      installerObservateurTraduction();
 
       var themeEnregistre = "light";
       try{ themeEnregistre = localStorage.getItem("rocy_theme") || "light"; }catch(e){}
