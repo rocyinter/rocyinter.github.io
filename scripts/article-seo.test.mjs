@@ -14,3 +14,13 @@ test("the production Worker reads article HTML from main and keeps preview separ
   assert.match(config, /Configuration du Worker de PRODUCTION/);
   assert.match(config, /Worker séparé/);
 });
+
+test("dynamic catalogue and product error messages are excluded from search snippets", async () => {
+  const homepage = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const article = await readFile(new URL("../article.html", import.meta.url), "utf8");
+
+  assert.match(homepage, /id="statut" data-nosnippet/);
+  assert.match(homepage, /id="zoneRetry" data-nosnippet/);
+  assert.match(article, /id="erreurProduit" class="erreur" data-nosnippet/);
+  assert.doesNotMatch(homepage, /<meta name="robots" content="noindex/);
+});
