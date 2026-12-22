@@ -20,7 +20,7 @@ function validImage(value) {
 
 async function fetchCataloguePage(offset) {
   const url = new URL(SUPABASE_URL + "/rest/v1/rocy_catalogue_public");
-  url.searchParams.set("select", "id,created_at,photo,photos");
+  url.searchParams.set("select", "id,photo,photos");
   url.searchParams.set("order", "id.asc");
   url.searchParams.set("limit", String(PAGE_SIZE));
   url.searchParams.set("offset", String(offset));
@@ -64,15 +64,12 @@ async function fetchAllPublishedListings() {
 
 function urlEntry(row) {
   const loc = SITE + "/article.html?id=" + encodeURIComponent(String(row.id));
-  const lastmodDate = row.created_at ? new Date(row.created_at) : null;
-  const lastmod = lastmodDate && Number.isFinite(lastmodDate.getTime())
-    ? "<lastmod>" + lastmodDate.toISOString() + "</lastmod>" : "";
   const candidates = Array.isArray(row.photos) ? row.photos : [];
   const image = candidates.find(validImage) || (validImage(row.photo) ? row.photo : "");
   const imageTag = image
     ? "<image:image><image:loc>" + xml(image) + "</image:loc></image:image>"
     : "";
-  return "<url><loc>" + xml(loc) + "</loc>" + lastmod + imageTag + "</url>";
+  return "<url><loc>" + xml(loc) + "</loc>" + imageTag + "</url>";
 }
 
 function urlset(entries) {
