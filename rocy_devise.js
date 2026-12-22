@@ -494,6 +494,8 @@
 
         '<a href="admin.html" data-original="Tableau Admin" data-menu="admin">Tableau Admin</a>' +
 
+        '<a href="gestion-annonces.html" data-original="Gestion des annonces" data-menu="gestion_annonces">Gestion des annonces</a>' +
+
         '<a href="comptes.html" data-original="Comptes inscrits" data-menu="comptes">Comptes inscrits</a>' +
 
         '<a href="centre_admin.html" data-original="Centre administratif" data-menu="centre_admin">Centre administratif</a>' +
@@ -1105,6 +1107,7 @@
     afficherLienMenu("vendeur",false);
     afficherLienMenu("acheteur",false);
     afficherLienMenu("admin",false);
+    afficherLienMenu("gestion_annonces",false);
     afficherLienMenu("comptes",false);
     afficherLienMenu("centre_admin",false);
     afficherLienMenu("collaborateur",false);
@@ -1130,11 +1133,16 @@
         afficherLienMenu("vendeur",true);
         afficherLienMenu("acheteur",true);
         afficherLienMenu("admin",true);
+        afficherLienMenu("gestion_annonces",true);
         afficherLienMenu("comptes",true);
         afficherLienMenu("centre_admin",true);
         afficherLienMenu("collaborateur",true);
         afficherLienMenu("litiges",true);
         afficherLienMenu("profil",true);
+      }
+      if(actif && !principal && ["admin_secondaire","gestionnaire_annonces","gestionnaire_commandes","gestionnaire_financier","service_client"].includes(acces.role)){
+        afficherLienMenu("gestion_annonces",true);
+        afficherLienMenu("collaborateur",true);
       }
       if(actif && !principal && acces.role === "service_client"){
         afficherLienMenu("comptes",true);
