@@ -7,6 +7,7 @@ on:
     paths:
       - "cloudflare/**"
       - "scripts/generate-sitemap.mjs"
+      - "scripts/generate-sitemap.test.mjs"
       - "scripts/translation-engine.test.mjs"
       - "article.html"
       - "rocy_devise.js"
@@ -19,6 +20,7 @@ on:
       - "cloudflare/**"
       - "scripts/generate-sitemap.mjs"
       - "scripts/generate-sitemap.test.mjs"
+      - "scripts/translation-engine.test.mjs"
       - "article.html"
       - "rocy_devise.js"
       - "wrangler.toml"
