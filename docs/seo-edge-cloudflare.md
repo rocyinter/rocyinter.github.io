@@ -15,6 +15,8 @@ Le site principal reste hébergé sur GitHub Pages. Le Worker ne traite que les 
 - Il ne transmet aucun cookie ni en-tête d’authentification du visiteur à GitHub. Le HTML est ensuite enrichi côté serveur ; les scripts existants continuent de charger depuis le domaine public grâce à la balise `<base>`.
 - Une annonce absente ou non publiée renvoie une 404 avec `noindex`.
 - Les autres pages continuent d'être servies par l'origine existante.
+- L'aperçu `workers.dev` lit la version `article.html` de la branche de travail afin de tester le même code que le Worker.
+- Tant que les routes de production ne sont pas activées, le sitemap conserve les URL historiques `article.html?id=...` pour ne pas publier de liens `/annonce/*` qui répondraient 404 sur le site public.
 
 ## Configuration locale
 
@@ -32,7 +34,9 @@ npx wrangler secret put SUPABASE_PUBLISHABLE_KEY
 
 ## Activation Cloudflare : volontairement non effectuée
 
-Aucune route n'est configurée dans `wrangler.toml`. Après tests et autorisation distincte, les deux routes minimales à créer dans la zone Cloudflare sont :
+Aucune route n'est configurée dans `wrangler.toml`. Le générateur de sitemap utilise `ROCY_SEO_ROUTES_ACTIVE=false` par défaut et publie donc les URL historiques. Après activation effective des routes de production, cette variable pourra passer à `true` dans `.github/workflows/generate-sitemap.yml`. Avant un déploiement Worker de production, `GITHUB_PAGES_HTML_URL` devra pointer vers la version `main/article.html` et non vers la branche de prévisualisation.
+
+Après tests et autorisation distincte, les deux routes minimales à créer dans la zone Cloudflare sont :
 
 - `rocyinter.com/annonce/*`
 - `rocyinter.com/article.html*`
