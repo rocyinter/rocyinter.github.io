@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestion des annonces — ROCYINTER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="rocy_devise.js?v=20"></script>
+<script src="commun.js?v=8"></script>
+<style>
+:root{--gold:#D6A928;--ink:#101C2C;--navy:#123B5D;--bg:#F7F5EF;--text:#1C2938;--muted:#536273;--line:#E3E7EC;--white:#fff;--red:#B42318;--green:#167647}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;width:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.55 Inter,Arial,sans-serif}
+main{width:min(1240px,calc(100% - 32px));margin:24px auto 40px}
+.hero{background:linear-gradient(130deg,var(--ink),var(--navy));color:#fff;border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:0 10px 28px #101c2c12}
+.hero h1{font-size:clamp(24px,3vw,32px);line-height:1.2;margin:5px 0}.hero p{color:#e1e8ef;margin:8px 0 0;font-size:13px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.2px;color:#F2D47A}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+button{min-height:42px;border:0;border-radius:10px;padding:10px 14px;font:700 13px Inter,Arial,sans-serif;cursor:pointer;background:var(--ink);color:#fff}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,a:focus-visible{outline:3px solid #A87500;outline-offset:2px}
+button.light{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.active{background:var(--gold);color:var(--ink)}
+button.danger{background:var(--red)}button.success{background:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 8px 24px #101c2c0b;min-width:0}
+.product{display:flex;gap:12px;align-items:flex-start}.photo{width:94px;height:94px;flex:0 0 94px;object-fit:cover;border-radius:11px;background:#eef0f3}
+.no-photo{display:grid;place-items:center;color:#8b6c08;font-weight:900}
+.details{min-width:0;flex:1}.details h2{font-size:16px;line-height:1.3;margin:0 0 5px;overflow-wrap:anywhere}
+.meta{font-size:12px;color:var(--muted);margin:3px 0;overflow-wrap:anywhere}
+.seller{font-size:12px;font-weight:750;color:var(--navy);margin-top:6px;overflow-wrap:anywhere}
+.status{display:inline-block;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:800;margin-top:9px;background:#eef0f3;color:#394454}
+.status.online{background:#e9f5ee;color:#167647}.status.suspended{background:#fff1df;color:#925000}.status.rejected{background:#fcebea;color:#a32119}
+.reason{font-size:12px;line-height:1.5;margin:10px 0 0;padding:9px 11px;background:#f7f5ef;border-radius:9px;color:#536273;overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1 1 130px}
+.message{margin:14px 0;padding:12px 14px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:13px}
+.message.error{background:#fff0ee;border-color:#f2c7c3;color:#9f2118}.message.ok{background:#eaf7ef;border-color:#b9dfc7;color:#16643a}
+.empty{padding:32px;text-align:center;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:14px}
+.hidden{display:none!important}.loading{padding:48px 16px;text-align:center;color:var(--muted)}
+@media(max-width:520px){main{width:calc(100% - 20px);margin:12px auto 26px}.card{padding:12px}.photo{width:78px;height:78px;flex-basis:78px}.actions button{flex-basis:100%}}
+html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}
+html[data-rocy-theme="dark"] .card,html[data-rocy-theme="dark"] .empty,html[data-rocy-theme="dark"] .message{background:#1f2937;border-color:#374151;color:#f3f4f6}
+html[data-rocy-theme="dark"] .meta,html[data-rocy-theme="dark"] .reason{color:#cbd5e1}
+html[data-rocy-theme="dark"] .reason{background:#111827}
+html[data-rocy-theme="dark"] .seller{color:#f8e7b0}
+html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;border-color:#4b5563}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+ <div class="eyebrow">ROCYINTER · ESPACE DE CONTRÔLE</div>
+ <h1>Gestion des annonces</h1>
+ <p>Examine les annonces publiées, suspends celles qui ne respectent pas les règles et réactive celles qui ont été régularisées.</p>
+</section>
+<div id="message" class="message hidden" role="status" aria-live="polite"></div>
+<div id="loading" class="loading">Vérification des accès…</div>
+<section id="app" class="hidden">
+ <div class="toolbar">
+  <div class="filters" role="group" aria-label="Filtrer les annonces">
+   <button class="light active" data-filter="toutes" type="button">Toutes</button>
+   <button class="light" data-filter="en_ligne" type="button">En ligne</button>
+   <button class="light" data-filter="suspendue" type="button">Suspendues</button>
+   <button class="light" data-filter="refusee" type="button">Refusées</button>
+  </div>
+  <button type="button" id="actualiser">Actualiser</button>
+ </div>
+ <div id="liste" class="grid"></div>
+</section>
+</main>
+<script>
+"use strict";
+(function(){
+ const sb=window.RocySupabase||window.supabaseClient;
+ const $=id=>document.getElementById(id);
+ let annonces=[],filtre="toutes",operation=false;
+ const roles=["admin_secondaire","gestionnaire_annonces","gestionnaire_commandes","gestionnaire_financier","service_client"];
+ function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+ function notice(t,type){const e=$("message");e.textContent=t;e.className="message"+(type?" "+type:"");e.classList.remove("hidden");}
+ function clearNotice(){$("message").classList.add("hidden");}
+ function labelStatus(s){return s==="en_ligne"?"En ligne":s==="suspendue"?"Suspendue":s==="refusee"?"Refusée":s||"—";}
+ function sellerName(p){return (p.type_vendeur==="entreprise"&&String(p.nom_entreprise||"").trim())||String(p.nom_vendeur||p.vendeur_nom||"").trim()||"Nom du vendeur non renseigné";}
+ function date(v){if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleDateString("fr-FR");}
+ async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error){console.error("ROCYINTER annonce:",name,error);throw error;}return data;}
+ async function init(){
+  if(!sb){$("loading").textContent="Le service est momentanément indisponible.";return;}
+  try{
+   const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+   if(sessionError)throw sessionError;
+   const {data:{user},error:userError}=await sb.auth.getUser();
+   if(userError)throw userError;
+   if(!sessionData.session||!user){location.replace("connexion.html");return;}
+   const access=await rpc("rocy_mes_acces");
+   const principal=access&&access.est_admin_principal===true;
+   const collaborator=access&&access.connecte===true&&access.actif===true&&roles.includes(access.role);
+   if(!principal&&!collaborator){$("loading").textContent="Cet espace est réservé aux administrateurs et aux collaborateurs actifs.";return;}
+   $("loading").classList.add("hidden");$("app").classList.remove("hidden");
+   await load();
+  }catch(e){console.error("Accès gestion annonces:",e);$("loading").textContent="Impossible de vérifier votre accès. Reconnectez-vous puis réessayez.";}
+ }
+ async function load(){
+  clearNotice();$("liste").innerHTML='<div class="empty">Chargement des annonces…</div>';
+  try{const data=await rpc("rocy_admin_lister_annonces_a_verifier");annonces=Array.isArray(data)?data:[];render();}
+  catch(e){$("liste").innerHTML='<div class="empty">Impossible de charger les annonces. Actualise la page ou reconnecte-toi.</div>';notice("La liste des annonces n’a pas pu être chargée.","error");}
+ }
+ function render(){
+  const items=annonces.filter(p=>filtre==="toutes"||p.statut===filtre);
+  document.querySelectorAll("[data-filter]").forEach(b=>{b.classList.toggle("active",b.dataset.filter===filtre);});
+  if(!items.length){$("liste").innerHTML='<div class="empty">Aucune annonce dans cette catégorie.</div>';return;}
+  $("liste").innerHTML=items.map(p=>{
+   const image=p.photo||p.photo_url||(Array.isArray(p.photos)?p.photos[0]:"");
+   const photo=image?'<img class="photo" loading="lazy" src="'+esc(image)+'" alt="">':'<div class="photo no-photo">ROCY</div>';
+   const status=p.statut==="en_ligne"?"online":p.statut==="suspendue"?"suspended":"rejected";
+   const reason=p.statut==="suspendue"?p.motif_suspension:p.motif_refus;
+   let actions="";
+   if(p.statut==="en_ligne")actions='<button class="danger" type="button" data-action="suspend" data-id="'+p.id+'">Suspendre l’annonce</button><button class="light" type="button" data-action="reject" data-id="'+p.id+'">Refuser définitivement</button>';
+   if(p.statut==="suspendue")actions='<button class="success" type="button" data-action="reactivate" data-id="'+p.id+'">Réactiver l’annonce</button>';
+   return '<article class="card"><div class="product">'+photo+'<div class="details"><h2>'+esc(p.nom||p.titre||"Annonce sans titre")+'</h2><div class="meta">'+esc(p.prix_produit||p.prix||"Prix non précisé")+' FCFA · '+esc(p.ville||"Localisation non précisée")+'</div><div class="seller">'+esc(sellerName(p))+'</div><span class="status '+status+'">'+labelStatus(p.statut)+'</span></div></div>'+(p.categorie?'<div class="meta">'+esc(p.categorie)+'</div>':"")+(p.description?'<div class="meta">'+esc(p.description).slice(0,360)+'</div>':"")+(reason?'<div class="reason"><strong>Motif :</strong> '+esc(reason)+'</div>':"")+'<div class="actions">'+actions+'</div></article>';
+  }).join("");
+  $("liste").querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>void act(Number(b.dataset.id),b.dataset.action)));
+ }
+ async function act(id,action){
+  if(operation)return;
+  const p=annonces.find(x=>Number(x.id)===id);if(!p)return;
+  try{
+   if(action==="reactivate"){
+    if(!confirm("Réactiver cette annonce ? Elle redeviendra visible dans le catalogue public."))return;
+    operation=true;await rpc("rocy_admin_reactiver_produit",{p_id:id});notice("Annonce réactivée. Elle est de nouveau en ligne.","ok");
+   }else{
+    const reason=prompt(action==="suspend"?"Motif de suspension (10 à 1 000 caractères) :":"Motif du refus définitif (10 à 1 000 caractères) :");
+    if(reason===null)return;
+    const motif=reason.trim();if(motif.length<10||motif.length>1000){notice("Le motif doit contenir entre 10 et 1 000 caractères.","error");return;}
+    const text=action==="suspend"?"L’annonce sera masquée du catalogue public. Vous pourrez la réactiver après régularisation.":"L’annonce sera refusée et retirée du catalogue public. Cette décision est distincte d’une suspension.";
+    if(!confirm(text+"\n\nConfirmer ?"))return;
+    operation=true;
+    if(action==="suspend")await rpc("rocy_admin_suspendre_produit",{p_id:id,p_motif:motif});
+    else await rpc("rocy_admin_refuser_produit",{p_id:id,p_motif:motif});
+    notice(action==="suspend"?"Annonce suspendue et retirée du catalogue public.":"Annonce refusée et retirée du catalogue public.","ok");
+   }
+   await load();
+  }catch(e){console.error("Action annonce:",e);notice("L’action n’a pas pu être enregistrée. Vérifie le statut de l’annonce et réessaie.","error");}
+  finally{operation=false;}
+ }
+ document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{filtre=b.dataset.filter;render();}));
+ $("actualiser").addEventListener("click",()=>void load());
+ init();
+})();
+</script>
+</body>
+</html>

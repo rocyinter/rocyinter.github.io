@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=19"></script>
+<script src="rocy_devise.js?v=20"></script>
 <script src="commun.js?v=8"></script>
 <style>
 #rocySplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#D6A928 0%,#9A7620 34%,#123B5D 72%,#101C2C 100%);opacity:1;visibility:visible;transition:opacity .42s ease,visibility .42s ease}
@@ -740,7 +740,7 @@ function afficher(produits,updateStatus){
     var prixFCFA=Number(p.prix||0);
     var nom=echapperHTML(p.nom||"Article sans titre");
     var ville=echapperHTML(p.ville||"Localisation non précisée");
-    var vendeur=echapperHTML((p.type_vendeur==="entreprise"&&p.nom_entreprise)||p.nom_vendeur||"Vendeur ROCYINTER");
+    var vendeur=echapperHTML((p.type_vendeur==="entreprise"&&p.nom_entreprise)||p.nom_vendeur||"Nom du vendeur non renseigné");
     var categorie=echapperHTML(p.categorie||"Autres articles");
     var photos=photosSansBase64(p),photo=photos[0]||"";
     var prix;
