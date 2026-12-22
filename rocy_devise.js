@@ -937,9 +937,16 @@
       '#nomAcheteur,#villeAcheteur,#villeVendeur,#profilNomEntreprise,' +
       '#profilIfuEntreprise,#profilRccmEntreprise,#profilTelEntreprise,' +
       '#profilEmailEntreprise,#profilGerantEntreprise,#profilStatutEntreprise,' +
-      '#listeDocumentsEntreprise,#listeProduitsVendeur,#listeAchats,#listeVentes,' +
+      '#identiteProfil,#listeDocumentsEntreprise,#listeProduitsVendeur,#listeAchats,#listeVentes,' +
       '#mesRetraits,#detailBox,#detailNom,#detailLieu,#detailDesc,' +
-      '#profileDetails,#profileTitle,#companyDocsList,table td,dd'
+      '#profileDetails,#profileTitle,#companyDocsList,#listeRapports,' +
+      '#listeConnexionsUtilisateurs,#listeVerificationsTelephoneAdmin,' +
+      '#resultatsCollaborateurs,#compteSelectionne,#listeCollaborateurs,#listeLitiges,' +
+      '#detailLitige,#listeProImpaye,#tableHistoriqueAvantages,#tableCommandes,' +
+      '#detailSuiviCommande,#listeTracesTechniques,#listeAlertes,#listeMessagesArchives,' +
+      '#tableHistoriqueAdministratif,#nomUtilisateur,#emailUtilisateur,#telephonesContenu,' +
+      '#produitsContenu,#commandesContenu,#livraisonsContenu,#suiviLivraisonDetail,' +
+      '#messagesContenu,#litigesContenu,#dossierLitige,#resume,table td,dd'
     )) return true;
     return false;
   }
