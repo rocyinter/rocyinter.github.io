@@ -81,7 +81,7 @@ function makeHarness(pathname = "/index.html") {
       };
       visit(root);
       let i = 0;
-      return { nextNode() { return i < nodes.length ? (this.currentNode = nodes[i++], true) : false; },
+      return { nextNode() { if (i >= nodes.length) return false; i++; return true; },
         get currentNode() { return nodes[i - 1]; } };
     }
   };
