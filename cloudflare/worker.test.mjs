@@ -20,15 +20,15 @@ const product = {
   nom_entreprise: null,
   type_vendeur: "particulier"
 };
-const originHtml = '<!doctype html><html lang="fr"><head><title>Annonce générique</title><meta name="description" content="Ancienne description"><meta property="og:title" content="Ancien titre"></head><body><script src="rocy_devise.js"></script></body></html>';
+const originHtml = '<!doctype html><html lang="fr"><head><title>Annonce générique</title><meta name="description" content="Ancienne description"><meta property="og:title" content="Ancien titre"></head><body><h1 id="nomProduit">Chargement du produit...</h1><span id="prixProduit" data-prix="0"></span><span id="villeProduit"></span><b id="nomVendeur">Vendeur</b><span id="infoVendeur"></span><p id="descProduit"></p><img id="photoProduit" src="" alt="Photo du produit"><script src="rocy_devise.js"></script></body></html>';
 
-function mockFetch() {
+function mockFetch(productData = product) {
   const calls = [];
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === "string" ? input : input.url);
     calls.push(url);
     if (url.hostname === "project.supabase.co") {
-      return new Response(JSON.stringify([product]), {
+      return new Response(JSON.stringify([productData]), {
         status: 200,
         headers: { "content-type": "application/json" }
       });
@@ -76,6 +76,25 @@ test("SEO route reads HTML from GitHub raw without calling the proxied public do
   assert.doesNotMatch(html, /Ancienne description/);
 });
 
+
+test("server-rendered announcement fields are present and an intentionally blank description stays blank", async () => {
+  mockFetch({ ...product, description: "" });
+  const response = await worker.fetch(
+    new Request("https://rocyinter.com/annonce/42/chaussures-en-cuir-veritable"),
+    env
+  );
+  const html = await response.text();
+  const formattedPrice = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(product.prix) + " F CFA";
+
+  assert.equal(response.status, 200);
+  assert.ok(html.includes('<h1 id="nomProduit">Chaussures en cuir véritable</h1>'));
+  assert.ok(html.includes('<span id="prixProduit" data-prix="0">' + formattedPrice + '</span>'));
+  assert.ok(html.includes('<span id="villeProduit">Cotonou</span>'));
+  assert.ok(html.includes('<b id="nomVendeur">Vendeur ROCYINTER</b>'));
+  assert.ok(html.includes('<span id="infoVendeur">Cotonou</span>'));
+  assert.ok(html.includes('<p id="descProduit"></p>'));
+  assert.ok(html.includes('src="https://images.example.test/shoe.jpg" alt="Photo de Chaussures en cuir véritable"'));
+});
 
 test("origin redirects are not followed", async () => {
   globalThis.fetch = async (input, init) => {
