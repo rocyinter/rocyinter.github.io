@@ -10,7 +10,9 @@ const ADMIN_NOINDEX_PATHS = new Set([
   "/litiges.html",
   "/comptes.html",
   "/collaborateurs.html",
-  "/gestion-annonces.html"
+  "/gestion-annonces.html",
+  "/kyc.html",
+  "/migration_photos.html"
 ]);
 const CATALOGUE_COLUMNS = [
   "id", "nom", "prix", "description", "ville", "photo", "photos",
