@@ -143,7 +143,9 @@ test("administrative HTML routes receive noindex/nofollow without affecting publ
     "/litiges.html",
     "/comptes.html",
     "/collaborateurs.html",
-    "/gestion-annonces.html"
+    "/gestion-annonces.html",
+    "/kyc.html",
+    "/migration_photos.html"
   ];
   globalThis.fetch = async () => new Response("<!doctype html><title>Admin</title>", {
     status: 200,
