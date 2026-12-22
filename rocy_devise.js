@@ -933,7 +933,13 @@
       '#accountRows,#dossiers,#liste,#list,#detail,#nomProduit,#descProduit,' +
       '#villeProduit,#nomVendeur,#infoVendeur,#zoneDocuments,#documentsEnvoyes,' +
       '#listeDocuments,#listeNotifications,#emailCompte,#telephoneCompte,' +
-      '#nomComplet,#donneesProfil,table td,dd'
+      '#nomComplet,#donneesProfil,#vueNom,#vueEmail,#vueTel,#vueVille,' +
+      '#nomAcheteur,#villeAcheteur,#villeVendeur,#profilNomEntreprise,' +
+      '#profilIfuEntreprise,#profilRccmEntreprise,#profilTelEntreprise,' +
+      '#profilEmailEntreprise,#profilGerantEntreprise,#profilStatutEntreprise,' +
+      '#listeDocumentsEntreprise,#listeProduitsVendeur,#listeAchats,#listeVentes,' +
+      '#mesRetraits,#detailBox,#detailNom,#detailLieu,#detailDesc,' +
+      '#profileDetails,#profileTitle,#companyDocsList,table td,dd'
     )) return true;
     return false;
   }
