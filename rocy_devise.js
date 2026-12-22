@@ -1009,8 +1009,8 @@
 
     // Un script de la page peut remplacer le texte d'un noeud déjà traduit.
     // Dans ce cas, sa nouvelle valeur devient la nouvelle source.
-    if(etatPrecedent && etatPrecedent.traduction &&
-       noeud.nodeValue!==etatPrecedent.traduction &&
+    if(etatPrecedent &&
+       noeud.nodeValue!==(etatPrecedent.traduction || etatPrecedent.original) &&
        noeud.nodeValue!==original){
       original=noeud.nodeValue;
       rocyTradTextes.set(noeud,original);
@@ -1035,7 +1035,8 @@
     if(!texteTraduisible(original)) return;
     var signature=langue+"|"+original;
     var etatActuel=rocyTradEtat.get(noeud);
-    if(etatActuel && etatActuel.signature===signature) return;
+    if(etatActuel && etatActuel.signature===signature &&
+       etatActuel.traduction!==null) return;
     rocyTradEtat.set(noeud,{signature:signature,original:original,traduction:null});
 
     taches.push(async function(){
@@ -1064,8 +1065,9 @@
     var etat=rocyTradEtat.get(el);
     var precedent=etat && etat[nom];
 
-    if(precedent && precedent.traduction &&
-       valeurActuelle!==precedent.traduction && valeurActuelle!==original){
+    if(precedent &&
+       valeurActuelle!==(precedent.traduction || precedent.original) &&
+       valeurActuelle!==original){
       original=valeurActuelle;
       valeurs[nom]=original;
       precedent=null;
@@ -1085,7 +1087,8 @@
     }
 
     var signature=langue+"|"+nom+"|"+original;
-    if(precedent && precedent.signature===signature) return;
+    if(precedent && precedent.signature===signature &&
+       precedent.traduction!==null) return;
     if(!etat){etat={};rocyTradEtat.set(el,etat);}
     etat[nom]={signature:signature,original:original,traduction:null};
 
