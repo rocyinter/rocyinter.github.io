@@ -4,6 +4,7 @@ compatibility_date = "2026-12-22"
 workers_dev = true
 
 [vars]
+SUPABASE_URL = "https://ahoxxzmdjxqvvpphxeow.supabase.co"
 GITHUB_PAGES_HTML_URL = "https://raw.githubusercontent.com/rocyinter/rocyinter.github.io/main/article.html"
 
 # Aucun route de production n'est déclaré ici volontairement.
