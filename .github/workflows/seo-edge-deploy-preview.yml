@@ -1,6 +1,9 @@
 name: Deploy ROCYINTER SEO Worker preview
 
 on:
+  push:
+    branches:
+      - work/seo-international-catalogue
   workflow_dispatch:
 
 permissions:
