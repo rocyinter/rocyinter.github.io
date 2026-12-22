@@ -149,7 +149,7 @@ async function main() {
 
   const existing = await readdir(".");
   for (const name of existing) {
-    if (/^sitemap-annonces-\\d{4}\\.xml$/.test(name) && !shardNames.includes(name)) {
+    if (/^sitemap-annonces-\d{4}\.xml$/.test(name) && !shardNames.includes(name)) {
       await unlink(name);
     }
   }
@@ -158,9 +158,9 @@ async function main() {
   const indexEntries = sitemapFiles.map((name) =>
     "<sitemap><loc>" + xml(SITE + "/" + name) + "</loc></sitemap>"
   );
-  const indexXml = '<?xml version="1.0" encoding="UTF-8"?>\\n' +
-    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' +
-    indexEntries.join("\\n") + "\\n</sitemapindex>\\n";
+  const indexXml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    indexEntries.join("\n") + "\n</sitemapindex>\n";
 
   await writeFile("sitemap.xml", indexXml, "utf8");
   console.log("Sitemap refreshed: " + catalogue.length + " published listings across " + shardNames.length + " listing sitemap(s).");
