@@ -83,7 +83,7 @@ test("origin redirects are not followed", async () => {
     if (url.hostname === "project.supabase.co") {
       return new Response(JSON.stringify([product]), { status: 200 });
     }
-    assert.equal(init?.redirect, "manual");
+    assert.equal(input.redirect, "manual");
     return new Response(null, { status: 302, headers: { location: "https://rocyinter.com/article.html?id=42" } });
   };
   const response = await handleRequest(
