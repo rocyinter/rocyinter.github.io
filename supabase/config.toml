@@ -21,5 +21,8 @@ verify_jwt = false
 [functions.rocy-creer-paiement]
 verify_jwt = false
 
+[functions.rocy-acheteur-retirer-commande]
+verify_jwt = false
+
 [functions.rocy-fedapay-webhook]
 verify_jwt = false
