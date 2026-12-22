@@ -1,6 +1,17 @@
 const SITE_ORIGIN = "https://rocyinter.com";
 const DEFAULT_ORIGIN_HTML_URL = "https://raw.githubusercontent.com/rocyinter/rocyinter.github.io/main/article.html";
 const LOGO_URL = SITE_ORIGIN + "/Logo%20e-commerce%20Rocyinter%20dynamique.png";
+
+// Administrative HTML routes must not be indexed or followed by search engines.
+const ADMIN_NOINDEX_PATHS = new Set([
+  "/admin.html",
+  "/centre_admin.html",
+  "/finances.html",
+  "/litiges.html",
+  "/comptes.html",
+  "/collaborateurs.html",
+  "/gestion-annonces.html"
+]);
 const CATALOGUE_COLUMNS = [
   "id", "nom", "prix", "description", "ville", "photo", "photos",
   "categorie", "nom_vendeur", "nom_entreprise", "type_vendeur"
@@ -387,9 +398,21 @@ export async function handleRequest(request, env) {
   }
 
   if (url.pathname.startsWith("/annonce/")) {
-    const match = url.pathname.match(/^\/annonce\/(\d{1,18})(?:\/[^/]+)?\/?$/);
+    const match = url.pathname.match(/^\\/annonce\\/(\\d{1,18})(?:\\/[^/]+)?\\/?$/);
     if (!match) return noIndexResponse("Adresse d'annonce invalide.", 404);
     return renderArticle(request, match[1], env);
+  }
+
+  const adminPath = url.pathname.replace(/\\/+$/, "") || "/";
+  if (ADMIN_NOINDEX_PATHS.has(adminPath)) {
+    const originResponse = await fetch(request);
+    const headers = new Headers(originResponse.headers);
+    headers.set("X-Robots-Tag", "noindex, nofollow");
+    return new Response(originResponse.body, {
+      status: originResponse.status,
+      statusText: originResponse.statusText,
+      headers
+    });
   }
 
   return fetch(request);
