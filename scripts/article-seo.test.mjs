@@ -8,7 +8,9 @@ test("an unresolved announcement starts as noindex and is indexed only after loa
   assert.match(html, /definirMetaSeo\("name","robots","index,follow,max-image-preview:large"\)/);
 });
 
-test("the Worker preview reads article HTML from the same working branch", async () => {
+test("the production Worker reads article HTML from main and keeps preview separate", async () => {
   const config = await readFile(new URL("../wrangler.toml", import.meta.url), "utf8");
-  assert.match(config, /raw\.githubusercontent\.com\/rocyinter\/rocyinter\.github\.io\/work\/seo-international-catalogue\/article\.html/);
+  assert.match(config, /GITHUB_PAGES_HTML_URL = "https:\/\/raw\.githubusercontent\.com\/rocyinter\/rocyinter\.github\.io\/main\/article\.html"/);
+  assert.match(config, /Configuration du Worker de PRODUCTION/);
+  assert.match(config, /Worker séparé/);
 });
