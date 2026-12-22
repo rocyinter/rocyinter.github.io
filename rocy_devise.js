@@ -65,6 +65,9 @@
           ROCY_SUPABASE_URL,
           ROCY_SUPABASE_KEY,
           {auth:{
+            // Clé distincte : évite le partage du stockage GoTrue
+            // avec le client authentifié principal.
+            storageKey:"rocyinter-public-catalogue-auth",
             persistSession:false,
             autoRefreshToken:false,
             detectSessionInUrl:false
