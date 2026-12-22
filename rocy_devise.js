@@ -940,6 +940,7 @@
       '#identiteProfil,#listeDocumentsEntreprise,#listeProduitsVendeur,#listeAchats,#listeVentes,' +
       '#mesRetraits,#detailBox,#detailNom,#detailLieu,#detailDesc,' +
       '#profileDetails,#profileTitle,#companyDocsList,#listeRapports,' +
+      '#miniaturesProduit,#photoProduit,#selectionQuotaBox,#kycVue,#cible,' +
       '#listeConnexionsUtilisateurs,#listeVerificationsTelephoneAdmin,' +
       '#resultatsCollaborateurs,#compteSelectionne,#listeCollaborateurs,#listeLitiges,' +
       '#detailLitige,#listeProImpaye,#tableHistoriqueAvantages,#tableCommandes,' +
