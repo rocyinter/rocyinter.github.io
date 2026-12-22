@@ -5,9 +5,12 @@ workers_dev = true
 
 [vars]
 SUPABASE_URL = "https://ahoxxzmdjxqvvpphxeow.supabase.co"
-GITHUB_PAGES_HTML_URL = "https://raw.githubusercontent.com/rocyinter/rocyinter.github.io/work/seo-international-catalogue/article.html"
+GITHUB_PAGES_HTML_URL = "https://raw.githubusercontent.com/rocyinter/rocyinter.github.io/main/article.html"
 
-# Aucun route de production n'est déclaré ici volontairement.
-# Le Worker doit d'abord être testé sur son URL workers.dev.
-# Les routes rocyinter.com/annonce/* et rocyinter.com/article.html*
-# ne seront ajoutées qu'après validation explicite et contrôle DNS.
+# Configuration du Worker de PRODUCTION.
+# Les routes sont déjà gérées dans la zone Cloudflare :
+# rocyinter.com/* et www.rocyinter.com/*, avec request_limit_fail_open=true.
+# Elles ne sont pas déclarées ici afin de ne pas les remplacer par erreur.
+# Ne pas utiliser ce fichier pour la prévisualisation : elle possède son propre
+# wrangler.toml sur work/seo-international-catalogue et son Worker séparé.
+# SUPABASE_PUBLISHABLE_KEY reste un secret Cloudflare secret_text ; ne pas l'ajouter à [vars].
