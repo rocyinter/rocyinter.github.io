@@ -54,33 +54,37 @@
   }
 
   function obtenirClientSupabasePublic(){
-    if(window.RocySupabasePublic &&
-       window.RocySupabasePublic.auth &&
-       window.RocySupabasePublic.from){
-      return window.RocySupabasePublic;
-    }
-    if(window.supabase && typeof window.supabase.createClient==="function"){
-      try{
-        var clientPublic=window.supabase.createClient(
-          ROCY_SUPABASE_URL,
-          ROCY_SUPABASE_KEY,
-          {auth:{
-            // Clé distincte : évite le partage du stockage GoTrue
-            // avec le client authentifié principal.
-            storageKey:"rocyinter-public-catalogue-auth",
+  if(window.RocySupabasePublic &&
+     window.RocySupabasePublic.auth &&
+     window.RocySupabasePublic.from){
+    return window.RocySupabasePublic;
+  }
+
+  if(window.supabase && typeof window.supabase.createClient==="function"){
+    try{
+      var clientPublic=window.supabase.createClient(
+        ROCY_SUPABASE_URL,
+        ROCY_SUPABASE_KEY,
+        {
+          auth:{
             persistSession:false,
             autoRefreshToken:false,
-            detectSessionInUrl:false
-          }}
-        );
-        window.RocySupabasePublic=clientPublic;
-        return clientPublic;
-      }catch(e){
-        console.error("ROCYINTER : client public catalogue indisponible.",e);
-      }
+            detectSessionInUrl:false,
+            storageKey:"rocyinter-public-catalogue-auth"
+          }
+        }
+      );
+
+      window.RocySupabasePublic=clientPublic;
+      return clientPublic;
+
+    }catch(e){
+      console.error("ROCYINTER : client public catalogue indisponible.",e);
     }
-    return null;
   }
+
+  return null;
+}
 
   function obtenirClientSupabase(){
     if(clientCompatible(rocySupabase)){
