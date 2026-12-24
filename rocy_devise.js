@@ -790,9 +790,11 @@
             ? "Dernier taux disponible" : "Taux de référence";
         info2.textContent = window.RocyTauxSource === "indisponible"
           ? "Taux indisponibles • conversion temporairement suspendue"
-          : statut + " : 1 FCFA = " +
-            Number(window.RocyTaux[dev2]).toLocaleString("fr-FR",{maximumFractionDigits:6}) +
-            " " + dev2 + (window.RocyTauxDateTxt ? " • " + window.RocyTauxDateTxt : "");
+          : window.RocyTauxSource === "reference"
+            ? "Chargement des taux de change…"
+            : statut + " : 1 FCFA = " +
+              Number(window.RocyTaux[dev2]).toLocaleString("fr-FR",{maximumFractionDigits:6}) +
+              " " + dev2 + (window.RocyTauxDateTxt ? " • " + window.RocyTauxDateTxt : "");
       }
     }
   };
