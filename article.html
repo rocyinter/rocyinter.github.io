@@ -297,7 +297,7 @@ html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#F5F7FB;border-co
   <h1 id="nomProduit">Chargement du produit...</h1>
   <div id="erreurProduit" class="erreur" data-nosnippet></div>
 
-  <p class="price"><span id="prixProduit" data-prix="0"></span></p>
+  <p class="price"><span id="prixProduit"></span></p>
   <small id="equivalentDevise" style="display:block;color:#647184;margin-top:-2px"></small>
   <p class="stock">
     <span id="stockProduit"></span> •
@@ -943,8 +943,7 @@ function afficherProduit(p){
   relancerRotationGalerie();
   el("nomProduit").textContent = p.nom || "Produit";
   el("photoProduit").alt = "Photo de "+(p.nom||"l’annonce");
-  el("prixProduit").dataset.prix = prixProduit;
-  el("prixProduit").textContent = typeof window.RocyFormatMontantDevise === "function"
+   el("prixProduit").textContent = typeof window.RocyFormatMontantDevise === "function"
     ? window.RocyFormatMontantDevise(prixProduit,devisePrixProduit)
     : prixProduit.toLocaleString("fr-FR")+" "+devisePrixProduit;
   if(el("equivalentDevise")) el("equivalentDevise").textContent =
