@@ -990,7 +990,7 @@ async function chargerVendeur(userId,email,isPro){
   try{
     const r=await supabaseClient
       .from('produits')
-      .select('id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id')
+      .select('id,nom,titre,prix,prix_montant,devise_prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id')
       .eq('vendeur_id',userId)
       .order('created_at',{ascending:false});
 
@@ -1068,9 +1068,11 @@ async function chargerVendeur(userId,email,isPro){
     nom.textContent=produit.nom || 'Produit';
 
     const detail=document.createElement('span');
-    const prix=window.fmtMontant
-      ? window.fmtMontant(produit.prix || 0)
-      : (Number(produit.prix)||0).toLocaleString('fr-FR')+' F';
+    const montantPrix=Number(produit.prix_montant != null ? produit.prix_montant : produit.prix || 0);
+    const devisePrix=String(produit.devise_prix || 'XOF').toUpperCase();
+    const prix=window.RocyFormatMontantDevise
+      ? window.RocyFormatMontantDevise(montantPrix,devisePrix)
+      : montantPrix.toLocaleString('fr-FR')+' '+devisePrix;
 
     detail.textContent=prix+' - '+(produit.ville || '');
 
