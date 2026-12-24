@@ -20,7 +20,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=21"></script>
+<script src="rocy_devise.js?v=24"></script>
 <script src="commun.js?v=8"></script>
 
 <style>
@@ -297,7 +297,8 @@ html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#F5F7FB;border-co
   <h1 id="nomProduit">Chargement du produit...</h1>
   <div id="erreurProduit" class="erreur" data-nosnippet></div>
 
-  <p class="price"><span id="prixProduit" data-prix="0"></span></p>
+  <p class="price"><span id="prixProduit"></span></p>
+  <small id="equivalentDevise" data-rocy-equivalent data-rocy-amount="0" data-rocy-currency="XOF" style="display:block;color:#647184;margin-top:-2px"></small>
   <p class="stock">
     <span id="stockProduit"></span> •
     <span id="vuesProduit"></span> •
@@ -331,7 +332,23 @@ html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#F5F7FB;border-co
 
     <div id="choixPaiement">
       <b>Récapitulatif de la commande</b>
-      <p style="font-size:14px">Montant du produit : <b id="totalAPayer"></b></p>
+      <p style="font-size:14px">Montant des articles : <b id="totalAPayer"></b></p>
+      <label for="modeLivraisonCommande" style="display:block;margin-top:12px;font-weight:700">Frais de livraison</label>
+      <select id="modeLivraisonCommande" onchange="actualiserChoixLivraison()" style="width:100%;padding:11px;border:1px solid #d8dee7;border-radius:10px;background:#fff">
+        <option value="sans">Sans frais de livraison</option>
+        <option value="avec">Avec frais de livraison convenus avec le vendeur</option>
+      </select>
+      <div id="zoneFraisLivraison" style="display:none;margin-top:10px">
+        <label for="montantLivraisonCommande">Montant de la livraison</label>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,130px);gap:8px">
+          <input id="montantLivraisonCommande" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Montant" oninput="actualiserChoixLivraison()" style="min-width:0;padding:11px;border:1px solid #d8dee7;border-radius:10px">
+          <select id="deviseLivraisonCommande" onchange="actualiserChoixLivraison()" style="min-width:0;padding:10px;border:1px solid #d8dee7;border-radius:10px">
+            <option value="XOF">XOF</option><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="NGN">NGN</option><option value="GHS">GHS</option>
+          </select>
+        </div>
+        <small style="display:block;color:#647184;margin-top:5px">Saisis exactement le montant et la devise convenus dans votre discussion avec le vendeur.</small>
+      </div>
+      <p id="recapLivraisonCommande" style="font-size:13px;margin-top:8px"></p>
       <p style="font-size:13px">
         Le paiement sécurisé est effectué sur la page officielle de FedaPay.
         La commande ne sera confirmée qu'après vérification du prestataire.
@@ -445,6 +462,7 @@ let supabasePublicClient = null;
 let sessionUtilisateur = null;
 
 let prixProduit = 0;
+let devisePrixProduit = "XOF";
 let commission = 0;
 let total = 0;
 let qty = 1;
@@ -825,7 +843,7 @@ async function chargerProduit(){
 
     const {data,error} = await supabasePublicClient
       .from("rocy_catalogue_public")
-      .select("id,nom,prix,categorie,ville,description,photo,photos,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue")
+      .select("id,nom,prix,prix_montant,devise_prix,categorie,ville,description,photo,photos,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue")
       .eq("id",produitId)
       .maybeSingle();
 
@@ -911,7 +929,8 @@ function afficherProduit(p){
   if(!p || typeof p !== "object") return;
 
   nomProduitActuel = p.nom || "";
-  prixProduit = Number(p.prix) || 0;
+  prixProduit = Number(p.prix_montant != null ? p.prix_montant : p.prix) || 0;
+  devisePrixProduit = String(p.devise_prix || "XOF").toUpperCase();
 
   vendeurId = String(p.vendeur_id || "");
 
@@ -924,8 +943,14 @@ function afficherProduit(p){
   relancerRotationGalerie();
   el("nomProduit").textContent = p.nom || "Produit";
   el("photoProduit").alt = "Photo de "+(p.nom||"l’annonce");
-  el("prixProduit").dataset.prix = p.prix || 0;
-  el("prixProduit").textContent = fmtMontantSafe(p.prix);
+   el("prixProduit").textContent = typeof window.RocyFormatMontantDevise === "function"
+    ? window.RocyFormatMontantDevise(prixProduit,devisePrixProduit)
+    : prixProduit.toLocaleString("fr-FR")+" "+devisePrixProduit;
+  if(el("equivalentDevise")){
+    el("equivalentDevise").setAttribute("data-rocy-amount",String(prixProduit));
+    el("equivalentDevise").setAttribute("data-rocy-currency",devisePrixProduit);
+    if(typeof window.RocyActualiserEquivalents === "function") window.RocyActualiserEquivalents();
+  }
   el("stockProduit").textContent = p.stock != null ? "Stock : " + p.stock : "";
   el("vuesProduit").textContent = p.vues != null ? "Vues : " + p.vues : "";
   el("villeProduit").textContent = p.ville || "";
@@ -1012,14 +1037,13 @@ function changerQuantite(valeur){
 
 function mettreAJourPrix(){
   const sousTotal = prixProduit * qty;
-
   commission = calculerCommission(sousTotal);
   total = sousTotal;
-
+  const montantTexte = typeof window.RocyFormatMontantDevise === "function"
+    ? window.RocyFormatMontantDevise(sousTotal,devisePrixProduit)
+    : sousTotal.toLocaleString("fr-FR")+" "+devisePrixProduit;
   if(el("detailPrix")){
-    el("detailPrix").textContent =
-      "Prix du produit : " + fmtMontantSafe(sousTotal) +
-      " — Livraison non incluse.";
+    el("detailPrix").textContent = "Prix des articles : " + montantTexte + " — Livraison non incluse.";
   }
 
   if(el("commLigne")){
@@ -1028,9 +1052,10 @@ function mettreAJourPrix(){
   }
 
   if(el("totalAPayer")){
-    el("totalAPayer").textContent = fmtMontantSafe(total);
+    el("totalAPayer").textContent = montantTexte;
   }
 
+  if(typeof window.RocyActualiserEquivalents === "function") window.RocyActualiserEquivalents();
   if(typeof window.RocyConvertirPrixPage === "function"){
     try{
       window.RocyConvertirPrixPage();
@@ -1043,6 +1068,35 @@ function mettreAJourPrix(){
 /* =====================================================
    COMMANDE
 ===================================================== */
+
+function actualiserChoixLivraison(){
+  const avec = el("modeLivraisonCommande")?.value === "avec";
+  const devise = el("deviseLivraisonCommande")?.value || "XOF";
+  const champMontant = el("montantLivraisonCommande");
+  if(champMontant){
+    champMontant.step = devise === "XOF" ? "1" : "0.01";
+    champMontant.min = devise === "XOF" ? "1" : "0.01";
+    champMontant.inputMode = devise === "XOF" ? "numeric" : "decimal";
+  }
+  if(el("zoneFraisLivraison")) el("zoneFraisLivraison").style.display = avec ? "block" : "none";
+  if(!avec){
+    if(el("recapLivraisonCommande")) el("recapLivraisonCommande").textContent = "Aucun frais de livraison ajouté.";
+    return true;
+  }
+  const montant = Number(el("montantLivraisonCommande")?.value);
+  if(!Number.isFinite(montant) || montant <= 0 ||
+     (devise === "XOF" && !Number.isInteger(montant))){
+    if(el("recapLivraisonCommande")) el("recapLivraisonCommande").textContent =
+      devise === "XOF"
+        ? "Indique un montant entier en XOF."
+        : "Indique le montant de livraison convenu avec le vendeur.";
+    return false;
+  }
+  const formate = typeof window.RocyFormatMontantDevise === "function"
+    ? window.RocyFormatMontantDevise(montant,devise) : montant+" "+devise;
+  if(el("recapLivraisonCommande")) el("recapLivraisonCommande").textContent = "Livraison : "+formate+" (versée intégralement au vendeur).";
+  return true;
+}
 
 async function commander(){
   if(!supabaseClient){
@@ -1137,16 +1191,21 @@ async function enregistrerCommande(){
       return;
     }
 
+    if(!actualiserChoixLivraison()){
+      throw new Error("Renseigne les frais de livraison convenus ou choisis sans frais.");
+    }
     /*
-      Appel de la fonction SQL existante.
+      Appel de la fonction SQL multidevise. Le serveur contrôle les montants et le taux. 
       Aucun changement au système financier.
     */
     const {data,error} = await supabaseClient.rpc(
-      "rocy_acheteur_creer_commande",
+      "rocy_acheteur_creer_commande_multidevise",
       {
         p_produit_id: produitId,
         p_taille: taille,
-        p_qty: quantite
+        p_qty: quantite,
+        p_frais_livraison: el("modeLivraisonCommande")?.value === "avec" ? Number(el("montantLivraisonCommande")?.value) : 0,
+        p_devise_livraison: el("modeLivraisonCommande")?.value === "avec" ? el("deviseLivraisonCommande")?.value : "XOF"
       }
     );
 

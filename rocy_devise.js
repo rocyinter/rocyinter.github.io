@@ -592,14 +592,9 @@
 
   // ========== 3. CONVERTISSEUR V4 - CONSERVE ==========
 
-  window.RocyTaux = {
-    XOF:1,
-    EUR:0.0015,
-    USD:0.0017,
-    NGN:2.55,
-    GHS:0.021,
-    GBP:0.0013
-  };
+  // Aucun taux de secours approximatif : hors XOF, une conversion
+  // n'est affichée que si un taux live ou un cache récent est disponible.
+  window.RocyTaux = {XOF:1};
 
   window.RocySymboles = {
     XOF:" F CFA",
@@ -664,9 +659,13 @@
 
   window.fmtMontant = function(fcfa){
     var dev = window.RocyDevise();
-    var t = window.RocyTaux[dev] || 1;
-    var v = Number(fcfa||0) * t;
+    var t = Number(window.RocyTaux && window.RocyTaux[dev]);
     var sym = window.RocySymboles[dev] || "";
+    if(dev !== "XOF" && (!Number.isFinite(t) || t <= 0)){
+      return "Équivalent indisponible";
+    }
+    var v = Number(fcfa||0) * (dev === "XOF" ? 1 : t);
+    if(!Number.isFinite(v)) return "Équivalent indisponible";
 
     if(dev === "XOF"){
       return Math.round(v).toLocaleString("fr-FR") + sym;
@@ -676,6 +675,42 @@
       minimumFractionDigits:2,
       maximumFractionDigits:2
     }) + sym;
+  };
+
+  // Formate un montant dans la devise source de l'annonce sans le convertir.
+  window.RocyFormatMontantDevise = function(montant, devise){
+    var code = String(devise || "XOF").toUpperCase();
+    var n = Number(montant || 0);
+    var symboles = {XOF:"FCFA",EUR:"€",USD:"$",GBP:"£",NGN:"₦",GHS:"GH₵"};
+    if(!Number.isFinite(n)) n = 0;
+    var decimales = code === "XOF" ? 0 : 2;
+    return n.toLocaleString("fr-FR",{minimumFractionDigits:decimales,maximumFractionDigits:decimales}) + " " + (symboles[code] || code);
+  };
+
+  // Convertit un montant source vers la devise choisie par le visiteur.
+  // RocyTaux exprime la valeur d'une unité XOF dans chaque devise.
+  window.RocyConvertirMontantDevise = function(montant, source, cible){
+    var src = String(source || "XOF").toUpperCase();
+    var dst = String(cible || window.RocyDevise()).toUpperCase();
+    var n = Number(montant || 0);
+    var taux = window.RocyTaux || {};
+    if(!Number.isFinite(n) || !Number.isFinite(Number(taux[src])) ||
+       !Number.isFinite(Number(taux[dst])) || Number(taux[src]) <= 0 || Number(taux[dst]) <= 0) return null;
+    return n / Number(taux[src]) * Number(taux[dst]);
+  };
+
+  window.RocyFormaterEquivalentDevise = function(montant, source){
+    var cible = window.RocyDevise();
+    var converti = window.RocyConvertirMontantDevise(montant, source, cible);
+    return converti === null ? "Équivalent indisponible" : window.RocyFormatMontantDevise(converti, cible);
+  };
+
+  window.RocyActualiserEquivalents = function(){
+    document.querySelectorAll("[data-rocy-equivalent]").forEach(function(el){
+      var montant = Number(el.getAttribute("data-rocy-amount"));
+      var source = el.getAttribute("data-rocy-currency") || "XOF";
+      el.textContent = "≈ " + window.RocyFormaterEquivalentDevise(montant,source);
+    });
   };
 
   window.RocyTauxCommission = function(totalFCFA){
@@ -729,11 +764,14 @@
       }else{
         var prefixe = window.RocyTauxSource === "live"
           ? "Taux actualisés le "
-          : window.RocyTauxSource === "cache"
+          : (window.RocyTauxSource === "cache" || window.RocyTauxSource === "cache_serveur")
             ? "Derniers taux disponibles du "
             : "Taux de référence • actualisation indisponible";
-        info.textContent = window.RocyTauxSource === "reference"
-          ? prefixe
+        info.textContent = (window.RocyTauxSource === "reference" ||
+          window.RocyTauxSource === "indisponible")
+          ? (window.RocyTauxSource === "indisponible"
+              ? "Taux indisponibles • conversion temporairement suspendue"
+              : prefixe)
           : prefixe + (window.RocyTauxDateTxt || "date inconnue") +
             " • 1 FCFA = " + Number(window.RocyTaux[dev]).toLocaleString("fr-FR",{maximumFractionDigits:6}) + " " + dev;
       }
@@ -748,10 +786,15 @@
         info2.textContent = "Devise : FCFA - pas de conversion";
       }else{
         var statut = window.RocyTauxSource === "live" ? "Taux actualisé" :
-          window.RocyTauxSource === "cache" ? "Dernier taux disponible" : "Taux de référence";
-        info2.textContent = statut + " : 1 FCFA = " +
-          Number(window.RocyTaux[dev2]).toLocaleString("fr-FR",{maximumFractionDigits:6}) +
-          " " + dev2 + (window.RocyTauxDateTxt ? " • " + window.RocyTauxDateTxt : "");
+          (window.RocyTauxSource === "cache" || window.RocyTauxSource === "cache_serveur")
+            ? "Dernier taux disponible" : "Taux de référence";
+        info2.textContent = window.RocyTauxSource === "indisponible"
+          ? "Taux indisponibles • conversion temporairement suspendue"
+          : window.RocyTauxSource === "reference"
+            ? "Chargement des taux de change…"
+            : statut + " : 1 FCFA = " +
+              Number(window.RocyTaux[dev2]).toLocaleString("fr-FR",{maximumFractionDigits:6}) +
+              " " + dev2 + (window.RocyTauxDateTxt ? " • " + window.RocyTauxDateTxt : "");
       }
     }
   };
@@ -773,6 +816,7 @@
     }
 
     window.RocyAfficherTaux();
+    if(typeof window.RocyActualiserEquivalents === "function") window.RocyActualiserEquivalents();
 
     if(typeof window.afficherTotaux === "function"){
       try{
@@ -799,8 +843,16 @@
   };
 
   window.RocyChargerTauxLive = async function(){
+    var erreurLive = null;
+
+    // 1) Source principale : API publique de taux.
     try{
-      var res = await fetch("https://open.er-api.com/v6/latest/XOF",{cache:"no-store"});
+      var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timeout = controller ? setTimeout(function(){controller.abort();},8000) : null;
+      var options = {cache:"no-store"};
+      if(controller) options.signal = controller.signal;
+      var res = await fetch("https://open.er-api.com/v6/latest/XOF",options);
+      if(timeout) clearTimeout(timeout);
       if(!res.ok) throw new Error("Service de taux indisponible");
       var data = await res.json();
 
@@ -825,34 +877,88 @@
       window.RocyTauxMaj = dateMaj;
       window.RocyTauxDateTxt = rocyDateTaux(dateMaj);
       window.RocyTauxSource = "live";
-      window.rocy_taux = window.RocyTaux;
-      window.taux = window.RocyTaux;
 
-      localStorage.setItem("rocy_taux",JSON.stringify({
-        rates:window.RocyTaux,
-        updatedAt:dateMaj,
-        savedAt:Date.now(),
-        dateTxt:window.RocyTauxDateTxt
-      }));
+      try{
+        localStorage.setItem("rocy_taux",JSON.stringify({
+          rates:rates,updatedAt:dateMaj,savedAt:Date.now(),
+          dateTxt:window.RocyTauxDateTxt
+        }));
+      }catch(storageError){
+        console.warn("Cache local des taux indisponible :",storageError);
+      }
     }catch(e){
-      console.warn("Actualisation des taux ROCYINTER :",e);
-      var ageCache = Date.now() - Number(window.RocyTauxMaj || 0);
-      if(window.RocyTauxSource === "cache" &&
-         ageCache >= 0 && ageCache <= window.ROCY_TAUX_AGE_MAX){
-        // Conserver le cache récent sans le présenter comme un taux live.
-      }else{
-        window.RocyTaux = {
-          XOF:1, EUR:0.0015, USD:0.0017, NGN:2.55, GHS:0.021, GBP:0.0013
-        };
-        window.RocyTauxMaj = 0;
-        window.RocyTauxDateTxt = "";
-        window.RocyTauxSource = "reference";
+      erreurLive = e;
+      console.warn("API de taux indisponible, essai du cache serveur :",e);
+    }
+
+    // 2) Secours serveur : cache Supabase.
+    if(erreurLive){
+      var cacheServeurValide = false;
+      try{
+        var clientCache = obtenirClientSupabasePublic();
+        if(!clientCache || typeof clientCache.rpc !== "function"){
+          throw new Error("Client public Supabase indisponible");
+        }
+        var resultatCache = await clientCache.rpc("rocy_lire_taux_change_cache");
+        if(resultatCache.error) throw resultatCache.error;
+
+        var cache = resultatCache.data;
+        var dateCache = cache && Date.parse(cache.provider_updated_at);
+        var ageCacheServeur = Date.now() - dateCache;
+        var ratesCache = cache && cache.rates;
+        if(typeof ratesCache === "string") ratesCache = JSON.parse(ratesCache);
+
+        if(!cache || !Number.isFinite(dateCache) ||
+           ageCacheServeur < -5*60*1000 ||
+           ageCacheServeur > window.ROCY_TAUX_AGE_MAX ||
+           !rocyTauxValides(ratesCache)){
+          throw new Error("Cache serveur absent, invalide ou trop ancien");
+        }
+
+        window.RocyTaux = ratesCache;
+        window.RocyTauxMaj = dateCache;
+        window.RocyTauxDateTxt = rocyDateTaux(dateCache);
+        window.RocyTauxSource = "cache_serveur";
+        cacheServeurValide = true;
+
+        try{
+          localStorage.setItem("rocy_taux",JSON.stringify({
+            rates:ratesCache,updatedAt:dateCache,savedAt:Date.now(),
+            dateTxt:window.RocyTauxDateTxt
+          }));
+        }catch(storageError){
+          console.warn("Mise en cache locale impossible :",storageError);
+        }
+      }catch(cacheError){
+        console.warn("Cache serveur des taux indisponible :",cacheError);
+      }
+
+      // 3) Dernier secours : cache local encore valide.
+      if(!cacheServeurValide){
+        var ageLocal = Date.now() - Number(window.RocyTauxMaj || 0);
+        if(window.RocyTauxSource === "cache" &&
+           ageLocal >= -5*60*1000 &&
+           ageLocal <= window.ROCY_TAUX_AGE_MAX &&
+           rocyTauxValides(window.RocyTaux)){
+          // Conserver les derniers taux locaux encore valides.
+        }else{
+          window.RocyTaux = {XOF:1};
+          window.RocyTauxMaj = 0;
+          window.RocyTauxDateTxt = "";
+          window.RocyTauxSource = "indisponible";
+        }
       }
     }
 
     window.rocy_taux = window.RocyTaux;
     window.taux = window.RocyTaux;
-    window.RocyConvertirPrixPage();
+    window.RocyAfficherTaux();
+    if(typeof window.RocyConvertirPrixPage === "function"){
+      window.RocyConvertirPrixPage();
+    }
+    if(typeof window.RocyActualiserEquivalents === "function"){
+      window.RocyActualiserEquivalents();
+    }
   };
 
   window.chargerTauxLive = window.RocyChargerTauxLive;

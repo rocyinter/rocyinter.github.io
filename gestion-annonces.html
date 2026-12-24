@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestion des annonces — ROCYINTER</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=21"></script>
+<script src="rocy_devise.js?v=24"></script>
 <script src="commun.js?v=8"></script>
 <style>
 :root{--gold:#D6A928;--ink:#101C2C;--navy:#123B5D;--bg:#F7F5EF;--text:#1C2938;--muted:#536273;--line:#E3E7EC;--white:#fff;--red:#B42318;--green:#167647}
@@ -102,7 +102,7 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
  }
  async function load(){
   clearNotice();$("liste").innerHTML='<div class="empty">Chargement des annonces…</div>';
-  try{const data=await rpc("rocy_admin_lister_annonces_a_verifier");annonces=Array.isArray(data)?data:[];render();}
+  try{const data=await rpc("rocy_admin_lister_annonces_multidevise");annonces=Array.isArray(data)?data:[];render();}
   catch(e){$("liste").innerHTML='<div class="empty">Impossible de charger les annonces. Actualise la page ou reconnecte-toi.</div>';notice("La liste des annonces n’a pas pu être chargée.","error");}
  }
  function render(){
@@ -114,10 +114,15 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
    const photo=image?'<img class="photo" loading="lazy" src="'+esc(image)+'" alt="">':'<div class="photo no-photo">ROCY</div>';
    const status=p.statut==="en_ligne"?"online":p.statut==="suspendue"?"suspended":"rejected";
    const reason=p.statut==="suspendue"?p.motif_suspension:p.motif_refus;
+   const montantPrix=Number(p.prix_montant != null ? p.prix_montant : p.prix_produit || p.prix || 0);
+   const devisePrix=String(p.devise_prix || "XOF").toUpperCase();
+   const prixLabel=window.RocyFormatMontantDevise
+     ? window.RocyFormatMontantDevise(montantPrix,devisePrix)
+     : montantPrix.toLocaleString("fr-FR")+" "+devisePrix;
    let actions="";
    if(p.statut==="en_ligne")actions='<button class="danger" type="button" data-action="suspend" data-id="'+p.id+'">Suspendre l’annonce</button><button class="light" type="button" data-action="reject" data-id="'+p.id+'">Refuser définitivement</button>';
    if(p.statut==="suspendue")actions='<button class="success" type="button" data-action="reactivate" data-id="'+p.id+'">Réactiver l’annonce</button>';
-   return '<article class="card"><div class="product">'+photo+'<div class="details"><h2>'+esc(p.nom||p.titre||"Annonce sans titre")+'</h2><div class="meta">'+esc(p.prix_produit||p.prix||"Prix non précisé")+' FCFA · '+esc(p.ville||"Localisation non précisée")+'</div><div class="seller">'+esc(sellerName(p))+'</div><span class="status '+status+'">'+labelStatus(p.statut)+'</span></div></div>'+(p.categorie?'<div class="meta">'+esc(p.categorie)+'</div>':"")+(p.description?'<div class="meta">'+esc(p.description).slice(0,360)+'</div>':"")+(reason?'<div class="reason"><strong>Motif :</strong> '+esc(reason)+'</div>':"")+'<div class="actions">'+actions+'</div></article>';
+   return '<article class="card"><div class="product">'+photo+'<div class="details"><h2>'+esc(p.nom||p.titre||"Annonce sans titre")+'</h2><div class="meta">'+esc(prixLabel)+' · '+esc(p.ville||"Localisation non précisée")+'</div><div class="seller">'+esc(sellerName(p))+'</div><span class="status '+status+'">'+labelStatus(p.statut)+'</span></div></div>'+(p.categorie?'<div class="meta">'+esc(p.categorie)+'</div>':"")+(p.description?'<div class="meta">'+esc(p.description).slice(0,360)+'</div>':"")+(reason?'<div class="reason"><strong>Motif :</strong> '+esc(reason)+'</div>':"")+'<div class="actions">'+actions+'</div></article>';
   }).join("");
   $("liste").querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>void act(Number(b.dataset.id),b.dataset.action)));
  }

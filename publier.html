@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,follow">
 <title>Publier - RocyInter</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=21"></script>
+<script src="rocy_devise.js?v=24"></script>
 <script src="commun.js?v=8"></script>
 <style>
 *{box-sizing:border-box}
@@ -170,8 +170,13 @@ Va sur Connexion pour ajouter ton vrai email.
 <input type="text" id="nomProduit" placeholder="Ex: iPhone 13" autocomplete="off">
 </div>
 <div class="publier-field">
-<label for="prixProduit">Prix de vente (F CFA) *</label>
-<input type="number" id="prixProduit" placeholder="Ex: 285000" min="1" inputmode="numeric" oninput="calculerCommissionPublier()">
+<label for="prixProduit">Prix de vente *</label>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px);gap:10px">
+<input type="number" id="prixProduit" placeholder="Ex: 285000" min="1" step="1" inputmode="numeric" oninput="calculerCommissionPublier()">
+<select id="devisePrixProduit" aria-label="Devise du prix" onchange="actualiserPasPrixDevise()">
+<option value="XOF">XOF — FCFA</option><option value="EUR">EUR — Euro</option><option value="USD">USD — Dollar</option><option value="GBP">GBP — Livre</option><option value="NGN">NGN — Naira</option><option value="GHS">GHS — Cedi</option>
+</select></div>
+<small style="display:block;color:#647184;margin-top:6px">Le prix est affiché dans la devise choisie. L’acheteur peut consulter son équivalent avec le convertisseur.</small>
 </div>
 <div class="publier-field">
 <label for="categorieProduit">Catégorie *</label>
@@ -394,6 +399,15 @@ async function protegerPublier(){
    Le calcul définitif est effectué par Supabase.
 ===================================================== */
 
+function actualiserPasPrixDevise(){
+    var devise = document.getElementById('devisePrixProduit').value || 'XOF';
+    var champ = document.getElementById('prixProduit');
+    if(!champ) return;
+    champ.step = devise === 'XOF' ? '1' : '0.01';
+    champ.min = devise === 'XOF' ? '1' : '0.01';
+    champ.inputMode = devise === 'XOF' ? 'numeric' : 'decimal';
+}
+
 function calculerCommissionPublier(){
     var prix = Number(document.getElementById('prixProduit').value) || 0;
 
@@ -432,7 +446,7 @@ async function chargerProduitAModifier(){
 
     var resultat = await sb
         .from('produits')
-        .select('id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photos,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,statut_paiement,frais_annonce,total_paye,total_a_payer,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id')
+        .select('id,nom,titre,prix,prix_montant,devise_prix,prix_produit,categorie,ville,livraison,description,photo,photos,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,statut_paiement,frais_annonce,total_paye,total_a_payer,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id')
         .eq('id',id)
         .maybeSingle();
 
@@ -499,7 +513,10 @@ async function chargerProduitAModifier(){
         p.nom || p.titre || "";
 
     document.getElementById('prixProduit').value =
-        p.prix || "";
+        p.prix_montant != null ? p.prix_montant : (p.prix || "");
+    document.getElementById('devisePrixProduit').value =
+        p.devise_prix || "XOF";
+    actualiserPasPrixDevise();
 
     document.getElementById('villeProduit').value =
         p.ville || "";
@@ -765,12 +782,15 @@ async function publierProduit(e){
 
     var nom = document.getElementById('nomProduit').value.trim();
     var prix = Number(document.getElementById('prixProduit').value);
+    var devisePrix = document.getElementById('devisePrixProduit').value;
     var categorie = document.getElementById('categorieProduit').value;
     var ville = document.getElementById('villeProduit').value.trim();
     var livraison = document.getElementById('livraisonProduit').value;
     var description = document.getElementById('descProduit').value.trim();
 
-    if(!nom || !Number.isSafeInteger(prix) || prix <= 0 || !ville){
+    if(!nom || !Number.isFinite(prix) || prix <= 0 || prix > 9999999999999999.99 ||
+       (devisePrix === 'XOF' && !Number.isInteger(prix)) ||
+       !['XOF','EUR','USD','GBP','NGN','GHS'].includes(devisePrix) || !ville){
         afficherErreur("Mets le nom, un prix valide et la ville / pays du produit.");
         return;
     }
@@ -788,10 +808,11 @@ async function publierProduit(e){
         var resultat;
 
         if(_idEnModification){
-            resultat = await sb.rpc('rocy_modifier_produit_avec_photos',{
+            resultat = await sb.rpc('rocy_modifier_produit_multidevise',{
                 p_id:Number(_idEnModification),
                 p_nom:nom,
                 p_prix:prix,
+                p_devise:devisePrix,
                 p_categorie:categorie,
                 p_ville:ville,
                 p_livraison:livraison,
@@ -801,9 +822,10 @@ async function publierProduit(e){
             });
 
         }else{
-            resultat = await sb.rpc('rocy_publier_produit_avec_photos',{
+            resultat = await sb.rpc('rocy_publier_produit_multidevise',{
                 p_nom:nom,
                 p_prix:prix,
+                p_devise:devisePrix,
                 p_categorie:categorie,
                 p_ville:ville,
                 p_livraison:livraison,
