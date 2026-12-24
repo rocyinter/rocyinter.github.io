@@ -788,6 +788,7 @@ function afficher(produits,updateStatus,nouveauxProduits){
       '<div class="card-media">'+image+(badges?'<div class="card-badges">'+badges+'</div>':"")+'</div>'+
       '<div class="card-body"><span class="card-title">'+nom+'</span>'+
       '<span class="prix-original">'+echapperHTML(prix)+'</span>'+
+      '<small class="prix-equivalent" data-rocy-equivalent data-rocy-amount="'+prixOriginal+'" data-rocy-currency="'+deviseOriginal+'"></small>'+
       '<span class="card-location">⌖ '+ville+'</span>'+
       '<span class="card-category">'+categorie+'</span>'+
       '<span class="card-seller">'+vendeur+'</span></div></a>';
