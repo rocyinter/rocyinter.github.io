@@ -29,10 +29,13 @@ Deno.serve(async(req:Request)=>{
   const created=c.created_at||c.date_commande,age=created?Date.now()-new Date(created).getTime():0;
   if(!Number.isFinite(age)||age<30*86400000)return json({error:"La commande doit avoir au moins 30 jours."},409);
   if(c.date_envoi||c.numero_colis||c.preuve_envoi)return json({error:"Informations d’expédition détectées : archivage refusé."},409);
-  const {data:transactions,error:te}=await admin.from("transactions").select("id,statut_escrow,date_paiement,date_expedition,date_reception,acheteur_a_confirme_recu,fedapay_transaction_id").eq("commande_id",id);
+  const {data:transactions,error:te}=await admin.from("transactions").select("id,statut_escrow,date_paiement,date_expedition,date_reception,acheteur_a_confirme_recu,fedapay_transaction_id,fedapay_checkout_url,fedapay_creation_token,fedapay_creation_started_at").eq("commande_id",id);
   if(te)throw te;const txs=Array.isArray(transactions)?transactions:[];
   if(txs.length>1)return json({error:"Plusieurs transactions liées : vérification manuelle requise."},409);
   if(txs.some(t=>String(t.statut_escrow||"").toLowerCase()!=="en_attente_paiement"||t.date_paiement||t.date_expedition||t.date_reception||t.acheteur_a_confirme_recu))return json({error:"La transaction locale n’est pas strictement en attente."},409);
+  if(txs[0]&&!txs[0].fedapay_transaction_id&&(txs[0].fedapay_checkout_url||txs[0].fedapay_creation_token||txs[0].fedapay_creation_started_at)){
+   return json({error:"Création FedaPay potentiellement inachevée. Vérification manuelle requise; commande conservée."},409);
+  }
   const fedapayId=txs[0]?.fedapay_transaction_id;
   if(fedapayId){
    const apiUrl=`${FEDAPAY}/v1/transactions/${encodeURIComponent(String(fedapayId))}`,headers={Authorization:`Bearer ${secret}`,Accept:"application/json"};
