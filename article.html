@@ -298,7 +298,7 @@ html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#F5F7FB;border-co
   <div id="erreurProduit" class="erreur" data-nosnippet></div>
 
   <p class="price"><span id="prixProduit"></span></p>
-  <small id="equivalentDevise" style="display:block;color:#647184;margin-top:-2px"></small>
+  <small id="equivalentDevise" data-rocy-equivalent data-rocy-amount="0" data-rocy-currency="XOF" style="display:block;color:#647184;margin-top:-2px"></small>
   <p class="stock">
     <span id="stockProduit"></span> •
     <span id="vuesProduit"></span> •
@@ -946,10 +946,11 @@ function afficherProduit(p){
    el("prixProduit").textContent = typeof window.RocyFormatMontantDevise === "function"
     ? window.RocyFormatMontantDevise(prixProduit,devisePrixProduit)
     : prixProduit.toLocaleString("fr-FR")+" "+devisePrixProduit;
-  if(el("equivalentDevise")) el("equivalentDevise").textContent =
-    typeof window.RocyFormaterEquivalentDevise === "function"
-      ? "Équivalent indicatif : "+window.RocyFormaterEquivalentDevise(prixProduit,devisePrixProduit)
-      : "";
+  if(el("equivalentDevise")){
+    el("equivalentDevise").setAttribute("data-rocy-amount",String(prixProduit));
+    el("equivalentDevise").setAttribute("data-rocy-currency",devisePrixProduit);
+    if(typeof window.RocyActualiserEquivalents === "function") window.RocyActualiserEquivalents();
+  }
   el("stockProduit").textContent = p.stock != null ? "Stock : " + p.stock : "";
   el("vuesProduit").textContent = p.vues != null ? "Vues : " + p.vues : "";
   el("villeProduit").textContent = p.ville || "";
@@ -1054,9 +1055,7 @@ function mettreAJourPrix(){
     el("totalAPayer").textContent = montantTexte;
   }
 
-  if(el("equivalentDevise") && typeof window.RocyFormaterEquivalentDevise === "function"){
-    el("equivalentDevise").textContent = "Équivalent indicatif : "+window.RocyFormaterEquivalentDevise(prixProduit,devisePrixProduit);
-  }
+  if(typeof window.RocyActualiserEquivalents === "function") window.RocyActualiserEquivalents();
   if(typeof window.RocyConvertirPrixPage === "function"){
     try{
       window.RocyConvertirPrixPage();
