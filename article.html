@@ -1084,7 +1084,6 @@ function actualiserChoixLivraison(){
     return true;
   }
   const montant = Number(el("montantLivraisonCommande")?.value);
-  const devise = el("deviseLivraisonCommande")?.value || "XOF";
   if(!Number.isFinite(montant) || montant <= 0 ||
      (devise === "XOF" && !Number.isInteger(montant))){
     if(el("recapLivraisonCommande")) el("recapLivraisonCommande").textContent =
