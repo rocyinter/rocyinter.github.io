@@ -58,6 +58,8 @@ serve(async (req) => {
     }
     const userId = userData.user.id;
     const body = await req.json();
+    // Le paramètre source ne sert qu'au routage du retour; la confirmation reste côté webhook.
+    const sourceRetour = body?.source === "app" ? "app" : "web";
     const commandeId = body?.commande_id;
     if (
       typeof commandeId !== "string" ||
@@ -69,15 +71,16 @@ serve(async (req) => {
     }
 
     // Relire la commande depuis la base, jamais depuis le navigateur.
-    const { data: commande, error: commandeError } = await admin
+    const { data: commandeInitiale, error: commandeError } = await admin
       .from("commandes")
-      .select("acheteur_id, vendeur_id, total, montant_articles, frais_service_acheteur, commission, statut, nom_produit")
+      .select("id, acheteur_id, vendeur_id, total, montant_articles, frais_service_acheteur, commission, statut, nom_produit, montant_articles_original, devise_articles_original, frais_livraison_original, devise_livraison_original, montant_articles_xof, frais_livraison_xof, taux_articles_vers_xof, taux_livraison_vers_xof, taux_change_maj")
       .eq("id", commandeId)
       .maybeSingle();
     if (commandeError) throw commandeError;
-    if (!commande) {
+    if (!commandeInitiale) {
       return response({ error: "Commande introuvable." }, 404);
     }
+    let commande = commandeInitiale;
     if (commande.acheteur_id !== userId) {
       return response({ error: "Cette commande ne vous appartient pas." }, 403);
     }
@@ -85,19 +88,123 @@ serve(async (req) => {
       return response({ error: "Cette commande n'est plus payable." }, 409);
     }
 
+    // Conversion monétaire côté serveur : aucune valeur de change envoyée
+    // par le navigateur n'est utilisée. Les taux et montants XOF sont figés.
+    if (commande.montant_articles_xof == null || commande.frais_livraison_xof == null) {
+      const deviseArticles = String(commande.devise_articles_original || "XOF").toUpperCase();
+      const deviseLivraison = String(commande.devise_livraison_original || "XOF").toUpperCase();
+      const devisesAutorisees = ["XOF", "EUR", "USD", "GBP", "NGN", "GHS"];
+      if (!devisesAutorisees.includes(deviseArticles) || !devisesAutorisees.includes(deviseLivraison)) {
+        return response({ error: "Devise d'annonce ou de livraison non prise en charge." }, 400);
+      }
+      // Compatibilité avec les commandes XOF créées par l'ancien site
+      // pendant que la nouvelle interface reste sur sa branche de test.
+      const originalArticles = commande.montant_articles_original == null
+        ? Number(commande.montant_articles)
+        : Number(commande.montant_articles_original);
+      const originalLivraison = Number(commande.frais_livraison_original || 0);
+      if (!Number.isFinite(originalArticles) || originalArticles <= 0 ||
+          !Number.isFinite(originalLivraison) || originalLivraison < 0) {
+        return response({ error: "Montants originaux de la commande invalides." }, 400);
+      }
+      let ratesBody: any = null;
+      let tauxDate = 0;
+      let tauxSource = "live";
+      try {
+        const ratesResponse = await fetch("https://open.er-api.com/v6/latest/XOF", {
+          cache: "no-store",
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!ratesResponse.ok) throw new Error("Service de taux de change indisponible.");
+        const liveBody = await ratesResponse.json();
+        const liveDate = Number(liveBody?.time_last_update_unix) * 1000;
+        const liveAge = Date.now() - liveDate;
+        const required = ["EUR", "USD", "GBP", "NGN", "GHS"];
+        const valid = liveBody?.result === "success" &&
+          liveBody?.base_code === "XOF" &&
+          Number.isFinite(liveDate) && liveAge >= -300000 &&
+          liveAge <= 36 * 60 * 60 * 1000 &&
+          required.every((code) => Number.isFinite(Number(liveBody?.rates?.[code])) && Number(liveBody.rates[code]) > 0);
+        if (!valid) throw new Error("Réponse de taux invalide ou trop ancienne.");
+        ratesBody = liveBody;
+        tauxDate = liveDate;
+        const { error: cacheWriteError } = await admin.from("rocy_taux_change_cache").upsert({
+          base_code: "XOF",
+          rates: liveBody.rates,
+          provider_updated_at: new Date(liveDate).toISOString(),
+          fetched_at: new Date().toISOString(),
+          provider: "ExchangeRate-API",
+        }, { onConflict: "base_code" });
+        if (cacheWriteError) console.error("Échec écriture cache des taux:", cacheWriteError);
+      } catch (liveError) {
+        console.warn("API de change indisponible, lecture du cache serveur:", liveError);
+        const { data: cached, error: cacheReadError } = await admin
+          .from("rocy_taux_change_cache")
+          .select("rates, provider_updated_at")
+          .eq("base_code", "XOF")
+          .maybeSingle();
+        if (cacheReadError) throw cacheReadError;
+        const cachedDate = cached?.provider_updated_at ? new Date(cached.provider_updated_at).getTime() : 0;
+        const cachedAge = Date.now() - cachedDate;
+        const required = ["EUR", "USD", "GBP", "NGN", "GHS"];
+        const validCache = cached?.rates && Number.isFinite(cachedDate) &&
+          cachedAge >= -300000 && cachedAge <= 36 * 60 * 60 * 1000 &&
+          required.every((code) => Number.isFinite(Number(cached.rates?.[code])) && Number(cached.rates[code]) > 0);
+        if (!validCache) {
+          return response({ error: "Les taux de change sont temporairement indisponibles. Réessayez plus tard." }, 503);
+        }
+        ratesBody = { rates: cached.rates, base_code: "XOF" };
+        tauxDate = cachedDate;
+        tauxSource = "cache_serveur";
+      }
+      const tauxVersXof = (devise: string) => {
+        if (devise === "XOF") return 1;
+        const parXof = Number(ratesBody?.rates?.[devise]);
+        if (!Number.isFinite(parXof) || parXof <= 0) throw new Error("Taux de change manquant pour " + devise);
+        return 1 / parXof;
+      };
+      const tauxArticles = tauxVersXof(deviseArticles);
+      const tauxLivraison = tauxVersXof(deviseLivraison);
+      const articlesXof = Math.round(originalArticles * tauxArticles);
+      const livraisonXof = Math.round(originalLivraison * tauxLivraison);
+      const { data: conversion, error: conversionError } = await admin.rpc(
+        "rocy_finaliser_conversion_commande",
+        {
+          p_commande_id: commandeId,
+          p_montant_articles_xof: articlesXof,
+          p_frais_livraison_xof: livraisonXof,
+          p_taux_articles_vers_xof: tauxArticles,
+          p_taux_livraison_vers_xof: tauxLivraison,
+          p_taux_change_maj: new Date(tauxDate).toISOString(),
+        }
+      );
+      if (conversionError) throw conversionError;
+      if (!conversion?.success) throw new Error("La conversion de la commande n'a pas été confirmée.");
+      const { data: commandeActualisee, error: actualisationError } = await admin
+        .from("commandes")
+        .select("id, acheteur_id, vendeur_id, total, montant_articles, frais_service_acheteur, commission, statut, nom_produit, montant_articles_original, devise_articles_original, frais_livraison_original, devise_livraison_original, montant_articles_xof, frais_livraison_xof, taux_articles_vers_xof, taux_livraison_vers_xof, taux_change_maj")
+        .eq("id", commandeId)
+        .single();
+      if (actualisationError) throw actualisationError;
+      commande = commandeActualisee;
+    }
+
     const montant = Number(commande.total);
     const fraisService = Number(commande.frais_service_acheteur || 0);
+    const fraisLivraison = Number(commande.frais_livraison_xof || 0);
     const montantArticles = commande.montant_articles == null
-      ? montant - fraisService
+      ? montant - fraisService - fraisLivraison
       : Number(commande.montant_articles);
     const commission = Number(commande.commission);
     if (
       !Number.isSafeInteger(montant) ||
       !Number.isSafeInteger(montantArticles) ||
       !Number.isSafeInteger(fraisService) ||
+      !Number.isSafeInteger(fraisLivraison) ||
       montantArticles <= 0 ||
       fraisService < 0 ||
-      montantArticles + fraisService !== montant ||
+      fraisLivraison < 0 ||
+      montantArticles + fraisService + fraisLivraison !== montant ||
       !Number.isFinite(commission) ||
       commission < 0 ||
       commission > montantArticles
@@ -172,7 +279,16 @@ serve(async (req) => {
           frais_service_acheteur: fraisService,
           commission_taux: taux,
           commission_montant: Math.round(commission),
-          vendeur_recoit: montantArticles - Math.round(commission),
+          vendeur_recoit: montantArticles - Math.round(commission) + Number(commande.frais_livraison_xof || 0),
+          montant_articles_original: commande.montant_articles_original,
+          devise_articles_original: commande.devise_articles_original,
+          frais_livraison_original: commande.frais_livraison_original,
+          devise_livraison_original: commande.devise_livraison_original,
+          montant_articles_xof: commande.montant_articles_xof,
+          frais_livraison_xof: commande.frais_livraison_xof,
+          taux_articles_vers_xof: commande.taux_articles_vers_xof,
+          taux_livraison_vers_xof: commande.taux_livraison_vers_xof,
+          taux_change_maj: commande.taux_change_maj,
           statut_escrow: "en_attente_paiement",
         })
         .select("id, fedapay_transaction_id, fedapay_checkout_url, montant_total")
@@ -229,7 +345,7 @@ serve(async (req) => {
           },
           body: JSON.stringify({
             description: `ROCYINTER - Commande ${commandeId}`,
-            callback_url: `https://rocyinter.com/fedapay-retour.html?commande_id=${encodeURIComponent(commandeId)}`,
+            callback_url: `https://rocyinter.com/fedapay-retour.html?commande_id=${encodeURIComponent(commandeId)}&source=${encodeURIComponent(sourceRetour)}`,
             amount: montant,
             currency: { iso: "XOF" },
             custom_metadata: {

@@ -21,18 +21,18 @@
   "use strict";
   var params=new URLSearchParams(window.location.search);
   var id=params.get("commande_id")||"";
+  var source=params.get("source")||"";
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return;
 
-  // Le navigateur a marqué le parcours Web avant l'ouverture de FedaPay.
-  // Ce marqueur sert uniquement à choisir la page de retour, jamais à confirmer le paiement.
-  var retourWeb=false;
+  // Le marqueur sessionStorage reste uniquement pour compatibilité avec les anciens paiements web.
+  var retourWebAncien=false;
   try{
     var commandeWeb=sessionStorage.getItem("rocy_fedapay_web_commande")||"";
-    retourWeb=commandeWeb.toLowerCase()===id.toLowerCase();
-    if(retourWeb)sessionStorage.removeItem("rocy_fedapay_web_commande");
+    retourWebAncien=commandeWeb.toLowerCase()===id.toLowerCase();
+    if(retourWebAncien)sessionStorage.removeItem("rocy_fedapay_web_commande");
   }catch(_){}
 
-  if(retourWeb){
+  if(source==="web" || (!source && retourWebAncien) || !source){
     var pageAcheteur=new URL("acheteur.html",window.location.href);
     pageAcheteur.searchParams.set("retour_fedapay","1");
     pageAcheteur.searchParams.set("commande_id",id);
@@ -41,10 +41,11 @@
     return;
   }
 
-  // Sans marqueur Web, conserver le retour natif déjà utilisé par l'application.
-  var target="rocyinter://paiement-retour?commande_id="+encodeURIComponent(id);
-  document.getElementById("reopen").href=target;
-  window.location.replace(target);
+  if(source==="app"){
+    var target="rocyinter://paiement-retour?commande_id="+encodeURIComponent(id);
+    document.getElementById("reopen").href=target;
+    window.location.replace(target);
+  }
 })();
 </script>
 </body>

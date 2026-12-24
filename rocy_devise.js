@@ -1039,11 +1039,11 @@
       '#langBox,#langLabel,.lang-option,.lang-check,' +
       '.chat,.conversation,.conversation-list,.conversation-messages,.chat-message,' +
       '.message,.message-content,.message-bubble,.notification-item,' +
-      '.product-card,.produit-card,.annonce-card,.order-card,.transaction-row,' +
+      '.order-card,.transaction-row,' +
       '.withdrawal-row,.account-row,.kyc-record,.litige-item,.document-list,' +
       '#fil,#zoneMsg,#messagesList,#conversationList,#teteNom,#teteProduit,' +
-      '#listeProduits,#listeCommandes,#listeTransactions,#listeRetraits,#listeJournal,' +
-      '#accountRows,#dossiers,#liste,#list,#detail,#nomProduit,#descProduit,' +
+      '#listeCommandes,#listeTransactions,#listeRetraits,#listeJournal,' +
+      '#accountRows,#dossiers,#liste,#list,#detail,' +
       '#villeProduit,#nomVendeur,#infoVendeur,#zoneDocuments,#documentsEnvoyes,' +
       '#listeDocuments,#listeNotifications,#emailCompte,#telephoneCompte,' +
       '#nomComplet,#donneesProfil,#vueNom,#vueEmail,#vueTel,#vueVille,' +

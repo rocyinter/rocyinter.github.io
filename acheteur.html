@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,follow">
     <title>Tableau Acheteur - Rocyinter</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=24"></script>
+<script src="rocy_devise.js?v=25"></script>
 <script src="commun.js?v=8"></script>
     <style>
 
@@ -956,7 +956,7 @@ async function lancerPaiement(commandeId){
   const bouton=document.getElementById("btnPaiement_"+commandeId);
   if(bouton){bouton.disabled=true;bouton.textContent="⏳ Préparation du paiement sécurisé...";}
   try{
-    const {data,error}=await supabaseClient.functions.invoke("rocy-creer-paiement",{body:{commande_id:commandeId}});
+    const {data,error}=await supabaseClient.functions.invoke("rocy-creer-paiement",{body:{commande_id:commandeId,source:"web"}});
     if(error){
       let message=error.message||"Erreur lors de la préparation du paiement.";
       if(error.context&&typeof error.context.json==="function"){try{const detail=await error.context.json();if(detail&&detail.error)message=detail.error;}catch(_){}}
