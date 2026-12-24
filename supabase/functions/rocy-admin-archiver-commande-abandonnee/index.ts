@@ -29,6 +29,16 @@ Deno.serve(async(req:Request)=>{
   const created=c.created_at||c.date_commande,age=created?Date.now()-new Date(created).getTime():0;
   if(!Number.isFinite(age)||age<30*86400000)return json({error:"La commande doit avoir au moins 30 jours."},409);
   if(c.date_envoi||c.numero_colis||c.preuve_envoi)return json({error:"Informations d’expédition détectées : archivage refusé."},409);
+  const preflight=await Promise.all([
+   admin.from("rocy_litiges").select("id").eq("commande_id",id).limit(1),
+   admin.from("rocy_reglements_litiges").select("id").eq("commande_id",id).limit(1),
+   admin.from("rocy_mouvements_vendeurs").select("id").eq("commande_id",id).limit(1),
+   admin.from("rocy_journal_financier").select("id").eq("commande_id",id).limit(1),
+   admin.from("rocy_confirmations_reception").select("id").eq("commande_id",id).limit(1),
+   admin.from("rocy_suivi_livraisons").select("id").eq("commande_id",id).limit(1)
+  ]);
+  if(preflight.some(x=>x.error))throw preflight.find(x=>x.error).error;
+  if(preflight.some(x=>Array.isArray(x.data)&&x.data.length>0))return json({error:"Litige, mouvement, journal, suivi ou confirmation lié : archivage refusé avant toute annulation FedaPay."},409);
   const {data:transactions,error:te}=await admin.from("transactions").select("id,statut_escrow,date_paiement,date_expedition,date_reception,acheteur_a_confirme_recu,fedapay_transaction_id,fedapay_checkout_url,fedapay_creation_token,fedapay_creation_started_at").eq("commande_id",id);
   if(te)throw te;const txs=Array.isArray(transactions)?transactions:[];
   if(txs.length>1)return json({error:"Plusieurs transactions liées : vérification manuelle requise."},409);
