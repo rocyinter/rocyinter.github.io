@@ -980,7 +980,12 @@ function afficherCommandes() {
     var total = Number(c.total || c.montant_total || c.prix || 0);
 
     var infosEnvoi = "";
-    if (c.transporteur) infosEnvoi += ligneDetail("Transporteur", c.transporteur);
+    if (c.transporteur) {
+      var transporteurEstAutre = String(c.transporteur).toLowerCase() === "autre";
+      var transporteurAffiche = transporteurEstAutre ? (c.transporteur_autre || "Autre") : c.transporteur;
+      infosEnvoi += ligneDetail("Transporteur", transporteurAffiche);
+    }
+    if (c.telephone_livreur) infosEnvoi += ligneDetail("Téléphone du livreur", c.telephone_livreur);
     if (c.numero_colis) infosEnvoi += ligneDetail("Numéro de suivi", c.numero_colis);
     if (c.date_envoi) infosEnvoi += ligneDetail("Date d'expédition", dateFr(c.date_envoi));
     if (c.note_envoi) infosEnvoi += ligneDetail("Note d'expédition", c.note_envoi);
