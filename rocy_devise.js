@@ -592,14 +592,9 @@
 
   // ========== 3. CONVERTISSEUR V4 - CONSERVE ==========
 
-  window.RocyTaux = {
-    XOF:1,
-    EUR:0.0015,
-    USD:0.0017,
-    NGN:2.55,
-    GHS:0.021,
-    GBP:0.0013
-  };
+  // Aucun taux de secours approximatif : hors XOF, une conversion
+  // n'est affichée que si un taux live ou un cache récent est disponible.
+  window.RocyTaux = {XOF:1};
 
   window.RocySymboles = {
     XOF:" F CFA",
@@ -664,9 +659,13 @@
 
   window.fmtMontant = function(fcfa){
     var dev = window.RocyDevise();
-    var t = window.RocyTaux[dev] || 1;
-    var v = Number(fcfa||0) * t;
+    var t = Number(window.RocyTaux && window.RocyTaux[dev]);
     var sym = window.RocySymboles[dev] || "";
+    if(dev !== "XOF" && (!Number.isFinite(t) || t <= 0)){
+      return "Équivalent indisponible";
+    }
+    var v = Number(fcfa||0) * (dev === "XOF" ? 1 : t);
+    if(!Number.isFinite(v)) return "Équivalent indisponible";
 
     if(dev === "XOF"){
       return Math.round(v).toLocaleString("fr-FR") + sym;
@@ -862,34 +861,39 @@
       window.RocyTauxMaj = dateMaj;
       window.RocyTauxDateTxt = rocyDateTaux(dateMaj);
       window.RocyTauxSource = "live";
-      window.rocy_taux = window.RocyTaux;
-      window.taux = window.RocyTaux;
 
-      localStorage.setItem("rocy_taux",JSON.stringify({
-        rates:window.RocyTaux,
-        updatedAt:dateMaj,
-        savedAt:Date.now(),
-        dateTxt:window.RocyTauxDateTxt
-      }));
+      // Le stockage local est facultatif : son échec ne doit jamais
+      // invalider les taux live déjà reçus de l'API.
+      try{
+        localStorage.setItem("rocy_taux",JSON.stringify({
+          rates:window.RocyTaux,
+          updatedAt:dateMaj,
+          savedAt:Date.now(),
+          dateTxt:window.RocyTauxDateTxt
+        }));
+      }catch(storageError){
+        console.warn("Cache local des taux indisponible :",storageError);
+      }
     }catch(e){
       console.warn("Actualisation des taux ROCYINTER :",e);
       var ageCache = Date.now() - Number(window.RocyTauxMaj || 0);
       if(window.RocyTauxSource === "cache" &&
          ageCache >= 0 && ageCache <= window.ROCY_TAUX_AGE_MAX){
-        // Conserver le cache récent sans le présenter comme un taux live.
+        // Conserver uniquement un cache récent, sans le présenter comme live.
       }else{
-        window.RocyTaux = {
-          XOF:1, EUR:0.0015, USD:0.0017, NGN:2.55, GHS:0.021, GBP:0.0013
-        };
+        // Aucun taux approximatif : l'équivalent est masqué/indisponible.
+        window.RocyTaux = {XOF:1};
         window.RocyTauxMaj = 0;
         window.RocyTauxDateTxt = "";
-        window.RocyTauxSource = "reference";
+        window.RocyTauxSource = "indisponible";
       }
     }
 
     window.rocy_taux = window.RocyTaux;
     window.taux = window.RocyTaux;
-    window.RocyConvertirPrixPage();
+    if(typeof window.RocyConvertirPrixPage === "function"){
+      window.RocyConvertirPrixPage();
+    }
   };
 
   window.chargerTauxLive = window.RocyChargerTauxLive;
