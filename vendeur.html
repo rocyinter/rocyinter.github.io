@@ -380,6 +380,13 @@ function fmt(v) {
   return Math.round(Number(v || 0)).toLocaleString("fr-FR") + " F";
 }
 
+function fmtPrixProduit(p) {
+  var montant = Number(p && p.prix_montant != null ? p.prix_montant : (p && p.prix) || 0);
+  var devise = String(p && p.devise_prix || "XOF").toUpperCase();
+  if (typeof window.RocyFormatMontantDevise === "function") return window.RocyFormatMontantDevise(montant,devise);
+  return montant.toLocaleString("fr-FR") + " " + devise;
+}
+
 function echapper(v) {
   return String(v == null ? "" : v).replace(/[&<>"']/g, function(c) {
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
@@ -682,7 +689,7 @@ function afficherSelectionQuota() {
     choix.style.cssText = "width:18px;height:18px;flex:0 0 auto";
     var libelle = document.createElement("span");
     libelle.textContent = (p.nom || p.titre || "Article") + " — " +
-      fmt(p.prix || p.prix_produit || 0) + " — " +
+      fmtPrixProduit(p) + " — " +
       (p.statut === "en_ligne" ? "Actuellement en ligne" : "Actuellement en pause");
     choix.addEventListener("change", function() {
       var selection = box.querySelectorAll('input[name="rocyQuotaProduit"]:checked').length;
@@ -781,7 +788,7 @@ async function chargerProduits() {
     infoBoostPro.textContent = "";
   }
 
-  var res = await supabaseClient.from("produits").select("id,nom,titre,prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,statut_paiement,frais_annonce,total_paye,total_a_payer,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
+  var res = await supabaseClient.from("produits").select("id,nom,titre,prix,prix_montant,devise_prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,statut_paiement,frais_annonce,total_paye,total_a_payer,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
 
   if (res.error) {
     console.error("Erreur produits :", res.error.message);
@@ -820,7 +827,7 @@ async function chargerProduits() {
 
     var contenu = document.createElement("div");
     var titre = document.createElement("b");
-    titre.textContent = (p.nom || "Produit") + " - " + fmt(p.prix || 0);
+    titre.textContent = (p.nom || "Produit") + " - " + fmtPrixProduit(p);
 
     var infos = document.createElement("span");
     var estEnPauseQuota = p.statut === "en_pause_quota";
@@ -1266,7 +1273,7 @@ function voirDetailProduit(id) {
   _produitDetailId = p.id;
   document.getElementById("detailPhoto").src = p.photo || p.photo_url || "";
   document.getElementById("detailNom").textContent = p.nom || "";
-  document.getElementById("detailPrix").textContent = fmt(p.prix || 0);
+  document.getElementById("detailPrix").textContent = fmtPrixProduit(p);
   document.getElementById("detailLieu").textContent =
     (p.pays ? "Pays : " + p.pays + " - " : "") +
     (p.ville ? "Ville : " + p.ville : "");
