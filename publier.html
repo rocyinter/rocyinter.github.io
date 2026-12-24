@@ -814,6 +814,7 @@ async function publierProduit(e){
             resultat = await sb.rpc('rocy_publier_produit_multidevise',{
                 p_nom:nom,
                 p_prix:prix,
+                p_devise:devisePrix,
                 p_categorie:categorie,
                 p_ville:ville,
                 p_livraison:livraison,
