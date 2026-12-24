@@ -631,7 +631,12 @@ function afficherCommandes(){
       html+='<div class="suivi"><b>📦 Informations d’expédition</b>';
 
       if(c.transporteur){
-        html+='<br>Transporteur : <b>'+echapperHTML(c.transporteur)+'</b>';
+        const transporteurEstAutre=String(c.transporteur).toLowerCase()==="autre";
+        const transporteurAffiche=transporteurEstAutre?(c.transporteur_autre||"Autre"):c.transporteur;
+        html+='<br>Transporteur : <b>'+echapperHTML(transporteurAffiche)+'</b>';
+      }
+      if(c.telephone_livreur){
+        html+='<br>Téléphone du livreur : <b>'+echapperHTML(c.telephone_livreur)+'</b>';
       }
       if(c.numero_colis){
         html+='<br>Numéro de colis : <b>'+echapperHTML(c.numero_colis)+'</b>';
