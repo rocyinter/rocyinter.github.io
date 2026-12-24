@@ -139,21 +139,29 @@ test("translation preserves surrounding whitespace and restores the French sourc
   assert.equal(node.nodeValue, "  Bonjour ROCYINTER  ");
 });
 
-test("private messages, financial rows and listing content are never sent to the translation endpoint", async () => {
+test("private messages and financial rows stay protected while public listing titles and descriptions translate", async () => {
   const h = makeHarness();
   h.document.title = "";
   const messageBox = new FakeElement("DIV", {}, ["message"]);
   const financeBox = new FakeElement("DIV", { id: "listeTransactions" });
-  const listingBox = new FakeElement("DIV", { id: "nomProduit" });
+  const listingBox = new FakeElement("DIV", { id: "listeProduits" });
+  const titleBox = new FakeElement("H1", { id: "nomProduit" });
+  const descriptionBox = new FakeElement("P", { id: "descProduit" });
   h.body.append(messageBox);
   h.body.append(financeBox);
   h.body.append(listingBox);
+  listingBox.append(titleBox);
+  listingBox.append(descriptionBox);
+  const title = addText(titleBox, "Prestations de services");
+  const description = addText(descriptionBox, "Description publique de l'annonce");
   addText(messageBox, "Message privé confidentiel");
   addText(financeBox, "Montant confidentiel");
-  addText(listingBox, "Nom privé de l'annonce");
   h.window.LANGUE_ACTUELLE = "en";
   await h.window.traduireTouteLaPage();
-  assert.equal(h.requests.length, 0);
+  assert.equal(h.requests.length, 2);
+  assert.equal(title.nodeValue, "T(en):Prestations de services");
+  assert.equal(description.nodeValue, "T(en):Description publique de l'annonce");
+  assert.ok(!h.requests.some((r) => /Message privé|Montant confidentiel/i.test(r.q)));
 });
 
 test("placeholders and button labels translate, but user-entered input values do not", async () => {
