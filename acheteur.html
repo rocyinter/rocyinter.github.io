@@ -956,7 +956,7 @@ async function lancerPaiement(commandeId){
   const bouton=document.getElementById("btnPaiement_"+commandeId);
   if(bouton){bouton.disabled=true;bouton.textContent="⏳ Préparation du paiement sécurisé...";}
   try{
-    const {data,error}=await supabaseClient.functions.invoke("rocy-creer-paiement",{body:{commande_id:commandeId}});
+    const {data,error}=await supabaseClient.functions.invoke("rocy-creer-paiement",{body:{commande_id:commandeId,source:"web"}});
     if(error){
       let message=error.message||"Erreur lors de la préparation du paiement.";
       if(error.context&&typeof error.context.json==="function"){try{const detail=await error.context.json();if(detail&&detail.error)message=detail.error;}catch(_){}}

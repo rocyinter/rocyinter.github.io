@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=24"></script>
+<script src="rocy_devise.js?v=25"></script>
 <script src="commun.js?v=8"></script>
 <style>
 #rocySplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#D6A928 0%,#9A7620 34%,#123B5D 72%,#101C2C 100%);opacity:1;visibility:visible;transition:opacity .42s ease,visibility .42s ease}
@@ -493,6 +493,14 @@ html[data-rocy-theme="dark"] #popupComment h3{color:#F1F5F9}
 }
 
 </style>
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png?v=1">
+  <link rel="shortcut icon" type="image/png" href="/favicon.png?v=1">
+  <style>
+  /* ROCYINTER — images de catalogue sans recadrage */
+  #listeProduits .card-media{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;padding:8px;background:#F7F5EF}
+  #listeProduits .card-media img{display:block;width:100%;height:100%;object-fit:contain!important;object-position:center;background:transparent}
+  html[data-rocy-theme="dark"] #listeProduits .card-media{background:#172334}
+  </style>
 </head>
 
 <body>
