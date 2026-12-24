@@ -1071,6 +1071,13 @@ function mettreAJourPrix(){
 
 function actualiserChoixLivraison(){
   const avec = el("modeLivraisonCommande")?.value === "avec";
+  const devise = el("deviseLivraisonCommande")?.value || "XOF";
+  const champMontant = el("montantLivraisonCommande");
+  if(champMontant){
+    champMontant.step = devise === "XOF" ? "1" : "0.01";
+    champMontant.min = devise === "XOF" ? "1" : "0.01";
+    champMontant.inputMode = devise === "XOF" ? "numeric" : "decimal";
+  }
   if(el("zoneFraisLivraison")) el("zoneFraisLivraison").style.display = avec ? "block" : "none";
   if(!avec){
     if(el("recapLivraisonCommande")) el("recapLivraisonCommande").textContent = "Aucun frais de livraison ajouté.";
@@ -1078,8 +1085,12 @@ function actualiserChoixLivraison(){
   }
   const montant = Number(el("montantLivraisonCommande")?.value);
   const devise = el("deviseLivraisonCommande")?.value || "XOF";
-  if(!Number.isFinite(montant) || montant <= 0){
-    if(el("recapLivraisonCommande")) el("recapLivraisonCommande").textContent = "Indique le montant de livraison convenu avec le vendeur.";
+  if(!Number.isFinite(montant) || montant <= 0 ||
+     (devise === "XOF" && !Number.isInteger(montant))){
+    if(el("recapLivraisonCommande")) el("recapLivraisonCommande").textContent =
+      devise === "XOF"
+        ? "Indique un montant entier en XOF."
+        : "Indique le montant de livraison convenu avec le vendeur.";
     return false;
   }
   const formate = typeof window.RocyFormatMontantDevise === "function"
