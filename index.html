@@ -654,7 +654,7 @@ async function fetchCatalogueAvecReessais(url,options){
 }
 function construireURLCatalogue(){
   var params=new URLSearchParams();
-  params.set("select","id,nom,prix,description,ville,photo,photos,categorie,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue");
+  params.set("select","id,nom,prix,prix_montant,devise_prix,description,ville,photo,photos,categorie,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue");
   params.set("order","priorite_catalogue.asc,created_at.desc,id.desc");
   params.set("limit",String(pageCatalogue.limit+1));
   var filtres=[];
@@ -771,22 +771,23 @@ function afficher(produits,updateStatus,nouveauxProduits){
   try{mettreAJourSchemaCatalogue(tries);}catch(e){console.warn("Données structurées du catalogue indisponibles :",e);}
   var aRendre=Array.isArray(nouveauxProduits)?nouveauxProduits:tries;
   var cartes=aRendre.map(function(p){
-    var prixFCFA=Number(p.prix||0);
+    var prixOriginal=Number(p.prix_montant != null ? p.prix_montant : p.prix || 0);
+    var deviseOriginal=String(p.devise_prix || "XOF").toUpperCase();
     var nom=echapperHTML(p.nom||"Article sans titre");
     var ville=echapperHTML(p.ville||"Localisation non précisée");
     var vendeur=echapperHTML((p.type_vendeur==="entreprise"&&p.nom_entreprise)||p.nom_vendeur||"Nom du vendeur non renseigné");
     var categorie=echapperHTML(p.categorie||"Autres articles");
     var photos=photosSansBase64(p),photo=photos[0]||"";
     var prix;
-    try{prix=typeof window.fmtMontant==="function"?window.fmtMontant(prixFCFA):prixFCFA.toLocaleString("fr-FR")+" F CFA";}
-    catch(e){console.warn("Conversion de devise indisponible :",e);prix=prixFCFA.toLocaleString("fr-FR")+" F CFA";}
+    try{prix=typeof window.RocyFormatMontantDevise==="function"?window.RocyFormatMontantDevise(prixOriginal,deviseOriginal):prixOriginal.toLocaleString("fr-FR")+" "+deviseOriginal;}
+    catch(e){console.warn("Format de prix indisponible :",e);prix=prixOriginal.toLocaleString("fr-FR")+" "+deviseOriginal;}
     var badges=(isPro(p)?'<span class="badge-pro">PRO</span>':"")+(isBooste(p)?'<span class="badge-boost">À la une</span>':"");
     var photoAttr=encodeURIComponent(JSON.stringify(photos));
     var image=photo?'<img loading="lazy" decoding="async" data-photos="'+photoAttr+'" data-index="0" src="'+echapperHTML(photo)+'" alt="'+nom+'" onerror="this.onerror=null;this.src=\'https://placehold.co/640x640/F1F3F5/647184?text=ROCYINTER\'">':'<div class="card-no-image">ROCYINTER</div>';
     return '<a class="card" href="article.html?id='+encodeURIComponent(p.id)+'">'+
       '<div class="card-media">'+image+(badges?'<div class="card-badges">'+badges+'</div>':"")+'</div>'+
       '<div class="card-body"><span class="card-title">'+nom+'</span>'+
-      '<span class="prix" data-prix="'+prixFCFA+'">'+echapperHTML(prix)+'</span>'+
+      '<span class="prix-original">'+echapperHTML(prix)+'</span>'+
       '<span class="card-location">⌖ '+ville+'</span>'+
       '<span class="card-category">'+categorie+'</span>'+
       '<span class="card-seller">'+vendeur+'</span></div></a>';
