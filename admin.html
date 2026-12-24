@@ -1003,7 +1003,7 @@ function afficherCommandes(liste){
     if(c.telephone_livreur) actions+='<div class="note">Téléphone livreur : '+esc(c.telephone_livreur)+'</div>';
     const dateCommande=date?new Date(date).getTime():0;
     const archiveEligible=String(c.statut||"").toLowerCase()==="en_attente_paiement" && dateCommande>0 && Date.now()-dateCommande>=30*24*60*60*1000;
-    if(archiveEligible) actions+='<button class="btnRouge" style="margin-top:6px" onclick="archiverCommandeAbandonnee(\\''+id+'\\')">Archiver la commande</button>';
+    if(archiveEligible) actions+='<button class="btnRouge" style="margin-top:6px" onclick="archiverCommandeAbandonnee(\''+id+'\')">Archiver la commande</button>';
     return '<tr>'+
       '<td>'+esc(date?new Date(date).toLocaleDateString("fr-FR"):"—")+'</td>'+
       '<td>'+esc(nomProduit)+'</td>'+
