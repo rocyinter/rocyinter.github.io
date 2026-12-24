@@ -172,8 +172,8 @@ Va sur Connexion pour ajouter ton vrai email.
 <div class="publier-field">
 <label for="prixProduit">Prix de vente *</label>
 <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px);gap:10px">
-<input type="number" id="prixProduit" placeholder="Ex: 285000" min="0.01" step="0.01" inputmode="decimal" oninput="calculerCommissionPublier()">
-<select id="devisePrixProduit" aria-label="Devise du prix">
+<input type="number" id="prixProduit" placeholder="Ex: 285000" min="1" step="1" inputmode="numeric" oninput="calculerCommissionPublier()">
+<select id="devisePrixProduit" aria-label="Devise du prix" onchange="actualiserPasPrixDevise()">
 <option value="XOF">XOF — FCFA</option><option value="EUR">EUR — Euro</option><option value="USD">USD — Dollar</option><option value="GBP">GBP — Livre</option><option value="NGN">NGN — Naira</option><option value="GHS">GHS — Cedi</option>
 </select></div>
 <small style="display:block;color:#647184;margin-top:6px">Le prix est affiché dans la devise choisie. L’acheteur peut consulter son équivalent avec le convertisseur.</small>
@@ -399,6 +399,15 @@ async function protegerPublier(){
    Le calcul définitif est effectué par Supabase.
 ===================================================== */
 
+function actualiserPasPrixDevise(){
+    var devise = document.getElementById('devisePrixProduit').value || 'XOF';
+    var champ = document.getElementById('prixProduit');
+    if(!champ) return;
+    champ.step = devise === 'XOF' ? '1' : '0.01';
+    champ.min = devise === 'XOF' ? '1' : '0.01';
+    champ.inputMode = devise === 'XOF' ? 'numeric' : 'decimal';
+}
+
 function calculerCommissionPublier(){
     var prix = Number(document.getElementById('prixProduit').value) || 0;
 
@@ -507,6 +516,7 @@ async function chargerProduitAModifier(){
         p.prix_montant != null ? p.prix_montant : (p.prix || "");
     document.getElementById('devisePrixProduit').value =
         p.devise_prix || "XOF";
+    actualiserPasPrixDevise();
 
     document.getElementById('villeProduit').value =
         p.ville || "";
@@ -779,6 +789,7 @@ async function publierProduit(e){
     var description = document.getElementById('descProduit').value.trim();
 
     if(!nom || !Number.isFinite(prix) || prix <= 0 || prix > 9999999999999999.99 ||
+       (devisePrix === 'XOF' && !Number.isInteger(prix)) ||
        !['XOF','EUR','USD','GBP','NGN','GHS'].includes(devisePrix) || !ville){
         afficherErreur("Mets le nom, un prix valide et la ville / pays du produit.");
         return;
