@@ -764,7 +764,7 @@
       }else{
         var prefixe = window.RocyTauxSource === "live"
           ? "Taux actualisés le "
-          : window.RocyTauxSource === "cache"
+          : (window.RocyTauxSource === "cache" || window.RocyTauxSource === "cache_serveur")
             ? "Derniers taux disponibles du "
             : "Taux de référence • actualisation indisponible";
         info.textContent = window.RocyTauxSource === "reference"
@@ -783,7 +783,8 @@
         info2.textContent = "Devise : FCFA - pas de conversion";
       }else{
         var statut = window.RocyTauxSource === "live" ? "Taux actualisé" :
-          window.RocyTauxSource === "cache" ? "Dernier taux disponible" : "Taux de référence";
+          (window.RocyTauxSource === "cache" || window.RocyTauxSource === "cache_serveur")
+            ? "Dernier taux disponible" : "Taux de référence";
         info2.textContent = statut + " : 1 FCFA = " +
           Number(window.RocyTaux[dev2]).toLocaleString("fr-FR",{maximumFractionDigits:6}) +
           " " + dev2 + (window.RocyTauxDateTxt ? " • " + window.RocyTauxDateTxt : "");
@@ -835,8 +836,16 @@
   };
 
   window.RocyChargerTauxLive = async function(){
+    var erreurLive = null;
+
+    // 1) Source principale : API publique de taux.
     try{
-      var res = await fetch("https://open.er-api.com/v6/latest/XOF",{cache:"no-store"});
+      var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timeout = controller ? setTimeout(function(){controller.abort();},8000) : null;
+      var options = {cache:"no-store"};
+      if(controller) options.signal = controller.signal;
+      var res = await fetch("https://open.er-api.com/v6/latest/XOF",options);
+      if(timeout) clearTimeout(timeout);
       if(!res.ok) throw new Error("Service de taux indisponible");
       var data = await res.json();
 
@@ -862,37 +871,86 @@
       window.RocyTauxDateTxt = rocyDateTaux(dateMaj);
       window.RocyTauxSource = "live";
 
-      // Le stockage local est facultatif : son échec ne doit jamais
-      // invalider les taux live déjà reçus de l'API.
       try{
         localStorage.setItem("rocy_taux",JSON.stringify({
-          rates:window.RocyTaux,
-          updatedAt:dateMaj,
-          savedAt:Date.now(),
+          rates:rates,updatedAt:dateMaj,savedAt:Date.now(),
           dateTxt:window.RocyTauxDateTxt
         }));
       }catch(storageError){
         console.warn("Cache local des taux indisponible :",storageError);
       }
     }catch(e){
-      console.warn("Actualisation des taux ROCYINTER :",e);
-      var ageCache = Date.now() - Number(window.RocyTauxMaj || 0);
-      if(window.RocyTauxSource === "cache" &&
-         ageCache >= 0 && ageCache <= window.ROCY_TAUX_AGE_MAX){
-        // Conserver uniquement un cache récent, sans le présenter comme live.
-      }else{
-        // Aucun taux approximatif : l'équivalent est masqué/indisponible.
-        window.RocyTaux = {XOF:1};
-        window.RocyTauxMaj = 0;
-        window.RocyTauxDateTxt = "";
-        window.RocyTauxSource = "indisponible";
+      erreurLive = e;
+      console.warn("API de taux indisponible, essai du cache serveur :",e);
+    }
+
+    // 2) Secours serveur : cache Supabase.
+    if(erreurLive){
+      var cacheServeurValide = false;
+      try{
+        var clientCache = obtenirClientSupabasePublic();
+        if(!clientCache || typeof clientCache.rpc !== "function"){
+          throw new Error("Client public Supabase indisponible");
+        }
+        var resultatCache = await clientCache.rpc("rocy_lire_taux_change_cache");
+        if(resultatCache.error) throw resultatCache.error;
+
+        var cache = resultatCache.data;
+        var dateCache = cache && Date.parse(cache.provider_updated_at);
+        var ageCacheServeur = Date.now() - dateCache;
+        var ratesCache = cache && cache.rates;
+        if(typeof ratesCache === "string") ratesCache = JSON.parse(ratesCache);
+
+        if(!cache || !Number.isFinite(dateCache) ||
+           ageCacheServeur < -5*60*1000 ||
+           ageCacheServeur > window.ROCY_TAUX_AGE_MAX ||
+           !rocyTauxValides(ratesCache)){
+          throw new Error("Cache serveur absent, invalide ou trop ancien");
+        }
+
+        window.RocyTaux = ratesCache;
+        window.RocyTauxMaj = dateCache;
+        window.RocyTauxDateTxt = rocyDateTaux(dateCache);
+        window.RocyTauxSource = "cache_serveur";
+        cacheServeurValide = true;
+
+        try{
+          localStorage.setItem("rocy_taux",JSON.stringify({
+            rates:ratesCache,updatedAt:dateCache,savedAt:Date.now(),
+            dateTxt:window.RocyTauxDateTxt
+          }));
+        }catch(storageError){
+          console.warn("Mise en cache locale impossible :",storageError);
+        }
+      }catch(cacheError){
+        console.warn("Cache serveur des taux indisponible :",cacheError);
+      }
+
+      // 3) Dernier secours : cache local encore valide.
+      if(!cacheServeurValide){
+        var ageLocal = Date.now() - Number(window.RocyTauxMaj || 0);
+        if(window.RocyTauxSource === "cache" &&
+           ageLocal >= -5*60*1000 &&
+           ageLocal <= window.ROCY_TAUX_AGE_MAX &&
+           rocyTauxValides(window.RocyTaux)){
+          // Conserver les derniers taux locaux encore valides.
+        }else{
+          window.RocyTaux = {XOF:1};
+          window.RocyTauxMaj = 0;
+          window.RocyTauxDateTxt = "";
+          window.RocyTauxSource = "indisponible";
+        }
       }
     }
 
     window.rocy_taux = window.RocyTaux;
     window.taux = window.RocyTaux;
+    window.RocyAfficherTaux();
     if(typeof window.RocyConvertirPrixPage === "function"){
       window.RocyConvertirPrixPage();
+    }
+    if(typeof window.RocyActualiserEquivalents === "function"){
+      window.RocyActualiserEquivalents();
     }
   };
 
