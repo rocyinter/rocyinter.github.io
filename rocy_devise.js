@@ -767,8 +767,11 @@
           : (window.RocyTauxSource === "cache" || window.RocyTauxSource === "cache_serveur")
             ? "Derniers taux disponibles du "
             : "Taux de référence • actualisation indisponible";
-        info.textContent = window.RocyTauxSource === "reference"
-          ? prefixe
+        info.textContent = (window.RocyTauxSource === "reference" ||
+          window.RocyTauxSource === "indisponible")
+          ? (window.RocyTauxSource === "indisponible"
+              ? "Taux indisponibles • conversion temporairement suspendue"
+              : prefixe)
           : prefixe + (window.RocyTauxDateTxt || "date inconnue") +
             " • 1 FCFA = " + Number(window.RocyTaux[dev]).toLocaleString("fr-FR",{maximumFractionDigits:6}) + " " + dev;
       }
@@ -785,9 +788,11 @@
         var statut = window.RocyTauxSource === "live" ? "Taux actualisé" :
           (window.RocyTauxSource === "cache" || window.RocyTauxSource === "cache_serveur")
             ? "Dernier taux disponible" : "Taux de référence";
-        info2.textContent = statut + " : 1 FCFA = " +
-          Number(window.RocyTaux[dev2]).toLocaleString("fr-FR",{maximumFractionDigits:6}) +
-          " " + dev2 + (window.RocyTauxDateTxt ? " • " + window.RocyTauxDateTxt : "");
+        info2.textContent = window.RocyTauxSource === "indisponible"
+          ? "Taux indisponibles • conversion temporairement suspendue"
+          : statut + " : 1 FCFA = " +
+            Number(window.RocyTaux[dev2]).toLocaleString("fr-FR",{maximumFractionDigits:6}) +
+            " " + dev2 + (window.RocyTauxDateTxt ? " • " + window.RocyTauxDateTxt : "");
       }
     }
   };
