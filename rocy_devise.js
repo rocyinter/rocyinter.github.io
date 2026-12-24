@@ -706,6 +706,14 @@
     return converti === null ? "Équivalent indisponible" : window.RocyFormatMontantDevise(converti, cible);
   };
 
+  window.RocyActualiserEquivalents = function(){
+    document.querySelectorAll("[data-rocy-equivalent]").forEach(function(el){
+      var montant = Number(el.getAttribute("data-rocy-amount"));
+      var source = el.getAttribute("data-rocy-currency") || "XOF";
+      el.textContent = "≈ " + window.RocyFormaterEquivalentDevise(montant,source);
+    });
+  };
+
   window.RocyTauxCommission = function(totalFCFA){
     var total = Number(totalFCFA||0);
 
@@ -801,6 +809,7 @@
     }
 
     window.RocyAfficherTaux();
+    if(typeof window.RocyActualiserEquivalents === "function") window.RocyActualiserEquivalents();
 
     if(typeof window.afficherTotaux === "function"){
       try{
