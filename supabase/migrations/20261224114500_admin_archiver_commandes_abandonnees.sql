@@ -71,6 +71,11 @@ BEGIN
      t.date_expedition IS NOT NULL OR t.date_reception IS NOT NULL OR COALESCE(t.acheteur_a_confirme_recu,false))) THEN
     RAISE EXCEPTION 'Paiement ou étape financière/logistique détecté : archivage refusé.';
   END IF;
+  IF EXISTS(SELECT 1 FROM public.transactions t WHERE t.commande_id=p_commande_id
+    AND t.fedapay_transaction_id IS NULL
+    AND (t.fedapay_checkout_url IS NOT NULL OR t.fedapay_creation_token IS NOT NULL OR t.fedapay_creation_started_at IS NOT NULL)) THEN
+    RAISE EXCEPTION 'Création FedaPay potentiellement inachevée : vérification manuelle requise.';
+  END IF;
   IF EXISTS(SELECT 1 FROM public.rocy_litiges WHERE commande_id=p_commande_id)
    OR EXISTS(SELECT 1 FROM public.rocy_reglements_litiges WHERE commande_id=p_commande_id)
    OR EXISTS(SELECT 1 FROM public.rocy_mouvements_vendeurs WHERE commande_id=p_commande_id)
