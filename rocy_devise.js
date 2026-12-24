@@ -678,6 +678,34 @@
     }) + sym;
   };
 
+  // Formate un montant dans la devise source de l'annonce sans le convertir.
+  window.RocyFormatMontantDevise = function(montant, devise){
+    var code = String(devise || "XOF").toUpperCase();
+    var n = Number(montant || 0);
+    var symboles = {XOF:"FCFA",EUR:"€",USD:"$",GBP:"£",NGN:"₦",GHS:"GH₵"};
+    if(!Number.isFinite(n)) n = 0;
+    var decimales = code === "XOF" ? 0 : 2;
+    return n.toLocaleString("fr-FR",{minimumFractionDigits:decimales,maximumFractionDigits:decimales}) + " " + (symboles[code] || code);
+  };
+
+  // Convertit un montant source vers la devise choisie par le visiteur.
+  // RocyTaux exprime la valeur d'une unité XOF dans chaque devise.
+  window.RocyConvertirMontantDevise = function(montant, source, cible){
+    var src = String(source || "XOF").toUpperCase();
+    var dst = String(cible || window.RocyDevise()).toUpperCase();
+    var n = Number(montant || 0);
+    var taux = window.RocyTaux || {};
+    if(!Number.isFinite(n) || !Number.isFinite(Number(taux[src])) ||
+       !Number.isFinite(Number(taux[dst])) || Number(taux[src]) <= 0 || Number(taux[dst]) <= 0) return null;
+    return n / Number(taux[src]) * Number(taux[dst]);
+  };
+
+  window.RocyFormaterEquivalentDevise = function(montant, source){
+    var cible = window.RocyDevise();
+    var converti = window.RocyConvertirMontantDevise(montant, source, cible);
+    return converti === null ? "Équivalent indisponible" : window.RocyFormatMontantDevise(converti, cible);
+  };
+
   window.RocyTauxCommission = function(totalFCFA){
     var total = Number(totalFCFA||0);
 
