@@ -328,7 +328,13 @@ html[data-rocy-theme="dark"] .permission-item{background:#142235;border-color:#3
                 </tbody>
               </table>
             </div>
-            <div id="detailSuiviCommande" class="alerte hidden">
+            <div class="box" id="blocCommandesArchivees">
+            <b>📁 Commandes archivées</b>
+            <p class="note">Les commandes archivées sont conservées dans la base avec leurs références et leur motif. Elles ne sont plus affichées dans les listes courantes.</p>
+            <button class="btnNoir" type="button" onclick="chargerCommandesArchivees()">Actualiser les commandes archivées</button>
+            <div id="listeCommandesArchivees"><p class="note">Chargement des archives…</p></div>
+          </div>
+          <div id="detailSuiviCommande" class="alerte hidden">
             </div>
           </div>
             </div>
@@ -962,6 +968,7 @@ async function chargerAdmin(){
     toutesCommandes=Array.isArray(resCmd)?resCmd:[];
     afficherCommandes(toutesCommandes);
     await Promise.allSettled([
+      chargerCommandesArchivees(),
       chargerCollaborateurs(),
       chargerLitiges(),
       chargerHistoriqueAvantages(),
@@ -990,6 +997,13 @@ function afficherCommandes(liste){
     }else if(c.statut==="colis_recu"){
       actions+='<button class="btnVert" style="margin-top:5px;background:#1f6f43" onclick="confirmerCreditVendeur(\''+id+'\')">Rendre le crédit vendeur disponible</button>';
     }
+    const transporteurEstAutre=String(c.transporteur||"").toLowerCase()==="autre";
+    const transporteurAffiche=transporteurEstAutre?(c.transporteur_autre||"Autre"):(c.transporteur||"");
+    if(transporteurAffiche) actions+='<div class="note" style="margin-top:6px">Transporteur : '+esc(transporteurAffiche)+'</div>';
+    if(c.telephone_livreur) actions+='<div class="note">Téléphone livreur : '+esc(c.telephone_livreur)+'</div>';
+    const dateCommande=date?new Date(date).getTime():0;
+    const archiveEligible=String(c.statut||"").toLowerCase()==="en_attente_paiement" && dateCommande>0 && Date.now()-dateCommande>=30*24*60*60*1000;
+    if(archiveEligible) actions+='<button class="btnRouge" style="margin-top:6px" onclick="archiverCommandeAbandonnee(\''+id+'\')">Archiver la commande</button>';
     return '<tr>'+
       '<td>'+esc(date?new Date(date).toLocaleDateString("fr-FR"):"—")+'</td>'+
       '<td>'+esc(nomProduit)+'</td>'+
@@ -1018,6 +1032,36 @@ function filtrerAdmin(){
     return okTxt&&okStatut;
   }));
 }
+
+
+async function chargerCommandesArchivees(){
+  const box=document.getElementById("listeCommandesArchivees");if(!box)return;
+  box.innerHTML='<p class="note">Chargement des archives…</p>';
+  try{
+    const liste=parseJsonSiBesoin(await appelerRPC("rocy_admin_lister_commandes_archivees"));
+    const archives=Array.isArray(liste)?liste:[];
+    if(!archives.length){box.innerHTML='<p class="note">Aucune commande archivée.</p>';return;}
+    box.innerHTML='<div style="overflow:auto"><table><thead><tr><th>Article</th><th>Statut</th><th>Date d’archivage</th><th>Motif</th><th>Référence</th></tr></thead><tbody>'+
+      archives.map(c=>'<tr><td>'+esc(c.nom_produit||c.nom||"Produit")+'</td><td>'+esc(c.statut||"—")+'</td><td>'+esc(c.archivee_admin_at?new Date(c.archivee_admin_at).toLocaleString("fr-FR"):"—")+'</td><td>'+esc(c.motif_archivage_admin||"—")+'</td><td>'+esc(c.id||"—")+'</td></tr>').join("")+
+      '</tbody></table></div>';
+  }catch(e){console.error("Chargement des archives impossible.",e);box.innerHTML='<p class="note">Les archives ne sont pas disponibles pour le moment.</p>';}
+}
+async function archiverCommandeAbandonnee(commandeId){
+  if(!commandeId)return erreur("Commande manquante.");
+  const motif=prompt("Motif obligatoire de l’archivage (10 caractères minimum) :");
+  if(motif===null)return;
+  if(motif.trim().length<10)return erreur("Le motif doit contenir au moins 10 caractères.");
+  if(!confirm("L’opération vérifiera le statut réel dans FedaPay et annulera le paiement s’il est encore en attente. Si l’annulation est confirmée, la commande sera archivée sans supprimer son historique. Continuer ?"))return;
+  try{
+    const {data,error}=await supabaseAdmin.functions.invoke("rocy-admin-archiver-commande-abandonnee",{body:{commande_id:commandeId,motif:motif.trim()}});
+    if(error)throw error;
+    if(!data||data.success!==true)throw new Error(data&&data.error||"Archivage non confirmé.");
+    alert("Commande archivée. La transaction et sa référence FedaPay sont conservées.");
+    await chargerAdmin();
+  }catch(e){console.error("Archivage refusé.",e);erreur(e&&e.message?e.message:"Archivage impossible. La commande est conservée.");}
+}
+window.chargerCommandesArchivees=chargerCommandesArchivees;
+window.archiverCommandeAbandonnee=archiverCommandeAbandonnee;
 
 async function debloquerCommande(commandeId){
   if(!commandeId)return erreur("Commande manquante.");

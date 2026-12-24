@@ -73,7 +73,7 @@ serve(async (req) => {
     // Relire la commande depuis la base, jamais depuis le navigateur.
     const { data: commandeInitiale, error: commandeError } = await admin
       .from("commandes")
-      .select("id, acheteur_id, vendeur_id, total, montant_articles, frais_service_acheteur, commission, statut, nom_produit, montant_articles_original, devise_articles_original, frais_livraison_original, devise_livraison_original, montant_articles_xof, frais_livraison_xof, taux_articles_vers_xof, taux_livraison_vers_xof, taux_change_maj")
+      .select("id, acheteur_id, vendeur_id, total, montant_articles, frais_service_acheteur, commission, statut, archivee_admin_at, nom_produit, montant_articles_original, devise_articles_original, frais_livraison_original, devise_livraison_original, montant_articles_xof, frais_livraison_xof, taux_articles_vers_xof, taux_livraison_vers_xof, taux_change_maj")
       .eq("id", commandeId)
       .maybeSingle();
     if (commandeError) throw commandeError;
@@ -83,6 +83,9 @@ serve(async (req) => {
     let commande = commandeInitiale;
     if (commande.acheteur_id !== userId) {
       return response({ error: "Cette commande ne vous appartient pas." }, 403);
+    }
+    if (commande.archivee_admin_at) {
+      return response({ error: "Cette commande a été archivée et ne peut plus être payée." }, 409);
     }
     if (commande.statut !== "en_attente_paiement") {
       return response({ error: "Cette commande n'est plus payable." }, 409);
