@@ -627,7 +627,7 @@ function afficherCommandes(){
     html+='<br>Statut : <span class="orange">'+
       echapperHTML(libelleStatut(statut))+'</span>';
 
-    if(c.transporteur||c.numero_colis||c.date_envoi){
+    if(c.transporteur||c.transporteur_autre||c.telephone_livreur||c.numero_colis||c.date_envoi){
       html+='<div class="suivi"><b>📦 Informations d’expédition</b>';
 
       if(c.transporteur){
