@@ -54,8 +54,9 @@ function showStory(){
  if(s.type_contenu==="image"&&s.musique_url){
   currentAudio=new Audio(s.musique_url);currentAudio.preload="auto";
   const start=Math.max(0,Number(s.musique_debut)||0);
-  const playClip=()=>{try{currentAudio.currentTime=start;const p=currentAudio.play();if(p&&p.catch)p.catch(()=>{});timer=setTimeout(next,30000);}catch(_){timer=setTimeout(next,30000);}};
-  currentAudio.addEventListener("loadedmetadata",playClip,{once:true});currentAudio.addEventListener("ended",next,{once:true});
+  const clipMs=Math.min(30,Number(s.musique_duree)||30)*1000;const finishClip=()=>{if(timer)clearTimeout(timer);timer=null;next();};
+  const playClip=()=>{try{currentAudio.currentTime=start;const p=currentAudio.play();if(p&&p.catch)p.catch(()=>{});timer=setTimeout(finishClip,clipMs);}catch(_){timer=setTimeout(finishClip,clipMs);}};
+  currentAudio.addEventListener("loadedmetadata",playClip,{once:true});currentAudio.addEventListener("ended",finishClip,{once:true});
   currentAudio.addEventListener("error",()=>{timer=setTimeout(next,5000);},{once:true});
   if(currentAudio.readyState>=1)playClip();
  }else if(s.type_contenu!=="video")timer=setTimeout(next,5000);
