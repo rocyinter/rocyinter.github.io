@@ -788,7 +788,7 @@ async function chargerProduits() {
     infoBoostPro.textContent = "";
   }
 
-  var res = await supabaseClient.from("produits").select("id,nom,titre,prix,prix_montant,devise_prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,statut_paiement,frais_annonce,total_paye,total_a_payer,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
+  var res = await supabaseClient.from("produits").select("id,nom,titre,prix,prix_montant,devise_prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,motif_refus,statut_paiement,frais_annonce,total_paye,total_a_payer,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
 
   if (res.error) {
     console.error("Erreur produits :", res.error.message);
@@ -846,13 +846,19 @@ async function chargerProduits() {
       " · Frais réellement payés : " + fmt(p.total_paye || 0) +
       " · " + (p.vues || 0) + " vues · Clique pour le détail 👁️ " + boostTxt;
     infos.setAttribute("data-original", infos.textContent);
+    if (p.statut === "refusee" && p.motif_refus) {
+      var motifRefus = document.createElement("div");
+      motifRefus.textContent = "Motif du refus : " + p.motif_refus;
+      motifRefus.style.cssText = "margin-top:6px;padding:8px 10px;border-radius:8px;background:#fff0ee;color:#9f2118;font-size:12px;line-height:1.5;white-space:pre-wrap";
+      contenu.appendChild(motifRefus);
+    }
 
     var saut = document.createElement("br");
     var boost = document.createElement("button");
     boost.className = "btn-boost";
-    boost.textContent = estEnPauseQuota ? "BOOST indisponible - article en pause" : boutonTxt;
-    boost.disabled = estEnPauseQuota;
-    boost.title = estEnPauseQuota ? "Remets cet article en ligne pour pouvoir le BOOSTER." : "Payer 500 F pour BOOSTER ce produit pendant 7 jours.";
+    boost.textContent = estEnPauseQuota ? "BOOST indisponible - article en pause" : (p.statut !== "en_ligne" ? "BOOST disponible après validation" : boutonTxt);
+    boost.disabled = estEnPauseQuota || p.statut !== "en_ligne";
+    boost.title = p.statut !== "en_ligne" ? "Le BOOST sera disponible après validation et publication de l’annonce." : (estEnPauseQuota ? "Remets cet article en ligne pour pouvoir le BOOSTER." : "Payer 500 F pour BOOSTER ce produit pendant 7 jours.");
     boost.onclick = function(e) {
       e.stopPropagation();
       boosterProduit(p.id);
@@ -881,7 +887,7 @@ async function chargerProduits() {
     contenu.appendChild(saut);
     contenu.appendChild(boost);
 
-    if (_isPro && !estEnPauseQuota) {
+    if (_isPro && !estEnPauseQuota && p.statut === "en_ligne") {
       var boostPro = document.createElement("button");
       boostPro.className = "btn-boost";
       var boostMensuelUtilise = !!(_boostProMensuelStatut && _boostProMensuelStatut.utilise);
