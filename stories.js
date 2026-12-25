@@ -59,8 +59,9 @@ function previous(){if(!groups.length)return;if(itemIndex>0){itemIndex--;showSto
 function openGroup(index){if(!groups[index])return;groupIndex=index;itemIndex=0;showStory();}
 function renderHome(){
  const zone=$("homeStories");if(!zone)return;
- if(!groups.length){zone.innerHTML='<div class="home-stories-empty">Aucune story pour le moment.</div>';return;}
- zone.innerHTML='<div class="home-stories-head"><h2>Stories</h2><a href="stories.html">Créer une story</a></div><div class="home-stories-track">'+groups.map((g,i)=>{
+ if(!groups.length){zone.innerHTML="";zone.hidden=true;return;}
+ zone.hidden=false;
+ zone.innerHTML='<div class="home-stories-head"><h2>Stories</h2></div><div class="home-stories-track">'+groups.map((g,i)=>{
   const preview=g.photo|| (g.items[0]&&g.items[0].url)||"Logo%20e-commerce%20Rocyinter%20dynamique.png";
   return '<button type="button" class="home-story" data-story-index="'+i+'"><span class="home-story-ring"><img src="'+esc(preview)+'" alt="" loading="lazy"></span><span>'+esc(g.name)+'</span></button>';
  }).join("")+'</div>';
@@ -75,9 +76,9 @@ function renderPageList(){
 async function loadStories(){
  const zone=$("storiesList");if(zone)zone.innerHTML='<p class="note">Chargement des stories…</p>';
  const c=client||window.RocySupabasePublic||window.RocySupabase;
- if(!c){if(zone)zone.textContent="Service temporairement indisponible.";return;}
+ if(!c){groups=[];renderHome();if(zone)zone.textContent="Service temporairement indisponible.";return;}
  const {data,error}=await c.rpc("rocy_story_lister_accueil");
- if(error){console.error(error);if(zone)zone.textContent="Impossible de charger les stories.";return;}
+ if(error){console.error(error);groups=[];renderHome();if(zone)zone.textContent="Impossible de charger les stories.";return;}
  rows=Array.isArray(data)?data:[];
  groups=groupRows(rows);renderHome();renderPageList();
 }
