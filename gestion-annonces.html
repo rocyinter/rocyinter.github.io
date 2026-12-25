@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestion des annonces — ROCYINTER</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=25"></script>
+<script src="rocy_devise.js?v=27"></script>
 <script src="commun.js?v=8"></script>
 <style>
 :root{--gold:#D6A928;--ink:#101C2C;--navy:#123B5D;--bg:#F7F5EF;--text:#1C2938;--muted:#536273;--line:#E3E7EC;--white:#fff;--red:#B42318;--green:#167647}
@@ -39,6 +39,15 @@ button.danger{background:var(--red)}button.success{background:var(--green)}
 .status.online{background:#e9f5ee;color:#167647}.status.suspended{background:#fff1df;color:#925000}.status.rejected{background:#fcebea;color:#a32119}.status.pending{background:#fff4d6;color:#815600}
 .reason{font-size:12px;line-height:1.5;margin:10px 0 0;padding:9px 11px;background:#f7f5ef;border-radius:9px;color:#536273;overflow-wrap:anywhere}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1 1 130px}
+.review-details{margin-top:12px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fbfcfd}
+.review-details summary{font-weight:800;cursor:pointer;color:var(--navy)}
+.review-details .full-description{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.review-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin:10px 0}
+.review-gallery img{width:100%;height:120px;object-fit:contain;background:#eef0f3;border-radius:9px;cursor:zoom-in}
+.review-field{font-size:13px;margin:5px 0;overflow-wrap:anywhere}
+.review-heading{font-weight:800;margin-top:12px;color:var(--navy)}
+html[data-rocy-theme="dark"] .review-details{background:#111827;border-color:#374151}
+
 .message{margin:14px 0;padding:12px 14px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:13px}
 .message.error{background:#fff0ee;border-color:#f2c7c3;color:#9f2118}.message.ok{background:#eaf7ef;border-color:#b9dfc7;color:#16643a}
 .empty{padding:32px;text-align:center;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:14px}
@@ -110,7 +119,7 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
    const access=await rpc("rocy_mes_acces");
    const principal=access&&access.est_admin_principal===true;
    const permissions=access&&access.permissions||{};
-   const collaborator=access&&access.connecte===true&&access.actif===true&&permissions["produits.lire"]===true;
+   const collaborator=access&&access.connecte===true&&access.actif===true&&roles.includes(access.role);
    if(!principal&&!collaborator){$("loading").textContent="Cet espace est réservé aux administrateurs et aux collaborateurs autorisés à consulter les annonces.";return;}
    $("loading").classList.add("hidden");$("app").classList.remove("hidden");
    await load();
@@ -168,8 +177,32 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
    const events=historiqueParProduit[String(p.id)]||[];
    const historiqueHtml=events.length?'<details class="history"><summary>Historique des décisions ('+events.length+')</summary><ul>'+events.map(h=>'<li><strong>'+esc(libelleAction(h.action))+'</strong> · '+esc(date(h.created_at))+' · '+esc(h.acteur||"Équipe ROCYINTER")+(h.motif?' — Motif : '+esc(h.motif):"")+'</li>').join("")+'</ul></details>':'';
    const revision=p.revision_proposee||null;
+   const allImages=(obj)=>{const vals=[];[obj&&obj.photo,obj&&obj.photo_url,obj&&obj.image].forEach(v=>{if(typeof v==="string"&&v.trim())vals.push(v.trim());});["photos","images","image_urls"].forEach(k=>{if(Array.isArray(obj&&obj[k]))obj[k].forEach(v=>{if(typeof v==="string"&&v.trim())vals.push(v.trim());});});return [...new Set(vals)];};
+   const gallery=(urls,label)=>urls.length?'<div class="review-gallery">'+urls.map((u,n)=>'<img src="'+esc(u)+'" loading="lazy" alt="'+esc(label)+' — photo '+(n+1)+'" title="Ouvrir et zoomer">').join("")+'</div>':'<div class="meta">Aucune photo fournie.</div>';
+   const fullReview='<details class="review-details"><summary>Examiner le contenu complet de la publication</summary>'+
+    '<div class="review-heading">Publication actuelle / soumise</div>'+
+    '<div class="review-field"><strong>Titre :</strong> '+esc(p.nom||p.titre||"—")+'</div>'+
+    '<div class="review-field"><strong>Prix :</strong> '+esc(prixLabel)+'</div>'+
+    '<div class="review-field"><strong>Catégorie :</strong> '+esc(p.categorie||"—")+'</div>'+
+    '<div class="review-field"><strong>Localisation :</strong> '+esc(p.ville||"—")+'</div>'+
+    '<div class="review-field"><strong>Vendeur :</strong> '+esc(sellerName(p))+'</div>'+
+    '<div class="review-field"><strong>État :</strong> '+esc(p.etat_produit||"—")+'</div>'+
+    '<div class="review-field"><strong>Disponibilité :</strong> '+esc(modes[p.mode_disponibilite]||p.mode_disponibilite||"—")+'</div>'+
+    '<div class="review-field"><strong>Stock :</strong> '+esc(stock)+'</div>'+
+    '<div class="review-heading">Description intégrale</div><div class="full-description">'+esc(p.description||"Aucune description fournie.")+'</div>'+
+    '<div class="review-heading">Toutes les photos</div>'+gallery(allImages(p),"Publication")+
+    (revision?'<div class="review-heading">Version proposée en modification</div>'+
+      '<div class="review-field"><strong>Titre :</strong> '+esc(revision.nom||revision.titre||p.nom||"—")+'</div>'+
+      '<div class="review-field"><strong>Prix :</strong> '+esc(revision.prix_montant||revision.prix||"—")+' '+esc(revision.devise_prix||p.devise_prix||"")+'</div>'+
+      '<div class="review-field"><strong>Catégorie :</strong> '+esc(revision.categorie||"—")+'</div>'+
+      '<div class="review-field"><strong>Localisation :</strong> '+esc(revision.ville||"—")+'</div>'+
+      '<div class="review-field"><strong>État :</strong> '+esc(revision.etat_produit||"—")+'</div>'+
+      '<div class="review-field"><strong>Disponibilité :</strong> '+esc(modes[revision.mode_disponibilite]||revision.mode_disponibilite||"—")+'</div>'+
+      '<div class="review-heading">Description proposée</div><div class="full-description">'+esc(revision.description||"Aucune description fournie.")+'</div>'+
+      '<div class="review-heading">Photos proposées</div>'+gallery(allImages(revision),"Modification"):'')+
+    '</details>';
    const revisionHtml=revision?'<div class="reason"><strong>Modification proposée en attente :</strong><br>Nom : '+esc(revision.nom||"—")+'<br>Prix : '+esc(revision.prix_montant||"—")+' '+esc(revision.devise_prix||"")+'<br>État : '+esc(revision.etat_produit||"—")+'<br>Disponibilité : '+esc(modes[revision.mode_disponibilite]||revision.mode_disponibilite||"—")+'<br>Catégorie : '+esc(revision.categorie||"—")+'<br>Ville : '+esc(revision.ville||"—")+'<br>Description : '+esc(revision.description||"—").slice(0,300)+'</div>':'';
-   return '<article class="card"><div class="product">'+photo+'<div class="details"><h2>'+esc(p.nom||p.titre||"Annonce sans titre")+'</h2><div class="meta">'+esc(prixLabel)+' · '+esc(p.ville||"Localisation non précisée")+'</div><div class="seller">'+esc(sellerName(p))+'</div><span class="status '+status+'">'+labelStatus(p.statut)+'</span></div></div>'+(p.categorie?'<div class="meta">'+esc(p.categorie)+'</div>':"")+'<div class="meta">'+esc(disponibilite)+'</div>'+(p.valide_le?'<div class="meta">Dernière validation : '+esc(date(p.valide_le))+'</div>':"")+(p.description?'<div class="meta">'+esc(p.description).slice(0,360)+'</div>':"")+(reason?'<div class="reason"><strong>Motif :</strong> '+esc(reason)+'</div>':"")+revisionHtml+historiqueHtml+(p.revision_en_attente?'<div class="meta">La version déjà publiée reste visible jusqu’à la décision de l’équipe.</div>':"")+'<div class="actions">'+actions+'</div></article>';
+   return '<article class="card"><div class="product">'+photo+'<div class="details"><h2>'+esc(p.nom||p.titre||"Annonce sans titre")+'</h2><div class="meta">'+esc(prixLabel)+' · '+esc(p.ville||"Localisation non précisée")+'</div><div class="seller">'+esc(sellerName(p))+'</div><span class="status '+status+'">'+labelStatus(p.statut)+'</span></div></div>'+(p.categorie?'<div class="meta">'+esc(p.categorie)+'</div>':"")+'<div class="meta">'+esc(disponibilite)+'</div>'+(p.valide_le?'<div class="meta">Dernière validation : '+esc(date(p.valide_le))+'</div>':"")+(p.description?'<div class="meta">'+esc(p.description).slice(0,360)+'</div>':"")+(reason?'<div class="reason"><strong>Motif :</strong> '+esc(reason)+'</div>':"")+revisionHtml+fullReview+historiqueHtml+(p.revision_en_attente?'<div class="meta">La version déjà publiée reste visible jusqu’à la décision de l’équipe.</div>':"")+'<div class="actions">'+actions+'</div></article>';
   }).join("");
   $("liste").querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>void act(Number(b.dataset.id),b.dataset.action)));
   $("liste").querySelectorAll("[data-revision-action]").forEach(b=>b.addEventListener("click",()=>void actRevision(Number(b.dataset.revisionId),b.dataset.revisionAction)));
