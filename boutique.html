@@ -62,7 +62,7 @@ html[data-rocy-theme="dark"] .product-meta,#countArticles{color:#B9C5D2}
         <p id="sellerLocation">Chargement du profil vendeur…</p>
         <div class="metrics">
           <span id="followersCount">0 abonné</span>
-          <span id="reviewsCount">Avis : à venir</span>
+          <span id="reviewsCount">Avis bientôt disponibles</span>
           <span id="productsCount">0 article</span>
         </div>
       </div>
@@ -130,6 +130,7 @@ async function load(){
  authClient=window.RocySupabase||null;
  if(!publicClient){$("productsGrid").innerHTML='<div class="state">Service temporairement indisponible.</div>';return;}
  try{
+  if(window.RocyActualiserAcces) await window.RocyActualiserAcces();
   if(authClient){const {data}=await authClient.auth.getUser();currentUser=data&&data.user?data.user:null;}
   const {data,error}=await publicClient.rpc("rocy_boutique_publique",{p_vendeur_id:vendeurId});
   if(error)throw error;
