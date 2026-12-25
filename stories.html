@@ -47,7 +47,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #composer .editor-tabs button{flex:1;white-space:nowrap;background:#eef2f5;color:#263548;border:1px solid #dce3e9;border-radius:999px;padding:10px 15px}
 #composer .editor-tabs button[aria-pressed=true]{background:#123b5d;color:#fff}
 #composer .editor-stage{min-height:360px;border-radius:18px;overflow:hidden;background:#123b5d;display:flex;align-items:center;justify-content:center;position:relative;margin:8px 0 14px}
-#composer .editor-stage.text-mode{background:#f2b72d;color:#fff}
+#composer .editor-stage.text-mode{background:#f2b72d;color:#fff}#composer .editor-stage.text-mode textarea{width:min(82%,520px);margin:auto}#composer .editor-stage.caption-mode{min-height:0;background:transparent;border-radius:0;margin:8px 0 14px;overflow:visible}#composer .editor-stage.caption-mode textarea{width:100%;min-height:64px;height:64px;background:#f5f6f7;color:#202833;border:1px solid #d8dee5;border-radius:10px;text-align:left;font-size:15px;font-weight:400;padding:10px}
 #composer .editor-stage textarea{background:transparent;border:0;color:inherit;text-align:center;font-size:clamp(18px,4.5vw,24px);font-weight:600;min-height:160px;resize:none;outline:0;box-shadow:none;padding:18px}
 #composer .editor-stage textarea::placeholder{color:currentColor;opacity:.65}
 #composer .editor-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -58,7 +58,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #composer .editor-actions button{flex:1}
 #composer #storyType{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 
-@media(max-width:600px){#composer .editor-stage{min-height:38dvh}#composer .editor-stage textarea{min-height:30dvh}#composer .editor-actions{position:sticky;bottom:0;background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:3}}</style>
+@media(max-width:600px){#composer .editor-stage{min-height:38dvh}#composer .editor-stage textarea{min-height:30dvh}#composer .editor-stage.caption-mode{min-height:0}#composer .editor-stage.caption-mode textarea{min-height:64px;height:64px}#composer .editor-actions{position:sticky;bottom:0;background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:3}}</style>
 </head>
 <body>
 <main>
@@ -80,6 +80,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div id="storyViewer" aria-modal="true" role="dialog" aria-label="Lecture des stories">
 <div class="viewer-card"><div class="viewer-progress" id="viewerProgress"></div><div class="viewer-head"><img id="viewerAvatar" alt=""><strong id="viewerName">ROCYINTER</strong><button class="viewer-close" id="viewerClose" type="button">Fermer</button></div><div class="viewer-body" id="viewerBody"></div><div class="viewer-caption" id="viewerCaption"></div><div class="viewer-tap prev" id="viewerPrev"></div><div class="viewer-tap next" id="viewerNext"></div></div>
 </div>
-<script src="stories.js?v=4"></script>
+<script src="stories.js?v=5"></script>
 </body>
 </html>
