@@ -492,7 +492,7 @@ async function chargerProduitAModifier(){
 
     var resultat = await sb
         .from('produits')
-        .select('id,nom,titre,prix,prix_montant,devise_prix,prix_produit,categorie,ville,livraison,description,photo,photos,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,statut_paiement,frais_annonce,total_paye,total_a_payer,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id')
+        .select('id,nom,titre,prix,prix_montant,devise_prix,prix_produit,categorie,ville,livraison,description,photo,photos,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,statut_paiement,frais_annonce,total_paye,total_a_payer,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,revision_en_attente,revision_en_attente_id')
         .eq('id',id)
         .maybeSingle();
 
@@ -614,6 +614,13 @@ async function chargerProduitAModifier(){
     }
 
     calculerCommissionPublier();
+
+    if(p.revision_en_attente){
+        var btnModification=document.getElementById('btnPublier');
+        btnModification.disabled=true;
+        btnModification.textContent='Modification déjà en cours de vérification';
+        afficherErreur("Une modification importante est déjà en cours de vérification. L’ancienne version reste publiée jusqu’à la décision de l’équipe.");
+    }
 
     return true;
 }
@@ -940,7 +947,7 @@ async function publierProduit(e){
         }
 
         alert(_idEnModification
-            ? "✅ Modifications enregistrées !"
+            ? "✅ Enregistrement effectué. Les changements importants éventuels sont soumis à vérification ; la version actuellement publiée reste visible jusqu’à la décision de l’équipe."
             : "✅ Annonce soumise à l’équipe ROCYINTER pour vérification. Tu recevras une notification après sa décision.");
 
         window.location.href =
