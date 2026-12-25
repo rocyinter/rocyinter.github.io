@@ -48,7 +48,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #composer .editor-tabs button[aria-pressed=true]{background:#123b5d;color:#fff}
 #composer .editor-stage{min-height:360px;border-radius:18px;overflow:hidden;background:#123b5d;display:flex;align-items:center;justify-content:center;position:relative;margin:8px 0 14px}
 #composer .editor-stage.text-mode{background:#f2b72d;color:#fff}
-#composer .editor-stage textarea{background:transparent;border:0;color:inherit;text-align:center;font-size:clamp(25px,7vw,38px);font-weight:800;min-height:220px;resize:none;outline:0;box-shadow:none}
+#composer .editor-stage textarea{background:transparent;border:0;color:inherit;text-align:center;font-size:clamp(18px,4.5vw,24px);font-weight:600;min-height:160px;resize:none;outline:0;box-shadow:none;padding:18px}
 #composer .editor-stage textarea::placeholder{color:currentColor;opacity:.65}
 #composer .editor-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #composer .editor-tools label{margin:0}
@@ -57,8 +57,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #composer .editor-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
 #composer .editor-actions button{flex:1}
 #composer #storyType{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-#composer .audio-preview{width:100%;margin-top:10px}
-@media(max-width:600px){#composer .editor-stage{min-height:54dvh}#composer .editor-stage textarea{min-height:42dvh}#composer .editor-actions{position:sticky;bottom:0;background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:3}}</style>
+
+@media(max-width:600px){#composer .editor-stage{min-height:38dvh}#composer .editor-stage textarea{min-height:30dvh}#composer .editor-actions{position:sticky;bottom:0;background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:3}}</style>
 </head>
 <body>
 <main>
@@ -67,12 +67,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <h2>Créer un statut</h2>
 <div id="permissionNotice" class="notice">Vérification de votre accès à la publication…</div>
 <div id="composer">
-<div class="editor-tabs" role="group" aria-label="Type de statut"><button type="button" data-story-kind="texte" aria-pressed="true">Texte</button><button type="button" data-story-kind="image" aria-pressed="false">Photo</button><button type="button" data-story-kind="video" aria-pressed="false">Vidéo</button><button type="button" data-story-kind="vocal" aria-pressed="false">Vocal</button></div>
+<div class="editor-tabs" role="group" aria-label="Type de statut"><button type="button" data-story-kind="texte" aria-pressed="true">Texte</button><button type="button" data-story-kind="image" aria-pressed="false">Photo</button><button type="button" data-story-kind="video" aria-pressed="false">Vidéo</button></div>
 <select id="storyType" aria-label="Type de statut"><option value="texte">Texte</option><option value="image">Photo</option><option value="video">Vidéo</option></select>
-<div class="editor-stage text-mode" id="editorStage"><textarea id="storyText" maxlength="500" placeholder="Écrivez un statut…" aria-label="Votre statut"></textarea></div>
-<div class="editor-tools" id="textColorField"><label for="storyColor">Arrière-plan</label><input id="storyColor" type="color" value="#f2b72d" aria-label="Couleur de fond"><span class="note">Personnalisez le fond de votre statut.</span></div>
+<div class="editor-stage text-mode" id="editorStage"><textarea id="storyText" maxlength="500" placeholder="Écrivez votre statut…" aria-label="Votre statut"></textarea></div>
+<div class="editor-tools" id="textColorField"><label for="storyColor">Couleur</label><input id="storyColor" type="color" value="#f2b72d" aria-label="Couleur du statut"></div>
 <div id="mediaField" hidden><label for="storyFile">Choisir une photo ou une vidéo</label><input id="storyFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><p class="note">Photo : 10 Mo maximum. Vidéo : 50 Mo maximum.</p><div id="mediaPreview"></div></div>
-<div id="voiceField" hidden><p class="note">Enregistrez un message vocal directement depuis votre téléphone.</p><div class="editor-actions"><button type="button" id="recordVoice">● Enregistrer</button><button type="button" id="stopVoice" disabled>Arrêter</button></div><audio id="voicePreview" class="audio-preview" controls hidden></audio><p id="voiceStatus" class="status" role="status"></p></div>\n<div id="musicField" hidden><label for="storyMusic">Ajouter une musique (facultatif)</label><input id="storyMusic" type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav"><p class="note">Choisissez le début de l’extrait. La durée sera limitée à 30 secondes.</p><label for="musicStart">Début de l’extrait (secondes)</label><input id="musicStart" type="number" min="0" step="1" value="0"><audio id="musicPreview" class="audio-preview" controls hidden></audio></div>
+<div id="musicField" hidden><label for="storyMusic">Ajouter une musique (facultatif)</label><input id="storyMusic" type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav"><p class="note">La musique sera automatiquement limitée à 30 secondes maximum.</p></div>
 <div class="editor-actions"><button id="publishStory" type="button" disabled>Publier mon statut</button></div><p class="status" id="publishStatus" role="status" aria-live="polite"></p></div>
 </section>
 <section class="panel"><h2>Stories récentes</h2><div id="storiesList"><p class="note">Chargement…</p></div></section>
