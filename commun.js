@@ -34,4 +34,29 @@
   if(typeof window.enregistrerTrace !== "function"){
     window.enregistrerTrace = enregistrerTrace;
   }
+}
+  // Visionneuse photo commune sur toutes les pages ROCYINTER.
+  function installerVisionneusePhotos(){
+    if(document.getElementById("rocyPhotoViewer"))return;
+    var style=document.createElement("style");
+    style.textContent="#rocyPhotoViewer{position:fixed;inset:0;z-index:1000000;display:none;align-items:center;justify-content:center;background:rgba(5,10,18,.96);padding:54px 58px 64px;touch-action:pan-y}#rocyPhotoViewer.is-open{display:flex}#rocyPhotoViewer img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-drag:none}#rocyPhotoViewer button{position:absolute;display:grid;place-items:center;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;width:44px;height:44px;font-size:27px;cursor:pointer}#rocyPhotoViewer button:focus-visible{outline:3px solid #D6A928;outline-offset:3px}#rocyPhotoClose{top:14px;right:14px}#rocyPhotoPrev{left:12px;top:50%;transform:translateY(-50%)}#rocyPhotoNext{right:12px;top:50%;transform:translateY(-50%)}#rocyPhotoCount{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font:600 14px Inter,Arial,sans-serif}@media(max-width:600px){#rocyPhotoViewer{padding:50px 46px 58px}#rocyPhotoViewer button{width:40px;height:40px}#rocyPhotoPrev{left:5px}#rocyPhotoNext{right:5px}}";
+    document.head.appendChild(style);
+    var box=document.createElement("div");box.id="rocyPhotoViewer";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","Visionneuse des photos de l’article");
+    box.innerHTML='<button type="button" id="rocyPhotoClose" aria-label="Fermer">×</button><button type="button" id="rocyPhotoPrev" aria-label="Photo précédente">‹</button><img alt="Photo agrandie"><button type="button" id="rocyPhotoNext" aria-label="Photo suivante">›</button><div id="rocyPhotoCount" aria-live="polite"></div>';
+    document.body.appendChild(box);
+    var images=[],current=0,origin=null,startX=0,startY=0,img=box.querySelector("img"),count=box.querySelector("#rocyPhotoCount");
+    function render(){img.src=images[current];count.textContent=(current+1)+" / "+images.length;box.querySelector("#rocyPhotoPrev").hidden=images.length<2;box.querySelector("#rocyPhotoNext").hidden=images.length<2;}
+    function close(){box.classList.remove("is-open");document.body.style.overflow="";if(origin&&origin.isConnected&&origin.focus)origin.focus();origin=null;}
+    function step(delta){if(images.length<2)return;current=(current+delta+images.length)%images.length;render();}
+    box.querySelector("#rocyPhotoClose").addEventListener("click",close);
+    box.querySelector("#rocyPhotoPrev").addEventListener("click",function(){step(-1);});
+    box.querySelector("#rocyPhotoNext").addEventListener("click",function(){step(1);});
+    box.addEventListener("click",function(e){if(e.target===box)close();});
+    document.addEventListener("keydown",function(e){if(!box.classList.contains("is-open"))return;if(e.key==="Escape")close();if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1);});
+    box.addEventListener("touchstart",function(e){if(!e.touches||e.touches.length!==1)return;startX=e.touches[0].clientX;startY=e.touches[0].clientY;},{passive:true});
+    box.addEventListener("touchend",function(e){if(!e.changedTouches||!e.changedTouches.length)return;var dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2)step(dx<0?1:-1);},{passive:true});
+    document.addEventListener("click",function(e){var target=e.target&&e.target.closest?e.target.closest("img[data-rocy-gallery]"):null;if(!target)return;var list=[];try{list=JSON.parse(decodeURIComponent(target.dataset.photos||""));}catch(_){}if(!Array.isArray(list)||!list.length)list=[target.currentSrc||target.src];list=Array.from(new Set(list.filter(function(v){return typeof v==="string"&&v.trim();})));if(!list.length)return;e.preventDefault();e.stopPropagation();images=list;current=Math.max(0,Math.min(images.length-1,Number(target.dataset.index)||0));origin=target;render();box.classList.add("is-open");document.body.style.overflow="hidden";box.querySelector("#rocyPhotoClose").focus();},true);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installerVisionneusePhotos);else installerVisionneusePhotos();
+
 })();
