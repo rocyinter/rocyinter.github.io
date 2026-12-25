@@ -474,6 +474,7 @@ let devisePrixProduit = "XOF";
 let commission = 0;
 let total = 0;
 let qty = 1;
+let quantiteStockActuelle = null;
 let taille = null;
 
 let nomProduitActuel = "";
@@ -851,7 +852,7 @@ async function chargerProduit(){
 
     const {data,error} = await supabasePublicClient
       .from("rocy_catalogue_public")
-      .select("id,nom,prix,prix_montant,devise_prix,categorie,ville,description,photo,photos,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue")
+      .select("id,nom,prix,prix_montant,devise_prix,categorie,ville,description,photo,photos,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue,etat_produit,mode_disponibilite,quantite_stock")
       .eq("id",produitId)
       .maybeSingle();
 
@@ -959,7 +960,30 @@ function afficherProduit(p){
     el("equivalentDevise").setAttribute("data-rocy-currency",devisePrixProduit);
     if(typeof window.RocyActualiserEquivalents === "function") window.RocyActualiserEquivalents();
   }
-  el("stockProduit").textContent = p.stock != null ? "Stock : " + p.stock : "";
+  const libellesEtat = {
+    "Neuf":"Neuf",
+    "Très bon état":"Très bon état",
+    "Bon état":"Bon état",
+    "Satisfaisant":"Satisfaisant"
+  };
+  const libellesDisponibilite = {
+    disponible_immediatement:"Disponible immédiatement",
+    fabrication_sur_commande:"Fabrication sur commande",
+    approvisionnement_apres_commande:"Approvisionnement après commande",
+    precommande:"Précommande"
+  };
+  const suiviStock = p.quantite_stock !== null && p.quantite_stock !== undefined;
+  const infosStock = suiviStock
+    ? "Stock disponible : " + Number(p.quantite_stock).toLocaleString("fr-FR")
+    : "Quantité non suivie";
+  el("stockProduit").textContent = [
+    p.etat_produit ? "État : " + (libellesEtat[p.etat_produit] || p.etat_produit) : "",
+    p.mode_disponibilite ? "Disponibilité : " + (libellesDisponibilite[p.mode_disponibilite] || p.mode_disponibilite) : "",
+    infosStock
+  ].filter(Boolean).join(" · ");
+  const champQuantite = el("quantiteCommande");
+  if(champQuantite) champQuantite.max = suiviStock ? String(Math.min(1000,Number(p.quantite_stock))) : "1000";
+  quantiteStockActuelle = suiviStock ? Number(p.quantite_stock) : null;
   el("vuesProduit").textContent = p.vues != null ? "Vues : " + p.vues : "";
   el("villeProduit").textContent = p.ville || "";
   el("descProduit").textContent = p.description || "";
@@ -1033,11 +1057,14 @@ function changerQuantite(valeur){
 
   if(!Number.isInteger(nombre) || nombre < 1){
     qty = 0;
-  }else if(nombre > 1000){
-    qty = 1000;
-    if(champ) champ.value = "1000";
   }else{
-    qty = nombre;
+    const maximum = quantiteStockActuelle === null ? 1000 : Math.min(1000,quantiteStockActuelle);
+    if(nombre > maximum){
+      qty = maximum;
+      if(champ) champ.value = String(maximum);
+    }else{
+      qty = nombre;
+    }
   }
 
   mettreAJourPrix();
@@ -1138,6 +1165,10 @@ async function commander(){
 
     if(!produitId || !/^\d+$/.test(produitId) || prixProduit <= 0){
       alert("Aucun produit valide sélectionné.");
+      return;
+    }
+    if(quantiteStockActuelle !== null && quantiteStockActuelle <= 0){
+      alert("Cet article est actuellement en rupture de stock.");
       return;
     }
 
