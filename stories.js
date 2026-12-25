@@ -10,7 +10,7 @@ function groupRows(data){
  (Array.isArray(data)?data:[]).forEach(s=>{
   const key=s.est_rocyinter?"rocyinter":s.auteur_id;
   if(!map.has(key))map.set(key,{id:key,name:s.auteur_nom||"Vendeur ROCYINTER",photo:s.auteur_photo||"",items:[]});
-  map.get(key).items.push(Object.assign({},s,{url:publicUrl(s.media_path)}));
+  map.get(key).items.push(Object.assign({},s,{url:publicUrl(s.media_path),musique_url:publicUrl(s.musique_path)}));
  });
  return Array.from(map.values()).sort((a,b)=>new Date(b.items[b.items.length-1].created_at)-new Date(a.items[a.items.length-1].created_at));
 }
@@ -104,9 +104,31 @@ async function initComposer(){
   btn.disabled=true;
   $("storyType").disabled=true;$("storyText").disabled=true;$("storyFile").disabled=true;$("storyColor").disabled=true;$("storyMusic").disabled=true;
  }
- $("storyType").addEventListener("change",()=>{
-  const type=$("storyType").value;$("mediaField").hidden=type==="texte";
+ const syncComposer=()=>{
+  const type=$("storyType").value;
+  $("mediaField").hidden=type==="texte";
+  $("textStyleField").hidden=type!=="texte";
+  $("musicField").hidden=type!=="image";
   $("storyFile").accept=type==="image"?"image/jpeg,image/png,image/webp,image/gif":"video/mp4,video/webm,video/quicktime";
+ };
+ $("storyType").addEventListener("change",syncComposer);syncComposer();
+ $("storyColor").addEventListener("input",()=>{$("storyTextPreview").style.background=$("storyColor").value;});
+ $("storyText").addEventListener("input",()=>{$("storyTextPreview").textContent=$("storyText").value||"Votre texte apparaîtra ici";});
+ $("storyMusic").addEventListener("change",()=>{
+  const file=$("storyMusic").files[0];if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);
+  musicObjectUrl=null;$("musicCrop").hidden=!file;
+  if(!file)return;
+  if(!file.type.startsWith("audio/")||file.size>15*1024*1024){$("storyMusic").value="";$("musicCrop").hidden=true;alert("Choisissez un fichier audio de 15 Mo maximum.");return;}
+  musicObjectUrl=URL.createObjectURL(file);const audio=$("musicPreview");audio.src=musicObjectUrl;
+  audio.onloadedmetadata=()=>{
+   const max=Math.max(0,Math.floor(audio.duration-30));$("musicStart").max=max;$("musicStart").value=0;
+   $("musicDuration").textContent="Durée du fichier : "+formatTime(audio.duration)+" · extrait : 30 secondes";
+   $("musicStartLabel").textContent="0:00";
+  };
+ });
+ $("musicStart").addEventListener("input",()=>{
+  const start=Number($("musicStart").value);$("musicStartLabel").textContent=formatTime(start);
+  const audio=$("musicPreview");audio.pause();audio.currentTime=start;
  });
  btn.addEventListener("click",publishStory);
 }
