@@ -831,6 +831,9 @@ async function chargerProduits() {
 
     var img = document.createElement("img");
     img.src = p.photo || p.photo_url || "";
+    var photosProduitVendeur = Array.isArray(p.photos) && p.photos.length ? p.photos.filter(Boolean).slice(0,3) : [img.src].filter(Boolean);
+    img.dataset.rocyPhotos = encodeURIComponent(JSON.stringify(photosProduitVendeur));
+    img.style.cursor = "zoom-in";
     img.alt = p.nom || "Produit";
     img.onerror = function() { img.style.display = "none"; };
 
@@ -1342,6 +1345,9 @@ function voirDetailProduit(id) {
 
   _produitDetailId = p.id;
   document.getElementById("detailPhoto").src = p.photo || p.photo_url || "";
+  var photosDetailVendeur = Array.isArray(p.photos) && p.photos.length ? p.photos.filter(Boolean).slice(0,3) : [p.photo || p.photo_url || ""].filter(Boolean);
+  document.getElementById("detailPhoto").dataset.rocyPhotos = encodeURIComponent(JSON.stringify(photosDetailVendeur));
+  document.getElementById("detailPhoto").style.cursor = "zoom-in";
   document.getElementById("detailNom").textContent = p.nom || "";
   document.getElementById("detailPrix").textContent = fmtPrixProduit(p);
   document.getElementById("detailLieu").textContent =
@@ -1701,5 +1707,6 @@ if (document.readyState === "loading") {
 }
 </script>
 
+<script src="rocy_galerie.js?v=1"></script>
 </body>
 </html>
