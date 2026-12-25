@@ -204,6 +204,8 @@ body{font-family:Inter,Arial,sans-serif;background:#F7F5EF;color:#101C2C}
 .price{color:#123B5D;font-size:clamp(29px,2.5vw,39px);font-weight:850;letter-spacing:-.025em;margin:14px 0 7px}
 .stock{color:#64748B;font-size:13px;gap:8px}
 .badgePro{background:#F8F0D9;color:#594300;border:1px solid #E8D69B}
+.badge-verification{display:inline-flex;align-items:center;gap:5px;margin:5px 0;padding:4px 9px;border-radius:999px;background:#FCE8E8;color:#9B2525;border:1px solid #F2CACA;font-size:11px;font-weight:800}
+.badge-verification[data-verifie="true"]{background:#E7F5EC;color:#176B3A;border-color:#BFE5CC}
 .badgeBoost{background:#E8F0F4;color:#123B5D;border:1px solid #D2E0E8}
 .vendeur{
   background:#F7F5EF;border:1px solid #E3E7EC;border-radius:17px;
@@ -319,7 +321,7 @@ html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#F5F7FB;border-co
   </p>
 
   <div id="badgeProZone" style="display:none">
-    <span class="badgePro">✅ Vendeur Vérifié / PRO</span>
+    <span class="badgePro">⭐ Vendeur PRO</span>
   </div>
 
   <div class="vendeur">
@@ -329,6 +331,7 @@ html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#F5F7FB;border-co
         <b id="nomVendeur">Vendeur</b><span aria-hidden="true"> ›</span>
       </a><br>
       <span id="infoVendeur"></span><br>
+      <span id="badgeVerificationVendeur" class="badge-verification" data-verifie="false">Vendeur non vérifié</span><br>
       <span id="avisVendeur">Avis bientôt disponibles</span> · <span id="articlesVendeur">Chargement des articles…</span>
     </div>
     <button id="btnChat" class="btn-chat" onclick="ouvrirChat()">💬 Discuter de la logistique</button>
@@ -944,6 +947,13 @@ async function chargerResumeVendeur(){
   if(!vendeurId || !supabasePublicClient)return;
   const {data,error}=await supabasePublicClient.rpc("rocy_boutique_publique",{p_vendeur_id:vendeurId});
   if(error || !data)return;
+  const vendeurPublic=data.vendeur||{};
+  const badgeVerification=el("badgeVerificationVendeur");
+  if(badgeVerification){
+    const verifie=vendeurPublic.kyc_verifie===true;
+    badgeVerification.dataset.verifie=verifie?"true":"false";
+    badgeVerification.textContent=verifie?"✓ Vendeur vérifié":"Vendeur non vérifié";
+  }
   const total=Array.isArray(data.articles)?data.articles.length:0;
   const champArticles=el("articlesVendeur");
   if(champArticles)champArticles.textContent=total.toLocaleString("fr-FR")+" article(s)";
@@ -1111,8 +1121,8 @@ function mettreAJourPrix(){
   }
 
   if(el("commLigne")){
-    el("commLigne").textContent =
-      "La commission applicable sera calculée côté serveur lors du traitement.";
+    el("commLigne").textContent = "";
+    el("commLigne").hidden = true;
   }
 
   if(el("totalAPayer")){
