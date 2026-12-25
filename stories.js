@@ -16,16 +16,38 @@ function groupRows(data){
 }
 function ensureViewer(){
  let v=$("storyViewer");
- if(v)return v;
- v=document.createElement("div");v.id="storyViewer";v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label","Lecture des stories");
- v.innerHTML='<div class="viewer-card"><div class="viewer-progress" id="viewerProgress"></div><div class="viewer-head"><img id="viewerAvatar" alt=""><strong id="viewerName">ROCYINTER</strong><button class="viewer-close" id="viewerClose" type="button">Fermer</button></div><div class="viewer-body" id="viewerBody"></div><div class="viewer-caption" id="viewerCaption"></div><div class="viewer-tap prev" id="viewerPrev"></div><div class="viewer-tap next" id="viewerNext"></div></div>';
- document.body.appendChild(v);
- $("viewerClose").addEventListener("click",closeViewer);
- $("viewerPrev").addEventListener("click",previous);
- $("viewerNext").addEventListener("click",next);
- v.addEventListener("click",e=>{if(e.target===v)closeViewer();});
- document.addEventListener("keydown",e=>{if(e.key==="Escape")closeViewer();if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")previous();});
+ if(!v){
+  v=document.createElement("div");v.id="storyViewer";v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label","Lecture des stories");
+  v.innerHTML='<div class="viewer-card"><div class="viewer-progress" id="viewerProgress"></div><div class="viewer-head"><img id="viewerAvatar" alt=""><strong id="viewerName">ROCYINTER</strong><button class="viewer-close" id="viewerClose" type="button">×</button></div><div class="viewer-body" id="viewerBody"></div><div class="viewer-caption" id="viewerCaption"></div><div class="viewer-tap prev" id="viewerPrev"></div><div class="viewer-tap next" id="viewerNext"></div></div>';
+  document.body.appendChild(v);
+ }
+ if(v.dataset.controlsReady!=="1"){
+  const close=$("viewerClose"),prev=$("viewerPrev"),nextButton=$("viewerNext");
+  if(close)close.addEventListener("click",closeViewer);
+  if(prev)prev.addEventListener("click",previous);
+  if(nextButton)nextButton.addEventListener("click",next);
+  v.addEventListener("click",e=>{if(e.target===v)closeViewer();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeViewer();if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")previous();});
+  v.dataset.controlsReady="1";
+ }
  return v;
+}
+function attachSwipe(v){
+ if(!v||v.dataset.swipeReady==="1")return;
+ v.dataset.swipeReady="1";
+ let startX=0,startY=0,tracking=false;
+ v.addEventListener("touchstart",e=>{
+  if(!e.touches||e.touches.length!==1)return;
+  startX=e.touches[0].clientX;startY=e.touches[0].clientY;tracking=true;
+ },{passive:true});
+ v.addEventListener("touchend",e=>{
+  if(!tracking||!e.changedTouches||!e.changedTouches.length)return;
+  tracking=false;
+  const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
+  if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.25)return;
+  if(dx<0)next();else previous();
+  e.preventDefault();
+ },{passive:false});
 }
 function closeViewer(){if(timer)clearTimeout(timer);if(progressTimer)clearInterval(progressTimer);timer=null;progressTimer=null;const v=$("storyViewer");if(v)v.classList.remove("open");const body=$("viewerBody");if(body){body.querySelectorAll("audio,video").forEach(m=>{m.pause();m.currentTime=0;});body.replaceChildren();}}
 function renderProgress(durationMs=5000){
@@ -39,7 +61,7 @@ async function showStory(){
  const g=groups[groupIndex],s=g.items[itemIndex];if(!s){nextGroup();return;}
  if(user&&user.id!==s.auteur_id)client.rpc("rocy_story_marquer_vue",{p_story_id:s.id}).then(()=>{}).catch(()=>{});
  if(timer)clearTimeout(timer);if(progressTimer)clearInterval(progressTimer);
- const v=ensureViewer();v.classList.add("open");
+ const v=ensureViewer();v.classList.add("open");attachSwipe(v);
  $("viewerName").textContent=g.name;
  const avatar=$("viewerAvatar");avatar.src=g.photo||"Logo%20e-commerce%20Rocyinter%20dynamique.png";avatar.onerror=()=>avatar.removeAttribute("src");
  const body=$("viewerBody");body.replaceChildren();
@@ -47,7 +69,7 @@ async function showStory(){
   const t=document.createElement("div");t.className="viewer-text";t.textContent=s.texte||"";t.style.background=s.couleur_fond||"#123b5d";t.style.width="100%";t.style.height="100%";t.style.display="flex";t.style.alignItems="center";t.style.justifyContent="center";body.appendChild(t);
  }else if(s.type_contenu==="image"){
   const img=document.createElement("img");img.src=s.url;img.alt="Story de "+g.name;body.appendChild(img);
-  if(s.musique_path){const audio=document.createElement("audio");audio.src=publicUrl(s.musique_path);audio.autoplay=true;audio.controls=false;audio.preload="auto";audio.hidden=true;body.appendChild(audio);audio.play().catch(()=>{});audio.addEventListener("ended",next,{once:true});}
+  if(s.musique_path){const audio=document.createElement("audio");audio.src=publicUrl(s.musique_path);audio.autoplay=true;audio.controls=false;audio.removeAttribute("controls");audio.preload="auto";audio.hidden=true;audio.style.display="none";audio.setAttribute("aria-hidden","true");body.appendChild(audio);audio.play().catch(()=>{});audio.addEventListener("ended",next,{once:true});}
  }else if(s.type_contenu==="video"){
   const video=document.createElement("video");video.src=s.url;video.autoplay=true;video.playsInline=true;video.controls=false;video.addEventListener("ended",next,{once:true});video.addEventListener("error",()=>{timer=setTimeout(next,5000);},{once:true});body.appendChild(video);
  }
@@ -56,7 +78,12 @@ async function showStory(){
  if(s.type_contenu==="image"&&s.musique_path){const audio=body.querySelector("audio");if(audio){audio.addEventListener("ended",next,{once:true});timer=setTimeout(next,30000);}}else if(s.type_contenu!=="video")timer=setTimeout(next,5000);
 }
 function next(){if(!groups.length)return;const g=groups[groupIndex];if(itemIndex+1<g.items.length){itemIndex++;showStory();}else nextGroup();}
-function nextGroup(){if(groupIndex+1<groups.length){groupIndex++;itemIndex=0;showStory();}else closeViewer();}
+function nextGroup(){
+ if(groupIndex+1<groups.length){groupIndex++;itemIndex=0;showStory();return;}
+ closeViewer();
+ const path=(window.location.pathname||"").toLowerCase();
+ if(/\/stories(?:\.html)?\/?$/.test(path))window.location.href="index.html";
+}
 function previous(){if(!groups.length)return;if(itemIndex>0){itemIndex--;showStory();}else if(groupIndex>0){groupIndex--;itemIndex=groups[groupIndex].items.length-1;showStory();}}
 function openGroup(index){if(!groups[index])return;groupIndex=index;itemIndex=0;showStory();}
 function renderHome(){
