@@ -797,7 +797,7 @@ function afficher(produits,updateStatus,nouveauxProduits){
     catch(e){console.warn("Format de prix indisponible :",e);prix=prixOriginal.toLocaleString("fr-FR")+" "+deviseOriginal;}
     var badges=(isPro(p)?'<span class="badge-pro">PRO</span>':"")+(isBooste(p)?'<span class="badge-boost">À la une</span>':"");
     var photoAttr=encodeURIComponent(JSON.stringify(photos));
-    var image=photo?'<img loading="lazy" decoding="async" data-photos="'+photoAttr+'" data-rocy-gallery="1" data-index="0" src="'+echapperHTML(photo)+'" alt="'+nom+'" onerror="this.onerror=null;this.src=\'https://placehold.co/640x640/F1F3F5/647184?text=ROCYINTER\'">':'<div class="card-no-image">ROCYINTER</div>';
+    var image=photo?'<img loading="lazy" decoding="async" data-photos="'+photoAttr+'" data-index="0" src="'+echapperHTML(photo)+'" alt="'+nom+'" onerror="this.onerror=null;this.src=\'https://placehold.co/640x640/F1F3F5/647184?text=ROCYINTER\'">':'<div class="card-no-image">ROCYINTER</div>';
     return '<a class="card" href="article.html?id='+encodeURIComponent(p.id)+'">'+
       '<div class="card-media">'+image+(badges?'<div class="card-badges">'+badges+'</div>':"")+'</div>'+
       '<div class="card-body"><span class="card-title">'+nom+'</span>'+
