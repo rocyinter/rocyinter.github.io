@@ -1438,7 +1438,7 @@
     afficherLienMenu("vendeur",false);
     afficherLienMenu("acheteur",false);
     afficherLienMenu("admin",false);
-    afficherLienMenu("gestion_annonces",false);
+    afficherLienMenu("gestion_annonces",false);\n    afficherLienMenu("gestion_avis",false);
     afficherLienMenu("comptes",false);
     afficherLienMenu("centre_admin",false);
     afficherLienMenu("collaborateur",false);
