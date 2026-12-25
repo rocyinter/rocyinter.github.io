@@ -839,8 +839,11 @@ async function chargerProduits() {
 
     var infos = document.createElement("span");
     var estEnPauseQuota = p.statut === "en_pause_quota";
-    var enRuptureStock = p.statut === "en_ligne" && p.quantite_stock !== null && p.quantite_stock !== undefined && Number(p.quantite_stock) === 0;
-    var statutProduitTxt = enRuptureStock ? "📦 Rupture de stock — article masqué du catalogue" : (estEnPauseQuota ? "⏸ En pause - quota GRATUIT" : (p.statut === "en_attente_validation" ? "🕒 En attente de vérification par ROCYINTER" : (p.statut === "en_ligne" ? "En ligne" : (p.statut === "refusee" ? "❌ Refusée — consulte le motif et corrige l’annonce" : "Statut : " + (p.statut || "non renseigné")))));
+    var stockEpuise = p.quantite_stock !== null && p.quantite_stock !== undefined && Number(p.quantite_stock) === 0;
+    var enRuptureStock = (p.statut === "en_ligne" || p.statut === "en_pause_quota") && stockEpuise;
+    var statutProduitTxt = estEnPauseQuota
+      ? "⏸ En pause - quota GRATUIT" + (stockEpuise ? " · Rupture de stock" : "")
+      : (enRuptureStock ? "📦 Rupture de stock — article masqué du catalogue" : (p.statut === "en_attente_validation" ? "🕒 En attente de vérification par ROCYINTER" : (p.statut === "en_ligne" ? "En ligne" : (p.statut === "refusee" ? "❌ Refusée — consulte le motif et corrige l’annonce" : "Statut : " + (p.statut || "non renseigné")))));
     var paiementAnnonce = String(p.statut_paiement || "non_requis").toLowerCase();
     var paiementAnnonceTxt = ({
       non_requis:"Paiement annonce : non requis",
