@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=27"></script>
+<script src="rocy_devise.js?v=28"></script>
 <script src="commun.js?v=8"></script>
 <style>
 #rocySplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#D6A928 0%,#9A7620 34%,#123B5D 72%,#101C2C 100%);opacity:1;visibility:visible;transition:opacity .42s ease,visibility .42s ease}
@@ -501,6 +501,10 @@ html[data-rocy-theme="dark"] #popupComment h3{color:#F1F5F9}
   #listeProduits .card-media img{display:block;width:100%;height:100%;object-fit:contain!important;object-position:center;background:transparent}
   html[data-rocy-theme="dark"] #listeProduits .card-media{background:#172334}
   </style>
+<style id="rocyHomeStoriesStyle">
+#homeStories{padding:20px 0 18px;margin:0 0 10px}.home-stories-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px 12px}.home-stories-head h2{margin:0;font-size:22px;font-weight:850;color:#202938}.home-stories-head a{color:#118b91;text-decoration:none;font-weight:750;font-size:14px}.home-stories-track{display:flex;gap:18px;overflow-x:auto;padding:2px 16px 10px;scroll-snap-type:x mandatory}.home-story{border:0;background:transparent;padding:0;min-width:86px;width:86px;display:flex;flex-direction:column;align-items:center;gap:7px;color:#202938;font:500 13px Inter,Arial,sans-serif;cursor:pointer;scroll-snap-align:start}.home-story-ring{width:82px;height:82px;border-radius:50%;padding:4px;background:linear-gradient(135deg,#118b91,#d6a928,#e87924);display:block;box-shadow:0 3px 10px #101c2c22}.home-story-ring img{width:100%;height:100%;border:3px solid #fff;border-radius:50%;object-fit:cover;background:#eef1f4}.home-story>span:last-child{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-stories-empty{padding:0 16px;color:#78818d;font-size:13px}
+#storyViewer{position:fixed;inset:0;z-index:999999;background:#05090fef;display:none;align-items:center;justify-content:center;padding:14px}#storyViewer.open{display:flex}#storyViewer .viewer-card{position:relative;width:min(430px,100%);height:min(820px,94dvh);background:#101820;border-radius:18px;overflow:hidden;color:#fff}#storyViewer .viewer-progress{display:flex;gap:4px;padding:8px 10px 0;position:absolute;top:0;left:0;right:0;z-index:3}#storyViewer .viewer-progress span{height:3px;background:#ffffff66;border-radius:9px;flex:1;overflow:hidden}#storyViewer .viewer-progress i{display:block;height:100%;background:#fff}#storyViewer .viewer-head{padding:18px 12px;display:flex;align-items:center;gap:9px;position:relative;z-index:3;background:linear-gradient(#0008,transparent)}#storyViewer .viewer-head img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#fff}#storyViewer .viewer-head strong{flex:1}#storyViewer .viewer-close{border:0;border-radius:9px;padding:7px 11px;background:#fff;color:#111;font-weight:800}#storyViewer .viewer-body{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}#storyViewer .viewer-body img,#storyViewer .viewer-body video{width:100%;height:100%;object-fit:contain;background:#080b10}#storyViewer .viewer-text{padding:26px;text-align:center;font-size:clamp(24px,6vw,34px);font-weight:850;white-space:pre-wrap;overflow-wrap:anywhere;color:#fff}#storyViewer .viewer-caption{position:absolute;bottom:18px;left:16px;right:16px;text-align:center;text-shadow:0 2px 8px #000;z-index:3;color:#fff}#storyViewer .viewer-tap{position:absolute;top:65px;bottom:0;width:35%;z-index:2}#storyViewer .viewer-tap.prev{left:0}#storyViewer .viewer-tap.next{right:0}
+</style>
 </head>
 
 <body>
@@ -522,6 +526,7 @@ html[data-rocy-theme="dark"] #popupComment h3{color:#F1F5F9}
 </button>
 </div>
 
+<section id="homeStories" aria-label="Stories ROCYINTER"><div class="home-stories-head"><h2>Stories</h2><a href="stories.html">Voir les stories</a></div><div class="home-stories-empty">Chargement des stories…</div></section>
 <div class="barre-prix">
   <span class="compteur" id="statut" data-nosnippet aria-live="polite" role="status">Chargement des articles…</span>
 </div>
@@ -824,5 +829,6 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 </script>
 
+<script src="stories.js?v=1"></script>
 </body>
 </html>
