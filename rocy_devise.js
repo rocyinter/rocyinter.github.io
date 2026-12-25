@@ -501,7 +501,9 @@
 
         '<a href="admin.html" data-original="Tableau Admin" data-menu="admin">Tableau Admin</a>' +
 
-        '<a href="gestion-annonces.html" data-original="Gestion des annonces" data-menu="gestion_annonces">Gestion des annonces</a>' +\n\n        '<a href="gestion-avis.html" data-original="Évaluations des vendeurs" data-menu="gestion_avis">Évaluations des vendeurs</a>' +
+        '<a href="gestion-annonces.html" data-original="Gestion des annonces" data-menu="gestion_annonces">Gestion des annonces</a>' +
+
+        '<a href="gestion-avis.html" data-original="Évaluations des vendeurs" data-menu="gestion_avis">Évaluations des vendeurs</a>' +
 
         '<a href="comptes.html" data-original="Comptes inscrits" data-menu="comptes">Comptes inscrits</a>' +
 
