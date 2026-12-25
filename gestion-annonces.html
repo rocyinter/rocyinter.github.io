@@ -68,6 +68,7 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
   <div class="stat"><b id="statSuspendues">—</b><span>Annonces suspendues</span></div>
   <div class="stat"><b id="statRefusees">—</b><span>Annonces refusées</span></div>
   <div class="stat"><b id="statRupture">—</b><span>Annonces en rupture de stock</span></div>
+  <div class="stat"><b id="statModifications">—</b><span>Modifications à vérifier</span></div>
  </div>
  <div class="toolbar">
   <div class="filters" role="group" aria-label="Filtrer les annonces">
@@ -134,6 +135,7 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
    $("statSuspendues").textContent=Number(stats?.suspendues||0).toLocaleString("fr-FR");
    $("statRefusees").textContent=Number(stats?.refusees||0).toLocaleString("fr-FR");
    $("statRupture").textContent=Number(stats?.rupture_stock||0).toLocaleString("fr-FR");
+   $("statModifications").textContent=Number(stats?.modifications_en_attente||0).toLocaleString("fr-FR");
    render();
   }
   catch(e){console.error("Chargement annonces et compteurs:",e);$("liste").innerHTML='<div class="empty">Impossible de charger les annonces. Actualise la page ou reconnecte-toi.</div>';notice("La liste des annonces n’a pas pu être chargée.","error");}
@@ -156,14 +158,42 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
    if(p.statut==="en_attente_validation")actions='<button class="success" type="button" data-action="approve" data-id="'+p.id+'">Valider et publier</button><button class="danger" type="button" data-action="reject" data-id="'+p.id+'">Refuser avec motif</button>';
    if(p.statut==="en_ligne")actions='<button class="danger" type="button" data-action="suspend" data-id="'+p.id+'">Suspendre l’annonce</button><button class="light" type="button" data-action="reject" data-id="'+p.id+'">Refuser définitivement</button>';
    if(p.statut==="suspendue")actions='<button class="success" type="button" data-action="reactivate" data-id="'+p.id+'">Réactiver l’annonce</button>';
+   if(p.revision_en_attente){
+    actions+='<button class="success" type="button" data-revision-action="approve" data-revision-id="'+p.revision_en_attente_id+'">Valider la modification</button><button class="danger" type="button" data-revision-action="reject" data-revision-id="'+p.revision_en_attente_id+'">Refuser la modification</button>';
+   }
    const modes={disponible_immediatement:"Disponible immédiatement",fabrication_sur_commande:"Fabrication sur commande",approvisionnement_apres_commande:"Approvisionnement après commande",precommande:"Précommande"};
    const stock=p.quantite_stock===null||p.quantite_stock===undefined?"Stock non suivi":(Number(p.quantite_stock)===0?"Rupture de stock":"Quantité : "+Number(p.quantite_stock));
    const disponibilite=(p.etat_produit?"État : "+p.etat_produit+" · ":"")+(p.mode_disponibilite?(modes[p.mode_disponibilite]||p.mode_disponibilite)+" · ":"")+stock;
    const events=historiqueParProduit[String(p.id)]||[];
    const historiqueHtml=events.length?'<details class="history"><summary>Historique des décisions ('+events.length+')</summary><ul>'+events.map(h=>'<li><strong>'+esc(libelleAction(h.action))+'</strong> · '+esc(date(h.created_at))+' · '+esc(h.acteur||"Équipe ROCYINTER")+(h.motif?' — Motif : '+esc(h.motif):"")+'</li>').join("")+'</ul></details>':'';
-   return '<article class="card"><div class="product">'+photo+'<div class="details"><h2>'+esc(p.nom||p.titre||"Annonce sans titre")+'</h2><div class="meta">'+esc(prixLabel)+' · '+esc(p.ville||"Localisation non précisée")+'</div><div class="seller">'+esc(sellerName(p))+'</div><span class="status '+status+'">'+labelStatus(p.statut)+'</span></div></div>'+(p.categorie?'<div class="meta">'+esc(p.categorie)+'</div>':"")+'<div class="meta">'+esc(disponibilite)+'</div>'+(p.valide_le?'<div class="meta">Dernière validation : '+esc(date(p.valide_le))+'</div>':"")+(p.description?'<div class="meta">'+esc(p.description).slice(0,360)+'</div>':"")+(reason?'<div class="reason"><strong>Motif :</strong> '+esc(reason)+'</div>':"")+historiqueHtml+'<div class="actions">'+actions+'</div></article>';
+   const revision=p.revision_proposee||null;
+   const revisionHtml=revision?'<div class="reason"><strong>Modification proposée en attente :</strong><br>Nom : '+esc(revision.nom||"—")+'<br>Prix : '+esc(revision.prix_montant||"—")+' '+esc(revision.devise_prix||"")+'<br>État : '+esc(revision.etat_produit||"—")+'<br>Disponibilité : '+esc(modes[revision.mode_disponibilite]||revision.mode_disponibilite||"—")+'<br>Catégorie : '+esc(revision.categorie||"—")+'<br>Ville : '+esc(revision.ville||"—")+'<br>Description : '+esc(revision.description||"—").slice(0,300)+'</div>':'';
+   return '<article class="card"><div class="product">'+photo+'<div class="details"><h2>'+esc(p.nom||p.titre||"Annonce sans titre")+'</h2><div class="meta">'+esc(prixLabel)+' · '+esc(p.ville||"Localisation non précisée")+'</div><div class="seller">'+esc(sellerName(p))+'</div><span class="status '+status+'">'+labelStatus(p.statut)+'</span></div></div>'+(p.categorie?'<div class="meta">'+esc(p.categorie)+'</div>':"")+'<div class="meta">'+esc(disponibilite)+'</div>'+(p.valide_le?'<div class="meta">Dernière validation : '+esc(date(p.valide_le))+'</div>':"")+(p.description?'<div class="meta">'+esc(p.description).slice(0,360)+'</div>':"")+(reason?'<div class="reason"><strong>Motif :</strong> '+esc(reason)+'</div>':"")+revisionHtml+historiqueHtml+(p.revision_en_attente?'<div class="meta">La version déjà publiée reste visible jusqu’à la décision de l’équipe.</div>':"")+'<div class="actions">'+actions+'</div></article>';
   }).join("");
   $("liste").querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>void act(Number(b.dataset.id),b.dataset.action)));
+  $("liste").querySelectorAll("[data-revision-action]").forEach(b=>b.addEventListener("click",()=>void actRevision(Number(b.dataset.revisionId),b.dataset.revisionAction)));
+ }
+ async function actRevision(id,action){
+  if(operation||!Number.isSafeInteger(id)||id<=0)return;
+  try{
+   if(action==="approve"){
+    if(!confirm("Valider les modifications proposées ? Elles remplaceront la version actuellement publiée."))return;
+    operation=true;
+    await rpc("rocy_admin_valider_revision_annonce",{p_revision_id:id});
+    notice("Modification validée. La nouvelle version remplace maintenant l’ancienne.","ok");
+   }else{
+    const saisie=prompt("Motif du refus de la modification (10 à 1 000 caractères) :");
+    if(saisie===null)return;
+    const motif=saisie.trim();
+    if(motif.length<10||motif.length>1000){notice("Le motif doit contenir entre 10 et 1 000 caractères.","error");return;}
+    if(!confirm("Refuser cette modification ? La version déjà publiée sera conservée."))return;
+    operation=true;
+    await rpc("rocy_admin_refuser_revision_annonce",{p_revision_id:id,p_motif:motif});
+    notice("Modification refusée. L’ancienne version reste publiée et le vendeur a été notifié.","ok");
+   }
+   await load();
+  }catch(e){console.error("Décision modification annonce:",e);notice("La décision n’a pas pu être enregistrée. Actualise puis réessaie.","error");}
+  finally{operation=false;}
  }
  async function act(id,action){
   if(operation)return;
