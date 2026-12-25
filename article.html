@@ -935,7 +935,6 @@ function afficherPhotoGalerie(index){
     bouton.setAttribute("aria-label","Afficher la photo "+(i+1));
     bouton.setAttribute("aria-pressed",i===indexPhotoProduit?"true":"false");
     const img=document.createElement("img");img.src=photo;img.alt="Photo "+(i+1)+" de "+(nomProduitActuel||"l’annonce");
-    img.dataset.rocyGallery="1";img.dataset.photos=encodeURIComponent(JSON.stringify(photosProduit));img.dataset.index=String(i);
     bouton.appendChild(img);bouton.addEventListener("click",()=>{afficherPhotoGalerie(i);relancerRotationGalerie();});
     miniatures.appendChild(bouton);
   });
