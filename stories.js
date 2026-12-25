@@ -2,7 +2,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let client=null,auth=null,user=null,rows=[],groups=[],groupIndex=0,itemIndex=0,timer=null,progressTimer=null;
+let client=null,auth=null,user=null,rows=[],groups=[],groupIndex=0,itemIndex=0,timer=null,progressTimer=null,currentAudio=null,musicObjectUrl=null;
 const BUCKET="rocy-stories";
 function publicUrl(path){if(!path||!client)return "";const r=client.storage.from(BUCKET).getPublicUrl(path);return r&&r.data&&r.data.publicUrl||"";}
 function groupRows(data){
@@ -43,7 +43,7 @@ function showStory(){
  const avatar=$("viewerAvatar");avatar.src=g.photo||"Logo%20e-commerce%20Rocyinter%20dynamique.png";avatar.onerror=()=>avatar.removeAttribute("src");
  const body=$("viewerBody");body.replaceChildren();
  if(s.type_contenu==="texte"){
-  const t=document.createElement("div");t.className="viewer-text";t.textContent=s.texte||"";body.appendChild(t);
+  const t=document.createElement("div");t.className="viewer-text";t.textContent=s.texte||"";t.style.background=s.couleur_fond||"#123b5d";t.style.width="100%";t.style.minHeight="100%";t.style.display="grid";t.style.placeItems="center";body.appendChild(t);
  }else if(s.type_contenu==="image"){
   const img=document.createElement("img");img.src=s.url;img.alt="Story de "+g.name;body.appendChild(img);
  }else if(s.type_contenu==="video"){
@@ -102,7 +102,7 @@ async function initComposer(){
  }else{
   notice.textContent="Votre compte peut consulter les stories, mais la publication est réservée aux vendeurs ayant un abonnement PRO actif. Passez PRO pour publier du texte, des photos ou des vidéos.";
   btn.disabled=true;
-  $("storyType").disabled=true;$("storyText").disabled=true;$("storyFile").disabled=true;
+  $("storyType").disabled=true;$("storyText").disabled=true;$("storyFile").disabled=true;$("storyColor").disabled=true;$("storyMusic").disabled=true;
  }
  $("storyType").addEventListener("change",()=>{
   const type=$("storyType").value;$("mediaField").hidden=type==="texte";
@@ -110,8 +110,8 @@ async function initComposer(){
  });
  btn.addEventListener("click",publishStory);
 }
-async function publishStory(){
- const btn=$("publishStory"),status=$("publishStatus"),type=$("storyType").value,text=$("storyText").value.trim(),file=$("storyFile").files[0];
+function formatTime(n){n=Math.max(0,Math.floor(Number(n)||0));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");}\nasync function publishStory(){
+ const btn=$("publishStory"),status=$("publishStatus"),type=$("storyType").value,text=$("storyText").value.trim(),file=$("storyFile").files[0],musicFile=type==="image"?$("storyMusic").files[0]:null,color=type==="texte"?$("storyColor").value:"#123b5d",musicStart=Number($("musicStart").value)||0;
  btn.disabled=true;status.textContent="Publication en cours…";
  let path=null;
  try{
@@ -129,13 +129,20 @@ async function publishStory(){
    const {error:uploadError}=await client.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
    if(uploadError)throw uploadError;
   }
-  const {error}=await client.rpc("rocy_story_creer",{p_type_contenu:type,p_texte:text||null,p_media_path:path,p_media_type:mediaType});
+  if(musicFile){
+   if(!musicFile.type.startsWith("audio/")||musicFile.size>15*1024*1024)throw new Error("La musique doit être un fichier audio de 15 Mo maximum.");
+   const ext=(musicFile.name.split(".").pop()||"mp3").toLowerCase().replace(/[^a-z0-9]/g,"");
+   musicPath=user.id+"/"+crypto.randomUUID()+"."+ext;
+   const {error:musicUploadError}=await client.storage.from(BUCKET).upload(musicPath,musicFile,{contentType:musicFile.type,upsert:false});
+   if(musicUploadError)throw musicUploadError;
+  }
+  const {error}=await client.rpc("rocy_story_creer_avec_style",{p_type_contenu:type,p_texte:text||null,p_media_path:path,p_media_type:mediaType,p_couleur_fond:color,p_musique_path:musicPath,p_musique_debut:musicStart});
   if(error)throw error;
-  $("storyText").value="";$("storyFile").value="";
+  $("storyText").value="";$("storyFile").value="";$("storyMusic").value="";$("musicCrop").hidden=true;
   status.textContent="Story publiée. Elle sera visible pendant 24 heures.";
   await loadStories();
  }catch(e){
-  if(path)try{await client.storage.from(BUCKET).remove([path]);}catch(_){}
+  if(path)try{await client.storage.from(BUCKET).remove([path]);}catch(_){}\n  if(musicPath)try{await client.storage.from(BUCKET).remove([musicPath]);}catch(_){}
   status.textContent=e.message||"Impossible de publier la story.";
  }finally{btn.disabled=false;}
 }
