@@ -505,6 +505,8 @@
 
         '<a href="gestion-annonces.html" data-original="Gestion des annonces" data-menu="gestion_annonces">Gestion des annonces</a>' +
 
+        '<a href="gestion-publicites.html" data-original="Gestion des publicités" data-menu="gestion_publicites">Gestion des publicités</a>' +
+
         '<a href="gestion-avis.html" data-original="Évaluations des vendeurs" data-menu="gestion_avis">Évaluations des vendeurs</a>' +
 
         '<a href="comptes.html" data-original="Comptes inscrits" data-menu="comptes">Comptes inscrits</a>' +
@@ -1444,6 +1446,7 @@
     afficherLienMenu("acheteur",false);
     afficherLienMenu("admin",false);
     afficherLienMenu("gestion_annonces",false);
+    afficherLienMenu("gestion_publicites",false);
     afficherLienMenu("gestion_avis",false);
     afficherLienMenu("comptes",false);
     afficherLienMenu("centre_admin",false);
@@ -1466,6 +1469,7 @@
         if(actif) afficherLienMenu("publier",true);
       }
       if(actif && principal){
+        afficherLienMenu("gestion_publicites",true);
         afficherLienMenu("stories",true);
         afficherLienMenu("messages",true);
         afficherLienMenu("publier",true);
@@ -1488,6 +1492,9 @@
       }
       if(actif && !principal && acces.role === "service_client"){
         afficherLienMenu("comptes",true);
+      }
+      if(actif && !principal && possedePermission("gestion_publicites")){
+        afficherLienMenu("gestion_publicites",true);
       }
       if(actif && !principal && aAuMoinsUnePermission()){
         afficherLienMenu("collaborateur",true);
