@@ -41,7 +41,8 @@ function attachSwipe(v){
   const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
   if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.25)return;
   if(dx<0)next();else previous();
- },{passive:true});
+  e.preventDefault();
+ },{passive:false});
 }
 function closeViewer(){if(timer)clearTimeout(timer);if(progressTimer)clearInterval(progressTimer);timer=null;progressTimer=null;const v=$("storyViewer");if(v)v.classList.remove("open");const body=$("viewerBody");if(body){body.querySelectorAll("audio,video").forEach(m=>{m.pause();m.currentTime=0;});body.replaceChildren();}}
 function renderProgress(durationMs=5000){
