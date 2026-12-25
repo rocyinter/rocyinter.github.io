@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Évaluations vendeurs | Administration ROCYINTER</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="commun.js?v=8"></script>
+<style>
+:root{--ink:#101C2C;--blue:#123B5D;--gold:#D6A928;--bg:#F7F5EF;--muted:#64748B;--line:#E3E7EC}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,Arial,sans-serif}main{width:min(1100px,calc(100% - 28px));margin:24px auto 50px}.hero{padding:24px;border-radius:18px;background:linear-gradient(130deg,var(--ink),var(--blue));color:white}.hero h1{margin:0;font-size:26px}.hero p{margin:6px 0 0;color:#dce6ee}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.card{display:flex;gap:13px;align-items:center;background:white;border:1px solid var(--line);border-radius:14px;padding:15px;text-decoration:none;color:inherit}.avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#eee}.name{font-weight:850}.meta{font-size:12px;color:var(--muted)}.rating{color:#b98500;font-weight:900}.arrow{margin-left:auto;font-size:23px;color:var(--gold)}button{padding:10px 14px;border:0;border-radius:9px;background:var(--ink);color:#fff;font-weight:800}.state{padding:30px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:13px;color:var(--muted)}.note{padding:13px 15px;border-radius:11px;background:#fff8df;border:1px solid #ead89b;margin:14px 0;font-size:12px}
+html[data-rocy-theme="dark"] body{background:#101C2C;color:#f3f4f6}html[data-rocy-theme="dark"] .card,html[data-rocy-theme="dark"] .state{background:#1f2937;border-color:#374151;color:#f3f4f6}html[data-rocy-theme="dark"] .meta{color:#cbd5e1}
+</style></head><body><main><section class="hero"><h1>Évaluations des vendeurs</h1><p>Consultez les notes et les commentaires issus d’achats dont la réception a été confirmée.</p></section>
+<div class="note">Les moyennes servent d’indicateur pour repérer les vendeurs méritants et éclairer les décisions de prix cadeaux. Aucun cadeau n’est attribué automatiquement : la décision reste administrative.</div>
+<div class="toolbar"><strong id="count">Chargement des vendeurs évalués…</strong><button id="refresh">Actualiser</button></div><div id="state" class="state">Vérification des autorisations…</div><section id="grid" class="grid" hidden></section></main>
+<script>
+(async function(){
+const $=id=>document.getElementById(id),sb=window.RocySupabase||window.supabaseClient;
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function load(){
+ $("state").hidden=false;$("state").textContent="Chargement…";$("grid").hidden=true;
+ try{
+  if(window.RocyActualiserAcces)await window.RocyActualiserAcces();
+  const {data:user}=await sb.auth.getUser();if(!user.user){location.replace("connexion.html");return;}
+  const {data:access,error:ae}=await sb.rpc("rocy_mes_acces");if(ae)throw ae;
+  if(!(access?.est_admin_principal||access?.permissions?.["commandes.lire"]===true))throw new Error("Accès réservé aux administrateurs autorisés.");
+  const {data,error}=await sb.rpc("rocy_admin_lister_vendeurs_notes");if(error)throw error;
+  const rows=Array.isArray(data)?data:[];
+  $("count").textContent=rows.length+" vendeur(s) noté(s)";
+  $("grid").innerHTML=rows.map(v=>'<a class="card" href="detail-avis-vendeur.html?vendeur='+encodeURIComponent(v.vendeur_id)+'">'+
+   (v.photo_profil?'<img class="avatar" src="'+esc(v.photo_profil)+'" alt="">':'<div class="avatar"></div>')+
+   '<div><div class="name">'+esc(v.nom_vendeur)+'</div><div class="rating">★ '+Number(v.moyenne).toFixed(2).replace(".",",")+'/5</div><div class="meta">'+Number(v.nombre_avis)+' avis · Dernier : '+(v.date_dernier_avis?new Date(v.date_dernier_avis).toLocaleDateString("fr-FR"):"—")+'</div></div><span class="arrow">›</span></a>').join("");
+  $("state").hidden=rows.length>0;$("state").textContent=rows.length?"":"Aucun vendeur n’a encore reçu d’avis vérifié.";$("grid").hidden=rows.length===0;
+ }catch(e){$("state").textContent=e.message||"Impossible de charger les évaluations.";}
+}
+$("refresh").addEventListener("click",load);await load();
+})();
+</script></main></body></html>
