@@ -922,6 +922,7 @@ function afficherPhotoGalerie(index){
   indexPhotoProduit=(index+photosProduit.length)%photosProduit.length;
   const principale=el("photoProduit"),url=photosProduit[indexPhotoProduit];
   principale.dataset.rocyPhotos=encodeURIComponent(JSON.stringify(photosProduit));
+  principale.dataset.index=String(indexPhotoProduit);
   principale.style.cursor="zoom-in";
   principale.style.opacity="0.35";
   const prechargement=new Image();
