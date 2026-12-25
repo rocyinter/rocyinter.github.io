@@ -106,7 +106,7 @@ END;
 $function$;
 
 REVOKE ALL ON FUNCTION public.rocy_story_creer_avec_style(text,text,text,text,text,text,numeric,integer) FROM PUBLIC,anon;
-GRANT EXECUTE ON FUNCTION public.rocy_story_creer_avec_style(text,text,text,text,text,text,numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.rocy_story_creer_avec_style(text,text,text,text,text,text,numeric,integer) TO authenticated;
 
 DROP FUNCTION IF EXISTS public.rocy_story_lister_accueil();
 CREATE FUNCTION public.rocy_story_lister_accueil()
@@ -149,4 +149,4 @@ GRANT EXECUTE ON FUNCTION public.rocy_story_lister_accueil() TO anon,authenticat
 COMMENT ON COLUMN public.rocy_stories.couleur_fond IS 'Couleur hexadécimale de fond pour les stories texte.';
 COMMENT ON COLUMN public.rocy_stories.musique_path IS 'Fichier audio facultatif associé à une story photo.';
 COMMENT ON COLUMN public.rocy_stories.musique_debut IS 'Position de départ en secondes de l’extrait musical.';
-COMMENT ON COLUMN public.rocy_stories.musique_duree IS 'Durée de lecture de l’extrait musical, fixée à 30 secondes.';
+COMMENT ON COLUMN public.rocy_stories.musique_duree IS 'Durée de lecture de l’extrait musical, limitée à 30 secondes.';
