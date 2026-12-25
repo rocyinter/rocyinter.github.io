@@ -62,13 +62,17 @@ html[data-rocy-theme="dark"] .product-meta,#countArticles{color:#B9C5D2}
         <p id="sellerLocation">Chargement du profil vendeur…</p>
         <div class="metrics">
           <span id="followersCount">0 abonné</span>
-          <span id="reviewsCount">Avis bientôt disponibles</span>
+          <span id="reviewsCount">0 avis · 0,00/5</span>
           <span id="productsCount">0 article</span>
         </div>
       </div>
       <button id="followBtn" type="button" hidden>＋ Suivre</button>
     </div>
     <p class="status" id="followStatus" role="status" aria-live="polite"></p>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2>Avis des acheteurs</h2><span id="reviewsSummary">0 avis</span></div>
+    <div id="reviewsList"><div class="state">Chargement des avis…</div></div>
   </section>
   <section class="section">
     <div class="section-head"><h2>Tous les articles du vendeur</h2><span id="countArticles">Chargement…</span></div>
@@ -111,8 +115,21 @@ async function setFollowing(value){
   $("followBtn").classList.toggle("following",value);
   status(value?"Vous recevrez une notification après validation des nouveaux articles de ce vendeur.":"Vous ne recevrez plus les notifications de ce vendeur.");
   await loadStats();
+  await loadReviews();
  }catch(e){status(e.message||"Impossible de modifier l’abonnement.");}
  finally{$("followBtn").disabled=false;}
+}
+async function loadReviews(){
+ const {data:stats,error:statsError}=await publicClient.rpc("rocy_stats_avis_vendeur",{p_vendeur_id:vendeurId});
+ if(!statsError&&stats){
+  const avg=Number(stats.moyenne||0),count=Number(stats.nombre_avis||0);
+  $("reviewsCount").textContent=count.toLocaleString("fr-FR")+" avis · "+avg.toFixed(2).replace(".",",")+"/5";
+  $("reviewsSummary").textContent=count.toLocaleString("fr-FR")+" avis · "+avg.toFixed(2).replace(".",",")+"/5";
+ }
+ const {data,error}=await publicClient.rpc("rocy_lister_avis_public_vendeur",{p_vendeur_id:vendeurId,p_limite:50});
+ if(error){$("reviewsList").innerHTML='<div class="state">Les avis ne sont pas disponibles pour le moment.</div>';return;}
+ const rows=Array.isArray(data)?data:[];
+ $("reviewsList").innerHTML=rows.length?rows.map(r=>'<article class="product-body" style="border:1px solid var(--line);border-radius:12px;margin:9px 0;padding:13px"><strong>'+esc(r.nom_acheteur)+'</strong><div style="color:#B98500;font-weight:850;margin:4px 0">'+'★'.repeat(Number(r.note))+'☆'.repeat(5-Number(r.note))+' · '+Number(r.note)+'/5</div><div class="product-meta">Achat : '+esc(r.nom_article)+' · '+new Date(r.created_at).toLocaleDateString("fr-FR")+'</div>'+(r.commentaire?'<p style="margin:9px 0 0;white-space:pre-wrap">'+esc(r.commentaire)+'</p>':'')+'</article>').join(""):'<div class="state">Ce vendeur n’a pas encore reçu d’avis vérifié.</div>';
 }
 async function loadStats(){
  const {data,error}=await publicClient.rpc("rocy_stats_abonnement_vendeur",{p_vendeur_id:vendeurId});
