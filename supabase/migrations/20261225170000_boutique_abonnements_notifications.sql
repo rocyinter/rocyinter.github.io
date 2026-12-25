@@ -130,7 +130,7 @@ BEGIN
   RETURN jsonb_build_object(
     'vendeur', v_profil,
     'articles', COALESCE(v_articles,'[]'::jsonb),
-    'abonnements', COALESCE(v_stats,'{"abonnés":0,"suivi":false}'::jsonb)
+    'abonnements', COALESCE(v_stats,'{"abonnes":0,"suivi":false}'::jsonb)
   );
 END;
 $function$;
