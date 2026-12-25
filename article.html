@@ -947,6 +947,13 @@ async function chargerResumeVendeur(){
   const total=Array.isArray(data.articles)?data.articles.length:0;
   const champArticles=el("articlesVendeur");
   if(champArticles)champArticles.textContent=total.toLocaleString("fr-FR")+" article(s)";
+  const avis=data.avis||{};
+  const champAvis=el("avisVendeur");
+  if(champAvis){
+    const moyenne=Number(avis.moyenne||0);
+    const nombre=Number(avis.nombre_avis||0);
+    champAvis.textContent=nombre ? "★ "+moyenne.toFixed(2).replace(".",",")+"/5 ("+nombre+" avis)" : "Aucun avis pour le moment";
+  }
   const lien=el("lienBoutiqueVendeur");
   if(lien)lien.href="boutique.html?vendeur="+encodeURIComponent(vendeurId);
 }
