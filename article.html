@@ -921,6 +921,9 @@ function afficherPhotoGalerie(index){
   if(!photosProduit.length)return;
   indexPhotoProduit=(index+photosProduit.length)%photosProduit.length;
   const principale=el("photoProduit"),url=photosProduit[indexPhotoProduit];
+  principale.dataset.rocyPhotos=encodeURIComponent(JSON.stringify(photosProduit));
+  principale.dataset.index=String(indexPhotoProduit);
+  principale.style.cursor="zoom-in";
   principale.style.opacity="0.35";
   const prechargement=new Image();
   prechargement.onload=function(){principale.src=url;principale.style.opacity="1";};
@@ -1997,5 +2000,6 @@ window.fermerChat = fermerChat;
 
 </script>
 
+<script src="rocy_galerie.js?v=1"></script>
 </body>
 </html>
