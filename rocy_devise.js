@@ -1793,7 +1793,8 @@
             "reclamations.traiter":true,
             "litiges.lire":true,
             "litiges.traiter":true,
-            "litiges.instruire":true
+            "litiges.instruire":true,
+            "gestion_publicites":true
           };
         }
 
