@@ -149,7 +149,7 @@ async function publishStory(){
  }finally{btn.disabled=false;}
 }
 async function startStories(){
- client=window.RocySupabasePublic||window.RocySupabase||window.supabaseClient||null;
+ client=window.RocySupabase||window.supabaseClient||window.RocySupabasePublic||null;
  if(client&&client.auth){const {data}=await client.auth.getUser();user=data&&data.user||null;}
  await initComposer();
  await loadStories();
