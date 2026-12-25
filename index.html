@@ -505,27 +505,33 @@ html[data-rocy-theme="dark"] #popupComment h3{color:#F1F5F9}
 #homeStories{padding:20px 0 18px;margin:0 0 10px}.home-stories-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px 12px}.home-stories-head h2{margin:0;font-size:22px;font-weight:850;color:#202938}.home-stories-head a{color:#118b91;text-decoration:none;font-weight:750;font-size:14px}.home-stories-track{display:flex;gap:18px;overflow-x:auto;padding:2px 16px 10px;scroll-snap-type:x mandatory}.home-story{border:0;background:transparent;padding:0;min-width:86px;width:86px;display:flex;flex-direction:column;align-items:center;gap:7px;color:#202938;font:500 13px Inter,Arial,sans-serif;cursor:pointer;scroll-snap-align:start}.home-story-ring{width:82px;height:82px;border-radius:50%;padding:4px;background:linear-gradient(135deg,#118b91,#d6a928,#e87924);display:block;box-shadow:0 3px 10px #101c2c22}.home-story-ring img{width:100%;height:100%;border:3px solid #fff;border-radius:50%;object-fit:cover;background:#eef1f4}.home-story>span:last-child{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-stories-empty{padding:0 16px;color:#78818d;font-size:13px}
 #storyViewer{position:fixed;inset:0;z-index:999999;background:#05090fef;display:none;align-items:center;justify-content:center;padding:14px}#storyViewer.open{display:flex}#storyViewer .viewer-card{position:relative;width:min(430px,100%);height:min(820px,94dvh);background:#101820;border-radius:18px;overflow:hidden;color:#fff}#storyViewer .viewer-progress{display:flex;gap:4px;padding:8px 10px 0;position:absolute;top:0;left:0;right:0;z-index:3}#storyViewer .viewer-progress span{height:3px;background:#ffffff66;border-radius:9px;flex:1;overflow:hidden}#storyViewer .viewer-progress i{display:block;height:100%;background:#fff}#storyViewer .viewer-head{padding:18px 12px;display:flex;align-items:center;gap:9px;position:relative;z-index:3;background:linear-gradient(#0008,transparent)}#storyViewer .viewer-head img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#fff}#storyViewer .viewer-head strong{flex:1}#storyViewer .viewer-close{border:0;border-radius:9px;padding:7px 11px;background:#fff;color:#111;font-weight:800}#storyViewer .viewer-body{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}#storyViewer .viewer-body img,#storyViewer .viewer-body video{width:100%;height:100%;object-fit:contain;background:#080b10}#storyViewer .viewer-text{padding:26px;text-align:center;font-size:clamp(24px,6vw,34px);font-weight:850;white-space:pre-wrap;overflow-wrap:anywhere;color:#fff}#storyViewer .viewer-caption{position:absolute;bottom:18px;left:16px;right:16px;text-align:center;text-shadow:0 2px 8px #000;z-index:3;color:#fff}#storyViewer .viewer-tap{position:absolute;top:65px;bottom:0;width:35%;z-index:2}#storyViewer .viewer-tap.prev{left:0}#storyViewer .viewer-tap.next{right:0}
 </style>
-</head>
+<style>
+#rocyHeader.rocy-home-header{flex-wrap:wrap;gap:8px 16px;padding-bottom:12px}
+#rocyHeader.rocy-home-header #rocyHomeSearch{order:3;flex:1 0 100%;width:100%;max-width:100%}
+#rocyHeader.rocy-home-header #recherche{display:block;width:100%;min-height:46px;margin:0!important;padding:11px 16px;border:1px solid #d6dee7!important;border-radius:999px!important;background:#fff;color:#101c2c;font:500 15px Inter,Arial,sans-serif}
+.rocy-home-carousel{width:min(100% - 32px,1320px);margin:20px auto 26px}
+.rocy-carousel-stage{position:relative;overflow:hidden;min-height:clamp(210px,31vw,390px);border:1px solid rgba(214,169,40,.4);border-radius:22px;background:#123b5d;box-shadow:0 14px 34px rgba(16,28,44,.12);touch-action:pan-y}
+.rocy-carousel-slide{display:flex;align-items:center;min-height:clamp(210px,31vw,390px);overflow:hidden;background:var(--slide-bg);color:#fff}
+.rocy-slide-copy{width:min(72%,760px);padding:clamp(22px,5vw,58px)}
+.rocy-slide-copy>span{display:block;margin-bottom:12px;color:#f0cb67;font-size:12px;font-weight:850;letter-spacing:.14em}
+.rocy-slide-copy h1,.rocy-slide-copy h2{max-width:760px;margin:0 0 12px;color:#fff;font:800 clamp(1.55rem,4vw,3.15rem)/1.1 Manrope,Inter,sans-serif}
+.rocy-slide-copy p{max-width:650px;margin:0;color:#e5ebf1;font-size:clamp(.9rem,1.5vw,1.12rem);line-height:1.55}
+.rocy-slide-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rocy-carousel-slide.has-image{position:relative}
+.rocy-carousel-slide.has-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,28,44,.88),rgba(18,59,93,.5) 58%,rgba(16,28,44,.04))}
+.rocy-carousel-slide.has-image .rocy-slide-copy{position:relative;z-index:1}
+.rocy-slide-button{display:inline-flex;margin-top:18px;padding:10px 18px;border-radius:999px;background:#d6a928;color:#101c2c;text-decoration:none;font-weight:800}
+.rocy-carousel-thumbs{display:flex;justify-content:center;gap:8px;margin-top:11px;overflow-x:auto}
+.rocy-carousel-thumb{display:flex;align-items:center;justify-content:center;flex:0 0 88px;width:88px;height:42px;overflow:hidden;padding:3px 6px;border:1px solid #d7dfe7;border-radius:9px;background:#fff;color:#123b5d;font-size:9px;font-weight:800;line-height:1.15;text-align:center;cursor:pointer}.rocy-carousel-thumb.is-active{border:2px solid #d6a928;background:#f7f5ef;color:#101c2c}.rocy-carousel-thumb img{display:block;width:100%;height:100%;object-fit:cover;border-radius:5px}.rocy-carousel-thumb span{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.rocy-carousel-thumb.is-active{width:48px;background:#d6a928}
+@media(max-width:640px){.rocy-home-carousel{width:calc(100% - 24px);margin:14px auto 20px}.rocy-carousel-stage,.rocy-carousel-slide{min-height:clamp(190px,54vw,270px);border-radius:16px}.rocy-slide-copy{width:86%;padding:22px 18px}.rocy-slide-copy h1,.rocy-slide-copy h2{font-size:clamp(1.28rem,5.3vw,1.9rem)}.rocy-slide-copy p{font-size:.82rem}}
+</style></head>
 
 <body>
 <div id="rocySplash" role="status" aria-label="Chargement de ROCYINTER"><img src="Logo%20e-commerce%20Rocyinter%20dynamique.png" alt="ROCYINTER"></div>
 <script>(function(){var s=document.getElementById("rocySplash");if(!s)return;var start=Date.now(),done=false;function hide(){if(done)return;done=true;var delay=Math.max(0,650-(Date.now()-start));setTimeout(function(){s.classList.add("is-hidden");setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s);},500);},delay);}if(document.readyState==="complete")hide();else window.addEventListener("load",hide,{once:true});setTimeout(hide,10000);})();</script>
 
-<div class="hero">
-<h1 class="hero-title" id="titreHero" data-original="Acheter et vendre partout dans le monde, en toute confiance.">Acheter et vendre partout dans le monde, en toute confiance.</h1>
-<p id="sousHero" data-original="Découvrez des produits et des vendeurs, au-delà des frontières.">Découvrez des produits et des vendeurs, au-delà des frontières.</p>
-
-<a class="btn-jaune" href="#" onclick="allerPublier(); return false;" data-original="Publier un produit">Publier un produit</a>
-
-<p class="offre" data-original="Compte gratuit : jusqu'à 5 produits · Offre PRO : 2 000 F/mois · Boost : 500 F/7 jours">Compte gratuit : jusqu'à 5 produits · Offre PRO : 2 000 F/mois · Boost : 500 F/7 jours</p>
-
-<input type="search" id="recherche" aria-label="Rechercher un produit" data-ph-original="Rechercher un produit..." placeholder="Rechercher un produit..." oninput="filtrerProduits()">
-
-<button class="btn-comment" onclick="ouvrirComment()">
-<span id="titreComment" data-original="Comment ça marche ?">Comment ça marche ?</span>
-</button>
-</div>
-
+<section id="rocyHomeCarousel" class="rocy-home-carousel" aria-label="À la une sur ROCYINTER"><div class="rocy-carousel-stage" id="rocyCarouselStage"><article class="rocy-carousel-slide" style="--slide-bg:linear-gradient(118deg,#101C2C 0%,#123B5D 72%,#1B526A 100%)"><div class="rocy-slide-copy"><span>ROCYINTER</span><h1>Acheter et vendre partout dans le monde, en toute confiance.</h1><p>Découvrez des produits et des vendeurs, au-delà des frontières.</p></div></article></div><div class="rocy-carousel-thumbs" id="rocyCarouselThumbs"></div></section>
 <section id="homeStories" aria-label="Stories ROCYINTER" hidden></section>
 <div class="barre-prix">
   <span class="compteur" id="statut" data-nosnippet aria-live="polite" role="status">Chargement des articles…</span>
@@ -828,7 +834,15 @@ document.addEventListener("DOMContentLoaded",function(){
   chargerProduits(false);
 });
 </script>
-
+<script>
+var rocyCarouselItems=[{id:"intro",type:"texte",titre:"Acheter et vendre partout dans le monde, en toute confiance.",texte:"Découvrez des produits et des vendeurs, au-delà des frontières.",background:"linear-gradient(118deg,#101C2C 0%,#123B5D 72%,#1B526A 100%)"}],rocyCarouselIndex=0,rocyCarouselTimer=null,rocyCarouselTouch=null;
+function rocyCarEsc(v){return String(v==null?"":v).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function rocyCarouselAfficher(i){var stage=document.getElementById("rocyCarouselStage"),thumbs=document.getElementById("rocyCarouselThumbs");if(!stage||!thumbs||!rocyCarouselItems.length)return;rocyCarouselIndex=(i+rocyCarouselItems.length)%rocyCarouselItems.length;var x=rocyCarouselItems[rocyCarouselIndex],t=x.type||"texte",body=t==="image"&&x.image_url?'<img class="rocy-slide-image" src="'+rocyCarEsc(x.image_url)+'" alt="">':"";body+='<div class="rocy-slide-copy"><span>ROCYINTER</span>'+(x.titre?'<h2>'+rocyCarEsc(x.titre)+'</h2>':"")+(x.texte?'<p>'+rocyCarEsc(x.texte)+'</p>':"")+(x.button_label&&x.target_url?'<a class="rocy-slide-button" href="'+rocyCarEsc(x.target_url)+'">'+rocyCarEsc(x.button_label)+'</a>':"")+'</div>';stage.innerHTML='<article class="rocy-carousel-slide '+(t==="image"?"has-image":"")+'" style="--slide-bg:'+rocyCarEsc(x.background||"#123B5D")+'">'+body+'</article>';Array.from(thumbs.children).forEach(function(b,n){b.classList.toggle("is-active",n===rocyCarouselIndex);});}
+function rocyCarouselMiniatures(){var el=document.getElementById("rocyCarouselThumbs");if(!el)return;el.innerHTML="";rocyCarouselItems.forEach(function(x,i){var b=document.createElement("button");b.type="button";b.className="rocy-carousel-thumb"+(i===rocyCarouselIndex?" is-active":"");b.setAttribute("aria-label",x.titre||("Publication "+(i+1)));if(x.type==="image"&&x.image_url){var im=document.createElement("img");im.src=x.image_url;im.alt="";b.appendChild(im);}else{var mini=document.createElement("span");mini.textContent=x.titre||"ROCYINTER";b.appendChild(mini);b.style.background=x.background||"#f7f5ef";}b.addEventListener("click",function(){rocyCarouselAfficher(i);rocyCarouselDemarrer();});el.appendChild(b);});}
+function rocyCarouselDemarrer(){if(rocyCarouselTimer)clearInterval(rocyCarouselTimer);if(rocyCarouselItems.length<2||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;rocyCarouselTimer=setInterval(function(){if(!document.hidden)rocyCarouselAfficher(rocyCarouselIndex+1);},6500);}
+async function rocyCarouselCharger(){try{var c=window.RocySupabasePublic||window.RocySupabase;if(!c)return;var now=new Date().toISOString(),r=await c.from("rocy_carrousel_publicites").select("id,type,titre,texte,image_url,couleur_fond,bouton_texte,url_cible,ordre").eq("actif",true).lte("debut_affichage",now).or("fin_affichage.is.null,fin_affichage.gt."+now).order("ordre",{ascending:true}).order("created_at",{ascending:false}).limit(12);if(r.error)throw r.error;rocyCarouselItems=rocyCarouselItems.slice(0,1).concat((r.data||[]).map(function(x){return {id:x.id,type:x.type,titre:x.titre,texte:x.texte,image_url:x.image_url,background:x.couleur_fond,button_label:x.bouton_texte,target_url:x.url_cible};}));rocyCarouselMiniatures();rocyCarouselAfficher(0);rocyCarouselDemarrer();}catch(e){console.warn("Carrousel ROCYINTER : contenu de présentation conservé.",e);}}
+document.addEventListener("DOMContentLoaded",function(){var h=document.getElementById("rocyHeader"),s=document.getElementById("recherche");if(h){h.classList.add("rocy-home-header");if(s){var w=document.createElement("div");w.id="rocyHomeSearch";w.appendChild(s);h.appendChild(w);}}rocyCarouselMiniatures();rocyCarouselAfficher(0);rocyCarouselCharger();var st=document.getElementById("rocyCarouselStage");if(st){st.addEventListener("touchstart",function(e){rocyCarouselTouch=e.changedTouches[0].clientX;},{passive:true});st.addEventListener("touchend",function(e){if(rocyCarouselTouch===null)return;var d=e.changedTouches[0].clientX-rocyCarouselTouch;rocyCarouselTouch=null;if(Math.abs(d)>45){rocyCarouselAfficher(rocyCarouselIndex+(d<0?1:-1));rocyCarouselDemarrer();}},{passive:true});}});
+</script>
 <script src="stories.js?v=3"></script>
 </body>
 </html>
