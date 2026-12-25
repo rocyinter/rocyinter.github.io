@@ -75,6 +75,7 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
    <button class="light active" data-filter="toutes" type="button">Toutes</button>
    <button class="light" data-filter="en_attente_validation" type="button">À valider</button>
    <button class="light" data-filter="en_ligne" type="button">En ligne</button>
+   <button class="light" data-filter="en_pause_quota" type="button">En pause (quota)</button>
    <button class="light" data-filter="suspendue" type="button">Suspendues</button>
    <button class="light" data-filter="refusee" type="button">Refusées</button>
   </div>
@@ -93,7 +94,7 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function notice(t,type){const e=$("message");e.textContent=t;e.className="message"+(type?" "+type:"");e.classList.remove("hidden");}
  function clearNotice(){$("message").classList.add("hidden");}
- function labelStatus(s){return s==="en_attente_validation"?"En attente de validation":s==="en_ligne"?"En ligne":s==="suspendue"?"Suspendue":s==="refusee"?"Refusée":s||"—";}
+ function labelStatus(s){return s==="en_attente_validation"?"En attente de validation":s==="en_ligne"?"En ligne":s==="en_pause_quota"?"En pause (quota)":s==="suspendue"?"Suspendue":s==="refusee"?"Refusée":s||"—";}
  function sellerName(p){return (p.type_vendeur==="entreprise"&&String(p.nom_entreprise||"").trim())||String(p.nom_vendeur||p.vendeur_nom||"").trim()||"Nom du vendeur non renseigné";}
  function date(v){if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"});}
  function libelleAction(a){return ({validation:"Annonce validée",refus:"Annonce refusée",suspension:"Annonce suspendue",reactivation:"Annonce réactivée",resoumission:"Annonce resoumise",modification_validee:"Modification validée",modification_refusee:"Modification refusée"})[a]||a;}
@@ -147,7 +148,7 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
   $("liste").innerHTML=items.map(p=>{
    const image=p.photo||p.photo_url||(Array.isArray(p.photos)?p.photos[0]:"");
    const photo=image?'<img class="photo" loading="lazy" src="'+esc(image)+'" alt="">':'<div class="photo no-photo">ROCY</div>';
-   const status=p.statut==="en_attente_validation"?"pending":p.statut==="en_ligne"?"online":p.statut==="suspendue"?"suspended":"rejected";
+   const status=p.statut==="en_attente_validation"?"pending":p.statut==="en_ligne"?"online":p.statut==="en_pause_quota"?"pending":p.statut==="suspendue"?"suspended":"rejected";
    const reason=p.statut==="suspendue"?p.motif_suspension:p.motif_refus;
    const montantPrix=Number(p.prix_montant != null ? p.prix_montant : p.prix_produit || p.prix || 0);
    const devisePrix=String(p.devise_prix || "XOF").toUpperCase();
