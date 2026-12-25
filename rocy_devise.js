@@ -1473,6 +1473,7 @@
       }
       if(actif && !principal && ["admin_secondaire","gestionnaire_annonces","gestionnaire_commandes","gestionnaire_financier","service_client"].includes(acces.role)){
         afficherLienMenu("gestion_annonces",true);
+        afficherLienMenu("gestion_avis",true);
         afficherLienMenu("collaborateur",true);
       }
       if(actif && !principal && acces.role === "service_client"){
