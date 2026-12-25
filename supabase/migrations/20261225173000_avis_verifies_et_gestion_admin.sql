@@ -139,7 +139,7 @@ DECLARE v_rows jsonb;
 BEGIN
   IF p_limite IS NULL OR p_limite NOT BETWEEN 1 AND 100 THEN RAISE EXCEPTION 'Limite invalide.'; END IF;
   SELECT COALESCE(jsonb_agg(x),'[]'::jsonb) INTO v_rows FROM (
-    SELECT jsonb_build_object('nom_acheteur',nom_acheteur,'nom_article',nom_article,
+    SELECT jsonb_build_object('nom_acheteur','Acheteur vérifié','nom_article',nom_article,
       'note',note,'commentaire',commentaire,'created_at',created_at) AS x
     FROM public.rocy_avis_vendeurs
     WHERE vendeur_id=p_vendeur_id AND statut='publie'
