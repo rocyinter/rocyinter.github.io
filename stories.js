@@ -139,7 +139,8 @@ async function initComposer(){
  });
  btn.addEventListener("click",publishStory);
 }
-function formatTime(n){n=Math.max(0,Math.floor(Number(n)||0));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");}\nasync function publishStory(){
+function formatTime(n){n=Math.max(0,Math.floor(Number(n)||0));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");}
+async function publishStory(){
  const btn=$("publishStory"),status=$("publishStatus"),type=$("storyType").value,text=$("storyText").value.trim(),file=$("storyFile").files[0],musicFile=type==="image"?$("storyMusic").files[0]:null,color=type==="texte"?$("storyColor").value:"#123b5d",musicStart=Number($("musicStart").value)||0;
  btn.disabled=true;status.textContent="Publication en cours…";
  let path=null,musicPath=null;
