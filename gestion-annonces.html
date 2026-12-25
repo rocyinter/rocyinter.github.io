@@ -110,7 +110,7 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
    const access=await rpc("rocy_mes_acces");
    const principal=access&&access.est_admin_principal===true;
    const permissions=access&&access.permissions||{};
-   const collaborator=access&&access.connecte===true&&access.actif===true&&permissions["produits.lire"]===true;
+   const collaborator=access&&access.connecte===true&&access.actif===true&&roles.includes(access.role);
    if(!principal&&!collaborator){$("loading").textContent="Cet espace est réservé aux administrateurs et aux collaborateurs autorisés à consulter les annonces.";return;}
    $("loading").classList.add("hidden");$("app").classList.remove("hidden");
    await load();
