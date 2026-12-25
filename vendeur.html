@@ -831,7 +831,7 @@ async function chargerProduits() {
 
     var infos = document.createElement("span");
     var estEnPauseQuota = p.statut === "en_pause_quota";
-    var statutProduitTxt = estEnPauseQuota ? "⏸ En pause - quota GRATUIT" : (p.statut === "en_ligne" ? "En ligne" : "Statut : " + (p.statut || "non renseigné"));
+    var statutProduitTxt = estEnPauseQuota ? "⏸ En pause - quota GRATUIT" : (p.statut === "en_attente_validation" ? "🕒 En attente de vérification par ROCYINTER" : (p.statut === "en_ligne" ? "En ligne" : (p.statut === "refusee" ? "❌ Refusée — consulte le motif et corrige l’annonce" : "Statut : " + (p.statut || "non renseigné"))));
     var paiementAnnonce = String(p.statut_paiement || "non_requis").toLowerCase();
     var paiementAnnonceTxt = ({
       non_requis:"Paiement annonce : non requis",
@@ -908,6 +908,30 @@ async function chargerProduits() {
     contenu.appendChild(modifier);
     contenu.appendChild(separateur);
     contenu.appendChild(supprimer);
+    if (p.statut === "refusee") {
+      var resoumettre = document.createElement("button");
+      resoumettre.type = "button";
+      resoumettre.className = "btn-boost";
+      resoumettre.textContent = "Soumettre après correction";
+      resoumettre.style.display = "block";
+      resoumettre.style.marginTop = "8px";
+      resoumettre.onclick = async function(e) {
+        e.stopPropagation();
+        if (!confirm("As-tu corrigé l’annonce conformément au motif du refus ? Elle sera renvoyée à l’équipe pour une nouvelle vérification.")) return;
+        resoumettre.disabled = true;
+        try {
+          const resultat = await supabaseClient.rpc("rocy_vendeur_resoumettre_annonce", {p_id:Number(p.id)});
+          if (resultat.error) throw resultat.error;
+          alert("Annonce resoumise. Elle reste masquée du catalogue jusqu’à la nouvelle validation.");
+          await chargerProduits();
+        } catch (erreur) {
+          console.error("Resoumission annonce :", erreur);
+          alert(erreur.message || "La resoumission a échoué. Vérifie que tu as bien corrigé l’annonce.");
+          resoumettre.disabled = false;
+        }
+      };
+      contenu.appendChild(resoumettre);
+    }
 
     div.appendChild(img);
     div.appendChild(contenu);
