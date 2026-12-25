@@ -2,7 +2,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let client=null,auth=null,user=null,rows=[],groups=[],groupIndex=0,itemIndex=0,timer=null,progressTimer=null;
+let client=null,auth=null,user=null,rows=[],groups=[],groupIndex=0,itemIndex=0,timer=null,progressTimer=null,voiceBlob=null,voiceStream=null,voiceRecorder=null;
 const BUCKET="rocy-stories";
 function publicUrl(path){if(!path||!client)return "";const r=client.storage.from(BUCKET).getPublicUrl(path);return r&&r.data&&r.data.publicUrl||"";}
 function groupRows(data){
@@ -51,9 +51,9 @@ async function showStory(){
  }else if(s.type_contenu==="video"){
   const video=document.createElement("video");video.src=s.url;video.autoplay=true;video.playsInline=true;video.controls=false;video.addEventListener("ended",next,{once:true});video.addEventListener("error",()=>{timer=setTimeout(next,5000);},{once:true});body.appendChild(video);
  }
- $("viewerCaption").textContent=s.type_contenu==="texte"?"":(s.texte||"");
+ $("viewerCaption").textContent=s.type_contenu==="image"?(s.texte||""):"";
  renderProgress();
- if(s.type_contenu==="image"&&s.musique_path){const audio=body.querySelector("audio");if(audio){audio.addEventListener("ended",next,{once:true});timer=setTimeout(next,30000);}}else if(s.type_contenu!=="video")timer=setTimeout(next,5000);
+ if(s.type_contenu==="image"&&s.musique_path){const audio=body.querySelector("audio");if(audio){audio.addEventListener("ended",next,{once:true});timer=setTimeout(next,30000);}}else if(s.type_contenu==="vocal"){const audio=body.querySelector("audio");if(audio)timer=setTimeout(next,Math.max(60000,((audio.duration||60)+5)*1000));}else if(s.type_contenu!=="video")timer=setTimeout(next,5000);
 }
 function next(){if(!groups.length)return;const g=groups[groupIndex];if(itemIndex+1<g.items.length){itemIndex++;showStory();}else nextGroup();}
 function nextGroup(){if(groupIndex+1<groups.length){groupIndex++;itemIndex=0;showStory();}else closeViewer();}
@@ -110,14 +110,14 @@ async function initComposer(){
   $("storyType").disabled=true;$("storyText").disabled=true;$("storyFile").disabled=true;
  }
  $("storyType").addEventListener("change",()=>{
-  const type=$("storyType").value;$("mediaField").hidden=type==="texte";$("textColorField").hidden=type!=="texte";$("musicField").hidden=type!=="image";$("editorStage").hidden=type==="video";$("editorStage").classList.toggle("text-mode",type==="texte");$("editorStage").classList.toggle("caption-mode",type==="image");$("storyText").placeholder=type==="image"?"Ajouter un texte à la photo…":"Écrivez votre statut…";$("storyText").setAttribute("aria-label",type==="image"?"Texte sur la photo":"Votre statut");
-  $("storyFile").accept=type==="image"?"image/jpeg,image/png,image/webp,image/gif":"video/mp4,video/webm,video/quicktime";if(type==="video")$("storyText").value="";
+  const type=$("storyType").value;$("mediaField").hidden=type==="texte";$("textColorField").hidden=type!=="texte";$("musicField").hidden=type!=="image";$("editorStage").hidden=type==="video";$("editorStage").classList.toggle("text-mode",type==="texte");$("editorStage").classList.toggle("caption-mode",type==="image");$("storyText").placeholder=type==="image"?"Ajouter un texte à la photo…":"Écrivez votre statut…";$("storyText").setAttribute("aria-label",type==="image"?"Texte sur la photo":"Votre statut");if(type==="video")$("storyText").value="";
+  $("storyFile").accept=type==="image"?"image/jpeg,image/png,image/webp,image/gif":"video/mp4,video/webm,video/quicktime";
  });
  $("storyType").dispatchEvent(new Event("change"));
  document.querySelectorAll("[data-story-kind]").forEach(tab=>tab.addEventListener("click",()=>{
   const type=tab.dataset.storyKind;$("storyType").value=type;$("storyType").dispatchEvent(new Event("change"));
   document.querySelectorAll("[data-story-kind]").forEach(x=>x.setAttribute("aria-pressed",String(x===tab)));
-
+  const stage=$("editorStage");if(stage)stage.classList.toggle("text-mode",type==="texte");
  }));
  $("storyColor").addEventListener("input",()=>{const stage=$("editorStage");if(stage)stage.style.backgroundColor=$("storyColor").value;});
  $("storyFile").addEventListener("change",()=>{
@@ -141,7 +141,7 @@ async function publishStory(){
  try{
   let mediaType=null;
   if(type==="texte"&&!text)throw new Error("Écrivez un texte avant de publier.");
-  if(type!=="texte"){
+  if(type!=="texte"&&type!=="vocal"){
    if(!file)throw new Error("Choisissez une photo ou une vidéo.");
    const isVideo=type==="video",max=isVideo?50*1024*1024:10*1024*1024;
    if(file.size>max)throw new Error(isVideo?"La vidéo dépasse 50 Mo.":"La photo dépasse 10 Mo.");
@@ -154,4 +154,22 @@ async function publishStory(){
    if(uploadError)throw uploadError;
   }
   let musicType=null;
-;
+  if(type==="image"&&musicFile){if(!musicFile.type.startsWith("audio/"))throw new Error("Choisissez un fichier audio valide.");const clip=await audioToThirtySeconds(musicFile,0);musicPath=user.id+"/"+crypto.randomUUID()+".wav";musicType="audio/wav";const {error:audioError}=await client.storage.from(BUCKET).upload(musicPath,clip,{contentType:musicType,upsert:false});if(audioError)throw audioError;}
+  const {error}=await client.rpc("rocy_story_creer",{p_type_contenu:type,p_texte:text||null,p_media_path:path,p_media_type:mediaType,p_couleur_fond:type==="texte"?$("storyColor").value:null,p_musique_path:musicPath,p_musique_type:musicType});
+  if(error)throw error;
+  $("storyText").value="";$("storyFile").value="";if($("mediaPreview"))$("mediaPreview").replaceChildren();if($("storyMusic"))$("storyMusic").value="";if($("musicPreview")){$("musicPreview").hidden=true;$("musicPreview").removeAttribute("src");}
+  status.textContent="Story publiée. Elle sera visible pendant 24 heures.";
+  await loadStories();
+ }catch(e){
+  if(path)try{await client.storage.from(BUCKET).remove([path]);}catch(_){} if(musicPath)try{await client.storage.from(BUCKET).remove([musicPath]);}catch(_){}
+  status.textContent=e.message||"Impossible de publier la story.";
+ }finally{btn.disabled=false;}
+}
+async function startStories(){
+ client=window.RocySupabase||window.supabaseClient||window.RocySupabasePublic||null;
+ if(client&&client.auth){const {data}=await client.auth.getUser();user=data&&data.user||null;}
+ await initComposer();
+ await loadStories();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startStories,{once:true});else startStories();
+})();
