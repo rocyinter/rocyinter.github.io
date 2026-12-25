@@ -78,7 +78,12 @@ async function showStory(){
  if(s.type_contenu==="image"&&s.musique_path){const audio=body.querySelector("audio");if(audio){audio.addEventListener("ended",next,{once:true});timer=setTimeout(next,30000);}}else if(s.type_contenu!=="video")timer=setTimeout(next,5000);
 }
 function next(){if(!groups.length)return;const g=groups[groupIndex];if(itemIndex+1<g.items.length){itemIndex++;showStory();}else nextGroup();}
-function nextGroup(){if(groupIndex+1<groups.length){groupIndex++;itemIndex=0;showStory();}else closeViewer();}
+function nextGroup(){
+ if(groupIndex+1<groups.length){groupIndex++;itemIndex=0;showStory();return;}
+ closeViewer();
+ const path=(window.location.pathname||"").toLowerCase();
+ if(/\/stories(?:\.html)?\/?$/.test(path))window.location.href="index.html";
+}
 function previous(){if(!groups.length)return;if(itemIndex>0){itemIndex--;showStory();}else if(groupIndex>0){groupIndex--;itemIndex=groups[groupIndex].items.length-1;showStory();}}
 function openGroup(index){if(!groups[index])return;groupIndex=index;itemIndex=0;showStory();}
 function renderHome(){
