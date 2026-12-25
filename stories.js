@@ -34,9 +34,10 @@ function renderProgress(){
  const bar=p.children[itemIndex]&&p.children[itemIndex].querySelector("i");
  if(bar){bar.style.transition="width 5s linear";requestAnimationFrame(()=>bar.style.width="100%");}
 }
-function showStory(){
+async function showStory(){
  if(!groups.length)return;
  const g=groups[groupIndex],s=g.items[itemIndex];if(!s){nextGroup();return;}
+ if(user&&user.id!==s.auteur_id)client.rpc("rocy_story_marquer_vue",{p_story_id:s.id}).then(()=>{}).catch(()=>{});
  if(timer)clearTimeout(timer);if(progressTimer)clearInterval(progressTimer);
  const v=ensureViewer();v.classList.add("open");
  $("viewerName").textContent=g.name;
@@ -71,8 +72,10 @@ function renderHome(){
 function renderPageList(){
  const zone=$("storiesList");if(!zone)return;
  if(!groups.length){zone.innerHTML='<p class="note">Aucune story active pour le moment.</p>';return;}
- zone.innerHTML=groups.map((g,i)=>'<div class="story-row"><img src="'+esc(g.photo||"Logo%20e-commerce%20Rocyinter%20dynamique.png")+'" alt=""><div class="meta"><b>'+esc(g.name)+'</b><small>'+g.items.length+' story(s) · expire après 24 h</small></div><button type="button" data-open-story="'+i+'">Voir</button></div>').join("");
+ zone.innerHTML=groups.map((g,i)=>'<div class="story-row"><img src="'+esc(g.photo||"Logo%20e-commerce%20Rocyinter%20dynamique.png")+'" alt=""><div class="meta"><b>'+esc(g.name)+'</b><small>'+g.items.length+' story(s) · expire après 24 h</small></div><button type="button" data-open-story="'+i+'">Voir</button></div>'+g.items.filter(s=>user&&s.auteur_id===user.id).map(s=>'<div class="story-owner-tools"><span>'+esc(s.type_contenu==='texte'?'Story texte':'Story publiée')+'</span><button type="button" data-story-views="'+s.id+'">◉ Voir les vues</button><button type="button" data-story-menu="'+s.id+'">⋮</button></div>').join('')).join("");
  zone.querySelectorAll("[data-open-story]").forEach(b=>b.addEventListener("click",()=>openGroup(Number(b.dataset.openStory))));
+ zone.querySelectorAll("[data-story-menu]").forEach(b=>b.addEventListener("click",async()=>{const id=b.dataset.storyMenu;if(!confirm("Supprimer définitivement cette story ?"))return;const story=groups.flatMap(g=>g.items).find(x=>x.id===id);const {data,error}=await client.rpc("rocy_story_supprimer",{p_story_id:id});if(error){alert(error.message);return;}if(data&&story){const paths=[story.media_path,story.musique_path].filter(Boolean);if(paths.length)await client.storage.from(BUCKET).remove(paths);}await loadStories();}));
+ zone.querySelectorAll("[data-story-views]").forEach(b=>b.addEventListener("click",async()=>{const {data,error}=await client.rpc("rocy_story_mes_vues",{p_story_id:b.dataset.storyViews});if(error){alert(error.message);return;}const list=data||[];const content=list.length?list.map(x=>x.lecteur_role==="vendeur"?"<a href='boutique.html?vendeur="+encodeURIComponent(x.lecteur_id)+"'>"+esc(x.lecteur_nom)+"</a>":esc(x.lecteur_nom)).join("\\n"):"Personne n’a encore vu cette story.";const w=window.open("","_blank","width=380,height=520");if(w){w.document.write("<title>Vues de la story</title><h2>"+(list[0]?.total||0)+" vues</h2><div style='font:16px Arial;line-height:2;padding:16px'>"+(list.length?list.map(x=>x.lecteur_role==="vendeur"?"<p><a href='boutique.html?vendeur="+encodeURIComponent(x.lecteur_id)+"'>"+esc(x.lecteur_nom)+"</a></p>":"<p>"+esc(x.lecteur_nom)+"</p>").join(""):"Personne n’a encore vu cette story.")+"</div>");w.document.close();}else alert(content);}));
 }
 async function loadStories(){
  const zone=$("storiesList");if(zone)zone.innerHTML='<p class="note">Chargement des stories…</p>';
@@ -146,7 +149,8 @@ async function publishStory(){
  }finally{btn.disabled=false;}
 }
 async function startStories(){
- client=window.RocySupabasePublic||window.RocySupabase||window.supabaseClient||null;
+ client=window.RocySupabase||window.supabaseClient||window.RocySupabasePublic||null;
+ if(client&&client.auth){const {data}=await client.auth.getUser();user=data&&data.user||null;}
  await initComposer();
  await loadStories();
 }

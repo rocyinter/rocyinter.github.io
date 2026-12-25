@@ -41,6 +41,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .viewer-caption{position:absolute;bottom:18px;left:16px;right:16px;text-align:center;text-shadow:0 2px 8px #000}
 .viewer-tap{position:absolute;top:65px;bottom:0;width:35%;z-index:2}.viewer-tap.prev{left:0}.viewer-tap.next{right:0}
 @media(max-width:600px){main{width:calc(100% - 20px);margin:12px auto 30px}.panel{padding:15px}}
+ .story-owner-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:-4px 0 8px;padding:0 10px 8px;color:#536273;font-size:13px}.story-owner-tools button{min-height:34px;padding:7px 10px;font-size:12px;background:#eef3f6;color:#123b5d;border:1px solid #dce4eb}.story-owner-tools button:last-child{font-size:18px;padding:3px 11px}.story-owner-tools button:active{background:#dfe9ef}
 </style>
 </head>
 <body>
@@ -66,6 +67,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div id="storyViewer" aria-modal="true" role="dialog" aria-label="Lecture des stories">
 <div class="viewer-card"><div class="viewer-progress" id="viewerProgress"></div><div class="viewer-head"><img id="viewerAvatar" alt=""><strong id="viewerName">ROCYINTER</strong><button class="viewer-close" id="viewerClose" type="button">Fermer</button></div><div class="viewer-body" id="viewerBody"></div><div class="viewer-caption" id="viewerCaption"></div><div class="viewer-tap prev" id="viewerPrev"></div><div class="viewer-tap next" id="viewerNext"></div></div>
 </div>
-<script src="stories.js?v=2"></script>
+<script src="stories.js?v=3"></script>
 </body>
 </html>
