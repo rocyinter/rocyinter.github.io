@@ -155,7 +155,7 @@ async function publishStory(){
  try{
   let mediaType=null;
   if(type==="texte"&&!text)throw new Error("Écrivez un texte avant de publier.");
-  if(type!=="texte"){
+  if(type!=="texte"&&type!=="vocal"){
    if(!file)throw new Error("Choisissez une photo ou une vidéo.");
    const isVideo=type==="video",max=isVideo?50*1024*1024:10*1024*1024;
    if(file.size>max)throw new Error(isVideo?"La vidéo dépasse 50 Mo.":"La photo dépasse 10 Mo.");
@@ -168,7 +168,8 @@ async function publishStory(){
    if(uploadError)throw uploadError;
   }
   let musicType=null;
-  if(type==="vocal"){const voiceFile=voiceBlob?new File([voiceBlob],"message-vocal."+((voiceBlob.type||"").includes("ogg")?"ogg":(voiceBlob.type||"").includes("mp4")?"m4a":"webm"),{type:voiceBlob.type||"audio/webm"}):null;if(!voiceFile)throw new Error("Enregistrez un message vocal avant de publier.");if(!voiceFile.type.startsWith("audio/"))throw new Error("Format vocal non pris en charge.");if(voiceFile.size>50*1024*1024)throw new Error("Le vocal dépasse 50 Mo.");const ext=voiceFile.type.includes("mp4")?"m4a":voiceFile.type.includes("ogg")?"ogg":voiceFile.type.includes("wav")?"wav":"webm";path=user.id+"/"+crypto.randomUUID()+"."+ext;mediaType=voiceFile.type;const {error:voiceError}=await client.storage.from(BUCKET).upload(path,voiceFile,{contentType:mediaType,upsert:false});if(voiceError)throw voiceError;}\n  if(type==="image"&&musicFile){if(!musicFile.type.startsWith("audio/"))throw new Error("Choisissez un fichier audio valide.");const clip=await audioToThirtySeconds(musicFile,Number($("musicStart").value)||0);musicPath=user.id+"/"+crypto.randomUUID()+".wav";musicType="audio/wav";const {error:audioError}=await client.storage.from(BUCKET).upload(musicPath,clip,{contentType:musicType,upsert:false});if(audioError)throw audioError;}
+  if(type==="vocal"){const voiceFile=voiceBlob?new File([voiceBlob],"message-vocal."+((voiceBlob.type||"").includes("ogg")?"ogg":(voiceBlob.type||"").includes("mp4")?"m4a":"webm"),{type:voiceBlob.type||"audio/webm"}):null;if(!voiceFile)throw new Error("Enregistrez un message vocal avant de publier.");if(!voiceFile.type.startsWith("audio/"))throw new Error("Format vocal non pris en charge.");if(voiceFile.size>50*1024*1024)throw new Error("Le vocal dépasse 50 Mo.");const ext=voiceFile.type.includes("mp4")?"m4a":voiceFile.type.includes("ogg")?"ogg":voiceFile.type.includes("wav")?"wav":"webm";path=user.id+"/"+crypto.randomUUID()+"."+ext;mediaType=voiceFile.type;const {error:voiceError}=await client.storage.from(BUCKET).upload(path,voiceFile,{contentType:mediaType,upsert:false});if(voiceError)throw voiceError;}
+  if(type==="image"&&musicFile){if(!musicFile.type.startsWith("audio/"))throw new Error("Choisissez un fichier audio valide.");const clip=await audioToThirtySeconds(musicFile,Number($("musicStart").value)||0);musicPath=user.id+"/"+crypto.randomUUID()+".wav";musicType="audio/wav";const {error:audioError}=await client.storage.from(BUCKET).upload(musicPath,clip,{contentType:musicType,upsert:false});if(audioError)throw audioError;}
   const {error}=await client.rpc("rocy_story_creer",{p_type_contenu:type,p_texte:text||null,p_media_path:path,p_media_type:mediaType,p_couleur_fond:type==="texte"?$("storyColor").value:null,p_musique_path:musicPath,p_musique_type:musicType});
   if(error)throw error;
   $("storyText").value="";$("storyFile").value="";if($("mediaPreview"))$("mediaPreview").replaceChildren();if($("storyMusic"))$("storyMusic").value="";if($("musicPreview")){$("musicPreview").hidden=true;$("musicPreview").removeAttribute("src");}voiceBlob=null;if($("voicePreview")){$("voicePreview").hidden=true;$("voicePreview").removeAttribute("src");}
