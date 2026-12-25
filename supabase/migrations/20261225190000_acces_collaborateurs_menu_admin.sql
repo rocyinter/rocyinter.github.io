@@ -9,24 +9,30 @@ SECURITY DEFINER
 SET search_path TO 'pg_catalog','public','pg_temp'
 AS $function$
   SELECT
-    COALESCE((a->>'est_admin_principal')::boolean,false)
-    OR (
-      COALESCE((a->>'connecte')::boolean,false)
-      AND COALESCE((a->>'actif')::boolean,false)
-      AND NOT COALESCE((a->>'compte_bloque')::boolean,true)
-      AND a->>'role' = ANY (ARRAY[
-        'admin_secondaire',
-        'gestionnaire_annonces',
-        'gestionnaire_commandes',
-        'gestionnaire_financier',
-        'service_client'
-      ])
-    )
-  FROM (SELECT public.rocy_mes_acces() AS a) s;
+    COALESCE((public.rocy_mes_acces()->>'est_admin_principal')::boolean,false)
+    OR EXISTS (
+      SELECT 1
+      FROM public.rocy_collaborateurs c
+      JOIN public.profils pr ON pr.id=c.user_id
+      WHERE c.user_id=auth.uid()
+        AND c.actif IS TRUE
+        AND COALESCE(pr.compte_bloque,false)=false
+    );
 $function$;
 
 REVOKE ALL ON FUNCTION public.rocy_est_collaborateur_admin_actif() FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.rocy_est_collaborateur_admin_actif() TO authenticated;
+-- Tous les collaborateurs administrateurs actifs peuvent consulter et modérer.
+-- Les vérifications d'état, motifs, historique et notifications restent dans chaque RPC.
+CREATE OR REPLACE FUNCTION public.rocy_admin_verifier_permission_annonces(p_permission text)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SET search_path TO 'pg_catalog','public','pg_temp'
+AS $function$
+  SELECT public.rocy_est_collaborateur_admin_actif();
+$function$;
+
 
 DO $migration$
 DECLARE
