@@ -1468,6 +1468,7 @@
         afficherLienMenu("acheteur",true);
         afficherLienMenu("admin",true);
         afficherLienMenu("gestion_annonces",true);
+        afficherLienMenu("gestion_avis",true);
         afficherLienMenu("comptes",true);
         afficherLienMenu("centre_admin",true);
         afficherLienMenu("collaborateur",true);
