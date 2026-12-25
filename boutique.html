@@ -100,9 +100,11 @@ function money(p){
 function drawProducts(rows){
  if(!rows.length){$("productsGrid").innerHTML='<div class="state">Ce vendeur n’a actuellement aucun article public disponible.</div>';return;}
  $("productsGrid").innerHTML=rows.map(p=>{
-  const photo=Array.isArray(p.photos)&&p.photos.length?p.photos[0]:(p.photo||"");
+  const photos=Array.isArray(p.photos)&&p.photos.length?p.photos.filter(Boolean).slice(0,3):(p.photo?[p.photo]:[]);
+  const photo=photos[0]||"";
+  const photosAttr=encodeURIComponent(JSON.stringify(photos));
   return '<a class="product" href="article.html?id='+encodeURIComponent(p.id)+'">'+
-   (photo?'<img src="'+esc(photo)+'" alt="'+esc(p.nom||"Article")+'" loading="lazy">':'<div class="state">Photo indisponible</div>')+
+   (photo?'<img data-rocy-photos="'+photosAttr+'" src="'+esc(photo)+'" alt="'+esc(p.nom||"Article")+'" loading="lazy" style="cursor:zoom-in">':'<div class="state">Photo indisponible</div>')+
    '<div class="product-body"><h3>'+esc(p.nom||"Article")+'</h3><div class="price">'+esc(money(p))+'</div>'+
    '<div class="product-meta">'+esc(p.ville||"")+'</div>'+
    (p.etat_produit?'<div class="product-state">État : '+esc(p.etat_produit)+'</div>':'')+'</div></a>';
@@ -180,5 +182,6 @@ async function load(){
 load();
 })();
 </script>
+<script src="rocy_galerie.js?v=1"></script>
 </body>
 </html>
