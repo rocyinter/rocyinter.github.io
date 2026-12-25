@@ -234,7 +234,7 @@ html[data-rocy-theme="dark"] .empty{background:#202F41;border-color:#465C73}
           '<div class="content"><div class="content-head"><h2>'+esc(n.titre||"Notification ROCYINTER")+'</h2>'+
           (unread?'<span class="state-label">Non lue</span>':'')+'</div>'+
           '<p>'+esc(n.message||"")+'</p>'+
-          (n.type==="nouvel_article_vendeur" && n.donnees && /^article\\.html\\?id=\\d+$/.test(String(n.donnees.url||"")) ? '<a class="notification-link" href="'+esc(n.donnees.url)+'">Voir l’article →</a>' : '')+
+          (n.type==="nouvel_article_vendeur" && n.donnees && String(n.donnees.url||"")==="article.html?id="+String(n.donnees.produit_id||"") ? '<a class="notification-link" href="'+esc(n.donnees.url)+'">Voir l’article →</a>' : '')+
           '<div class="meta">'+esc(dateText(n.created_at))+'</div></div>'+
           (unread?'<button class="mark" type="button" data-mark="'+esc(n.id)+'" aria-label="Marquer comme lue : '+esc(n.titre||"notification")+'">Marquer comme lue</button>':'')+
           '</article>';
