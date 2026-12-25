@@ -16,8 +16,8 @@ function build(){
  overlay.addEventListener("touchend",e=>{if(!touchX||!e.changedTouches||!e.changedTouches.length)return;var dx=e.changedTouches[0].clientX-touchX;touchX=0;if(Math.abs(dx)>45)show(index+(dx<0?1:-1))},{passive:true});
 }
 function show(i){if(!photos.length)return;index=(i+photos.length)%photos.length;image.src=photos[index];image.alt=(title.textContent||"Photo de l’article")+" — photo "+(index+1);count.textContent=(index+1)+" / "+photos.length;overlay.querySelector(".rocy-prev").hidden=photos.length<2;overlay.querySelector(".rocy-next").hidden=photos.length<2}
-function open(list,i,name,source){photos=clean(list);if(!photos.length)return;build();origin=source||document.activeElement;title.textContent=name||"Photos de l’article";show(Number.isFinite(i)?i:0);overlay.classList.add("open");document.body.style.overflow="hidden";overlay.querySelector(".rocy-close").focus()}
-function close(){if(!overlay||!overlay.classList.contains("open"))return;overlay.classList.remove("open");document.body.style.overflow="";image.removeAttribute("src");if(origin&&origin.focus)origin.focus()}
+function open(list,i,name,source){photos=clean(list);if(!photos.length)return;build();origin=source||document.activeElement;if(source&&source.id==="photoProduit"&&typeof rotationGalerieProduit!=="undefined"&&rotationGalerieProduit){clearInterval(rotationGalerieProduit);rotationGalerieProduit=null}title.textContent=name||"Photos de l’article";show(Number.isFinite(i)?i:0);overlay.classList.add("open");document.body.style.overflow="hidden";overlay.querySelector(".rocy-close").focus()}
+function close(){if(!overlay||!overlay.classList.contains("open"))return;overlay.classList.remove("open");document.body.style.overflow="";image.removeAttribute("src");if(origin&&origin.focus)origin.focus();if(origin&&origin.id==="photoProduit"&&typeof relancerRotationGalerie==="function")relancerRotationGalerie()}
 window.RocyOuvrirGalerie=open;
 document.addEventListener("click",function(e){
  var img=e.target&&e.target.closest?e.target.closest("img[data-photos],img[data-rocy-photos],#photoProduit,#detailPhoto"):null;if(!img)return;
