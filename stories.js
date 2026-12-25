@@ -53,7 +53,7 @@ async function showStory(){
  }
  $("viewerCaption").textContent=s.type_contenu==="image"?(s.texte||""):"";
  renderProgress();
- if(s.type_contenu==="image"&&s.musique_path){const audio=body.querySelector("audio");if(audio){audio.addEventListener("ended",next,{once:true});timer=setTimeout(next,30000);}}else if(s.type_contenu==="vocal"){const audio=body.querySelector("audio");if(audio)timer=setTimeout(next,Math.max(60000,((audio.duration||60)+5)*1000));}else if(s.type_contenu!=="video")timer=setTimeout(next,5000);
+ if(s.type_contenu==="image"&&s.musique_path){const audio=body.querySelector("audio");if(audio){audio.addEventListener("ended",next,{once:true});timer=setTimeout(next,30000);}}else if(s.type_contenu!=="video")timer=setTimeout(next,5000);
 }
 function next(){if(!groups.length)return;const g=groups[groupIndex];if(itemIndex+1<g.items.length){itemIndex++;showStory();}else nextGroup();}
 function nextGroup(){if(groupIndex+1<groups.length){groupIndex++;itemIndex=0;showStory();}else closeViewer();}
@@ -125,12 +125,6 @@ async function initComposer(){
   const url=URL.createObjectURL(file),el=document.createElement(file.type.startsWith("video/")?"video":"img");el.src=url;el.className="editor-preview";
   if(el.tagName==="VIDEO"){el.controls=true;el.playsInline=true;}preview.appendChild(el);
  });
- $("storyMusic").addEventListener("change",()=>{
-  const audio=$("musicPreview"),file=$("storyMusic").files[0];if(!audio)return;
-  if(audio.dataset.objectUrl)URL.revokeObjectURL(audio.dataset.objectUrl);
-  if(!file){audio.hidden=true;audio.removeAttribute("src");return;}
-  const url=URL.createObjectURL(file);audio.dataset.objectUrl=url;audio.src=url;audio.hidden=false;audio.load();
- });
  btn.addEventListener("click",publishStory);
 }
 async function audioToThirtySeconds(file,startSeconds){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw new Error("Le traitement audio n’est pas pris en charge par ce navigateur.");const ctx=new Ctx();let decoded;try{decoded=await ctx.decodeAudioData(await file.arrayBuffer());}finally{await ctx.close();}const rate=decoded.sampleRate,from=Math.min(Math.floor(Math.max(0,startSeconds)*rate),decoded.length),length=Math.min(30*rate,decoded.length-from),channels=Math.min(2,decoded.numberOfChannels),size=length*channels*2,buffer=new ArrayBuffer(44+size),v=new DataView(buffer);const tag=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};tag(0,"RIFF");v.setUint32(4,36+size,true);tag(8,"WAVE");tag(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,rate,true);v.setUint32(28,rate*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);tag(36,"data");v.setUint32(40,size,true);let p=44;for(let i=0;i<length;i++)for(let c=0;c<channels;c++){const x=Math.max(-1,Math.min(1,decoded.getChannelData(c)[from+i]));v.setInt16(p,x<0?x*32768:x*32767,true);p+=2;}return new Blob([buffer],{type:"audio/wav"});}
@@ -157,7 +151,7 @@ async function publishStory(){
   if(type==="image"&&musicFile){if(!musicFile.type.startsWith("audio/"))throw new Error("Choisissez un fichier audio valide.");const clip=await audioToThirtySeconds(musicFile,0);musicPath=user.id+"/"+crypto.randomUUID()+".wav";musicType="audio/wav";const {error:audioError}=await client.storage.from(BUCKET).upload(musicPath,clip,{contentType:musicType,upsert:false});if(audioError)throw audioError;}
   const {error}=await client.rpc("rocy_story_creer",{p_type_contenu:type,p_texte:text||null,p_media_path:path,p_media_type:mediaType,p_couleur_fond:type==="texte"?$("storyColor").value:null,p_musique_path:musicPath,p_musique_type:musicType});
   if(error)throw error;
-  $("storyText").value="";$("storyFile").value="";if($("mediaPreview"))$("mediaPreview").replaceChildren();if($("storyMusic"))$("storyMusic").value="";if($("musicPreview")){$("musicPreview").hidden=true;$("musicPreview").removeAttribute("src");}
+  $("storyText").value="";$("storyFile").value="";if($("mediaPreview"))$("mediaPreview").replaceChildren();if($("storyMusic"))$("storyMusic").value="";
   status.textContent="Story publiée. Elle sera visible pendant 24 heures.";
   await loadStories();
  }catch(e){
