@@ -95,8 +95,8 @@ BEGIN
     v_permission := v_item.permission;
     v_definition := regexp_replace(
       v_definition,
-      E'\\nBEGIN\\n',
-      E'\\nBEGIN\\n  IF NOT public.rocy_admin_verifier_permission_annonces('''||v_permission||''') THEN RAISE EXCEPTION ''Permission insuffisante pour cette action sur les annonces.''; END IF;\\n',
+      E'\nBEGIN\n',
+      E'\nBEGIN\n  IF NOT public.rocy_admin_verifier_permission_annonces('''||v_permission||''') THEN RAISE EXCEPTION ''Permission insuffisante pour cette action sur les annonces.''; END IF;\n',
       'i'
     );
     EXECUTE v_definition;
