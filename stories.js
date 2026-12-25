@@ -16,15 +16,20 @@ function groupRows(data){
 }
 function ensureViewer(){
  let v=$("storyViewer");
- if(v)return v;
- v=document.createElement("div");v.id="storyViewer";v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label","Lecture des stories");
- v.innerHTML='<div class="viewer-card"><div class="viewer-progress" id="viewerProgress"></div><div class="viewer-head"><img id="viewerAvatar" alt=""><strong id="viewerName">ROCYINTER</strong><button class="viewer-close" id="viewerClose" type="button">×</button></div><div class="viewer-body" id="viewerBody"></div><div class="viewer-caption" id="viewerCaption"></div><div class="viewer-tap prev" id="viewerPrev"></div><div class="viewer-tap next" id="viewerNext"></div></div>';
- document.body.appendChild(v);
- $("viewerClose").addEventListener("click",closeViewer);
- $("viewerPrev").addEventListener("click",previous);
- $("viewerNext").addEventListener("click",next);
- v.addEventListener("click",e=>{if(e.target===v)closeViewer();});
- document.addEventListener("keydown",e=>{if(e.key==="Escape")closeViewer();if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")previous();});
+ if(!v){
+  v=document.createElement("div");v.id="storyViewer";v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label","Lecture des stories");
+  v.innerHTML='<div class="viewer-card"><div class="viewer-progress" id="viewerProgress"></div><div class="viewer-head"><img id="viewerAvatar" alt=""><strong id="viewerName">ROCYINTER</strong><button class="viewer-close" id="viewerClose" type="button">×</button></div><div class="viewer-body" id="viewerBody"></div><div class="viewer-caption" id="viewerCaption"></div><div class="viewer-tap prev" id="viewerPrev"></div><div class="viewer-tap next" id="viewerNext"></div></div>';
+  document.body.appendChild(v);
+ }
+ if(v.dataset.controlsReady!=="1"){
+  const close=$("viewerClose"),prev=$("viewerPrev"),nextButton=$("viewerNext");
+  if(close)close.addEventListener("click",closeViewer);
+  if(prev)prev.addEventListener("click",previous);
+  if(nextButton)nextButton.addEventListener("click",next);
+  v.addEventListener("click",e=>{if(e.target===v)closeViewer();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeViewer();if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")previous();});
+  v.dataset.controlsReady="1";
+ }
  return v;
 }
 function attachSwipe(v){
