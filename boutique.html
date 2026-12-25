@@ -159,12 +159,13 @@ async function load(){
   else $("sellerAvatar").textContent=(seller.nom||"R").charAt(0).toUpperCase();
   $("productsCount").textContent=rows.length.toLocaleString("fr-FR")+" article(s)";
   $("countArticles").textContent=rows.length.toLocaleString("fr-FR")+" article(s) disponible(s)";
-  $("reviewsCount").textContent="Avis : à venir";
+
   drawProducts(rows);
   $("followBtn").hidden=!!(currentUser&&currentUser.id===vendeurId);
   if(!currentUser){$("followBtn").hidden=false;$("followBtn").textContent="＋ Suivre";}
   $("followBtn").addEventListener("click",()=>setFollowing(!following));
   await loadStats();
+  await loadReviews();
  }catch(e){$("productsGrid").innerHTML='<div class="state">'+esc(e.message||"Impossible de charger cette boutique.")+'</div>';}
 }
 load();
