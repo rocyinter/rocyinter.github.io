@@ -55,7 +55,7 @@ function showStory(){
   currentAudio=new Audio(s.musique_url);currentAudio.preload="auto";
   const start=Math.max(0,Number(s.musique_debut)||0);
   const playClip=()=>{try{currentAudio.currentTime=start;const p=currentAudio.play();if(p&&p.catch)p.catch(()=>{});timer=setTimeout(next,30000);}catch(_){timer=setTimeout(next,30000);}};
-  currentAudio.addEventListener("loadedmetadata",playClip,{once:true});
+  currentAudio.addEventListener("loadedmetadata",playClip,{once:true});currentAudio.addEventListener("ended",next,{once:true});
   currentAudio.addEventListener("error",()=>{timer=setTimeout(next,5000);},{once:true});
   if(currentAudio.readyState>=1)playClip();
  }else if(s.type_contenu!=="video")timer=setTimeout(next,5000);
@@ -139,6 +139,24 @@ async function initComposer(){
  });
  btn.addEventListener("click",publishStory);
 }
+async function trimAudioToWav(file,startSeconds,maxSeconds){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)throw new Error("Votre navigateur ne permet pas de découper la musique.");
+ const ctx=new AudioCtx();
+ try{
+  const decoded=await ctx.decodeAudioData(await file.arrayBuffer());
+  const start=Math.min(Math.max(0,startSeconds),Math.max(0,decoded.duration-0.05));
+  const duration=Math.min(maxSeconds,decoded.duration-start);
+  if(duration<=0)throw new Error("Le passage musical sélectionné est vide.");
+  const rate=decoded.sampleRate,frames=Math.floor(duration*rate),channels=Math.min(2,decoded.numberOfChannels);
+  const bytesPerSample=2,dataSize=frames*channels*bytesPerSample,buffer=new ArrayBuffer(44+dataSize),view=new DataView(buffer);
+  const write=(offset,str)=>{for(let i=0;i<str.length;i++)view.setUint8(offset+i,str.charCodeAt(i));};
+  write(0,"RIFF");view.setUint32(4,36+dataSize,true);write(8,"WAVE");write(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,rate,true);view.setUint32(28,rate*channels*bytesPerSample,true);view.setUint16(32,channels*bytesPerSample,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,dataSize,true);
+  let offset=44;
+  for(let i=0;i<frames;i++)for(let ch=0;ch<channels;ch++){let sample=decoded.getChannelData(ch)[Math.floor(start*rate)+i]||0;sample=Math.max(-1,Math.min(1,sample));view.setInt16(offset,sample<0?sample*32768:sample*32767,true);offset+=2;}
+  return {file:new File([buffer],"story-musique.wav",{type:"audio/wav"}),duration};
+ }finally{await ctx.close();}
+}
 function formatTime(n){n=Math.max(0,Math.floor(Number(n)||0));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");}
 async function publishStory(){
  const btn=$("publishStory"),status=$("publishStatus"),type=$("storyType").value,text=$("storyText").value.trim(),file=$("storyFile").files[0],musicFile=type==="image"?$("storyMusic").files[0]:null,color=type==="texte"?$("storyColor").value:"#123b5d",musicStart=Number($("musicStart").value)||0;
@@ -159,14 +177,19 @@ async function publishStory(){
    const {error:uploadError}=await client.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
    if(uploadError)throw uploadError;
   }
+  let musicDuration=30;
   if(musicFile){
    if(!musicFile.type.startsWith("audio/")||musicFile.size>15*1024*1024)throw new Error("La musique doit être un fichier audio de 15 Mo maximum.");
-   const ext=(musicFile.name.split(".").pop()||"mp3").toLowerCase().replace(/[^a-z0-9]/g,"");
-   musicPath=user.id+"/"+crypto.randomUUID()+"."+ext;
-   const {error:musicUploadError}=await client.storage.from(BUCKET).upload(musicPath,musicFile,{contentType:musicFile.type,upsert:false});
+   status.textContent="Découpage du passage musical…";
+   const trimmed=await trimAudioToWav(musicFile,musicStart,30);
+   musicDuration=Math.max(1,Math.min(30,Math.round(trimmed.duration)));
+   const trimmedFile=trimmed.file;
+   if(trimmedFile.size>15*1024*1024)throw new Error("L’extrait musical dépasse la taille autorisée.");
+   musicPath=user.id+"/"+crypto.randomUUID()+".wav";
+   const {error:musicUploadError}=await client.storage.from(BUCKET).upload(musicPath,trimmedFile,{contentType:"audio/wav",upsert:false});
    if(musicUploadError)throw musicUploadError;
   }
-  const {error}=await client.rpc("rocy_story_creer_avec_style",{p_type_contenu:type,p_texte:text||null,p_media_path:path,p_media_type:mediaType,p_couleur_fond:color,p_musique_path:musicPath,p_musique_debut:musicStart});
+  const {error}=await client.rpc("rocy_story_creer_avec_style",{p_type_contenu:type,p_texte:text||null,p_media_path:path,p_media_type:mediaType,p_couleur_fond:color,p_musique_path:musicPath,p_musique_debut:0,p_musique_duree:musicDuration});
   if(error)throw error;
   $("storyText").value="";$("storyFile").value="";$("storyMusic").value="";$("musicCrop").hidden=true;
   status.textContent="Story publiée. Elle sera visible pendant 24 heures.";
