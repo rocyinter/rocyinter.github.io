@@ -96,7 +96,7 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
  function labelStatus(s){return s==="en_attente_validation"?"En attente de validation":s==="en_ligne"?"En ligne":s==="suspendue"?"Suspendue":s==="refusee"?"Refusée":s||"—";}
  function sellerName(p){return (p.type_vendeur==="entreprise"&&String(p.nom_entreprise||"").trim())||String(p.nom_vendeur||p.vendeur_nom||"").trim()||"Nom du vendeur non renseigné";}
  function date(v){if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"});}
- function libelleAction(a){return ({validation:"Annonce validée",refus:"Annonce refusée",suspension:"Annonce suspendue",reactivation:"Annonce réactivée",resoumission:"Annonce resoumise"})[a]||a;}
+ function libelleAction(a){return ({validation:"Annonce validée",refus:"Annonce refusée",suspension:"Annonce suspendue",reactivation:"Annonce réactivée",resoumission:"Annonce resoumise",modification_validee:"Modification validée",modification_refusee:"Modification refusée"})[a]||a;}
  async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error){console.error("ROCYINTER annonce:",name,error);throw error;}return data;}
  async function init(){
   if(!sb){$("loading").textContent="Le service est momentanément indisponible.";return;}
