@@ -8,13 +8,15 @@ html[data-rocy-theme="dark"] body{background:#101C2C;color:#f3f4f6}html[data-roc
 <div class="toolbar"><strong id="count">Chargement des vendeurs évalués…</strong><button id="refresh">Actualiser</button></div><div id="state" class="state">Vérification des autorisations…</div><section id="grid" class="grid" hidden></section></main>
 <script>
 (async function(){
-const $=id=>document.getElementById(id),sb=window.RocySupabase||window.supabaseClient;\nconst rolesCollaborateurs=["admin_secondaire","gestionnaire_annonces","gestionnaire_commandes","gestionnaire_financier","service_client"];
+const $=id=>document.getElementById(id),sb=window.RocySupabase||window.supabaseClient;
+const rolesCollaborateurs=["admin_secondaire","gestionnaire_annonces","gestionnaire_commandes","gestionnaire_financier","service_client"];
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function load(){
  $("state").hidden=false;$("state").textContent="Chargement…";$("grid").hidden=true;
  try{
   if(window.RocyActualiserAcces)await window.RocyActualiserAcces();
-  if(!sb||!sb.auth||!sb.rpc)throw new Error("Le service de connexion est indisponible. Actualisez la page.");\n  const {data:user}=await sb.auth.getUser();if(!user.user){location.replace("connexion.html");return;}
+  if(!sb||!sb.auth||!sb.rpc)throw new Error("Le service de connexion est indisponible. Actualisez la page.");
+  const {data:user}=await sb.auth.getUser();if(!user.user){location.replace("connexion.html");return;}
   const {data:access,error:ae}=await sb.rpc("rocy_mes_acces");if(ae)throw ae;
   if(!(access?.est_admin_principal||(access?.connecte===true&&access?.actif===true&&rolesCollaborateurs.includes(access?.role))))throw new Error("Accès réservé aux collaborateurs administrateurs actifs.");
   const {data,error}=await sb.rpc("rocy_admin_lister_vendeurs_notes");if(error)throw error;
