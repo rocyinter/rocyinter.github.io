@@ -32,7 +32,7 @@ button.danger{background:var(--red)}button.success{background:var(--green)}
 .meta{font-size:12px;color:var(--muted);margin:3px 0;overflow-wrap:anywhere}
 .seller{font-size:12px;font-weight:750;color:var(--navy);margin-top:6px;overflow-wrap:anywhere}
 .status{display:inline-block;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:800;margin-top:9px;background:#eef0f3;color:#394454}
-.status.online{background:#e9f5ee;color:#167647}.status.suspended{background:#fff1df;color:#925000}.status.rejected{background:#fcebea;color:#a32119}
+.status.online{background:#e9f5ee;color:#167647}.status.suspended{background:#fff1df;color:#925000}.status.rejected{background:#fcebea;color:#a32119}.status.pending{background:#fff4d6;color:#815600}
 .reason{font-size:12px;line-height:1.5;margin:10px 0 0;padding:9px 11px;background:#f7f5ef;border-radius:9px;color:#536273;overflow-wrap:anywhere}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1 1 130px}
 .message{margin:14px 0;padding:12px 14px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:13px}
@@ -61,6 +61,7 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
  <div class="toolbar">
   <div class="filters" role="group" aria-label="Filtrer les annonces">
    <button class="light active" data-filter="toutes" type="button">Toutes</button>
+   <button class="light" data-filter="en_attente_validation" type="button">À valider</button>
    <button class="light" data-filter="en_ligne" type="button">En ligne</button>
    <button class="light" data-filter="suspendue" type="button">Suspendues</button>
    <button class="light" data-filter="refusee" type="button">Refusées</button>
@@ -80,7 +81,7 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function notice(t,type){const e=$("message");e.textContent=t;e.className="message"+(type?" "+type:"");e.classList.remove("hidden");}
  function clearNotice(){$("message").classList.add("hidden");}
- function labelStatus(s){return s==="en_ligne"?"En ligne":s==="suspendue"?"Suspendue":s==="refusee"?"Refusée":s||"—";}
+ function labelStatus(s){return s==="en_attente_validation"?"En attente de validation":s==="en_ligne"?"En ligne":s==="suspendue"?"Suspendue":s==="refusee"?"Refusée":s||"—";}
  function sellerName(p){return (p.type_vendeur==="entreprise"&&String(p.nom_entreprise||"").trim())||String(p.nom_vendeur||p.vendeur_nom||"").trim()||"Nom du vendeur non renseigné";}
  function date(v){if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleDateString("fr-FR");}
  async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error){console.error("ROCYINTER annonce:",name,error);throw error;}return data;}
@@ -112,7 +113,7 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
   $("liste").innerHTML=items.map(p=>{
    const image=p.photo||p.photo_url||(Array.isArray(p.photos)?p.photos[0]:"");
    const photo=image?'<img class="photo" loading="lazy" src="'+esc(image)+'" alt="">':'<div class="photo no-photo">ROCY</div>';
-   const status=p.statut==="en_ligne"?"online":p.statut==="suspendue"?"suspended":"rejected";
+   const status=p.statut==="en_attente_validation"?"pending":p.statut==="en_ligne"?"online":p.statut==="suspendue"?"suspended":"rejected";
    const reason=p.statut==="suspendue"?p.motif_suspension:p.motif_refus;
    const montantPrix=Number(p.prix_montant != null ? p.prix_montant : p.prix_produit || p.prix || 0);
    const devisePrix=String(p.devise_prix || "XOF").toUpperCase();
@@ -120,6 +121,7 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
      ? window.RocyFormatMontantDevise(montantPrix,devisePrix)
      : montantPrix.toLocaleString("fr-FR")+" "+devisePrix;
    let actions="";
+   if(p.statut==="en_attente_validation")actions='<button class="success" type="button" data-action="approve" data-id="'+p.id+'">Valider et publier</button><button class="danger" type="button" data-action="reject" data-id="'+p.id+'">Refuser avec motif</button>';
    if(p.statut==="en_ligne")actions='<button class="danger" type="button" data-action="suspend" data-id="'+p.id+'">Suspendre l’annonce</button><button class="light" type="button" data-action="reject" data-id="'+p.id+'">Refuser définitivement</button>';
    if(p.statut==="suspendue")actions='<button class="success" type="button" data-action="reactivate" data-id="'+p.id+'">Réactiver l’annonce</button>';
    return '<article class="card"><div class="product">'+photo+'<div class="details"><h2>'+esc(p.nom||p.titre||"Annonce sans titre")+'</h2><div class="meta">'+esc(prixLabel)+' · '+esc(p.ville||"Localisation non précisée")+'</div><div class="seller">'+esc(sellerName(p))+'</div><span class="status '+status+'">'+labelStatus(p.statut)+'</span></div></div>'+(p.categorie?'<div class="meta">'+esc(p.categorie)+'</div>':"")+(p.description?'<div class="meta">'+esc(p.description).slice(0,360)+'</div>':"")+(reason?'<div class="reason"><strong>Motif :</strong> '+esc(reason)+'</div>':"")+'<div class="actions">'+actions+'</div></article>';
@@ -130,7 +132,10 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
   if(operation)return;
   const p=annonces.find(x=>Number(x.id)===id);if(!p)return;
   try{
-   if(action==="reactivate"){
+   if(action==="approve"){
+    if(!confirm("Valider cette annonce ? Elle deviendra visible dans le catalogue public."))return;
+    operation=true;await rpc("rocy_admin_valider_produit",{p_id:id});notice("Annonce validée et publiée. Le vendeur a été notifié.","ok");
+   }else if(action==="reactivate"){
     if(!confirm("Réactiver cette annonce ? Elle redeviendra visible dans le catalogue public."))return;
     operation=true;await rpc("rocy_admin_reactiver_produit",{p_id:id});notice("Annonce réactivée. Elle est de nouveau en ligne.","ok");
    }else{
