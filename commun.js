@@ -1,4 +1,4 @@
-// ===== ROCYINTER - COMMUN.JS V8 =====
+// ===== ROCYINTER - COMMUN.JS V9 =====
 // Couche de compatibilité commune.
 // Le code central (Supabase, accès, journalisation, traces, menu, langues)
 // appartient exclusivement à rocy_devise.js.
@@ -8,7 +8,7 @@
 (function(){
   "use strict";
 
-  if(window.__ROCY_COMMUN_V8_CHARGE) return;
+  if(window.__ROCY_COMMUN_V9_CHARGE) return;
   window.__ROCY_COMMUN_V8_CHARGE = true;
 
   function enregistrerTrace(niveau,type,message,details){
@@ -22,7 +22,7 @@
   }
 
   window.RocyCommun = {
-    version:"8",
+    version:"9",
     enregistrerTrace:enregistrerTrace,
     obtenirClientSupabase:function(){
       return window.RocySupabase || window.supabaseClient || null;
@@ -38,7 +38,7 @@
   function installerVisionneusePhotos(){
     if(document.getElementById("rocyPhotoViewer"))return;
     var style=document.createElement("style");
-    style.textContent="#rocyPhotoViewer{position:fixed;inset:0;z-index:1000000;display:none;align-items:center;justify-content:center;background:rgba(5,10,18,.96);padding:54px 58px 64px;touch-action:pan-y}#rocyPhotoViewer.is-open{display:flex}#rocyPhotoViewer img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-drag:none}#rocyPhotoViewer button{position:absolute;display:grid;place-items:center;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;width:44px;height:44px;font-size:27px;cursor:pointer}#rocyPhotoViewer button:focus-visible{outline:3px solid #D6A928;outline-offset:3px}#rocyPhotoClose{top:14px;right:14px}#rocyPhotoPrev{left:12px;top:50%;transform:translateY(-50%)}#rocyPhotoNext{right:12px;top:50%;transform:translateY(-50%)}#rocyPhotoCount{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font:600 14px Inter,Arial,sans-serif}@media(max-width:600px){#rocyPhotoViewer{padding:50px 46px 58px}#rocyPhotoViewer button{width:40px;height:40px}#rocyPhotoPrev{left:5px}#rocyPhotoNext{right:5px}}";
+    style.textContent="#rocyPhotoViewer{position:fixed;inset:0;z-index:1000000;display:none;align-items:center;justify-content:center;background:rgba(5,10,18,.96);padding:54px 58px 64px;touch-action:pan-y}#rocyPhotoViewer.is-open{display:flex}#rocyPhotoViewer img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-drag:none}#rocyPhotoViewer button{position:absolute;display:grid;place-items:center;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;width:44px;height:44px;font-size:27px;cursor:pointer;z-index:3;pointer-events:auto;touch-action:manipulation}#rocyPhotoViewer button:focus-visible{outline:3px solid #D6A928;outline-offset:3px}#rocyPhotoClose{top:14px;right:14px}#rocyPhotoPrev{left:12px;top:50%;transform:translateY(-50%)}#rocyPhotoNext{right:12px;top:50%;transform:translateY(-50%)}#rocyPhotoCount{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font:600 14px Inter,Arial,sans-serif}@media(max-width:600px){#rocyPhotoViewer{padding:50px 46px 58px}#rocyPhotoViewer button{width:40px;height:40px;z-index:3}#rocyPhotoPrev{left:5px}#rocyPhotoNext{right:5px}}";
     document.head.appendChild(style);
     var box=document.createElement("div");box.id="rocyPhotoViewer";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","Visionneuse des photos de l’article");
     box.innerHTML='<button type="button" id="rocyPhotoClose" aria-label="Fermer">×</button><button type="button" id="rocyPhotoPrev" aria-label="Photo précédente">‹</button><img alt="Photo agrandie"><button type="button" id="rocyPhotoNext" aria-label="Photo suivante">›</button><div id="rocyPhotoCount" aria-live="polite"></div>';
@@ -48,8 +48,8 @@
     function close(){box.classList.remove("is-open");document.body.style.overflow="";if(origin&&origin.isConnected&&origin.focus)origin.focus();origin=null;}
     function step(delta){if(images.length<2)return;current=(current+delta+images.length)%images.length;render();}
     box.querySelector("#rocyPhotoClose").addEventListener("click",close);
-    box.querySelector("#rocyPhotoPrev").addEventListener("click",function(){step(-1);});
-    box.querySelector("#rocyPhotoNext").addEventListener("click",function(){step(1);});
+    box.querySelector("#rocyPhotoPrev").addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();step(-1);},true);
+    box.querySelector("#rocyPhotoNext").addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();step(1);},true);
     box.addEventListener("click",function(e){if(e.target===box)close();});
     document.addEventListener("keydown",function(e){if(!box.classList.contains("is-open"))return;if(e.key==="Escape")close();if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1);});
     box.addEventListener("touchstart",function(e){if(!e.touches||e.touches.length!==1)return;startX=e.touches[0].clientX;startY=e.touches[0].clientY;},{passive:true});
