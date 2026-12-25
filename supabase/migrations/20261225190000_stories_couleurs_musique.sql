@@ -18,7 +18,7 @@ ALTER TABLE public.rocy_stories
     (musique_path IS NULL AND musique_debut=0 AND musique_duree=30)
     OR
     (type_contenu='image' AND musique_path IS NOT NULL
-      AND musique_debut>=0 AND musique_debut<=86400 AND musique_duree=30)
+      AND musique_debut>=0 AND musique_debut<=86400 AND musique_duree BETWEEN 1 AND 30)
   );
 
 INSERT INTO storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
@@ -37,7 +37,8 @@ CREATE OR REPLACE FUNCTION public.rocy_story_creer_avec_style(
   p_media_type text,
   p_couleur_fond text,
   p_musique_path text,
-  p_musique_debut numeric
+  p_musique_debut numeric,
+  p_musique_duree integer
 )
 RETURNS uuid
 LANGUAGE plpgsql
@@ -81,7 +82,8 @@ BEGIN
     IF p_type_contenu<>'image'
        OR p_musique_path NOT LIKE v_uid::text || '/%'
        OR COALESCE(p_musique_debut,-1)<0
-       OR p_musique_debut>86400 THEN
+       OR p_musique_debut>86400
+       OR COALESCE(p_musique_duree,0)<1 OR p_musique_duree>30 THEN
       RAISE EXCEPTION 'La musique est autorisée uniquement sur une photo, avec un passage valide.';
     END IF;
   ELSIF COALESCE(p_musique_debut,0)<>0 THEN
@@ -96,14 +98,14 @@ BEGIN
   VALUES(
     v_uid,v_admin,p_type_contenu,NULLIF(btrim(p_texte),''),p_media_path,p_media_type,
     CASE WHEN p_type_contenu='texte' THEN p_couleur_fond ELSE '#123b5d' END,
-    p_musique_path,COALESCE(p_musique_debut,0),30,now()+interval '24 hours'
+    p_musique_path,COALESCE(p_musique_debut,0),CASE WHEN p_musique_path IS NULL THEN 30 ELSE p_musique_duree END,now()+interval '24 hours'
   )
   RETURNING id INTO v_id;
   RETURN v_id;
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.rocy_story_creer_avec_style(text,text,text,text,text,text,numeric) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.rocy_story_creer_avec_style(text,text,text,text,text,text,numeric,integer) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.rocy_story_creer_avec_style(text,text,text,text,text,text,numeric) TO authenticated;
 
 DROP FUNCTION IF EXISTS public.rocy_story_lister_accueil();
