@@ -306,6 +306,7 @@ html[data-rocy-theme="dark"] .badge-boost{background:#203D50;color:#D9EDF8}
 #listeProduits .card-location{display:block;overflow:hidden;color:#5e6b7b;font-size:12px;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
 #listeProduits .card-category{align-self:flex-start;max-width:100%;overflow:hidden;padding:4px 8px;border-radius:999px;background:#f4f6f8;color:#536273;font-size:10px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
 #listeProduits .card-seller{display:block;overflow:hidden;color:#788392;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+#listeProduits .card-product-state{display:inline-flex;align-self:flex-start;padding:4px 8px;border-radius:7px;background:#EEF3F7;color:#123B5D;font-size:10px;font-weight:800}
 #listeProduits .card-badges{position:absolute;z-index:2;top:9px;left:9px;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - 18px)}
 #listeProduits .badge-pro,#listeProduits .badge-boost{display:inline-flex;margin:0;padding:5px 8px;border-radius:999px;font-size:10px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .pagination-zone{display:flex;justify-content:center;padding:8px 18px 38px}
@@ -667,7 +668,7 @@ async function fetchCatalogueAvecReessais(url,options){
 }
 function construireURLCatalogue(){
   var params=new URLSearchParams();
-  params.set("select","id,nom,prix,prix_montant,devise_prix,description,ville,photo,photos,categorie,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue");
+  params.set("select","id,nom,prix,prix_montant,devise_prix,description,ville,photo,photos,categorie,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue,etat_produit");
   params.set("order","priorite_catalogue.asc,created_at.desc,id.desc");
   params.set("limit",String(pageCatalogue.limit+1));
   var filtres=[];
@@ -804,6 +805,7 @@ function afficher(produits,updateStatus,nouveauxProduits){
       '<small class="prix-equivalent" data-rocy-equivalent data-rocy-amount="'+prixOriginal+'" data-rocy-currency="'+deviseOriginal+'"></small>'+
       '<span class="card-location">⌖ '+ville+'</span>'+
       '<span class="card-category">'+categorie+'</span>'+
+      (p.etat_produit?'<span class="card-product-state">État : '+echapperHTML(p.etat_produit)+'</span>':'')+
       '<span class="card-seller">'+vendeur+'</span></div></a>';
   }).join("");
   if(Array.isArray(nouveauxProduits)){
