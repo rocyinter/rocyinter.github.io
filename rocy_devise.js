@@ -497,6 +497,8 @@
 
         '<a href="vendeur.html" data-original="Tableau Vendeur" data-menu="vendeur">Tableau Vendeur</a>' +
 
+        '<a href="stories.html" data-original="Stories" data-menu="stories">Stories</a>' +
+
         '<a href="acheteur.html" data-original="Tableau Acheteur" data-menu="acheteur">Tableau Acheteur</a>' +
 
         '<a href="admin.html" data-original="Tableau Admin" data-menu="admin">Tableau Admin</a>' +
@@ -1438,6 +1440,7 @@
     afficherLienMenu("notifications",false);
     afficherLienMenu("publier",false);
     afficherLienMenu("vendeur",false);
+    afficherLienMenu("stories",false);
     afficherLienMenu("acheteur",false);
     afficherLienMenu("admin",false);
     afficherLienMenu("gestion_annonces",false);
@@ -1458,10 +1461,12 @@
       }
       if(roleProfil === "vendeur"){
         afficherLienMenu("vendeur",true);
+        afficherLienMenu("stories",true);
         afficherLienMenu("messages",true);
         if(actif) afficherLienMenu("publier",true);
       }
       if(actif && principal){
+        afficherLienMenu("stories",true);
         afficherLienMenu("messages",true);
         afficherLienMenu("publier",true);
         afficherLienMenu("vendeur",true);
@@ -1476,6 +1481,7 @@
         afficherLienMenu("profil",true);
       }
       if(actif && !principal && ["admin_secondaire","gestionnaire_annonces","gestionnaire_commandes","gestionnaire_financier","service_client"].includes(acces.role)){
+        if(acces.role==="gestionnaire_annonces") afficherLienMenu("stories",true);
         afficherLienMenu("gestion_annonces",true);
         afficherLienMenu("gestion_avis",true);
         afficherLienMenu("collaborateur",true);
@@ -2113,7 +2119,7 @@
     document.addEventListener("keydown",function(e){if(e.key==="Escape"&&viewer.classList.contains("open"))close();});
     document.addEventListener("click",function(e){
       var target=e.target;
-      if(!target||target.tagName!=="IMG"||target.closest("#rocyImageViewer")||target.dataset.noZoom==="true"||target.closest("button,[data-no-image-zoom]"))return;
+      if(!target||target.tagName!=="IMG"||target.closest("#rocyImageViewer")||target.dataset.noZoom==="true"||target.closest("a,button,[data-no-image-zoom]"))return;
       var src=target.currentSrc||target.src;if(!src)return;
       e.preventDefault();e.stopPropagation();
       image.src=src;image.alt=target.alt||"Image agrandie";scale=1;apply();viewer.classList.add("open");
