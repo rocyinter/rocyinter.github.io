@@ -66,7 +66,7 @@ html[data-rocy-theme="dark"] .product-meta,#countArticles{color:#B9C5D2}
           <span id="productsCount">0 article</span>
         </div>
       </div>
-      <button id="followBtn" type="button" hidden>＋ Suivre</button>
+      <button id="followBtn" type="button" hidden>Suivre</button>
     </div>
     <p class="status" id="followStatus" role="status" aria-live="polite"></p>
   </section>
@@ -111,7 +111,7 @@ async function setFollowing(value){
   const {error}=await authClient.rpc(fn,{p_vendeur_id:vendeurId});
   if(error)throw error;
   following=value;
-  $("followBtn").textContent=value?"✓ Abonné":"＋ Suivre";
+  $("followBtn").textContent=value?"Abonné":"Suivre";
   $("followBtn").classList.toggle("following",value);
   status(value?"Vous recevrez une notification après validation des nouveaux articles de ce vendeur.":"Vous ne recevrez plus les notifications de ce vendeur.");
   await loadStats();
@@ -136,7 +136,7 @@ async function loadStats(){
  if(error||!data)return;
  $("followersCount").textContent=(Number(data.abonnes)||0).toLocaleString("fr-FR")+" abonné(s)";
  following=!!data.suivi;
- $("followBtn").textContent=following?"✓ Abonné":"＋ Suivre";
+ $("followBtn").textContent=following?"Abonné":"Suivre";
  $("followBtn").classList.toggle("following",following);
 }
 async function load(){
@@ -162,7 +162,7 @@ async function load(){
 
   drawProducts(rows);
   $("followBtn").hidden=!!(currentUser&&currentUser.id===vendeurId);
-  if(!currentUser){$("followBtn").hidden=false;$("followBtn").textContent="＋ Suivre";}
+  if(!currentUser){$("followBtn").hidden=false;$("followBtn").textContent="Suivre";}
   $("followBtn").addEventListener("click",()=>setFollowing(!following));
   await loadStats();
   await loadReviews();
