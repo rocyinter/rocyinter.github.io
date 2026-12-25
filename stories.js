@@ -27,7 +27,7 @@ function ensureViewer(){
  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeViewer();if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")previous();});
  return v;
 }
-function closeViewer(){if(timer)clearTimeout(timer);if(progressTimer)clearInterval(progressTimer);timer=null;progressTimer=null;const v=$("storyViewer");if(v)v.classList.remove("open");const body=$("viewerBody");if(body)body.replaceChildren();}
+function closeViewer(){if(timer)clearTimeout(timer);if(progressTimer)clearInterval(progressTimer);if(currentAudio){currentAudio.pause();currentAudio=null;}timer=null;progressTimer=null;const v=$("storyViewer");if(v)v.classList.remove("open");const body=$("viewerBody");if(body)body.replaceChildren();}
 function renderProgress(){
  const p=$("viewerProgress");if(!p)return;
  p.innerHTML=groups[groupIndex].items.map((_,i)=>'<span><i style="width:'+(i<itemIndex?"100%":i===itemIndex?"0%":"0%")+'"></i></span>').join("");
@@ -51,7 +51,14 @@ function showStory(){
  }
  $("viewerCaption").textContent=s.type_contenu==="texte"?"":(s.texte||"");
  renderProgress();
- if(s.type_contenu!=="video")timer=setTimeout(next,5000);
+ if(s.type_contenu==="image"&&s.musique_url){
+  currentAudio=new Audio(s.musique_url);currentAudio.preload="auto";
+  const start=Math.max(0,Number(s.musique_debut)||0);
+  const playClip=()=>{try{currentAudio.currentTime=start;const p=currentAudio.play();if(p&&p.catch)p.catch(()=>{});timer=setTimeout(next,30000);}catch(_){timer=setTimeout(next,30000);}};
+  currentAudio.addEventListener("loadedmetadata",playClip,{once:true});
+  currentAudio.addEventListener("error",()=>{timer=setTimeout(next,5000);},{once:true});
+  if(currentAudio.readyState>=1)playClip();
+ }else if(s.type_contenu!=="video")timer=setTimeout(next,5000);
 }
 function next(){if(!groups.length)return;const g=groups[groupIndex];if(itemIndex+1<g.items.length){itemIndex++;showStory();}else nextGroup();}
 function nextGroup(){if(groupIndex+1<groups.length){groupIndex++;itemIndex=0;showStory();}else closeViewer();}
@@ -135,7 +142,7 @@ async function initComposer(){
 function formatTime(n){n=Math.max(0,Math.floor(Number(n)||0));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");}\nasync function publishStory(){
  const btn=$("publishStory"),status=$("publishStatus"),type=$("storyType").value,text=$("storyText").value.trim(),file=$("storyFile").files[0],musicFile=type==="image"?$("storyMusic").files[0]:null,color=type==="texte"?$("storyColor").value:"#123b5d",musicStart=Number($("musicStart").value)||0;
  btn.disabled=true;status.textContent="Publication en cours…";
- let path=null;
+ let path=null,musicPath=null;
  try{
   let mediaType=null;
   if(type==="texte"&&!text)throw new Error("Écrivez un texte avant de publier.");
@@ -164,7 +171,8 @@ function formatTime(n){n=Math.max(0,Math.floor(Number(n)||0));return Math.floor(
   status.textContent="Story publiée. Elle sera visible pendant 24 heures.";
   await loadStories();
  }catch(e){
-  if(path)try{await client.storage.from(BUCKET).remove([path]);}catch(_){}\n  if(musicPath)try{await client.storage.from(BUCKET).remove([musicPath]);}catch(_){}
+  if(path)try{await client.storage.from(BUCKET).remove([path]);}catch(_){}
+  if(musicPath)try{await client.storage.from(BUCKET).remove([musicPath]);}catch(_){}
   status.textContent=e.message||"Impossible de publier la story.";
  }finally{btn.disabled=false;}
 }
