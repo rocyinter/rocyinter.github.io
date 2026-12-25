@@ -34,7 +34,6 @@
   if(typeof window.enregistrerTrace !== "function"){
     window.enregistrerTrace = enregistrerTrace;
   }
-}
   // Visionneuse photo commune sur toutes les pages ROCYINTER.
   function installerVisionneusePhotos(){
     if(document.getElementById("rocyPhotoViewer"))return;
