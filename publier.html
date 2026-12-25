@@ -195,6 +195,29 @@ Va sur Connexion pour ajouter ton vrai email.
 <input type="text" id="villeProduit" placeholder="Ex: Cotonou, Bénin - Paris, France - Lagos, Nigeria" autocomplete="address-level2">
 </div>
 <div class="publier-field">
+<label for="etatProduit">État du produit *</label>
+<select id="etatProduit" required>
+<option value="Neuf">Neuf</option>
+<option value="Très bon état">Très bon état</option>
+<option value="Bon état">Bon état</option>
+<option value="Satisfaisant">Satisfaisant</option>
+</select>
+</div>
+<div class="publier-field">
+<label for="modeDisponibiliteProduit">Disponibilité *</label>
+<select id="modeDisponibiliteProduit" required onchange="actualiserChampsDisponibilite()">
+<option value="disponible_immediatement">Disponible immédiatement</option>
+<option value="fabrication_sur_commande">Fabrication sur commande</option>
+<option value="approvisionnement_apres_commande">Approvisionnement après commande</option>
+<option value="precommande">Précommande</option>
+</select>
+</div>
+<div class="publier-field">
+<label for="quantiteStockProduit">Quantité en stock</label>
+<input type="number" id="quantiteStockProduit" min="0" step="1" inputmode="numeric" placeholder="Ex : 10">
+<small id="aideQuantiteStock" style="display:block;color:#647184;margin-top:6px">Obligatoire pour une disponibilité immédiate. Pour les autres modes, laisse vide si tu ne souhaites pas suivre une quantité.</small>
+</div>
+<div class="publier-field">
 <label for="livraisonProduit">Livraison</label>
 <select id="livraisonProduit">
 <option>DHL - Mondiale</option>
@@ -422,6 +445,29 @@ function calculerCommissionPublier(){
     };
 }
 
+function actualiserChampsDisponibilite(){
+    var mode=document.getElementById('modeDisponibiliteProduit').value;
+    var champ=document.getElementById('quantiteStockProduit');
+    var aide=document.getElementById('aideQuantiteStock');
+    var immediat=mode==='disponible_immediatement';
+    champ.required=immediat;
+    champ.placeholder=immediat?'Quantité obligatoire':'Facultatif — laisser vide sans suivi de stock';
+    aide.textContent=immediat
+      ? 'Indique la quantité réellement disponible. À zéro, l’article sera retiré automatiquement de l’accueil et de la recherche.'
+      : 'Facultatif : si tu indiques une quantité, ROCYINTER suivra le stock et masquera l’article lorsqu’il atteindra zéro. Si tu laisses vide, aucun suivi de quantité ne sera appliqué.';
+}
+function lireQuantiteStock(){
+    var valeur=document.getElementById('quantiteStockProduit').value.trim();
+    var mode=document.getElementById('modeDisponibiliteProduit').value;
+    if(valeur===''){
+      if(mode==='disponible_immediatement') throw new Error('La quantité est obligatoire pour un article disponible immédiatement.');
+      return null;
+    }
+    var q=Number(valeur);
+    if(!Number.isSafeInteger(q)||q<0) throw new Error('La quantité doit être un nombre entier positif ou nul.');
+    return q;
+}
+
 /* =====================================================
    CHARGEMENT D'UN PRODUIT À MODIFIER
 ===================================================== */
@@ -533,6 +579,11 @@ async function chargerProduitAModifier(){
         document.getElementById('livraisonProduit').value =
             p.livraison;
     }
+
+    document.getElementById('etatProduit').value = p.etat_produit || 'Neuf';
+    document.getElementById('modeDisponibiliteProduit').value = p.mode_disponibilite || 'disponible_immediatement';
+    document.getElementById('quantiteStockProduit').value = p.quantite_stock == null ? '' : String(p.quantite_stock);
+    actualiserChampsDisponibilite();
 
     _photosSelectionnees = normaliserPhotosProduit(p).map(function(url){ return {type:'url',url:url}; });
     rendreApercuPhotos();
@@ -787,6 +838,11 @@ async function publierProduit(e){
     var ville = document.getElementById('villeProduit').value.trim();
     var livraison = document.getElementById('livraisonProduit').value;
     var description = document.getElementById('descProduit').value.trim();
+    var etatProduit = document.getElementById('etatProduit').value;
+    var modeDisponibilite = document.getElementById('modeDisponibiliteProduit').value;
+    var quantiteStock;
+    try { quantiteStock = lireQuantiteStock(); }
+    catch(stockErreur){ afficherErreur(stockErreur.message); return; }
 
     if(!nom || !Number.isFinite(prix) || prix <= 0 || prix > 9999999999999999.99 ||
        (devisePrix === 'XOF' && !Number.isInteger(prix)) ||
@@ -808,7 +864,7 @@ async function publierProduit(e){
         var resultat;
 
         if(_idEnModification){
-            resultat = await sb.rpc('rocy_modifier_produit_multidevise',{
+            resultat = await sb.rpc('rocy_modifier_produit_multidevise_stock',{
                 p_id:Number(_idEnModification),
                 p_nom:nom,
                 p_prix:prix,
@@ -818,11 +874,14 @@ async function publierProduit(e){
                 p_livraison:livraison,
                 p_description:description,
                 p_photo:photosFinales[0] || null,
-                p_photos:photosFinales
+                p_photos:photosFinales,
+                p_etat_produit:etatProduit,
+                p_mode_disponibilite:modeDisponibilite,
+                p_quantite_stock:quantiteStock
             });
 
         }else{
-            resultat = await sb.rpc('rocy_publier_produit_multidevise',{
+            resultat = await sb.rpc('rocy_publier_produit_multidevise_stock',{
                 p_nom:nom,
                 p_prix:prix,
                 p_devise:devisePrix,
@@ -831,7 +890,10 @@ async function publierProduit(e){
                 p_livraison:livraison,
                 p_description:description,
                 p_photo:photosFinales[0] || null,
-                p_photos:photosFinales
+                p_photos:photosFinales,
+                p_etat_produit:etatProduit,
+                p_mode_disponibilite:modeDisponibilite,
+                p_quantite_stock:quantiteStock
             });
         }
 
