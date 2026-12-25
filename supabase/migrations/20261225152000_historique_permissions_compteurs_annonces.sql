@@ -93,11 +93,10 @@ BEGIN
   LOOP
     v_definition := pg_get_functiondef(v_item.signature);
     v_permission := v_item.permission;
-    v_definition := regexp_replace(
-      v_definition,
-      E'\nBEGIN\n',
-      E'\nBEGIN\n  IF NOT public.rocy_admin_verifier_permission_annonces('''||v_permission||''') THEN RAISE EXCEPTION ''Permission insuffisante pour cette action sur les annonces.''; END IF;\n',
-      'i'
+    v_definition := overlay(
+      v_definition placing
+        'BEGIN IF NOT public.rocy_admin_verifier_permission_annonces('''||v_permission||''') THEN RAISE EXCEPTION ''Permission insuffisante pour cette action sur les annonces.''; END IF;'
+      from strpos(v_definition,'BEGIN') for 5
     );
     EXECUTE v_definition;
   END LOOP;
