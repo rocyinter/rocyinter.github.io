@@ -49,7 +49,7 @@ function attachSwipe(v){
   e.preventDefault();
  },{passive:false});
 }
-function closeViewer(){if(timer)clearTimeout(timer);if(progressTimer)clearInterval(progressTimer);timer=null;progressTimer=null;const v=$("storyViewer");if(v)v.classList.remove("open");const body=$("viewerBody");if(body){body.querySelectorAll("audio,video").forEach(m=>{m.pause();m.currentTime=0;});body.replaceChildren();}}
+function closeViewer(){if(timer)clearTimeout(timer);if(progressTimer)clearInterval(progressTimer);timer=null;progressTimer=null;stopStoryAudio();const v=$("storyViewer");if(v)v.classList.remove("open");const body=$("viewerBody");if(body){body.querySelectorAll("audio,video").forEach(m=>{m.pause();m.currentTime=0;});body.replaceChildren();}}
 function renderProgress(durationMs=5000){
  const p=$("viewerProgress");if(!p)return;
  p.innerHTML=groups[groupIndex].items.map((_,i)=>'<span><i style="width:'+(i<itemIndex?"100%":i===itemIndex?"0%":"0%")+'"></i></span>').join("");
