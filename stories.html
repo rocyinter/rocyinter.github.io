@@ -19,6 +19,8 @@ main{width:min(980px,calc(100% - 28px));margin:22px auto 48px}
 label{display:block;font-weight:750;margin:12px 0 6px}
 input,textarea,select{width:100%;border:1px solid #ccd5df;border-radius:10px;padding:12px;font:inherit;background:#fff}
 textarea{min-height:100px;resize:vertical}
+.color-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.color-row input[type=color]{width:58px;height:46px;padding:4px;cursor:pointer}.story-text-preview{min-height:110px;border-radius:14px;display:grid;place-items:center;padding:18px;color:#fff;text-align:center;font-weight:850;font-size:22px;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+.music-tools{padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:10px}.music-tools input[type=range]{padding:0}.music-preview{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.music-preview audio{width:100%}
 button,.btn{border:0;border-radius:11px;padding:12px 17px;background:var(--teal);color:#fff;font-weight:800;cursor:pointer;min-height:44px}
 button:disabled{opacity:.45;cursor:not-allowed}
 .note{font-size:13px;color:#586678}.notice{padding:13px;background:#fff7df;border:1px solid #ead89b;border-radius:12px;margin:12px 0}
@@ -54,7 +56,22 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <select id="storyType"><option value="texte">Texte</option><option value="image">Photo</option><option value="video">Vidéo</option></select>
 <label for="storyText">Texte ou légende (500 caractères maximum)</label>
 <textarea id="storyText" maxlength="500" placeholder="Écrivez votre message…"></textarea>
+<div id="textStyleField">
+<label for="storyColor">Couleur d’arrière-plan</label>
+<div class="color-row"><input id="storyColor" type="color" value="#123b5d" aria-label="Choisir la couleur d’arrière-plan"><span class="note">Choisissez la couleur qui accompagnera votre texte.</span></div>
+<div id="storyTextPreview" class="story-text-preview" style="background:#123b5d">Votre texte apparaîtra ici</div>
+</div>
 <div id="mediaField" hidden><label for="storyFile">Choisir une photo ou une vidéo</label><input id="storyFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><p class="note">Photo : 10 Mo maximum. Vidéo : 50 Mo maximum.</p></div>
+<div id="musicField" class="music-tools" hidden>
+<label for="storyMusic">Ajouter une musique à la photo (facultatif)</label>
+<input id="storyMusic" type="file" accept="audio/*">
+<p class="note">Choisissez un fichier audio. Sélectionnez le début du passage : seuls 30 secondes seront diffusées avec votre photo. 15 Mo maximum.</p>
+<div id="musicCrop" hidden>
+<label for="musicStart">Choisir le passage (début : <span id="musicStartLabel">0:00</span>)</label>
+<input id="musicStart" type="range" min="0" max="0" step="1" value="0">
+<div class="music-preview"><span id="musicDuration" class="note"></span><audio id="musicPreview" controls preload="metadata"></audio></div>
+</div>
+</div>
 <button id="publishStory" type="button" disabled>Publier ma story</button>
 <p class="status" id="publishStatus" role="status" aria-live="polite"></p>
 </div>
@@ -64,6 +81,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div id="storyViewer" aria-modal="true" role="dialog" aria-label="Lecture des stories">
 <div class="viewer-card"><div class="viewer-progress" id="viewerProgress"></div><div class="viewer-head"><img id="viewerAvatar" alt=""><strong id="viewerName">ROCYINTER</strong><button class="viewer-close" id="viewerClose" type="button">Fermer</button></div><div class="viewer-body" id="viewerBody"></div><div class="viewer-caption" id="viewerCaption"></div><div class="viewer-tap prev" id="viewerPrev"></div><div class="viewer-tap next" id="viewerNext"></div></div>
 </div>
-<script src="stories.js?v=1"></script>
+<script src="stories.js?v=2"></script>
 </body>
 </html>
