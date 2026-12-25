@@ -54,7 +54,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <select id="storyType"><option value="texte">Texte</option><option value="image">Photo</option><option value="video">Vidéo</option></select>
 <label for="storyText">Texte ou légende (500 caractères maximum)</label>
 <textarea id="storyText" maxlength="500" placeholder="Écrivez votre message…"></textarea>
+<div id="textColorField"><label for="storyColor">Couleur de fond du texte</label><input id="storyColor" type="color" value="#123b5d" style="height:54px;padding:5px"><p class="note">Choisissez la couleur d’arrière-plan de votre story texte.</p></div>
 <div id="mediaField" hidden><label for="storyFile">Choisir une photo ou une vidéo</label><input id="storyFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><p class="note">Photo : 10 Mo maximum. Vidéo : 50 Mo maximum.</p></div>
+<div id="musicField" hidden><label for="storyMusic">Musique de la photo (facultatif)</label><input id="storyMusic" type="file" accept="audio/*"><p class="note">Un extrait de 30 secondes maximum sera préparé automatiquement.</p><label for="musicStart">Début de l’extrait (secondes)</label><input id="musicStart" type="number" min="0" step="1" value="0"></div>
 <button id="publishStory" type="button" disabled>Publier ma story</button>
 <p class="status" id="publishStatus" role="status" aria-live="polite"></p>
 </div>
