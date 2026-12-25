@@ -47,12 +47,11 @@ function showStory(){
  }else if(s.type_contenu==="image"){
   const img=document.createElement("img");img.src=s.url;img.alt="Story de "+g.name;body.appendChild(img);
  }else if(s.type_contenu==="video"){
-  const video=document.createElement("video");video.src=s.url;video.autoplay=true;video.playsInline=true;video.controls=true;video.addEventListener("ended",next,{once:true});body.appendChild(video);
+  const video=document.createElement("video");video.src=s.url;video.autoplay=true;video.playsInline=true;video.controls=true;video.addEventListener("ended",next,{once:true});video.addEventListener("error",()=>{timer=setTimeout(next,5000);},{once:true});body.appendChild(video);
  }
  $("viewerCaption").textContent=s.type_contenu==="texte"?"":(s.texte||"");
  renderProgress();
- const duration=s.type_contenu==="video"?15000:5000;
- timer=setTimeout(next,duration);
+ if(s.type_contenu!=="video")timer=setTimeout(next,5000);
 }
 function next(){if(!groups.length)return;const g=groups[groupIndex];if(itemIndex+1<g.items.length){itemIndex++;showStory();}else nextGroup();}
 function nextGroup(){if(groupIndex+1<groups.length){groupIndex++;itemIndex=0;showStory();}else closeViewer();}
