@@ -788,7 +788,7 @@ async function chargerProduits() {
     infoBoostPro.textContent = "";
   }
 
-  var res = await supabaseClient.from("produits").select("id,nom,titre,prix,prix_montant,devise_prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,motif_refus,statut_paiement,frais_annonce,total_paye,total_a_payer,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur,etat_produit,mode_disponibilite,quantite_stock").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
+  var res = await supabaseClient.from("produits").select("id,nom,titre,prix,prix_montant,devise_prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,motif_refus,statut_paiement,frais_annonce,total_paye,total_a_payer,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur,etat_produit,mode_disponibilite,quantite_stock,revision_en_attente,revision_en_attente_id").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
 
   if (res.error) {
     console.error("Erreur produits :", res.error.message);
@@ -858,6 +858,7 @@ async function chargerProduits() {
     var detailStock = p.quantite_stock === null || p.quantite_stock === undefined
       ? "Stock non suivi"
       : "Quantité suivie : " + Number(p.quantite_stock);
+    if(p.revision_en_attente) statutProduitTxt += " · ✍️ Modification importante en cours de vérification — version précédente conservée";
     infos.textContent = "Publication : " + statutProduitTxt +
       " · État : " + (p.etat_produit || "Non renseigné") +
       " · Disponibilité : " + (modesDisponibilite[p.mode_disponibilite] || "Non renseignée") +
