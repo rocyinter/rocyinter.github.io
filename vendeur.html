@@ -788,7 +788,7 @@ async function chargerProduits() {
     infoBoostPro.textContent = "";
   }
 
-  var res = await supabaseClient.from("produits").select("id,nom,titre,prix,prix_montant,devise_prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,motif_refus,statut_paiement,frais_annonce,total_paye,total_a_payer,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
+  var res = await supabaseClient.from("produits").select("id,nom,titre,prix,prix_montant,devise_prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,motif_refus,statut_paiement,frais_annonce,total_paye,total_a_payer,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur,etat_produit,mode_disponibilite,quantite_stock").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
 
   if (res.error) {
     console.error("Erreur produits :", res.error.message);
@@ -806,6 +806,14 @@ async function chargerProduits() {
   }
 
   zone.innerHTML = "";
+  var zoneActifs = document.createElement("section");
+  var zoneRupture = document.createElement("section");
+  zoneActifs.style.cssText = "display:grid;gap:12px";
+  zoneRupture.style.cssText = "display:grid;gap:12px;margin-top:18px";
+  var titreRupture = document.createElement("h3");
+  titreRupture.textContent = "Articles en rupture de stock";
+  titreRupture.style.cssText = "margin:4px 0;color:#a12b22;font-size:15px";
+  zoneRupture.appendChild(titreRupture);
 
   _produitsVendeur.forEach(function(p) {
     var maintenantBoost = Date.now();
@@ -831,7 +839,8 @@ async function chargerProduits() {
 
     var infos = document.createElement("span");
     var estEnPauseQuota = p.statut === "en_pause_quota";
-    var statutProduitTxt = estEnPauseQuota ? "⏸ En pause - quota GRATUIT" : (p.statut === "en_attente_validation" ? "🕒 En attente de vérification par ROCYINTER" : (p.statut === "en_ligne" ? "En ligne" : (p.statut === "refusee" ? "❌ Refusée — consulte le motif et corrige l’annonce" : "Statut : " + (p.statut || "non renseigné"))));
+    var enRuptureStock = p.quantite_stock !== null && p.quantite_stock !== undefined && Number(p.quantite_stock) === 0;
+    var statutProduitTxt = enRuptureStock ? "📦 Rupture de stock — article masqué du catalogue" : (estEnPauseQuota ? "⏸ En pause - quota GRATUIT" : (p.statut === "en_attente_validation" ? "🕒 En attente de vérification par ROCYINTER" : (p.statut === "en_ligne" ? "En ligne" : (p.statut === "refusee" ? "❌ Refusée — consulte le motif et corrige l’annonce" : "Statut : " + (p.statut || "non renseigné")))));
     var paiementAnnonce = String(p.statut_paiement || "non_requis").toLowerCase();
     var paiementAnnonceTxt = ({
       non_requis:"Paiement annonce : non requis",
@@ -840,7 +849,19 @@ async function chargerProduits() {
       echoue:"Paiement annonce : échoué",
       annule:"Paiement annonce : annulé"
     })[paiementAnnonce] || "Paiement annonce : non renseigné";
+    var modesDisponibilite = {
+      disponible_immediatement:"Disponible immédiatement",
+      fabrication_sur_commande:"Fabrication sur commande",
+      approvisionnement_apres_commande:"Approvisionnement après commande",
+      precommande:"Précommande"
+    };
+    var detailStock = p.quantite_stock === null || p.quantite_stock === undefined
+      ? "Stock non suivi"
+      : "Quantité suivie : " + Number(p.quantite_stock);
     infos.textContent = "Publication : " + statutProduitTxt +
+      " · État : " + (p.etat_produit || "Non renseigné") +
+      " · Disponibilité : " + (modesDisponibilite[p.mode_disponibilite] || "Non renseignée") +
+      " · " + detailStock +
       " · " + paiementAnnonceTxt +
       " · Frais demandés : " + fmt(p.frais_annonce || 0) +
       " · Frais réellement payés : " + fmt(p.total_paye || 0) +
@@ -941,8 +962,17 @@ async function chargerProduits() {
 
     div.appendChild(img);
     div.appendChild(contenu);
-    zone.appendChild(div);
+    if(enRuptureStock) zoneRupture.appendChild(div);
+    else zoneActifs.appendChild(div);
   });
+  if(zoneActifs.children.length){
+    var titreActifs=document.createElement("h3");
+    titreActifs.textContent="Mes articles";
+    titreActifs.style.cssText="margin:4px 0;font-size:15px";
+    zoneActifs.insertBefore(titreActifs,zoneActifs.firstChild);
+    zone.appendChild(zoneActifs);
+  }
+  if(zoneRupture.children.length>1) zone.appendChild(zoneRupture);
   if(window.traduireTouteLaPage) window.traduireTouteLaPage();
 }
 
