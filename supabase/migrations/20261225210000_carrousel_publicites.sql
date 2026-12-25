@@ -58,9 +58,7 @@ GRANT INSERT,UPDATE,DELETE ON public.rocy_carrousel_publicites TO authenticated;
 INSERT INTO storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
 VALUES ('rocy-publicites','rocy-publicites',true,6291456,ARRAY['image/jpeg','image/png','image/webp'])
 ON CONFLICT (id) DO UPDATE SET public=true,file_size_limit=6291456,allowed_mime_types=ARRAY['image/jpeg','image/png','image/webp'];
-DROP POLICY IF EXISTS "Visuels publicitaires visibles" ON storage.objects;
-CREATE POLICY "Visuels publicitaires visibles" ON storage.objects
- FOR SELECT TO anon,authenticated USING (bucket_id='rocy-publicites');
+-- Le bucket public sert les URL des visuels sans autoriser l'énumération des fichiers.
 DROP POLICY IF EXISTS "Gestion des visuels publicitaires" ON storage.objects;
 CREATE POLICY "Gestion des visuels publicitaires" ON storage.objects
  FOR INSERT TO authenticated WITH CHECK (bucket_id='rocy-publicites' AND public.rocy_peut_gerer_publicites());
