@@ -39,15 +39,13 @@ END $$;
 REVOKE ALL ON FUNCTION public.rocy_story_mes_vues(uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.rocy_story_mes_vues(uuid) TO authenticated;
 CREATE OR REPLACE FUNCTION public.rocy_story_supprimer(p_story_id uuid)
-RETURNS TABLE(media_path text,musique_path text)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'pg_catalog','public','pg_temp' AS $$
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'pg_catalog','public','pg_temp' AS $$
 BEGIN
  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Connexion requise.'; END IF;
- RETURN QUERY
- UPDATE public.rocy_stories s SET statut='supprime'
- WHERE s.id=p_story_id AND s.auteur_id=auth.uid()
- RETURNING s.media_path,s.musique_path;
+ UPDATE public.rocy_stories SET statut='supprime'
+ WHERE id=p_story_id AND auteur_id=auth.uid();
  IF NOT FOUND THEN RAISE EXCEPTION 'Story introuvable ou vous n’êtes pas son auteur.'; END IF;
+ RETURN true;
 END $$;
 REVOKE ALL ON FUNCTION public.rocy_story_supprimer(uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.rocy_story_supprimer(uuid) TO authenticated;
