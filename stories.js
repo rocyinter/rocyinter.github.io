@@ -53,7 +53,7 @@ async function showStory(){
  }
  $("viewerCaption").textContent=s.type_contenu==="texte"?"":(s.texte||"");
  renderProgress();
- if(s.type_contenu==="image"&&s.musique_path){const audio=body.querySelector("audio");if(audio){audio.addEventListener("ended",next,{once:true});timer=setTimeout(next,30000);}}else if(s.type_contenu!=="video")timer=setTimeout(next,5000);
+ if(s.type_contenu==="image"&&s.musique_path){const audio=body.querySelector("audio");if(audio){audio.addEventListener("ended",next,{once:true});timer=setTimeout(next,30000);}}else if(s.type_contenu==="vocal"){const audio=body.querySelector("audio");if(audio)timer=setTimeout(next,Math.max(60000,((audio.duration||60)+5)*1000));}else if(s.type_contenu!=="video")timer=setTimeout(next,5000);
 }
 function next(){if(!groups.length)return;const g=groups[groupIndex];if(itemIndex+1<g.items.length){itemIndex++;showStory();}else nextGroup();}
 function nextGroup(){if(groupIndex+1<groups.length){groupIndex++;itemIndex=0;showStory();}else closeViewer();}
@@ -154,7 +154,7 @@ async function publishStory(){
    if(uploadError)throw uploadError;
   }
   let musicType=null;
-  if(type==="image"&&musicFile){if(!musicFile.type.startsWith("audio/"))throw new Error("Choisissez un fichier audio valide.");const clip=await audioToThirtySeconds(musicFile,Number($("musicStart").value)||0);musicPath=user.id+"/"+crypto.randomUUID()+".wav";musicType="audio/wav";const {error:audioError}=await client.storage.from(BUCKET).upload(musicPath,clip,{contentType:musicType,upsert:false});if(audioError)throw audioError;}
+  if(type==="vocal"){const voiceFile=$("voiceFile")&&$("voiceFile").files[0];if(!voiceFile)throw new Error("Enregistrez un message vocal avant de publier.");if(!voiceFile.type.startsWith("audio/"))throw new Error("Format vocal non pris en charge.");if(voiceFile.size>50*1024*1024)throw new Error("Le vocal dépasse 50 Mo.");const ext=voiceFile.type.includes("mp4")?"m4a":voiceFile.type.includes("ogg")?"ogg":voiceFile.type.includes("wav")?"wav":"webm";path=user.id+"/"+crypto.randomUUID()+"."+ext;mediaType=voiceFile.type;const {error:voiceError}=await client.storage.from(BUCKET).upload(path,voiceFile,{contentType:mediaType,upsert:false});if(voiceError)throw voiceError;}\n  if(type==="image"&&musicFile){if(!musicFile.type.startsWith("audio/"))throw new Error("Choisissez un fichier audio valide.");const clip=await audioToThirtySeconds(musicFile,Number($("musicStart").value)||0);musicPath=user.id+"/"+crypto.randomUUID()+".wav";musicType="audio/wav";const {error:audioError}=await client.storage.from(BUCKET).upload(musicPath,clip,{contentType:musicType,upsert:false});if(audioError)throw audioError;}
   const {error}=await client.rpc("rocy_story_creer",{p_type_contenu:type,p_texte:text||null,p_media_path:path,p_media_type:mediaType,p_couleur_fond:type==="texte"?$("storyColor").value:null,p_musique_path:musicPath,p_musique_type:musicType});
   if(error)throw error;
   $("storyText").value="";$("storyFile").value="";if($("mediaPreview"))$("mediaPreview").replaceChildren();if($("storyMusic"))$("storyMusic").value="";if($("musicPreview")){$("musicPreview").hidden=true;$("musicPreview").removeAttribute("src");}
