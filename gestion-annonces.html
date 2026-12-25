@@ -87,14 +87,15 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
 (function(){
  const sb=window.RocySupabase||window.supabaseClient;
  const $=id=>document.getElementById(id);
- let annonces=[],filtre="toutes",operation=false;
+ let annonces=[],filtre="toutes",operation=false,historiqueParProduit={};
  const roles=["admin_secondaire","gestionnaire_annonces","gestionnaire_commandes","gestionnaire_financier","service_client"];
  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function notice(t,type){const e=$("message");e.textContent=t;e.className="message"+(type?" "+type:"");e.classList.remove("hidden");}
  function clearNotice(){$("message").classList.add("hidden");}
  function labelStatus(s){return s==="en_attente_validation"?"En attente de validation":s==="en_ligne"?"En ligne":s==="suspendue"?"Suspendue":s==="refusee"?"Refusée":s||"—";}
  function sellerName(p){return (p.type_vendeur==="entreprise"&&String(p.nom_entreprise||"").trim())||String(p.nom_vendeur||p.vendeur_nom||"").trim()||"Nom du vendeur non renseigné";}
- function date(v){if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleDateString("fr-FR");}
+ function date(v){if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"});}
+ function libelleAction(a){return ({validation:"Annonce validée",refus:"Annonce refusée",suspension:"Annonce suspendue",reactivation:"Annonce réactivée",resoumission:"Annonce resoumise"})[a]||a;}
  async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error){console.error("ROCYINTER annonce:",name,error);throw error;}return data;}
  async function init(){
   if(!sb){$("loading").textContent="Le service est momentanément indisponible.";return;}
@@ -116,11 +117,18 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
  async function load(){
   clearNotice();$("liste").innerHTML='<div class="empty">Chargement des annonces…</div>';
   try{
-   const [data,stats]=await Promise.all([
+   const [data,stats,historique]=await Promise.all([
     rpc("rocy_admin_lister_annonces_multidevise_v2"),
-    rpc("rocy_admin_compteurs_annonces")
+    rpc("rocy_admin_compteurs_annonces"),
+    rpc("rocy_admin_lister_historique_moderation")
    ]);
    annonces=Array.isArray(data)?data.map(x=>typeof x==="string"?JSON.parse(x):x):[];
+   historiqueParProduit={};
+   (Array.isArray(historique)?historique:[]).forEach(h=>{
+    const id=String(h.produit_id);
+    if(!historiqueParProduit[id])historiqueParProduit[id]=[];
+    historiqueParProduit[id].push(h);
+   });
    $("statEnAttente").textContent=Number(stats?.en_attente||0).toLocaleString("fr-FR");
    $("statEnLigne").textContent=Number(stats?.en_ligne||0).toLocaleString("fr-FR");
    $("statSuspendues").textContent=Number(stats?.suspendues||0).toLocaleString("fr-FR");
@@ -151,7 +159,9 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
    const modes={disponible_immediatement:"Disponible immédiatement",fabrication_sur_commande:"Fabrication sur commande",approvisionnement_apres_commande:"Approvisionnement après commande",precommande:"Précommande"};
    const stock=p.quantite_stock===null||p.quantite_stock===undefined?"Stock non suivi":(Number(p.quantite_stock)===0?"Rupture de stock":"Quantité : "+Number(p.quantite_stock));
    const disponibilite=(p.etat_produit?"État : "+p.etat_produit+" · ":"")+(p.mode_disponibilite?(modes[p.mode_disponibilite]||p.mode_disponibilite)+" · ":"")+stock;
-   return '<article class="card"><div class="product">'+photo+'<div class="details"><h2>'+esc(p.nom||p.titre||"Annonce sans titre")+'</h2><div class="meta">'+esc(prixLabel)+' · '+esc(p.ville||"Localisation non précisée")+'</div><div class="seller">'+esc(sellerName(p))+'</div><span class="status '+status+'">'+labelStatus(p.statut)+'</span></div></div>'+(p.categorie?'<div class="meta">'+esc(p.categorie)+'</div>':"")+'<div class="meta">'+esc(disponibilite)+'</div>'+(p.valide_le?'<div class="meta">Dernière validation : '+esc(date(p.valide_le))+'</div>':"")+(p.description?'<div class="meta">'+esc(p.description).slice(0,360)+'</div>':"")+(reason?'<div class="reason"><strong>Motif :</strong> '+esc(reason)+'</div>':"")+'<div class="actions">'+actions+'</div></article>';
+   const events=historiqueParProduit[String(p.id)]||[];
+   const historiqueHtml=events.length?'<details class="history"><summary>Historique des décisions ('+events.length+')</summary><ul>'+events.map(h=>'<li><strong>'+esc(libelleAction(h.action))+'</strong> · '+esc(date(h.created_at))+' · '+esc(h.acteur||"Équipe ROCYINTER")+(h.motif?' — Motif : '+esc(h.motif):"")+'</li>').join("")+'</ul></details>':'';
+   return '<article class="card"><div class="product">'+photo+'<div class="details"><h2>'+esc(p.nom||p.titre||"Annonce sans titre")+'</h2><div class="meta">'+esc(prixLabel)+' · '+esc(p.ville||"Localisation non précisée")+'</div><div class="seller">'+esc(sellerName(p))+'</div><span class="status '+status+'">'+labelStatus(p.statut)+'</span></div></div>'+(p.categorie?'<div class="meta">'+esc(p.categorie)+'</div>':"")+'<div class="meta">'+esc(disponibilite)+'</div>'+(p.valide_le?'<div class="meta">Dernière validation : '+esc(date(p.valide_le))+'</div>':"")+(p.description?'<div class="meta">'+esc(p.description).slice(0,360)+'</div>':"")+(reason?'<div class="reason"><strong>Motif :</strong> '+esc(reason)+'</div>':"")+historiqueHtml+'<div class="actions">'+actions+'</div></article>';
   }).join("");
   $("liste").querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>void act(Number(b.dataset.id),b.dataset.action)));
  }
