@@ -210,6 +210,10 @@ BEGIN
   IF v_produit.statut NOT IN ('en_attente_validation','en_ligne') THEN
     RAISE EXCEPTION 'Seule une annonce en attente ou en ligne peut être refusée.';
   END IF;
+  v_owner := COALESCE(v_produit.vendeur_id,v_produit.user_id);
+  IF v_owner IS NULL THEN
+    RAISE EXCEPTION 'Annonce sans propriétaire identifié : refus automatique impossible.';
+  END IF;
   IF EXISTS (SELECT 1 FROM public.commandes c WHERE c.produit_id=p_id) THEN
     RAISE EXCEPTION 'Cette annonce est liée à une commande. Vérification administrative nécessaire.';
   END IF;
