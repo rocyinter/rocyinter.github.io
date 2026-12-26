@@ -64,7 +64,7 @@ function stopStoryAudio(){
 async function showStory(){
  if(!groups.length)return;
  const g=groups[groupIndex],s=g.items[itemIndex];if(!s){nextGroup();return;}
- if(user&&user.id!==s.auteur_id)client.rpc("rocy_story_marquer_vue",{p_story_id:s.id}).then(()=>{}).catch(()=>{});
+ if(user&&user.id!==s.auteur_id)client.rpc("rocy_story_marquer_vue",{p_story_id:s.id}).then(({error})=>{if(!error){s.deja_vue=true;renderHome();}}).catch(()=>{});
  if(timer)clearTimeout(timer);timer=null;if(progressTimer)clearInterval(progressTimer);progressTimer=null;
  stopStoryAudio();
  const v=ensureViewer();v.classList.add("open");attachSwipe(v);
@@ -98,7 +98,7 @@ function renderHome(){
  zone.hidden=false;
  zone.innerHTML='<div class="home-stories-head"><h2>Stories</h2></div><div class="home-stories-track">'+groups.map((g,i)=>{
   const preview=g.photo|| (g.items[0]&&g.items[0].url)||"Logo%20e-commerce%20Rocyinter%20dynamique.png";
-  return '<button type="button" class="home-story" data-story-index="'+i+'"><span class="home-story-ring"><img src="'+esc(preview)+'" alt="" loading="lazy"></span><span>'+esc(g.name)+'</span></button>';
+  return '<button type="button" class="home-story" data-story-index="'+i+'"><span class="home-story-ring'+(g.items.every(s=>s.deja_vue)?" seen":"")+'"><img src="'+esc(preview)+'" alt="" loading="lazy"></span><span>'+esc(g.name)+'</span></button>';
  }).join("")+'</div>';
  zone.querySelectorAll("[data-story-index]").forEach(b=>b.addEventListener("click",()=>openGroup(Number(b.dataset.storyIndex))));
 }
