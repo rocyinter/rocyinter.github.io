@@ -39,8 +39,8 @@ async function initPage(){
 }
 
 async function chargerPage(){
- var r=await sb.rpc('rocy_vendeur_mes_commandes');if(r.error)throw r.error;
- var rows=(r.data||[]).filter(function(c){return String(c.statut||'').toLowerCase()==='colis_recu'});
+ var r=await sb.rpc('rocy_vendeur_historique_ventes');if(r.error)throw r.error;
+ var rows=r.data||[];
  if(!rows.length){el('liste').className='empty';el('liste').textContent='Aucune vente terminée pour le moment. Les commandes apparaîtront ici après confirmation de réception par l’acheteur.';return}
  el('liste').innerHTML=rows.map(function(c){var name=c.nom_produit||c.nom||'Produit';return '<article class="item"><div class="item-main"><div class="name">'+esc(name)+'</div><div class="meta">Acheteur : '+esc(c.nom_acheteur||c.email_acheteur||'Acheteur')+'<br>Ville : '+esc(c.ville_acheteur||'Non renseignée')+'<br>Réception confirmée · '+esc(date(c.date_commande||c.created_at))+'<br>Quantité : '+esc(c.qty||1)+'</div><div class="price">'+esc(money(c.total||c.montant_total||c.prix))+'</div><span class="status">Colis reçu</span></div></article>'}).join('');
 }
