@@ -40,7 +40,7 @@ async function initPage(){
 
 async function chargerPage(){
  var r=await sb.rpc('rocy_vendeur_mes_commandes');if(r.error)throw r.error;
- var rows=(r.data||[]).filter(function(c){return String(c.statut||'').toLowerCase()!=='colis_recu'});
+ var rows=r.data||[];
  if(!rows.length){el('liste').className='empty';el('liste').textContent='Aucune commande en cours pour le moment.';return}
  el('liste').innerHTML=rows.map(function(c){var name=c.nom_produit||c.nom||'Produit';var status=String(c.statut||'En attente').replace(/_/g,' ');return '<article class="item"><div class="item-main"><div class="name">'+esc(name)+'</div><div class="meta">Acheteur : '+esc(c.nom_acheteur||c.email_acheteur||'Acheteur')+'<br>Ville : '+esc(c.ville_acheteur||'Non renseignée')+'<br>Commande du : '+esc(date(c.date_commande||c.created_at))+'<br>Quantité : '+esc(c.qty||1)+'</div><div class="price">'+esc(money(c.total||c.montant_total||c.prix))+'</div><span class="status">'+esc(status)+'</span></div></article>'}).join('');
 }
