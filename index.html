@@ -541,7 +541,6 @@ html[data-rocy-theme="dark"] #popupComment h3{color:#F1F5F9}
 #listeProduits .card-body{min-width:0;justify-content:center;gap:4px;padding:8px!important;background:linear-gradient(145deg,#fff 0%,#f7f5ef 100%)}
 #listeProduits .card-title{min-height:0;-webkit-line-clamp:2;font-size:12px;line-height:1.22;color:#123b5d}
 #listeProduits .prix-original{display:block;margin:0;color:#a77c0b;font-size:12px;font-weight:850;line-height:1.2;overflow-wrap:anywhere}
-#listeProduits .prix-equivalent{display:none!important}
 #listeProduits .card-location{display:flex;align-items:center;gap:3px;margin:0;color:#347c83;font-size:10px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
 #listeProduits .card-category,#listeProduits .card-seller,#listeProduits .card-product-state{display:none!important}
 #listeProduits .card-badges{top:5px;left:5px;gap:3px}
@@ -863,7 +862,7 @@ function afficher(produits,updateStatus,nouveauxProduits){
       '<div class="card-body"><span class="card-title">'+nom+'</span>'+
       '<span class="prix-original">'+echapperHTML(prix)+'</span>'+
       '<small class="prix-equivalent" data-rocy-equivalent data-rocy-amount="'+prixOriginal+'" data-rocy-currency="'+deviseOriginal+'"></small>'+
-      '<span class="card-location"><span aria-hidden="true">⌖</span> '+ville+'</span>'+
+      '<span class="card-location"><svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> '+ville+'</span>'+
       '<span class="card-category">'+categorie+'</span>'+
       (p.etat_produit?'<span class="card-product-state">État : '+echapperHTML(p.etat_produit)+'</span>':'')+
       '<span class="card-seller">'+vendeur+'</span></div></a>';
