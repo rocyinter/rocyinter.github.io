@@ -366,6 +366,7 @@ html[data-rocy-theme="dark"] .description-pratique b{color:#f0cb67}
     <div class="description-pratique">
       <b>Informations pratiques</b>
       <ul>
+        <li id="disponibilitePratique" style="display:none"></li>
         <li>Livraison : à convenir directement avec le vendeur.</li>
         <li>Délai : selon la destination et les modalités convenues.</li>
         <li>Paiement : sécurisé sur la plateforme via FedaPay.</li>
@@ -1065,10 +1066,17 @@ function afficherProduit(p){
   el("vuesProduit").textContent = p.vues != null ? Number(p.vues).toLocaleString("fr-FR") + " vues" : "";
   el("villeProduit").textContent = p.ville || "";
   el("localisationProduit").style.display = p.ville ? "inline-flex" : "none";
+  const disponibilitePratique = el("disponibilitePratique");
+  if(disponibilitePratique){
+    disponibilitePratique.textContent = p.mode_disponibilite
+      ? "Disponibilité : " + (libellesDisponibilite[p.mode_disponibilite] || p.mode_disponibilite)
+      : "";
+    disponibilitePratique.style.display = p.mode_disponibilite ? "list-item" : "none";
+  }
   el("descProduit").textContent = p.description || "Aucune description fournie pour cet article.";
 
   el("nomVendeur").textContent = vendeurNom;
-  el("infoVendeur").textContent = [p.ville].filter(Boolean).join(" • ");
+  el("infoVendeur").textContent = "";
   const lienBoutique = el("lienBoutiqueVendeur");
   if(lienBoutique){
     lienBoutique.href = vendeurId ? "boutique.html?vendeur=" + encodeURIComponent(vendeurId) : "#";
