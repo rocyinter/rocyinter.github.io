@@ -156,8 +156,10 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
   document.querySelectorAll("[data-filter]").forEach(b=>{b.classList.toggle("active",b.dataset.filter===filtre);});
   if(!items.length){$("liste").innerHTML='<div class="empty">Aucune annonce dans cette catégorie.</div>';return;}
   $("liste").innerHTML=items.map(p=>{
-   const image=p.photo||p.photo_url||(Array.isArray(p.photos)?p.photos[0]:"");
-   const photo=image?'<img class="photo" loading="lazy" src="'+esc(image)+'" alt="">':'<div class="photo no-photo">ROCY</div>';
+   const allImages=(obj)=>{const vals=[];[obj&&obj.photo,obj&&obj.photo_url,obj&&obj.image].forEach(v=>{if(typeof v==="string"&&v.trim())vals.push(v.trim());});["photos","images","image_urls"].forEach(k=>{if(Array.isArray(obj&&obj[k]))obj[k].forEach(v=>{if(typeof v==="string"&&v.trim())vals.push(v.trim());});});return [...new Set(vals)];};
+   const photoUrls=allImages(p);
+   const image=photoUrls[0]||"";
+   const photo=image?'<img class="photo" loading="lazy" src="'+esc(image)+'" data-rocy-gallery="1" data-photos="'+encodeURIComponent(JSON.stringify(photoUrls))+'" data-index="0" alt="Ouvrir les photos de l’annonce" title="Ouvrir et parcourir les photos">':'<div class="photo no-photo">ROCY</div>';
    const status=p.statut==="en_attente_validation"?"pending":p.statut==="en_ligne"?"online":p.statut==="en_pause_quota"?"pending":p.statut==="suspendue"?"suspended":"rejected";
    const reason=p.statut==="suspendue"?p.motif_suspension:p.motif_refus;
    const montantPrix=Number(p.prix_montant != null ? p.prix_montant : p.prix_produit || p.prix || 0);
@@ -178,7 +180,6 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
    const events=historiqueParProduit[String(p.id)]||[];
    const historiqueHtml=events.length?'<details class="history"><summary>Historique des décisions ('+events.length+')</summary><ul>'+events.map(h=>'<li><strong>'+esc(libelleAction(h.action))+'</strong> · '+esc(date(h.created_at))+' · '+esc(h.acteur||"Équipe ROCYINTER")+(h.motif?' — Motif : '+esc(h.motif):"")+'</li>').join("")+'</ul></details>':'';
    const revision=p.revision_proposee||null;
-   const allImages=(obj)=>{const vals=[];[obj&&obj.photo,obj&&obj.photo_url,obj&&obj.image].forEach(v=>{if(typeof v==="string"&&v.trim())vals.push(v.trim());});["photos","images","image_urls"].forEach(k=>{if(Array.isArray(obj&&obj[k]))obj[k].forEach(v=>{if(typeof v==="string"&&v.trim())vals.push(v.trim());});});return [...new Set(vals)];};
    const gallery=(urls,label)=>urls.length?'<div class="review-gallery">'+urls.map((u,n)=>'<img src="'+esc(u)+'" data-rocy-gallery="1" data-photos="'+encodeURIComponent(JSON.stringify(urls))+'" data-index="'+n+'" loading="lazy" alt="'+esc(label)+' — photo '+(n+1)+'" title="Ouvrir et zoomer">').join("")+'</div>':'<div class="meta">Aucune photo fournie.</div>';
    const fullReview='<details class="review-details"><summary>Examiner le contenu complet de la publication</summary>'+
     '<div class="review-heading">Publication actuelle / soumise</div>'+
