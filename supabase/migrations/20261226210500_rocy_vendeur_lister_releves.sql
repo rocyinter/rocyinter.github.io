@@ -51,7 +51,7 @@ BEGIN
   ) ORDER BY r.created_at DESC), '[]'::jsonb)
   INTO v_demandes
   FROM public.retraits r
-  WHERE COALESCE(r.vendeur_id, r.user_id) = v_user_id;
+  WHERE r.vendeur_id = v_user_id OR r.user_id = v_user_id;
 
   SELECT COALESCE(jsonb_agg(jsonb_build_object(
     'id', r.id,
@@ -65,7 +65,7 @@ BEGIN
   ) ORDER BY r.date_paiement DESC NULLS LAST), '[]'::jsonb)
   INTO v_retraits
   FROM public.retraits r
-  WHERE COALESCE(r.vendeur_id, r.user_id) = v_user_id
+  WHERE (r.vendeur_id = v_user_id OR r.user_id = v_user_id)
     AND (r.statut = 'paye' OR r.date_paiement IS NOT NULL);
 
   RETURN jsonb_build_object(
