@@ -531,3 +531,65 @@ CREATE POLICY "Tout le monde peut créer" ON public.annonces
   FOR INSERT TO public WITH CHECK (true);
 CREATE POLICY "Tout le monde peut voir" ON public.annonces
   FOR SELECT TO public USING (statut='actif');
+
+
+-- Supplemental isolated fixtures for the public seller badge and carousel policy migrations.
+ALTER TABLE public.commandes
+  ADD COLUMN IF NOT EXISTS archivee_admin_par uuid;
+
+CREATE TABLE IF NOT EXISTS public.rocy_carrousel_publicites (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_by uuid,
+  actif boolean NOT NULL DEFAULT false,
+  debut_affichage timestamptz NOT NULL DEFAULT now(),
+  fin_affichage timestamptz
+);
+ALTER TABLE public.rocy_carrousel_publicites ENABLE ROW LEVEL SECURITY;
+GRANT SELECT ON public.rocy_carrousel_publicites TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.rocy_carrousel_publicites TO authenticated;
+
+CREATE TABLE IF NOT EXISTS public.rocy_stories (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  auteur_id uuid NOT NULL,
+  statut text NOT NULL DEFAULT 'publie',
+  expires_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.rocy_stories ENABLE ROW LEVEL SECURITY;
+
+CREATE TABLE IF NOT EXISTS public.rocy_story_vues (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  story_id uuid NOT NULL,
+  lecteur_id uuid NOT NULL,
+  viewed_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (story_id, lecteur_id)
+);
+ALTER TABLE public.rocy_story_vues ENABLE ROW LEVEL SECURITY;
+
+CREATE OR REPLACE FUNCTION public.rocy_stats_abonnement_vendeur(p_vendeur_id uuid)
+RETURNS jsonb LANGUAGE sql STABLE
+AS $$ SELECT '{"abonnes":0,"suivi":false}'::jsonb $$;
+
+CREATE OR REPLACE FUNCTION public.rocy_stats_avis_vendeur(p_vendeur_id uuid)
+RETURNS jsonb LANGUAGE sql STABLE
+AS $$ SELECT '{"moyenne":0,"nombre_avis":0}'::jsonb $$;
+
+CREATE OR REPLACE FUNCTION public.rocy_peut_gerer_publicites()
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+AS $$ SELECT false $$;
+REVOKE ALL ON FUNCTION public.rocy_peut_gerer_publicites() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.rocy_peut_gerer_publicites() TO authenticated;
+
+INSERT INTO public.profils (
+  id, nom_complet, nom, nom_entreprise, type_vendeur,
+  kyc_verifie, entreprise_statut_kyc, compte_bloque
+)
+VALUES
+  ('00000000-0000-0000-0000-000000000101','Test particulier','Test particulier',NULL,'particulier',true,'non_soumis',false),
+  ('00000000-0000-0000-0000-000000000102','Test entreprise','Test entreprise','Entreprise test','entreprise',false,'verifie',false)
+ON CONFLICT (id) DO UPDATE SET
+  type_vendeur=EXCLUDED.type_vendeur,
+  kyc_verifie=EXCLUDED.kyc_verifie,
+  entreprise_statut_kyc=EXCLUDED.entreprise_statut_kyc,
+  compte_bloque=EXCLUDED.compte_bloque;
