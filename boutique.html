@@ -145,9 +145,10 @@ async function setFollowing(value){
  const fn=value?"rocy_abonner_vendeur":"rocy_desabonner_vendeur";
  $("followBtn").disabled=true;status(value?"Abonnement en cours…":"Désabonnement en cours…");
  try{
-  const {error}=await authClient.rpc(fn,{p_vendeur_id:vendeurId});
+  const {data,error}=await authClient.rpc(fn,{p_vendeur_id:vendeurId});
   if(error)throw error;
-  following=value;
+  if(!data||data.success!==true||data.suivi!==value)throw new Error("Le serveur n’a pas confirmé le changement d’abonnement.");
+  following=!!data.suivi;
   $("followBtn").textContent=value?"Abonné":"Suivre";
   $("followBtn").classList.toggle("following",value);
   status(value?"Vous recevrez une notification après validation des nouveaux articles de ce vendeur.":"Vous ne recevrez plus les notifications de ce vendeur.");
@@ -169,7 +170,8 @@ async function loadReviews(){
  $("reviewsList").innerHTML=rows.length?rows.map(r=>'<article class="product-body" style="border:1px solid var(--line);border-radius:12px;margin:9px 0;padding:13px"><strong>'+esc(r.nom_acheteur)+'</strong><div style="color:#B98500;font-weight:850;margin:4px 0">'+'★'.repeat(Number(r.note))+'☆'.repeat(5-Number(r.note))+' · '+Number(r.note)+'/5</div><div class="product-meta">Achat : '+esc(r.nom_article)+' · '+new Date(r.created_at).toLocaleDateString("fr-FR")+'</div>'+(r.commentaire?'<p style="margin:9px 0 0;white-space:pre-wrap">'+esc(r.commentaire)+'</p>':'')+'</article>').join(""):'<div class="state">Ce vendeur n’a pas encore reçu d’avis vérifié.</div>';
 }
 async function loadStats(){
- const {data,error}=await publicClient.rpc("rocy_stats_abonnement_vendeur",{p_vendeur_id:vendeurId});
+ const statsClient=currentUser&&authClient?authClient:publicClient;
+ const {data,error}=await statsClient.rpc("rocy_stats_abonnement_vendeur",{p_vendeur_id:vendeurId});
  if(error||!data)return;
  $("followersCount").textContent=(Number(data.abonnes)||0).toLocaleString("fr-FR")+" abonné(s)";
  following=!!data.suivi;
