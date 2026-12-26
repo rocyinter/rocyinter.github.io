@@ -554,6 +554,15 @@ html[data-rocy-theme="dark"] #listeProduits .card-location{color:#80c4c5}
 @media(min-width:1440px){#listeProduits.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}}
 @media(max-width:420px){#listeProduits.grid{width:calc(100% - 20px);gap:8px}#listeProduits .card{min-height:104px}#listeProduits .card-media,#listeProduits .card-media img{min-height:104px}#listeProduits .card-body{gap:3px;padding:7px!important}#listeProduits .card-title{font-size:11px}#listeProduits .prix-original{font-size:11px}#listeProduits .card-location{font-size:9px}}
 </style>
+
+<style id="rocyProductCardsPhotoAbove">
+/* Cartes catalogue : photo au-dessus, informations en dessous. */
+#listeProduits .card{display:flex!important;flex-direction:column!important;min-height:0!important}
+#listeProduits .card-media{display:block!important;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:4/3!important;padding:0!important;flex:none!important}
+#listeProduits .card-media img{display:block;width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:4/3!important;object-fit:cover!important;object-position:center!important}
+#listeProduits .card-body{width:100%;min-height:0;flex:1;padding:9px 10px 11px!important;gap:4px!important}
+@media(max-width:420px){#listeProduits .card-media,#listeProduits .card-media img{aspect-ratio:4/3!important;min-height:0!important}#listeProduits .card-body{padding:8px!important}}
+</style>
 </head>
 
 <body>
