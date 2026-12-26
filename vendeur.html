@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,follow">
 <title>Tableau Vendeur - RocyInter</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=28"></script>
+<script src="rocy_devise.js?v=29"></script>
 <script src="commun.js?v=8"></script>
 <style>
 *{box-sizing:border-box}
@@ -282,7 +282,7 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
         <span>Solde disponible</span>
         <div class="wallet-amount-row">
           <strong id="soldeDispo" data-visible="true">Chargement…</strong><small>FCFA</small>
-          <button class="wallet-eye" type="button" aria-label="Masquer le solde disponible" aria-pressed="true" onclick="basculerMasquageSolde('soldeDispo',this)">◉</button>
+          <button class="wallet-eye" type="button" aria-label="Masquer le solde disponible" aria-pressed="true" onclick="basculerMasquageSolde('soldeDispo',this)">👁️</button>
         </div>
       </div>
       <div class="wallet-balance wallet-balance-pending">
@@ -452,6 +452,7 @@ var vendeurNomActuel = "Vendeur";
 var profilVendeur = null;
 var _produitsVendeur = [];
 var _commandesVendeur = [];
+var _receptionsVendeur = 0;
 var _produitDetailId = null;
 var _isPro = false;
 var _finPro = null;
@@ -1085,6 +1086,7 @@ async function chargerCommandes() {
   }
 
   _commandesVendeur = res.data || [];
+  _receptionsVendeur = _commandesVendeur.filter(function(c){return String(c.statut||"").toLowerCase()==="colis_recu";}).length;
   afficherCommandes();
   mettreAJourStatistiques();
 }
@@ -1207,7 +1209,7 @@ function ligneDetail(label, valeur) {
 
 function mettreAJourStatistiques() {
   var commandes = _commandesVendeur || [];
-  var receptions = 0;
+  var receptions = _receptionsVendeur;
   var ventes = document.getElementById("statVentes");
   var total = document.getElementById("statCommandes");
   if (ventes) ventes.textContent = receptions;
@@ -1233,7 +1235,7 @@ function basculerMasquageSolde(id, bouton) {
     : (element.dataset.montant == null
         ? "Indisponible"
         : Number(element.dataset.montant).toLocaleString("fr-FR"));
-  bouton.textContent = visible ? "◎" : "◉";
+  bouton.textContent = "👁️";
   bouton.setAttribute("aria-pressed", visible ? "false" : "true");
   bouton.setAttribute("aria-label", (visible ? "Afficher" : "Masquer") + (id === "soldeDispo" ? " le solde disponible" : " le montant en attente"));
 }
