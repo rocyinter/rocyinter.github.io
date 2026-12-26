@@ -334,3 +334,25 @@ BEGIN
     );
 END;
 $function$;
+
+-- A verified phone must always be tied to a real, non-empty phone number.
+DO $constraint$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conrelid = 'public.profils'::regclass
+      AND conname = 'profils_tel_verifie_exige_numero'
+  ) THEN
+    ALTER TABLE public.profils
+      ADD CONSTRAINT profils_tel_verifie_exige_numero
+      CHECK (
+        tel_verifie IS DISTINCT FROM TRUE
+        OR NULLIF(BTRIM(telephone), '') IS NOT NULL
+      ) NOT VALID;
+  END IF;
+END;
+$constraint$;
+
+ALTER TABLE public.profils
+  VALIDATE CONSTRAINT profils_tel_verifie_exige_numero;
