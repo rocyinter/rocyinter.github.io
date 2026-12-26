@@ -110,3 +110,50 @@ BEGIN
   END IF;
 END;
 $$;
+
+
+-- Modernisation smoke checks: public seller verification and carousel policies/indexes.
+DO $$
+DECLARE
+  v_particulier jsonb;
+  v_entreprise jsonb;
+BEGIN
+  IF to_regprocedure('public.rocy_boutique_publique(uuid)') IS NULL THEN
+    RAISE EXCEPTION 'Public seller boutique RPC missing';
+  END IF;
+  v_particulier := public.rocy_boutique_publique('00000000-0000-0000-0000-000000000101');
+  v_entreprise := public.rocy_boutique_publique('00000000-0000-0000-0000-000000000102');
+  IF (v_particulier->'vendeur'->>'vendeur_verifie')::boolean IS DISTINCT FROM true
+     OR (v_entreprise->'vendeur'->>'vendeur_verifie')::boolean IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Public verification badge does not handle individual and business KYC';
+  END IF;
+  IF NOT (v_particulier ? 'avis') OR NOT (v_particulier ? 'abonnements')
+     OR (v_particulier->'vendeur' ? 'piece_identite_url') THEN
+    RAISE EXCEPTION 'Public boutique response lost reviews/followers or exposes private KYC data';
+  END IF;
+
+  IF to_regclass('public.idx_commandes_archivee_admin_par') IS NULL
+     OR to_regclass('public.idx_rocy_carrousel_publicites_created_by') IS NULL
+     OR to_regclass('public.idx_rocy_stories_auteur_id') IS NULL
+     OR to_regclass('public.idx_rocy_story_vues_lecteur_id') IS NULL THEN
+    RAISE EXCEPTION 'Foreign-key support indexes are missing';
+  END IF;
+
+  IF (SELECT count(*) FROM pg_policies
+      WHERE schemaname='public' AND tablename='rocy_carrousel_publicites'
+        AND cmd='SELECT' AND roles::text='{authenticated}') <> 1
+     OR (SELECT count(*) FROM pg_policies
+      WHERE schemaname='public' AND tablename='rocy_carrousel_publicites'
+        AND cmd='SELECT' AND roles::text='{anon}') <> 1
+     OR EXISTS (SELECT 1 FROM pg_policies
+      WHERE schemaname='public' AND tablename='rocy_carrousel_publicites'
+        AND cmd='ALL' AND roles::text='{authenticated}') THEN
+    RAISE EXCEPTION 'Carousel SELECT policies overlap or public access is missing';
+  END IF;
+
+  IF has_function_privilege('anon','public.rocy_peut_gerer_publicites()','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.rocy_peut_gerer_publicites()','EXECUTE') THEN
+    RAISE EXCEPTION 'Carousel management permission function grants are incorrect';
+  END IF;
+END;
+$$;
