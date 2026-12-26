@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Mes Commandes — ROCYINTER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="rocy_devise.js?v=29"></script><script src="commun.js?v=8"></script>
+<link rel="stylesheet" href="rocy_design_system.css?v=4">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f9;color:#172b45;font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);font-size:14px;line-height:1.5}
+.wrap{width:min(900px,calc(100% - 28px));margin:18px auto 40px}.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.back{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#fff;border:1px solid #e3e7ec;color:#172b45;text-decoration:none;font-size:24px}
+h1{font-size:22px;margin:0;font-weight:850}.sub{font-size:12px;color:#667386;margin:4px 0 0}
+.list{display:grid;gap:12px}.item{background:#fff;border:1px solid #e3e7ec;border-radius:15px;padding:14px;display:flex;gap:13px;align-items:flex-start;min-width:0}
+.item img{width:82px;height:82px;object-fit:cover;border-radius:11px;background:#eef1f4;flex:0 0 auto}
+.item-main{min-width:0;flex:1}.name{font-size:14px;font-weight:850;color:#172b45;overflow-wrap:anywhere}.meta{font-size:12px;color:#667386;margin-top:5px;line-height:1.6}.price{font-size:14px;font-weight:850;margin-top:7px}
+.status{display:inline-block;padding:4px 8px;border-radius:99px;background:#edf1f4;color:#46566a;font-size:10px;font-weight:800;margin-top:7px}
+.empty,.loading,.error{padding:28px 12px;text-align:center;color:#667386;font-size:13px;background:#fff;border:1px solid #e3e7ec;border-radius:14px}
+@media(max-width:430px){.wrap{width:calc(100% - 20px);margin:12px auto 30px}h1{font-size:19px}.item{padding:11px;gap:10px}.item img{width:70px;height:70px}.name{font-size:13px}}
+html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}html[data-rocy-theme="dark"] .item,html[data-rocy-theme="dark"] .back,html[data-rocy-theme="dark"] .empty,html[data-rocy-theme="dark"] .loading{background:#1f2937;color:#f3f4f6;border-color:#374151}html[data-rocy-theme="dark"] .name{color:#f3f4f6}html[data-rocy-theme="dark"] .meta{color:#cbd5e1}
+</style></head><body><main class="wrap">
+<header class="top"><a class="back" href="vendeur.html" aria-label="Retour au tableau vendeur">‹</a><div><h1>Mes Commandes</h1><p class="sub">Suivez les commandes qui attendent encore la confirmation de réception.</p></div></header>
+<div id="message" class="loading">Vérification sécurisée de votre session…</div>
+<div id="liste" class="list" hidden></div></main>
+<script>
+'use strict';var sb=null;
+function el(id){return document.getElementById(id)}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function date(v){if(!v)return 'Date non renseignée';var d=new Date(v);return isNaN(d.getTime())?'Date non renseignée':d.toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})}
+function money(v){var n=Number(v);return Number.isFinite(n)?new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(n)+' FCFA':'Montant non renseigné'}
+async function initPage(){
+ sb=window.RocySupabase||window.supabaseClient||null;
+ if(!sb){el('message').className='error';el('message').textContent='Connexion sécurisée indisponible. Rechargez la page.';return}
+ try{var u=await sb.auth.getUser();if(u.error||!u.data||!u.data.user){localStorage.setItem('retour_apres_connexion',location.pathname.split('/').pop());location.href='connexion.html';return}
+ var p=await sb.from('profils').select('role').eq('id',u.data.user.id).maybeSingle();
+ if(p.error||!p.data||p.data.role!=='vendeur')throw new Error('Cette page est réservée aux comptes vendeurs.');
+ el('message').hidden=true;el('liste').hidden=false;await chargerPage();
+ }catch(e){el('message').className='error';el('message').textContent=e.message||'Impossible de vérifier votre accès vendeur.'}
+}
+
+async function chargerPage(){
+ var r=await sb.rpc('rocy_vendeur_mes_commandes');if(r.error)throw r.error;
+ var rows=r.data||[];
+ if(!rows.length){el('liste').className='empty';el('liste').textContent='Aucune commande en cours pour le moment.';return}
+ el('liste').innerHTML=rows.map(function(c){var name=c.nom_produit||c.nom||'Produit';var status=String(c.statut||'En attente').replace(/_/g,' ');return '<article class="item"><div class="item-main"><div class="name">'+esc(name)+'</div><div class="meta">Acheteur : '+esc(c.nom_acheteur||c.email_acheteur||'Acheteur')+'<br>Ville : '+esc(c.ville_acheteur||'Non renseignée')+'<br>Commande du : '+esc(date(c.date_commande||c.created_at))+'<br>Quantité : '+esc(c.qty||1)+'</div><div class="price">'+esc(money(c.total||c.montant_total||c.prix))+'</div><span class="status">'+esc(status)+'</span></div></article>'}).join('');
+}
+document.addEventListener('DOMContentLoaded',initPage);
+</script></body></html>

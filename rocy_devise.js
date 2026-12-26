@@ -497,6 +497,14 @@
 
         '<a href="vendeur.html" data-original="Tableau Vendeur" data-menu="vendeur">Tableau Vendeur</a>' +
 
+        '<a href="commandes-vendeur.html" data-original="Mes Commandes" data-menu="commandes_vendeur">Mes Commandes</a>' +
+
+        '<a href="historique-ventes-vendeur.html" data-original="Historique des ventes" data-menu="historique_ventes_vendeur">Historique des ventes</a>' +
+
+        '<a href="mes-produits-vendeur.html" data-original="Mes produits" data-menu="mes_produits_vendeur">Mes produits</a>' +
+
+        '<a href="releves-vendeur.html" data-original="Relevés" data-menu="releves_vendeur">Relevés</a>' +
+
         '<a href="stories.html" data-original="Stories" data-menu="stories">Stories</a>' +
 
         '<a href="acheteur.html" data-original="Tableau Acheteur" data-menu="acheteur">Tableau Acheteur</a>' +
@@ -1442,6 +1450,10 @@
     afficherLienMenu("notifications",false);
     afficherLienMenu("publier",false);
     afficherLienMenu("vendeur",false);
+    afficherLienMenu("commandes_vendeur",false);
+    afficherLienMenu("historique_ventes_vendeur",false);
+    afficherLienMenu("mes_produits_vendeur",false);
+    afficherLienMenu("releves_vendeur",false);
     afficherLienMenu("stories",false);
     afficherLienMenu("acheteur",false);
     afficherLienMenu("admin",false);
@@ -1464,6 +1476,10 @@
       }
       if(roleProfil === "vendeur"){
         afficherLienMenu("vendeur",true);
+        afficherLienMenu("commandes_vendeur",true);
+        afficherLienMenu("historique_ventes_vendeur",true);
+        afficherLienMenu("mes_produits_vendeur",true);
+        afficherLienMenu("releves_vendeur",true);
         afficherLienMenu("stories",true);
         afficherLienMenu("messages",true);
         if(actif) afficherLienMenu("publier",true);

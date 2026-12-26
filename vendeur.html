@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,follow">
 <title>Tableau Vendeur - RocyInter</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=28"></script>
+<script src="rocy_devise.js?v=29"></script>
 <script src="commun.js?v=8"></script>
 <style>
 *{box-sizing:border-box}
@@ -206,19 +206,19 @@ html[data-rocy-theme="dark"] .vente-detail{background:#1B2738;border-top-color:#
 body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw,30px);background:transparent;border:0;border-radius:0;box-shadow:none}
 .wallet-card{background:linear-gradient(135deg,#172b45 0%,#203d5d 100%);color:#fff;border-radius:24px;padding:22px;margin:0 0 18px;box-shadow:0 12px 28px rgba(23,43,69,.16)}
 .wallet-topline{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:800;color:#f5f7fb}
-.wallet-mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.13);font-size:23px;color:#ffc928}
+.wallet-mark{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:rgba(255,255,255,.13);font-size:23px;color:#ffc928;text-decoration:none;cursor:pointer}
 .wallet-balances{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
 .wallet-balance{min-width:0}
 .wallet-balance>span{display:block;font-size:12px;color:#dce5f0;font-weight:650}
-.wallet-amount-row{display:flex;align-items:center;gap:6px;min-width:0;margin-top:4px}
+.wallet-amount-row{display:flex;align-items:center;gap:10px;min-width:0;margin-top:4px}
 .wallet-amount-row strong{font-size:clamp(21px,4vw,29px);line-height:1.2;overflow-wrap:anywhere;color:#fff}
 .wallet-amount-row small{font-size:11px;color:#e0e8f2;font-weight:700}
-.wallet-eye{border:0;background:transparent;color:#fff;font-size:20px;padding:4px 6px;cursor:pointer;line-height:1}
+.wallet-eye{border:0;background:transparent;color:#fff;font-size:21px;padding:4px 7px;margin-left:7px;cursor:pointer;line-height:1;flex:0 0 auto}
 .wallet-balance-pending{border-left:1px solid rgba(255,255,255,.2);padding-left:14px}
 .wallet-hint{display:block;color:#c6d4e4;font-size:10px;line-height:1.35;margin-top:4px}
 .wallet-withdraw{width:100%;min-height:48px;border:0;border-radius:13px;background:#ffc928;color:#172033;font-size:14px;font-weight:900;cursor:pointer}
 .wallet-card #prerequisRetrait{font-size:10px!important;line-height:1.45!important;color:#e4eaf2!important;margin:9px 0 0}
-.pro-promo{background:#fff7dc;border:1px solid #f1dfaa;border-radius:20px;padding:18px;margin:0 0 20px}
+.pro-promo{background:rgba(255,247,220,.24);border:1px solid rgba(214,169,40,.24);border-radius:20px;padding:18px;margin:0 0 20px}
 .pro-promo-copy{display:flex;align-items:flex-start;gap:13px}
 .pro-promo-copy p{font-size:16px;line-height:1.4;font-weight:750;color:#172033;margin:0}
 .pro-promo-copy small{display:block;font-size:11px;line-height:1.5;color:#66501a;margin-top:6px}
@@ -227,7 +227,7 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
 .pro-promo #finProTexte{margin:6px 0 0!important}
 .pro-promo .btn-pro{background:#172b45;color:#fff;border-color:#172b45;margin-top:12px}
 .seller-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 26px}
-.seller-stats .card{background:#fff;border:1px solid #e0e4ea;padding:16px 10px;border-radius:16px;text-align:center;min-height:116px;display:flex;flex-direction:column;justify-content:center}
+.seller-stats .card{background:#e9f3ff;border:1px solid #c8def7;padding:16px 10px;border-radius:16px;text-align:center;min-height:116px;display:flex;flex-direction:column;justify-content:center}.seller-stats .card:nth-child(2){background:#e8f6ef;border-color:#c6e8d4}.seller-stats .card:nth-child(3){background:#fff2df;border-color:#f2d9b5}
 .seller-stats .card b{font-size:22px}
 .seller-stats .card span{font-size:11px;font-weight:650}
 .quick-title{margin:26px 0 12px!important;border:0!important;padding:0!important}
@@ -260,10 +260,10 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
 }
 
 
-.wallet-actions{display:grid;grid-template-columns:1.25fr .75fr;gap:10px;align-items:stretch}
+.wallet-actions{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:10px;align-items:stretch}
 .wallet-withdraw,.wallet-statement{min-height:48px;border:0;border-radius:13px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font-size:13px;font-weight:850}
 .wallet-statement{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;padding:8px 12px}
-@media(max-width:360px){.wallet-actions{grid-template-columns:1fr}.wallet-statement{min-height:42px}}
+@media(max-width:360px){.wallet-actions{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:7px}.wallet-withdraw,.wallet-statement{font-size:11px;padding:8px 5px;min-width:0}}
 
 </style>
   <link rel="stylesheet" href="rocy_design_system.css?v=4">
@@ -275,14 +275,14 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
   <section class="wallet-card" aria-label="Mon portefeuille vendeur">
     <div class="wallet-topline">
       <span>Mon portefeuille</span>
-      <span class="wallet-mark" aria-hidden="true">▣</span>
+      <a class="wallet-mark" href="releves-vendeur.html" aria-label="Ouvrir mes relevés" title="Mes relevés">▣</a>
     </div>
     <div class="wallet-balances">
       <div class="wallet-balance wallet-balance-primary">
         <span>Solde disponible</span>
         <div class="wallet-amount-row">
           <strong id="soldeDispo" data-visible="true">Chargement…</strong><small>FCFA</small>
-          <button class="wallet-eye" type="button" aria-label="Masquer le solde disponible" aria-pressed="true" onclick="basculerMasquageSolde('soldeDispo',this)">◉</button>
+          <button class="wallet-eye" type="button" aria-label="Masquer le solde disponible" aria-pressed="true" onclick="basculerMasquageSolde('soldeDispo',this)">👁️</button>
         </div>
       </div>
       <div class="wallet-balance wallet-balance-pending">
@@ -330,7 +330,6 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
         <small>Pro : 2 000 F CFA/mois · Gratuit : 5 produits maximum</small>
       </div>
     </div>
-    <span id="badgeStatut" class="pro-status badge-gratuit">GRATUIT</span>
     <p id="finProTexte"></p>
     <p id="boostProMensuelInfo" class="boost-pro-info" style="display:none"></p>
     <button class="btn-pro" id="btnPasserPro" onclick="passerPro()" style="display:none">Passer en Pro</button>
@@ -355,16 +354,17 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
     <button class="quick-action" type="button" onclick="allerBoosterProduit()"><span class="quick-action-icon quick-boost">↗</span><b>Booster un produit</b></button>
   </div>
 
-  <h3>Actions restantes</h3>
   <h3 class="subsection-title">Mes produits</h3>
+  <p><a href="mes-produits-vendeur.html">Consulter et gérer tous mes produits →</a></p>
   <div id="selectionQuotaBox" style="display:none;background:#FFF8E1;border:1px solid #F0D98A;border-radius:10px;padding:12px;margin:10px 0"></div>
-  <div id="listeProduits">
+  <div id="listeProduits" style="display:none">
     <p style="font-size:10px;color:#666">Chargement de tes produits...</p>
   </div>
 
-  <h3 class="subsection-title">Mes ventes / Commandes reçues</h3>
+  <h3 class="subsection-title">Mes Commandes</h3>
+  <p><a href="commandes-vendeur.html">Ouvrir mes commandes →</a> · <a href="historique-ventes-vendeur.html">Historique des ventes →</a></p>
 
-  <div id="listeVentes">
+  <div id="listeVentes" style="display:none">
     <p style="font-size:10px;color:#666">Chargement de tes commandes...</p>
   </div>
 
@@ -452,6 +452,7 @@ var vendeurNomActuel = "Vendeur";
 var profilVendeur = null;
 var _produitsVendeur = [];
 var _commandesVendeur = [];
+var _receptionsVendeur = 0;
 var _produitDetailId = null;
 var _isPro = false;
 var _finPro = null;
@@ -539,28 +540,19 @@ function afficherPhotoProfil(profil) {
 }
 
 function majStatutUI() {
-  var badge = document.getElementById("badgeStatut");
   var fin = document.getElementById("finProTexte");
   var btnPro = document.getElementById("btnPasserPro");
   var alerte = document.getElementById("alerteProImpaye");
 
   if (_proImpaye) {
-    badge.textContent = "PRO À RENOUVELER";
-    badge.className = "badge-pro";
-    badge.style.background = "#E40000";
-    badge.style.color = "#fff";
     fin.textContent = "Ton abonnement PRO est à renouveler. Choisis le nombre de mois et règle le paiement sécurisé."
     if (btnPro) btnPro.style.display = "none";
     if (alerte) alerte.style.display = "block";
   } else if (_isPro) {
-    badge.textContent = "⭐ PRO";
-    badge.className = "badge-pro";
     fin.textContent = _finPro ? "Fin PRO : " + dateFr(_finPro) : "Statut PRO indiqué sur ton profil";
     if (btnPro) btnPro.style.display = "none";
     if (alerte) alerte.style.display = "none";
   } else {
-    badge.textContent = "GRATUIT - 0 F";
-    badge.className = "badge-gratuit";
     fin.textContent = "GRATUIT : 5 produits maximum. PRO : 2 000 F / mois.";
     if (btnPro) btnPro.style.display = "block";
     if (alerte) alerte.style.display = "none";
@@ -1094,12 +1086,15 @@ async function chargerCommandes() {
   }
 
   _commandesVendeur = res.data || [];
+  var historiqueRes = await supabaseClient.rpc("rocy_vendeur_historique_ventes");
+  _receptionsVendeur = historiqueRes.error ? 0 : (historiqueRes.data || []).length;
   afficherCommandes();
   mettreAJourStatistiques();
 }
 
 function afficherCommandes() {
   var zone = document.getElementById("listeVentes");
+  _commandesVendeur = (_commandesVendeur || []).filter(function(c){ return String(c.statut || "").toLowerCase() !== "colis_recu"; });
   if (!_commandesVendeur.length) {
     zone.innerHTML = "<p style='font-size:10px;color:#666'>Aucune commande reçue pour le moment.</p>";
     return;
@@ -1215,9 +1210,7 @@ function ligneDetail(label, valeur) {
 
 function mettreAJourStatistiques() {
   var commandes = _commandesVendeur || [];
-  var receptions = commandes.filter(function(c) {
-    return String(c.statut || "").toLowerCase() === "colis_recu";
-  }).length;
+  var receptions = _receptionsVendeur;
   var ventes = document.getElementById("statVentes");
   var total = document.getElementById("statCommandes");
   if (ventes) ventes.textContent = receptions;
@@ -1243,7 +1236,7 @@ function basculerMasquageSolde(id, bouton) {
     : (element.dataset.montant == null
         ? "Indisponible"
         : Number(element.dataset.montant).toLocaleString("fr-FR"));
-  bouton.textContent = visible ? "◎" : "◉";
+  bouton.textContent = "👁️";
   bouton.setAttribute("aria-pressed", visible ? "false" : "true");
   bouton.setAttribute("aria-label", (visible ? "Afficher" : "Masquer") + (id === "soldeDispo" ? " le solde disponible" : " le montant en attente"));
 }
