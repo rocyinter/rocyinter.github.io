@@ -547,31 +547,6 @@ html[data-rocy-theme="dark"] #popupComment h3{color:#F1F5F9}
 
 <input type="search" id="recherche" aria-label="Rechercher un produit" data-ph-original="Rechercher un produit..." placeholder="Rechercher un produit..." oninput="filtrerProduits()">
 
-<div class="catalogue-filters" id="catalogueFilters" aria-label="Filtres du catalogue">
-  <select id="filtreCategorie" aria-label="Catégorie" onchange="filtrerCatalogue()">
-    <option value="">Toutes les catégories</option>
-    <option value="Téléphones">Téléphones</option>
-    <option value="Ordinateurs">Ordinateurs</option>
-    <option value="Vêtements">Vêtements</option>
-    <option value="Chaussures">Chaussures</option>
-    <option value="Motos / Voitures">Motos / Voitures</option>
-    <option value="Maison">Maison</option>
-    <option value="Autre">Autre</option>
-  </select>
-  <select id="filtreEtat" aria-label="État du produit" onchange="filtrerCatalogue()">
-    <option value="">Tous les états</option>
-    <option value="Neuf">Neuf</option>
-    <option value="Très bon état">Très bon état</option>
-    <option value="Bon état">Bon état</option>
-    <option value="Satisfaisant">Satisfaisant</option>
-  </select>
-  <input type="search" id="filtreVille" aria-label="Ville" data-ph-original="Ville..." placeholder="Ville..." oninput="filtrerCatalogue()">
-  <select id="filtreTri" aria-label="Trier les articles" onchange="filtrerCatalogue()">
-    <option value="recommande">Recommandés</option>
-    <option value="recent">Plus récents</option>
-  </select>
-  <button type="button" onclick="effacerFiltresCatalogue()">Effacer les filtres</button>
-</div>
 
 <button class="btn-comment" onclick="ouvrirComment()">
 <span id="titreComment" data-original="Comment ça marche ?">Comment ça marche ?</span>
@@ -796,23 +771,9 @@ function chargerPageSuivante(){if(pageCatalogue.hasMore&&!pageCatalogue.loading)
 function filtrerProduits(){filtrerCatalogue();}
 function filtrerCatalogue(){
   var recherche=document.getElementById("recherche");
-  var categorie=document.getElementById("filtreCategorie");
-  var etat=document.getElementById("filtreEtat");
-  var ville=document.getElementById("filtreVille");
-  var tri=document.getElementById("filtreTri");
   pageCatalogue.search=recherche?recherche.value.trim():"";
-  pageCatalogue.category=categorie?categorie.value:"";
-  pageCatalogue.state=etat?etat.value:"";
-  pageCatalogue.location=ville?ville.value.trim():"";
-  pageCatalogue.sort=tri?tri.value:"recommande";
   if(rechercheTimer)clearTimeout(rechercheTimer);
   rechercheTimer=setTimeout(function(){chargerProduits(true);},320);
-}
-function effacerFiltresCatalogue(){
-  ["recherche","filtreCategorie","filtreEtat","filtreVille","filtreTri"].forEach(function(id){
-    var el=document.getElementById(id);if(el)el.value=id==="filtreTri"?"recommande":"";
-  });
-  filtrerCatalogue();
 }
 function isPro(p){
   var fin = p.fin_pro_vendeur ? new Date(p.fin_pro_vendeur).getTime() : 0;
