@@ -15,15 +15,12 @@ test("every root HTML page loads the shared design system v4", () => {
   assert.ok(htmlFiles.length > 0, "No root HTML pages were found");
   for (const filename of htmlFiles) {
     const html = readFileSync(path.join(root, filename), "utf8");
-    assert.match(
-      html,
-      /rocy_design_system\.css\?v=4/,
-      `${filename} must load rocy_design_system.css?v=4 directly`
-    );
-    assert.doesNotMatch(
-      html,
-      /rocy_design_system\.css\?v=(?!4\b)[^"'\s]*/,
-      `${filename} still references an outdated design-system version`
+    const versions = [...html.matchAll(/rocy_design_system\.css\?v=([^"'&\s]+)/g)]
+      .map((match) => match[1]);
+    assert.deepEqual(
+      versions,
+      ["4"],
+      `${filename} must load only rocy_design_system.css?v=4 (found: ${versions.join(", ")})`
     );
   }
 });
