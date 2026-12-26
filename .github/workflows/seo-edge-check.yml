@@ -10,6 +10,8 @@ on:
       - "scripts/generate-sitemap.test.mjs"
       - "scripts/article-seo.test.mjs"
       - "scripts/translation-engine.test.mjs"
+      - "scripts/html-inline-syntax.test.mjs"
+      - "rocy_design_system.css"
       - "scripts/language-coverage.test.mjs"
       - "*.html"
       - "rocy_devise.js"
@@ -24,6 +26,8 @@ on:
       - "scripts/generate-sitemap.test.mjs"
       - "scripts/article-seo.test.mjs"
       - "scripts/translation-engine.test.mjs"
+      - "scripts/html-inline-syntax.test.mjs"
+      - "rocy_design_system.css"
       - "scripts/language-coverage.test.mjs"
       - "*.html"
       - "rocy_devise.js"
@@ -57,5 +61,7 @@ jobs:
         run: node --check rocy_devise.js
       - name: Run translation privacy and dynamic-content tests
         run: node --test scripts/translation-engine.test.mjs
+      - name: Run HTML inline JavaScript syntax checks
+        run: node --test scripts/html-inline-syntax.test.mjs
       - name: Run language coverage tests
         run: node --test scripts/language-coverage.test.mjs

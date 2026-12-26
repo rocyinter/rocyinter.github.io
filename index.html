@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="rocy_design_system.css?v=1">
+<link rel="stylesheet" href="rocy_design_system.css?v=4">
 <title>ROCYINTER - Acheter et vendre partout dans le monde</title>
 <meta name="description" content="ROCYINTER est une marketplace internationale pour acheter et vendre des produits et services en toute confiance. Découvrez les annonces et les vendeurs.">
 <link rel="canonical" href="https://rocyinter.com/">
@@ -117,6 +117,30 @@ body{
   box-shadow:0 3px 12px rgba(0,0,0,.035);
   font-size:15px!important;
 }
+.catalogue-filters{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  gap:8px;width:min(100%,900px);margin:10px auto 0;
+}
+.catalogue-filters select,.catalogue-filters input{
+  flex:1 1 170px;min-width:0;min-height:42px;padding:9px 11px;
+  border:1px solid #D8DEE7;border-radius:11px;background:#fff;color:#101C2C;
+  font:600 13px/1.35 Inter,Arial,sans-serif;
+}
+.catalogue-filters button{
+  min-height:38px;padding:8px 12px;border:1px solid transparent;border-radius:10px;
+  background:transparent;color:#123B5D;font-size:12px;font-weight:750;cursor:pointer;
+}
+html[data-rocy-theme="dark"] .catalogue-filters select,
+html[data-rocy-theme="dark"] .catalogue-filters input{
+  background:#111827;color:#F9FAFB;border-color:#4B5563;
+}
+html[data-rocy-theme="dark"] .catalogue-filters button{color:#F0CB67}
+@media(max-width:600px){
+  .catalogue-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .catalogue-filters #filtreVille,.catalogue-filters button{grid-column:1/-1}
+  .catalogue-filters select,.catalogue-filters input{width:100%;font-size:12px}
+}
+@media(max-width:380px){.catalogue-filters{gap:6px}.catalogue-filters select,.catalogue-filters input{padding:8px}}
 .btn-comment{
   margin-top:14px;
   padding:8px 12px;
@@ -523,6 +547,32 @@ html[data-rocy-theme="dark"] #popupComment h3{color:#F1F5F9}
 
 <input type="search" id="recherche" aria-label="Rechercher un produit" data-ph-original="Rechercher un produit..." placeholder="Rechercher un produit..." oninput="filtrerProduits()">
 
+<div class="catalogue-filters" id="catalogueFilters" aria-label="Filtres du catalogue">
+  <select id="filtreCategorie" aria-label="Catégorie" onchange="filtrerCatalogue()">
+    <option value="">Toutes les catégories</option>
+    <option value="Téléphones">Téléphones</option>
+    <option value="Ordinateurs">Ordinateurs</option>
+    <option value="Vêtements">Vêtements</option>
+    <option value="Chaussures">Chaussures</option>
+    <option value="Motos / Voitures">Motos / Voitures</option>
+    <option value="Maison">Maison</option>
+    <option value="Autre">Autre</option>
+  </select>
+  <select id="filtreEtat" aria-label="État du produit" onchange="filtrerCatalogue()">
+    <option value="">Tous les états</option>
+    <option value="Neuf">Neuf</option>
+    <option value="Très bon état">Très bon état</option>
+    <option value="Bon état">Bon état</option>
+    <option value="Satisfaisant">Satisfaisant</option>
+  </select>
+  <input type="search" id="filtreVille" aria-label="Ville" data-ph-original="Ville..." placeholder="Ville..." oninput="filtrerCatalogue()">
+  <select id="filtreTri" aria-label="Trier les articles" onchange="filtrerCatalogue()">
+    <option value="recommande">Recommandés</option>
+    <option value="recent">Plus récents</option>
+  </select>
+  <button type="button" onclick="effacerFiltresCatalogue()">Effacer les filtres</button>
+</div>
+
 <button class="btn-comment" onclick="ouvrirComment()">
 <span id="titreComment" data-original="Comment ça marche ?">Comment ça marche ?</span>
 </button>
@@ -558,11 +608,11 @@ html[data-rocy-theme="dark"] #popupComment h3{color:#F1F5F9}
 
 <div class="etape">
 <b>3.</b>
-<span id="etape3" data-original="Confirmez la réception. Vous disposez ensuite de 48 h pour signaler un problème.">Confirmez la réception. Vous disposez ensuite de 48 h pour signaler un problème.</span>
+<span id="etape3" data-original="Confirmez la réception. Vous disposez ensuite de 24 h pour signaler un problème.">Confirmez la réception. Vous disposez ensuite de 24 h pour signaler un problème.</span>
 </div>
 
 <p style="text-align:center;font-size:11px">
-<span id="txtLitige" data-original="Besoin d'aide ? Signalez un problème depuis votre espace de commande.">Problème ? Litige 48h, paiement bloqué.</span>
+<span id="txtLitige" data-original="Problème ? Signalez un litige dans les 24 h.">Problème ? Signalez un litige dans les 24 h.</span>
 </p>
 
 <button class="btn-retour" onclick="fermerComment()">← <span id="txtRetour" data-original="Retour à l'accueil">Retour à l'accueil</span></button>
@@ -585,7 +635,7 @@ var SUPABASE_KEY="sb_publishable_Q2oaPQMj4H_cTlZCKKh6Jg_FVIa7VE3";
 
 var tousProduits=[];
 var rotationAccueil=null;
-var pageCatalogue={limit:24,cursor:null,hasMore:false,loading:false,pendingReset:false,search:"",requestId:0};
+var pageCatalogue={limit:24,cursor:null,hasMore:false,loading:false,pendingReset:false,search:"",category:"",state:"",location:"",sort:"recommande",requestId:0};
 var rechercheTimer=null;
 function photosDuProduit(p){
   var liste=[];
@@ -670,19 +720,29 @@ async function fetchCatalogueAvecReessais(url,options){
 function construireURLCatalogue(){
   var params=new URLSearchParams();
   params.set("select","id,nom,prix,prix_montant,devise_prix,description,ville,photo,photos,categorie,nom_vendeur,nom_entreprise,type_vendeur,created_at,boost_fin,boost_debut,fin_pro_vendeur,priorite_catalogue,etat_produit");
-  params.set("order","priorite_catalogue.asc,created_at.desc,id.desc");
+  params.set("order",pageCatalogue.sort==="recent"?"created_at.desc,id.desc":"priorite_catalogue.asc,created_at.desc,id.desc");
   params.set("limit",String(pageCatalogue.limit+1));
   var filtres=[];
   if(pageCatalogue.search){
-    var terme=pageCatalogue.search.replace(/[(),.*%_]/g," ").trim().replace(/\\s+/g," ");
+    var terme=pageCatalogue.search.replace(/[(),.*%_]/g," ").trim().replace(/\s+/g," ");
     if(terme)filtres.push("or(nom.ilike.*"+terme+"*,description.ilike.*"+terme+"*,ville.ilike.*"+terme+"*)");
   }
+  if(pageCatalogue.category)params.set("categorie","eq."+pageCatalogue.category);
+  if(pageCatalogue.state)params.set("etat_produit","eq."+pageCatalogue.state);
+  if(pageCatalogue.location){
+    var ville=pageCatalogue.location.replace(/[(),.*%_]/g," ").trim().replace(/\s+/g," ");
+    if(ville)params.set("ville","ilike.*"+ville+"*");
+  }
   if(pageCatalogue.cursor){
-    var priorite=Number(pageCatalogue.cursor.priorite_catalogue);
     var date=pageCatalogue.cursor.created_at;
     var id=pageCatalogue.cursor.id;
-    if(Number.isInteger(priorite)&&date&&id){
-      filtres.push("or(priorite_catalogue.gt."+priorite+",and(priorite_catalogue.eq."+priorite+",created_at.lt."+date+"),and(priorite_catalogue.eq."+priorite+",created_at.eq."+date+",id.lt."+id+"))");
+    if(pageCatalogue.sort==="recent"){
+      if(date&&id)filtres.push("or(created_at.lt."+date+",and(created_at.eq."+date+",id.lt."+id+"))");
+    }else{
+      var priorite=Number(pageCatalogue.cursor.priorite_catalogue);
+      if(Number.isInteger(priorite)&&date&&id){
+        filtres.push("or(priorite_catalogue.gt."+priorite+",and(priorite_catalogue.eq."+priorite+",created_at.lt."+date+"),and(priorite_catalogue.eq."+priorite+",created_at.eq."+date+",id.lt."+id+"))");
+      }
     }
   }
   if(filtres.length)params.set("and","("+filtres.join(",")+")");
@@ -709,7 +769,7 @@ async function chargerProduits(force){
     var page=rows.slice(0,pageCatalogue.limit);
     if(page.length)pageCatalogue.cursor={priorite_catalogue:page[page.length-1].priorite_catalogue,created_at:page[page.length-1].created_at,id:page[page.length-1].id};
     tousProduits=etaitPageSuivante?tousProduits.concat(page):page;
-    if(!pageCatalogue.search&&pageCatalogue.cursor&&tousProduits.length<=pageCatalogue.limit){
+    if(!pageCatalogue.search&&!pageCatalogue.category&&!pageCatalogue.state&&!pageCatalogue.location&&pageCatalogue.sort==="recommande"&&pageCatalogue.cursor&&tousProduits.length<=pageCatalogue.limit){
       try{localStorage.setItem("rocy_produits_cache_v3",JSON.stringify(page));}catch(e){}
     }
     afficher(tousProduits,true,etaitPageSuivante?page:null);
@@ -733,11 +793,26 @@ function mettreAJourPagination(){
   btn.textContent=pageCatalogue.loading?"Chargement...":"Afficher plus d’articles";
 }
 function chargerPageSuivante(){if(pageCatalogue.hasMore&&!pageCatalogue.loading)chargerProduits(false);}
-function filtrerProduits(){
-  var input=document.getElementById("recherche");
-  pageCatalogue.search=input?input.value.trim():"";
+function filtrerProduits(){filtrerCatalogue();}
+function filtrerCatalogue(){
+  var recherche=document.getElementById("recherche");
+  var categorie=document.getElementById("filtreCategorie");
+  var etat=document.getElementById("filtreEtat");
+  var ville=document.getElementById("filtreVille");
+  var tri=document.getElementById("filtreTri");
+  pageCatalogue.search=recherche?recherche.value.trim():"";
+  pageCatalogue.category=categorie?categorie.value:"";
+  pageCatalogue.state=etat?etat.value:"";
+  pageCatalogue.location=ville?ville.value.trim():"";
+  pageCatalogue.sort=tri?tri.value:"recommande";
   if(rechercheTimer)clearTimeout(rechercheTimer);
   rechercheTimer=setTimeout(function(){chargerProduits(true);},320);
+}
+function effacerFiltresCatalogue(){
+  ["recherche","filtreCategorie","filtreEtat","filtreVille","filtreTri"].forEach(function(id){
+    var el=document.getElementById(id);if(el)el.value=id==="filtreTri"?"recommande":"";
+  });
+  filtrerCatalogue();
 }
 function isPro(p){
   var fin = p.fin_pro_vendeur ? new Date(p.fin_pro_vendeur).getTime() : 0;

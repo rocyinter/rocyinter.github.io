@@ -1,5 +1,6 @@
--- Exposer uniquement le booléen de vérification KYC dans les données publiques de boutique.
--- Ne pas exposer les pièces, statuts détaillés, ni données privées du profil.
+-- Exposer un indicateur public de vérification sans révéler les statuts ou documents KYC privés.
+-- Préserve les données de boutique, les avis et les abonnements déjà servis par la fonction.
+
 CREATE OR REPLACE FUNCTION public.rocy_boutique_publique(p_vendeur_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -7,9 +8,15 @@ STABLE
 SECURITY DEFINER
 SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
-DECLARE v_profil jsonb; v_articles jsonb; v_stats jsonb;
+DECLARE
+  v_profil jsonb;
+  v_articles jsonb;
+  v_avis jsonb;
+  v_abonnements jsonb;
 BEGIN
-  IF p_vendeur_id IS NULL THEN RAISE EXCEPTION 'Identifiant vendeur invalide.'; END IF;
+  IF p_vendeur_id IS NULL THEN
+    RAISE EXCEPTION 'Identifiant vendeur invalide.';
+  END IF;
 
   SELECT jsonb_build_object(
     'id', pr.id,
@@ -19,14 +26,21 @@ BEGIN
     'pays', pr.pays,
     'ville', pr.ville,
     'created_at', pr.created_at,
-    'kyc_verifie', COALESCE(pr.kyc_verifie, false)
+    'vendeur_verifie',
+      CASE
+        WHEN pr.type_vendeur = 'entreprise'
+          THEN COALESCE(pr.entreprise_statut_kyc = 'verifie', false)
+        ELSE COALESCE(pr.kyc_verifie, false)
+      END
   )
   INTO v_profil
   FROM public.profils pr
   WHERE pr.id = p_vendeur_id
     AND COALESCE(pr.compte_bloque,false) = false;
 
-  IF v_profil IS NULL THEN RAISE EXCEPTION 'Boutique introuvable ou indisponible.'; END IF;
+  IF v_profil IS NULL THEN
+    RAISE EXCEPTION 'Boutique introuvable ou indisponible.';
+  END IF;
 
   SELECT COALESCE(jsonb_agg(to_jsonb(c) ORDER BY c.created_at DESC), '[]'::jsonb)
   INTO v_articles
@@ -34,11 +48,17 @@ BEGIN
   JOIN public.produits p ON p.id = c.id
   WHERE COALESCE(p.vendeur_id,p.user_id) = p_vendeur_id;
 
-  SELECT public.rocy_stats_abonnement_vendeur(p_vendeur_id) INTO v_stats;
+  SELECT public.rocy_stats_abonnement_vendeur(p_vendeur_id)
+  INTO v_abonnements;
+
+  SELECT public.rocy_stats_avis_vendeur(p_vendeur_id)
+  INTO v_avis;
+
   RETURN jsonb_build_object(
     'vendeur', v_profil,
     'articles', COALESCE(v_articles,'[]'::jsonb),
-    'abonnements', COALESCE(v_stats,'{"abonnes":0,"suivi":false}'::jsonb)
+    'abonnements', COALESCE(v_abonnements,'{"abonnes":0,"suivi":false}'::jsonb),
+    'avis', COALESCE(v_avis,'{"moyenne":0,"nombre_avis":0}'::jsonb)
   );
 END;
 $function$;
