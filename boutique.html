@@ -63,7 +63,7 @@ html[data-rocy-theme="dark"] .product-meta,#countArticles{color:#B9C5D2}
 #productsGrid .product h3{margin:0;color:#123b5d;font-size:12px;line-height:1.22;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #productsGrid .price{color:#a77c0b;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
 #productsGrid .product-meta{display:flex;align-items:center;gap:3px;margin:0;color:#347c83;font-size:10px;line-height:1.25;overflow-wrap:anywhere}
-#productsGrid .product-state{display:none!important}
+#productsGrid .product-state{display:none!important}\n#productsGrid .product-meta svg{flex:0 0 12px}
 html[data-rocy-theme="dark"] #productsGrid .product{background:#1b2a3b;border-color:#34465a}
 html[data-rocy-theme="dark"] #productsGrid .product-body{background:linear-gradient(145deg,#1b2a3b,#142235)}
 html[data-rocy-theme="dark"] #productsGrid .product h3{color:#f1f5f9}
@@ -126,7 +126,7 @@ function drawProducts(rows){
   return '<a class="product" href="article.html?id='+encodeURIComponent(p.id)+'">'+
    (photo?'<img src="'+esc(photo)+'" data-rocy-gallery="1" data-photos="'+gallery+'" alt="'+esc(p.nom||"Article")+'" loading="lazy">':'<div class="state">Photo indisponible</div>')+
    '<div class="product-body"><h3>'+esc(p.nom||"Article")+'</h3><div class="price">'+esc(money(p))+'</div>'+
-   '<div class="product-meta"><span aria-hidden="true">⌖</span> '+esc(p.ville||"")+'</div>'+
+   '<div class="product-meta"><svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> '+esc(p.ville||"")+'</div>'+
    '</div></a>';
  }).join("");
 }
