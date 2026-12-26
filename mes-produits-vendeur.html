@@ -1,48 +1,549 @@
-<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Mes produits — ROCYINTER</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=29"></script><script src="commun.js?v=8"></script>
-<link rel="stylesheet" href="rocy_design_system.css?v=4">
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7f9;color:#172b45;font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);font-size:14px;line-height:1.5}
-.wrap{width:min(900px,calc(100% - 28px));margin:18px auto 40px}.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.back{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#fff;border:1px solid #e3e7ec;color:#172b45;text-decoration:none;font-size:24px}
-h1{font-size:22px;margin:0;font-weight:850}.sub{font-size:12px;color:#667386;margin:4px 0 0}
-.list{display:grid;gap:12px}.item{background:#fff;border:1px solid #e3e7ec;border-radius:15px;padding:14px;display:flex;gap:13px;align-items:flex-start;min-width:0}
-.item img{width:82px;height:82px;object-fit:cover;border-radius:11px;background:#eef1f4;flex:0 0 auto}
-.item-main{min-width:0;flex:1}.name{font-size:14px;font-weight:850;color:#172b45;overflow-wrap:anywhere}.meta{font-size:12px;color:#667386;margin-top:5px;line-height:1.6}.price{font-size:14px;font-weight:850;margin-top:7px}
-.status{display:inline-block;padding:4px 8px;border-radius:99px;background:#edf1f4;color:#46566a;font-size:10px;font-weight:800;margin-top:7px}
-.empty,.loading,.error{padding:28px 12px;text-align:center;color:#667386;font-size:13px;background:#fff;border:1px solid #e3e7ec;border-radius:14px}
-@media(max-width:430px){.wrap{width:calc(100% - 20px);margin:12px auto 30px}h1{font-size:19px}.item{padding:11px;gap:10px}.item img{width:70px;height:70px}.name{font-size:13px}}
-html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}html[data-rocy-theme="dark"] .item,html[data-rocy-theme="dark"] .back,html[data-rocy-theme="dark"] .empty,html[data-rocy-theme="dark"] .loading{background:#1f2937;color:#f3f4f6;border-color:#374151}html[data-rocy-theme="dark"] .name{color:#f3f4f6}html[data-rocy-theme="dark"] .meta{color:#cbd5e1}
-</style></head><body><main class="wrap">
-<header class="top"><a class="back" href="vendeur.html" aria-label="Retour au tableau vendeur">‹</a><div><h1>Mes produits</h1><p class="sub">Retrouvez et gérez toutes vos annonces.</p></div></header>
-<div id="message" class="loading">Vérification sécurisée de votre session…</div>
-<div id="liste" class="list" hidden></div></main>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Mes produits — ROCYINTER</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="rocy_devise.js?v=29"></script><script src="commun.js?v=8"></script><link rel="stylesheet" href="rocy_design_system.css?v=4"><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f9;color:#172b45;font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);font-size:14px;line-height:1.5}.wrap{width:min(1000px,calc(100% - 28px));margin:18px auto 40px}.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.back{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#fff;border:1px solid #e3e7ec;color:#172b45;text-decoration:none;font-size:24px}h1{font-size:22px;margin:0;font-weight:850}.sub{font-size:12px;color:#667386;margin:4px 0 0}.list{display:grid;gap:12px}.produit{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;padding:14px;background:#fff;border:1px solid #e1e6ec;border-radius:15px;cursor:pointer}.produit img{width:100px;height:100px;object-fit:cover;border-radius:11px;background:#eef1f4}.produit b{font-size:14px}.produit span{display:block;font-size:12px;color:#667386;line-height:1.6;margin:5px 0}.btn-boost{border:0;border-radius:8px;background:#17324f;color:#fff;font-weight:750;padding:8px 11px;font-size:11px;margin:5px 8px 5px 0}.btn-boost:disabled{opacity:.5}.red{color:#b42318}.quota{background:#f7f8fa;border:1px solid #dce2e8;border-radius:12px;padding:13px;margin:10px 0}.loading,.error,.empty{padding:28px 12px;text-align:center;color:#667386;background:#fff;border:1px solid #e3e7ec;border-radius:14px}.detail-overlay{display:none;position:fixed;inset:0;background:#0008;z-index:30}.detail-box{display:none;position:fixed;z-index:31;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 28px));max-height:85vh;overflow:auto;background:#fff;border-radius:16px;padding:18px;box-shadow:0 20px 60px #0003}.detail-box img{width:100%;max-height:220px;object-fit:contain;border-radius:12px}.detail-box button{width:100%;padding:11px;border:0;border-radius:9px;background:#17324f;color:#fff;font-weight:750;margin-top:8px}.detail-box button.danger{background:#a52b2b}.popup{display:none;position:fixed;inset:0;z-index:40;background:#0008}.popup-inner{background:#fff;border-radius:16px;padding:18px;width:min(420px,calc(100% - 30px));margin:25vh auto}.popup button{width:100%;padding:11px;border:0;border-radius:9px;background:#17324f;color:#fff;margin-top:8px}@media(max-width:430px){.wrap{width:calc(100% - 20px);margin:12px auto 30px}h1{font-size:19px}.produit{grid-template-columns:76px minmax(0,1fr);padding:10px;gap:10px}.produit img{width:76px;height:76px}.produit b{font-size:13px}}
+</style></head><body><main class="wrap"><header class="top"><a class="back" href="vendeur.html" aria-label="Retour au tableau vendeur">‹</a><div><h1>Mes produits</h1><p class="sub">Gérez vos annonces, stocks, quotas gratuits et BOOST.</p></div></header><div id="message" class="loading">Vérification sécurisée de votre session…</div><div id="selectionQuotaBox" class="quota" style="display:none"></div><p id="boostProMensuelInfo" class="quota" style="display:none"></p><div id="statProduits" hidden>0</div><div id="listeProduits" class="list" hidden></div></main>
+<div id="detailOverlay" class="detail-overlay" onclick="fermerDetailProduit()"></div><section id="detailBox" class="detail-box"><img id="detailPhoto" alt="Photo du produit"><h2 id="detailNom"></h2><p id="detailPrix"></p><p id="detailLieu"></p><p id="detailDesc"></p><p id="detailInfos"></p><button onclick="modifierDepuisDetail()">Modifier ce produit</button><button class="danger" onclick="supprimerDepuisDetail()">Supprimer ce produit</button><button onclick="fermerDetailProduit()">Fermer</button></section>
+<div id="popupPaiement" class="popup"><div class="popup-inner"><b id="titrePaiement">Paiement</b><p>Les paiements PRO et BOOST sont préparés par le serveur. L'avantage n'est attribué qu'après confirmation du paiement FedaPay.</p><button onclick="fermerPaiement()">Fermer</button></div></div>
 <script>
-'use strict';var sb=null;
-function el(id){return document.getElementById(id)}
-function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function date(v){if(!v)return 'Date non renseignée';var d=new Date(v);return isNaN(d.getTime())?'Date non renseignée':d.toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})}
-function money(v){var n=Number(v);return Number.isFinite(n)?new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(n)+' FCFA':'Montant non renseigné'}
-async function initPage(){
- sb=window.RocySupabase||window.supabaseClient||null;
- if(!sb){el('message').className='error';el('message').textContent='Connexion sécurisée indisponible. Rechargez la page.';return}
- try{var u=await sb.auth.getUser();if(u.error||!u.data||!u.data.user){localStorage.setItem('retour_apres_connexion',location.pathname.split('/').pop());location.href='connexion.html';return}
- var p=await sb.from('profils').select('role').eq('id',u.data.user.id).maybeSingle();
- if(p.error||!p.data||p.data.role!=='vendeur')throw new Error('Cette page est réservée aux comptes vendeurs.');
- el('message').hidden=true;el('liste').hidden=false;await chargerPage();
- }catch(e){el('message').className='error';el('message').textContent=e.message||'Impossible de vérifier votre accès vendeur.'}
+'use strict';var supabaseClient=null,vendeurIdActuel='',vendeurEmailActuel='',vendeurNomActuel='Vendeur',profilVendeur=null,_produitsVendeur=[],_isPro=false,_finPro=null,_proImpaye=false,_paiementEnCours=null,_boostProMensuelStatut=null,_boostProMensuelEnCours=false,_paiementAvantageEnCours=false,_produitDetailId=null;
+function fmt(v) {
+  if (window.fmtMontant) return window.fmtMontant(v);
+  return Math.round(Number(v || 0)).toLocaleString("fr-FR") + " F";
 }
 
-async function chargerPage(){
- var r=await sb.from('produits').select('id,nom,titre,prix,prix_montant,devise_prix,photo,photo_url,created_at,statut,quantite_stock,etat_produit,mode_disponibilite').eq('vendeur_id',(await sb.auth.getUser()).data.user.id).order('created_at',{ascending:false});
- if(r.error)throw r.error;var rows=r.data||[];
- if(!rows.length){el('liste').className='empty';el('liste').textContent='Vous n’avez encore publié aucun produit.';return}
- el('liste').innerHTML=rows.map(function(p){var n=p.nom||p.titre||'Produit';var prix=p.prix_montant!=null?p.prix_montant:p.prix;var devise=p.devise_prix||'XOF';var stock=p.quantite_stock==null?'Stock non suivi':Number(p.quantite_stock)===0?'Rupture de stock':'Stock : '+p.quantite_stock;var photo=p.photo||p.photo_url||'';return '<article class="item">'+(photo?'<img src="'+esc(photo)+'" alt="'+esc(n)+'">':'')+'<div class="item-main"><div class="name">'+esc(n)+'</div><div class="meta">Publié le '+esc(date(p.created_at))+'<br>'+esc(p.etat_produit||'État non renseigné')+' · '+esc(stock)+'<br>Statut : '+esc(p.statut||'Non renseigné')+'</div><div class="price">'+esc(money(prix)+' ('+devise+')')+'</div><div class="meta"><a href="publier.html?id='+encodeURIComponent(p.id)+'">Modifier ce produit</a></div></div></article>'}).join('');
+function fmtPrixProduit(p) {
+  var montant = Number(p && p.prix_montant != null ? p.prix_montant : (p && p.prix) || 0);
+  var devise = String(p && p.devise_prix || "XOF").toUpperCase();
+  if (typeof window.RocyFormatMontantDevise === "function") return window.RocyFormatMontantDevise(montant,devise);
+  return montant.toLocaleString("fr-FR") + " " + devise;
 }
+
+function echapper(v) {
+  return String(v == null ? "" : v).replace(/[&<>"']/g, function(c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function dateFr(v) {
+  if (!v) return "Non renseignée";
+  var d = new Date(v);
+  if (isNaN(d.getTime())) return "Non renseignée";
+  return d.toLocaleDateString("fr-FR");
+}
+
+function ouvrirPaiement(type, produitId, montant, titre) {
+  _paiementEnCours = {type:type,produitId:produitId,montant:montant};
+  document.getElementById("titrePaiement").textContent = titre || "Paiement";
+  document.getElementById("popupPaiement").style.display = "block";
+}
+
+function fermerPaiement() {
+  document.getElementById("popupPaiement").style.display = "none";
+  _paiementEnCours = null;
+}
+
+var _paiementAvantageEnCours = false;
+
+async function lancerPaiementAvantage(type, produitId, dureeMois) {
+  if (_paiementAvantageEnCours) return;
+  _paiementAvantageEnCours = true;
+  try {
+    const body = { type_avantage: type };
+    if (type === "pro") body.duree_mois = Number(dureeMois);
+    if (type === "boost") body.produit_id = Number(produitId);
+
+    const { data, error } = await supabaseClient.functions.invoke(
+      "rocy-creer-paiement-avantage",
+      { body }
+    );
+    if (error || !data?.success || !data?.checkout_url) {
+      throw new Error("Le paiement n'a pas pu être préparé. Vérifie la configuration FedaPay ou réessaie plus tard.");
+    }
+
+    const lien = new URL(data.checkout_url);
+    if (lien.protocol !== "https:" || lien.hostname.toLowerCase() !== "process.fedapay.com") {
+      throw new Error("Lien de paiement non autorisé.");
+    }
+    window.location.assign(lien.toString());
+  } catch (e) {
+    console.error("Paiement avantage:", e);
+    alert("Le paiement n’a pas pu être préparé. Réessaie dans quelques instants.");
+  } finally {
+    _paiementAvantageEnCours = false;
+  }
+}
+
+function passerPro() {
+  const saisie = prompt("Combien de mois PRO souhaites-tu payer ? (1 à 120)","1");
+  if (saisie === null) return;
+  const mois = Number(saisie);
+  if (!Number.isInteger(mois) || mois < 1 || mois > 120) {
+    alert("Choisis un nombre entier de mois entre 1 et 120.");
+    return;
+  }
+  const total = mois * 2000;
+  if (!confirm("Abonnement PRO pour " + mois + " mois : " + total.toLocaleString("fr-FR") + " FCFA. Continuer ?")) return;
+  return lancerPaiementAvantage("pro", null, mois);
+}
+
+function boosterProduit(id) {
+  var p = _produitsVendeur.find(function(x) { return String(x.id) === String(id); });
+  if (!p) {
+    alert("Produit introuvable.");
+    return;
+  }
+  return lancerPaiementAvantage("boost", p.id);
+}
+
+var _boostProMensuelEnCours = false;
+
+async function utiliserBoostProMensuel(id) {
+  if (!_isPro) {
+    alert("Un abonnement PRO actif est nécessaire.");
+    return;
+  }
+  if (_boostProMensuelEnCours) return;
+
+  var p = _produitsVendeur.find(function(x) { return String(x.id) === String(id); });
+  if (!p) {
+    alert("Produit introuvable.");
+    return;
+  }
+
+  if (!confirm("Utiliser le BOOST PRO gratuit de ce mois pour « " + (p.nom || "ce produit") + " » ? Il durera 7 jours. Un seul BOOST gratuit est disponible par mois civil.")) return;
+
+  _boostProMensuelEnCours = true;
+  try {
+    var resultat = await supabaseClient.rpc("rocy_utiliser_boost_pro_mensuel", {
+      p_produit_id: Number(p.id)
+    });
+    if (resultat.error) throw resultat.error;
+
+    alert("✅ BOOST PRO gratuit attribué. Il est actif ou programmé selon les BOOST déjà réservés.");
+    await chargerProduits();
+  } catch (e) {
+    console.error("BOOST PRO mensuel :", e);
+    alert("Le BOOST PRO gratuit n’a pas pu être attribué. Vérifie ton abonnement et réessaie.");
+  } finally {
+    _boostProMensuelEnCours = false;
+  }
+}
+
+async function confirmerPaiement() {
+  if (!_paiementEnCours) return false;
+  return _paiementEnCours.type === "boost"
+    ? lancerPaiementAvantage("boost", _paiementEnCours.produitId)
+    : passerPro();
+}
+
+function afficherSelectionQuota() {
+  var box = document.getElementById("selectionQuotaBox");
+  if (!box) return;
+  box.innerHTML = "";
+  var eligibles = _produitsVendeur.filter(function(p) {
+    return p.statut === "en_ligne" || p.statut === "en_pause_quota";
+  });
+  var enLigne = eligibles.filter(function(p) { return p.statut === "en_ligne"; }).length;
+  var enPause = eligibles.filter(function(p) { return p.statut === "en_pause_quota"; }).length;
+  if (_isPro || (eligibles.length <= 5 && enPause === 0 && enLigne <= 5)) {
+    box.style.display = "none";
+    return;
+  }
+  box.style.display = "block";
+  var titre = document.createElement("b");
+  titre.textContent = "Choisir les articles visibles avec le compte GRATUIT";
+  titre.style.display = "block";
+  titre.style.marginBottom = "6px";
+  var explication = document.createElement("p");
+  explication.textContent = "Tu peux conserver jusqu'à 5 articles en ligne. Les autres seront mis en pause, sans suppression. Leurs photos, descriptions et BOOST déjà attribués sont conservés.";
+  explication.style.cssText = "font-size:11px;line-height:1.5;margin:4px 0 8px;color:#5f4b16";
+  var compteur = document.createElement("div");
+  compteur.style.cssText = "font-size:11px;font-weight:700;margin:6px 0";
+  var liste = document.createElement("div");
+  liste.style.cssText = "display:grid;gap:7px;margin:8px 0";
+  eligibles.forEach(function(p) {
+    var ligne = document.createElement("label");
+    ligne.style.cssText = "display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #eadcae;border-radius:8px;padding:8px;font-size:11px";
+    var choix = document.createElement("input");
+    choix.type = "checkbox";
+    choix.name = "rocyQuotaProduit";
+    choix.value = String(p.id);
+    choix.checked = p.statut === "en_ligne";
+    choix.style.cssText = "width:18px;height:18px;flex:0 0 auto";
+    var libelle = document.createElement("span");
+    libelle.textContent = (p.nom || p.titre || "Article") + " — " +
+      fmtPrixProduit(p) + " — " +
+      (p.statut === "en_ligne" ? "Actuellement en ligne" : "Actuellement en pause");
+    choix.addEventListener("change", function() {
+      var selection = box.querySelectorAll('input[name="rocyQuotaProduit"]:checked').length;
+      if (selection > 5) {
+        choix.checked = false;
+        alert("Le compte GRATUIT est limité à 5 articles en ligne.");
+        selection = box.querySelectorAll('input[name="rocyQuotaProduit"]:checked').length;
+      }
+      compteur.textContent = selection + " / 5 article(s) sélectionné(s)";
+    });
+    ligne.appendChild(choix);
+    ligne.appendChild(libelle);
+    liste.appendChild(ligne);
+  });
+  compteur.textContent = enLigne + " / 5 article(s) actuellement en ligne";
+  var bouton = document.createElement("button");
+  bouton.type = "button";
+  bouton.textContent = "Enregistrer ma sélection";
+  bouton.style.cssText = "width:100%;padding:11px;background:#FFC107;color:#171717;border:0;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer";
+  bouton.addEventListener("click", appliquerSelectionQuota);
+  var note = document.createElement("p");
+  note.textContent = enPause
+    ? enPause + " article(s) sont actuellement en pause."
+    : "Plus de 5 articles sont actuellement en ligne : choisis ceux que tu souhaites garder visibles.";
+  note.style.cssText = "font-size:10px;color:#6b5b2b;line-height:1.4;margin:6px 0";
+  box.appendChild(titre);
+  box.appendChild(explication);
+  box.appendChild(compteur);
+  box.appendChild(liste);
+  box.appendChild(note);
+  box.appendChild(bouton);
+}
+
+async function appliquerSelectionQuota() {
+  var box = document.getElementById("selectionQuotaBox");
+  if (!box || !supabaseClient) return;
+  var ids = Array.from(box.querySelectorAll('input[name="rocyQuotaProduit"]:checked'))
+    .map(function(el) { return Number(el.value); })
+    .filter(function(id) { return Number.isSafeInteger(id) && id > 0; });
+  if (ids.length > 5) {
+    alert("Le compte GRATUIT est limité à 5 articles en ligne.");
+    return;
+  }
+  if (!confirm("Mettre en ligne les " + ids.length + " article(s) sélectionné(s) et mettre les autres en pause, sans les supprimer ?")) return;
+  var bouton = box.querySelector("button");
+  if (bouton) {
+    bouton.disabled = true;
+    bouton.textContent = "Enregistrement...";
+  }
+  try {
+    var resultat = await supabaseClient.rpc("rocy_vendeur_choisir_produits_gratuits", {
+      p_produit_ids: ids
+    });
+    if (resultat.error) throw resultat.error;
+    var data = resultat.data || {};
+    alert("✅ Sélection enregistrée : " + Number(data.en_ligne || 0) +
+      " article(s) en ligne et " + Number(data.en_pause_quota || 0) +
+      " en pause. Aucun article n'a été supprimé.");
+    await chargerProduits();
+  } catch (e) {
+    console.error("Sélection du quota gratuit :", e);
+    alert("La sélection n’a pas pu être enregistrée. Réessaie dans quelques instants.");
+    if (bouton) {
+      bouton.disabled = false;
+      bouton.textContent = "Enregistrer ma sélection";
+    }
+  }
+}
+
+async function chargerProduits() {
+  var zone = document.getElementById("listeProduits");
+  var infoBoostPro = document.getElementById("boostProMensuelInfo");
+  zone.innerHTML = "<p style='font-size:10px;color:#666'>Chargement...</p>";
+  _boostProMensuelStatut = null;
+
+  if (_isPro) {
+    var statutBoostRes = await supabaseClient.rpc("rocy_mon_boost_pro_mensuel_statut");
+    if (statutBoostRes.error) {
+      console.error("Statut BOOST PRO mensuel :", statutBoostRes.error.message);
+      _boostProMensuelStatut = { erreur: true };
+      if (infoBoostPro) {
+        infoBoostPro.style.display = "block";
+        infoBoostPro.textContent = "Le statut du BOOST gratuit de ce mois n'a pas pu être vérifié. Son utilisation est temporairement désactivée.";
+      }
+    } else {
+      _boostProMensuelStatut = statutBoostRes.data || { utilise: false };
+      if (infoBoostPro) {
+        infoBoostPro.style.display = "block";
+        infoBoostPro.textContent = _boostProMensuelStatut.utilise
+          ? "🎁 BOOST PRO gratuit déjà utilisé ce mois-ci. " + (_boostProMensuelStatut.date_fin ? "Fin prévue : " + dateFr(_boostProMensuelStatut.date_fin) + "." : "")
+          : "🎁 Ton BOOST PRO gratuit de 7 jours est disponible pour ce mois.";
+      }
+    }
+  } else if (infoBoostPro) {
+    infoBoostPro.style.display = "none";
+    infoBoostPro.textContent = "";
+  }
+
+  var res = await supabaseClient.from("produits").select("id,nom,titre,prix,prix_montant,devise_prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,motif_refus,statut_paiement,frais_annonce,total_paye,total_a_payer,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id,fin_pro_vendeur,etat_produit,mode_disponibilite,quantite_stock,revision_en_attente,revision_en_attente_id").eq("vendeur_id", vendeurIdActuel).order("created_at", {ascending:false});
+
+  if (res.error) {
+    console.error("Erreur produits :", res.error.message);
+    zone.textContent = "Impossible de charger tes produits pour le moment. Réessaie dans quelques instants."
+    return;
+  }
+
+  _produitsVendeur = res.data || [];
+  afficherSelectionQuota();
+  document.getElementById("statProduits").textContent = _produitsVendeur.length;
+
+  if (!_produitsVendeur.length) {
+    zone.innerHTML = "<p style='font-size:10px;color:#666'>Tu n'as encore publié aucun produit. Clique sur + PUBLIER UN PRODUIT.</p>";
+    return;
+  }
+
+  zone.innerHTML = "";
+  var zoneActifs = document.createElement("section");
+  var zoneRupture = document.createElement("section");
+  zoneActifs.style.cssText = "display:grid;gap:12px";
+  zoneRupture.style.cssText = "display:grid;gap:12px;margin-top:18px";
+  var titreRupture = document.createElement("h3");
+  titreRupture.textContent = "Articles en rupture de stock";
+  titreRupture.style.cssText = "margin:4px 0;color:#a12b22;font-size:15px";
+  zoneRupture.appendChild(titreRupture);
+
+  _produitsVendeur.forEach(function(p) {
+    var maintenantBoost = Date.now();
+    var debutBoost = p.boost_debut ? new Date(p.boost_debut).getTime() : 0;
+    var finBoost = p.boost_fin ? new Date(p.boost_fin).getTime() : 0;
+    var estBoost = Number.isFinite(finBoost) && finBoost > maintenantBoost &&
+      (!debutBoost || (Number.isFinite(debutBoost) && debutBoost <= maintenantBoost));
+    var boostTxt = estBoost ? "⭐ BOOSTÉ - À LA UNE" : "";
+    var boutonTxt = estBoost ? "BOOST actif" : "⭐ Booster 500 F / 7 jours";
+
+    var div = document.createElement("div");
+    div.className = "produit";
+    div.onclick = function() { voirDetailProduit(p.id); };
+
+    var img = document.createElement("img");
+    img.src = p.photo || p.photo_url || "";
+    img.alt = p.nom || "Produit";
+    img.onerror = function() { img.style.display = "none"; };
+
+    var contenu = document.createElement("div");
+    var titre = document.createElement("b");
+    titre.textContent = (p.nom || "Produit") + " - " + fmtPrixProduit(p);
+
+    var infos = document.createElement("span");
+    var estEnPauseQuota = p.statut === "en_pause_quota";
+    var stockEpuise = p.quantite_stock !== null && p.quantite_stock !== undefined && Number(p.quantite_stock) === 0;
+    var enRuptureStock = (p.statut === "en_ligne" || p.statut === "en_pause_quota") && stockEpuise;
+    var statutProduitTxt = estEnPauseQuota
+      ? "⏸ En pause - quota GRATUIT" + (stockEpuise ? " · Rupture de stock" : "")
+      : (enRuptureStock ? "📦 Rupture de stock — article masqué du catalogue" : (p.statut === "en_attente_validation" ? "🕒 En attente de vérification par ROCYINTER" : (p.statut === "en_ligne" ? "En ligne" : (p.statut === "refusee" ? "❌ Refusée — consulte le motif et corrige l’annonce" : "Statut : " + (p.statut || "non renseigné")))));
+    var paiementAnnonce = String(p.statut_paiement || "non_requis").toLowerCase();
+    var paiementAnnonceTxt = ({
+      non_requis:"Paiement annonce : non requis",
+      en_attente:"Paiement annonce : en attente",
+      confirme:"Paiement annonce : confirmé",
+      echoue:"Paiement annonce : échoué",
+      annule:"Paiement annonce : annulé"
+    })[paiementAnnonce] || "Paiement annonce : non renseigné";
+    var modesDisponibilite = {
+      disponible_immediatement:"Disponible immédiatement",
+      fabrication_sur_commande:"Fabrication sur commande",
+      approvisionnement_apres_commande:"Approvisionnement après commande",
+      precommande:"Précommande"
+    };
+    var detailStock = p.quantite_stock === null || p.quantite_stock === undefined
+      ? "Stock non suivi"
+      : "Quantité suivie : " + Number(p.quantite_stock);
+    if(p.revision_en_attente) statutProduitTxt += " · ✍️ Modification importante en cours de vérification — version précédente conservée";
+    infos.textContent = "Publication : " + statutProduitTxt +
+      " · État : " + (p.etat_produit || "Non renseigné") +
+      " · Disponibilité : " + (modesDisponibilite[p.mode_disponibilite] || "Non renseignée") +
+      " · " + detailStock +
+      " · " + paiementAnnonceTxt +
+      " · Frais demandés : " + fmt(p.frais_annonce || 0) +
+      " · Frais réellement payés : " + fmt(p.total_paye || 0) +
+      " · " + (p.vues || 0) + " vues · Clique pour le détail 👁️ " + boostTxt;
+    infos.setAttribute("data-original", infos.textContent);
+    if (p.statut === "refusee" && p.motif_refus) {
+      var motifRefus = document.createElement("div");
+      motifRefus.textContent = "Motif du refus : " + p.motif_refus;
+      motifRefus.style.cssText = "margin-top:6px;padding:8px 10px;border-radius:8px;background:#fff0ee;color:#9f2118;font-size:12px;line-height:1.5;white-space:pre-wrap";
+      contenu.appendChild(motifRefus);
+    }
+
+    var saut = document.createElement("br");
+    var boost = document.createElement("button");
+    boost.className = "btn-boost";
+    boost.textContent = estEnPauseQuota ? "BOOST indisponible - article en pause" : (p.statut !== "en_ligne" ? "BOOST disponible après validation" : boutonTxt);
+    boost.disabled = estEnPauseQuota || p.statut !== "en_ligne";
+    boost.title = p.statut !== "en_ligne" ? "Le BOOST sera disponible après validation et publication de l’annonce." : (estEnPauseQuota ? "Remets cet article en ligne pour pouvoir le BOOSTER." : "Payer 500 F pour BOOSTER ce produit pendant 7 jours.");
+    boost.onclick = function(e) {
+      e.stopPropagation();
+      boosterProduit(p.id);
+    };
+
+    var br2 = document.createElement("br");
+    var modifier = document.createElement("a");
+    modifier.href = "publier.html?id=" + encodeURIComponent(p.id);
+    modifier.textContent = "Modifier";
+    modifier.onclick = function(e) { e.stopPropagation(); };
+
+    var separateur = document.createTextNode(" | ");
+    var supprimer = document.createElement("a");
+    supprimer.href = "#";
+    supprimer.className = "red";
+    supprimer.textContent = "Supprimer";
+    supprimer.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      supprimerProduit(p.id);
+    };
+
+    contenu.appendChild(titre);
+    contenu.appendChild(document.createElement("br"));
+    contenu.appendChild(infos);
+    contenu.appendChild(saut);
+    contenu.appendChild(boost);
+
+    if (_isPro && !estEnPauseQuota && p.statut === "en_ligne") {
+      var boostPro = document.createElement("button");
+      boostPro.className = "btn-boost";
+      var boostMensuelUtilise = !!(_boostProMensuelStatut && _boostProMensuelStatut.utilise);
+      var boostMensuelErreur = !!(_boostProMensuelStatut && _boostProMensuelStatut.erreur);
+      boostPro.textContent = boostMensuelUtilise
+        ? "BOOST PRO du mois déjà utilisé"
+        : (boostMensuelErreur ? "Statut BOOST PRO indisponible" : "🎁 BOOST PRO gratuit (7 jours)");
+      boostPro.title = boostMensuelUtilise
+        ? "Le BOOST gratuit de ce mois civil a déjà été utilisé."
+        : "Un BOOST gratuit de 7 jours par mois civil, réservé aux abonnements PRO actifs.";
+      boostPro.style.display = "block";
+      boostPro.style.marginTop = "6px";
+      boostPro.style.background = "#FFF3CD";
+      boostPro.style.color = "#765300";
+      boostPro.disabled = boostMensuelUtilise || boostMensuelErreur;
+      boostPro.onclick = function(e) {
+        e.stopPropagation();
+        if (!boostPro.disabled) utiliserBoostProMensuel(p.id);
+      };
+      contenu.appendChild(boostPro);
+    }
+
+    contenu.appendChild(br2);
+    contenu.appendChild(modifier);
+    contenu.appendChild(separateur);
+    contenu.appendChild(supprimer);
+    if (p.statut === "refusee") {
+      var resoumettre = document.createElement("button");
+      resoumettre.type = "button";
+      resoumettre.className = "btn-boost";
+      resoumettre.textContent = "Soumettre après correction";
+      resoumettre.style.display = "block";
+      resoumettre.style.marginTop = "8px";
+      resoumettre.onclick = async function(e) {
+        e.stopPropagation();
+        if (!confirm("As-tu corrigé l’annonce conformément au motif du refus ? Elle sera renvoyée à l’équipe pour une nouvelle vérification.")) return;
+        resoumettre.disabled = true;
+        try {
+          const resultat = await supabaseClient.rpc("rocy_vendeur_resoumettre_annonce", {p_id:Number(p.id)});
+          if (resultat.error) throw resultat.error;
+          alert("Annonce resoumise. Elle reste masquée du catalogue jusqu’à la nouvelle validation.");
+          await chargerProduits();
+        } catch (erreur) {
+          console.error("Resoumission annonce :", erreur);
+          alert(erreur.message || "La resoumission a échoué. Vérifie que tu as bien corrigé l’annonce.");
+          resoumettre.disabled = false;
+        }
+      };
+      contenu.appendChild(resoumettre);
+    }
+
+    div.appendChild(img);
+    div.appendChild(contenu);
+    if(enRuptureStock) zoneRupture.appendChild(div);
+    else zoneActifs.appendChild(div);
+  });
+  if(zoneActifs.children.length){
+    var titreActifs=document.createElement("h3");
+    titreActifs.textContent="Mes articles";
+    titreActifs.style.cssText="margin:4px 0;font-size:15px";
+    zoneActifs.insertBefore(titreActifs,zoneActifs.firstChild);
+    zone.appendChild(zoneActifs);
+  }
+  if(zoneRupture.children.length>1) zone.appendChild(zoneRupture);
+  if(window.traduireTouteLaPage) window.traduireTouteLaPage();
+}
+
+function allerBoosterProduit() {
+  var zone = document.getElementById("listeProduits");
+  if (zone) zone.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function voirDetailProduit(id) {
+  var p = _produitsVendeur.find(function(x) { return String(x.id) === String(id); });
+  if (!p) {
+    alert("Produit introuvable.");
+    return;
+  }
+
+  _produitDetailId = p.id;
+  document.getElementById("detailPhoto").src = p.photo || p.photo_url || "";
+  document.getElementById("detailNom").textContent = p.nom || "";
+  document.getElementById("detailPrix").textContent = fmtPrixProduit(p);
+  document.getElementById("detailLieu").textContent =
+    (p.pays ? "Pays : " + p.pays + " - " : "") +
+    (p.ville ? "Ville : " + p.ville : "");
+  document.getElementById("detailDesc").textContent = p.description || "Pas de description.";
+  var paiementAnnonce = String(p.statut_paiement || "non_requis").toLowerCase();
+  var paiementAnnonceTxt = ({
+    non_requis:"Non requis",
+    en_attente:"En attente",
+    confirme:"Confirmé",
+    echoue:"Échoué",
+    annule:"Annulé"
+  })[paiementAnnonce] || "Non renseigné";
+  var detailInfos = document.getElementById("detailInfos");
+  detailInfos.textContent =
+    "Publication : " + (p.statut || "Non renseigné").replace(/_/g, " ") +
+    " · Paiement annonce : " + paiementAnnonceTxt +
+    " · Frais demandés : " + fmt(p.frais_annonce || 0) +
+    " · Frais réellement payés : " + fmt(p.total_paye || 0) +
+    " · " + (p.vues || 0) + " vues";
+  detailInfos.setAttribute("data-original", detailInfos.textContent);
+  if(window.traduireTouteLaPage) window.traduireTouteLaPage();
+
+  document.getElementById("detailOverlay").style.display = "block";
+  document.getElementById("detailBox").style.display = "block";
+}
+
+function fermerDetailProduit() {
+  document.getElementById("detailOverlay").style.display = "none";
+  document.getElementById("detailBox").style.display = "none";
+  _produitDetailId = null;
+}
+
+function modifierDepuisDetail() {
+  if (_produitDetailId) {
+    window.location.href = "publier.html?id=" + encodeURIComponent(_produitDetailId);
+  }
+}
+
+async function supprimerDepuisDetail() {
+  if (!_produitDetailId) return;
+  var id = _produitDetailId;
+  await supprimerProduit(id);
+}
+
+async function supprimerProduit(id) {
+  if (!confirm("Supprimer ce produit ? Cette action est définitive.")) return;
+
+  if (!supabaseClient || !vendeurIdActuel) {
+    alert("Session ou connexion indisponible.");
+    return;
+  }
+
+  var res = await supabaseClient.from("produits").delete()
+    .eq("id", id)
+    .eq("vendeur_id", vendeurIdActuel);
+
+  if (res.error) {
+    alert("Le produit n’a pas pu être supprimé. Vérifie son statut puis réessaie.");
+    return;
+  }
+
+  alert("Produit supprimé.");
+  fermerDetailProduit();
+  await chargerProduits();
+}
+async function initPage(){supabaseClient=window.RocySupabase||window.supabaseClient||null;if(!supabaseClient){elMessage('Connexion sécurisée indisponible. Rechargez la page.',true);return}try{var u=await supabaseClient.auth.getUser();if(u.error||!u.data||!u.data.user){localStorage.setItem('retour_apres_connexion','mes-produits-vendeur.html');location.href='connexion.html';return}vendeurIdActuel=u.data.user.id;vendeurEmailActuel=u.data.user.email||'';var p=await supabaseClient.from('profils').select('role,type_vendeur,nom,nom_complet,nom_entreprise').eq('id',vendeurIdActuel).maybeSingle();if(p.error||!p.data||p.data.role!=='vendeur')throw new Error('Cette page est réservée aux comptes vendeurs.');profilVendeur=p.data;vendeurNomActuel=p.data.type_vendeur==='entreprise'?(p.data.nom_entreprise||'Entreprise'):(p.data.nom_complet||p.data.nom||'Vendeur');var pro=await supabaseClient.rpc('rocy_mon_statut_pro');if(pro.error){console.error(pro.error);_isPro=false}else{_isPro=!!(pro.data&&pro.data.is_pro);_finPro=pro.data&&pro.data.fin_pro||null}_proImpaye=!_isPro&&!!_finPro;document.getElementById('message').hidden=true;document.getElementById('listeProduits').hidden=false;await chargerProduits()}catch(e){console.error(e);elMessage(e.message||'Impossible de charger vos produits.',true)}}
+function elMessage(msg,error){var x=document.getElementById('message');x.hidden=false;x.className=error?'error':'loading';x.textContent=msg}
 document.addEventListener('DOMContentLoaded',initPage);
 </script></body></html>
