@@ -288,6 +288,40 @@ html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#F5F7FB;border-co
 }
 @media(prefers-reduced-motion:reduce){.miniature-produit{transition:none}}
 
+
+/* Ajustements demandés — fiche article ROCYINTER */
+.product-media{isolation:isolate}
+.main-img{display:block;width:100%;height:auto;aspect-ratio:1/1;max-height:none;object-fit:cover;object-position:center;background:#eef1f4;border:1px solid #e3e7ec;border-radius:16px}
+.badge-etat{position:absolute;right:12px;bottom:12px;z-index:3;display:inline-flex;align-items:center;justify-content:center;max-width:calc(100% - 24px);padding:3px 8px;border:1px solid currentColor;border-radius:999px;background:rgba(255,255,255,.94);font:600 10px/1.25 Inter,Arial,sans-serif;letter-spacing:.01em;box-shadow:0 2px 8px rgba(16,28,44,.12);backdrop-filter:blur(6px)}
+.badge-etat[data-etat="Neuf"]{color:#16834a;background:rgba(235,250,241,.96);border-color:#58b77c}
+.badge-etat[data-etat="Très bon état"]{color:#176b9a;background:rgba(235,247,255,.96);border-color:#75b7df}
+.badge-etat[data-etat="Bon état"]{color:#9a6a0a;background:rgba(255,248,226,.96);border-color:#d7b85d}
+.badge-etat[data-etat="Satisfaisant"]{color:#8b4c28;background:rgba(255,241,232,.96);border-color:#d99b79}
+#nomProduit{font-size:clamp(21px,1.8vw,27px)!important;line-height:1.25!important;font-weight:750!important;letter-spacing:-.025em!important;margin-bottom:8px!important}
+.price{font-size:clamp(21px,1.8vw,27px)!important;line-height:1.25!important;font-weight:800!important;margin:8px 0 5px!important}
+.article-localisation{display:inline-flex;align-items:center;gap:7px;margin:7px 0 12px;padding:7px 11px;border:1px solid #dce7eb;border-radius:999px;background:linear-gradient(120deg,#f0f7f7,#f7f9fb);color:#245a63;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(16,28,44,.04)}
+.localisation-icone{font-size:17px;line-height:1;color:#347c83}
+.article-localisation small{padding-left:7px;border-left:1px solid #cbd9dc;color:#64748b;font-size:10px;font-weight:500}
+.product-description{margin:18px 0 20px;padding:16px 0;border-top:1px solid #e8edf0;border-bottom:1px solid #e8edf0}
+.product-description h2{margin:0 0 8px;color:#123b5d;font-size:17px;font-weight:750}
+.product-description .desc{margin:0;color:#435267;font-size:13px;line-height:1.65;white-space:pre-wrap}
+.description-pratique{margin-top:13px;padding:12px 14px;border-radius:12px;background:#f6f8f8;border:1px solid #e5ecec;color:#425365;font-size:12px;line-height:1.55}
+.description-pratique b{color:#245a63}
+.description-pratique ul{margin:6px 0 0;padding-left:18px}
+.description-pratique li{margin:3px 0}
+.commande-info-link{margin:12px 0 0;font-size:12px}
+.descLink{font-size:12px}
+.stock{display:none!important}
+@media(max-width:820px){.main-img{width:100%;aspect-ratio:1/1;height:auto;max-height:none;object-fit:cover}#nomProduit{font-size:20px!important}.price{font-size:21px!important}.product-description{margin:14px 0 16px;padding:13px 0}.product-description h2{font-size:16px}.article-localisation{font-size:11px;padding:6px 10px}}
+@media(max-width:560px){.main-img{aspect-ratio:1/1;max-height:none;border-radius:13px}#nomProduit{font-size:19px!important;line-height:1.28!important}.price{font-size:20px!important}.badge-etat{right:9px;bottom:9px;padding:3px 7px;font-size:10px}.product-description .desc{font-size:12.5px}.description-pratique{font-size:11.5px;padding:10px 12px}}
+html[data-rocy-theme="dark"] .article-localisation{background:#203747;border-color:#405b6b;color:#d8edf0}
+html[data-rocy-theme="dark"] .article-localisation small{color:#bdcbd7;border-color:#536a7c}
+html[data-rocy-theme="dark"] .product-description{border-color:#34465a}
+html[data-rocy-theme="dark"] .product-description h2{color:#f0cb67}
+html[data-rocy-theme="dark"] .product-description .desc{color:#d5dee8}
+html[data-rocy-theme="dark"] .description-pratique{background:#202f42;border-color:#40536a;color:#dce5ee}
+html[data-rocy-theme="dark"] .description-pratique b{color:#f0cb67}
+
 </style>
   <style>
   /* ROCYINTER — miniatures sans recadrage et hiérarchie mobile */
@@ -307,6 +341,7 @@ html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#F5F7FB;border-co
     <img id="photoProduit" class="main-img" src="" alt="Photo du produit" decoding="async" fetchpriority="high">
     <div id="miniaturesProduit" aria-label="Autres photos du produit"></div>
     <span id="badgeBoost" style="display:none;position:absolute;top:10px;left:10px" class="badgeBoost">⭐ À LA UNE - BOOSTÉ</span>
+    <span id="badgeEtatProduit" class="badge-etat" data-etat="" style="display:none"></span>
   </div>
 
   <div class="product-details">
@@ -315,15 +350,28 @@ html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#F5F7FB;border-co
 
   <p class="price"><span id="prixProduit"></span></p>
   <small id="equivalentDevise" data-rocy-equivalent data-rocy-amount="0" data-rocy-currency="XOF" style="display:block;color:#647184;margin-top:-2px"></small>
-  <p class="stock">
-    <span id="stockProduit"></span> •
-    <span id="vuesProduit"></span> •
+  <div class="article-localisation" id="localisationProduit" style="display:none">
+    <span class="localisation-icone" aria-hidden="true">⌖</span>
     <span id="villeProduit"></span>
-  </p>
+    <small id="vuesProduit"></small>
+  </div>
 
   <div id="badgeProZone" style="display:none">
     <span class="badgePro">⭐ Vendeur PRO</span>
   </div>
+
+  <section class="product-description" aria-labelledby="titreDescription">
+    <h2 id="titreDescription">Description</h2>
+    <p class="desc" id="descProduit"></p>
+    <div class="description-pratique">
+      <b>Informations pratiques</b>
+      <ul>
+        <li>Livraison : à convenir directement avec le vendeur.</li>
+        <li>Délai : selon la destination et les modalités convenues.</li>
+        <li>Paiement : sécurisé sur la plateforme via FedaPay.</li>
+      </ul>
+    </div>
+  </section>
 
   <div class="vendeur">
     <div class="avatar" id="avatarVendeur">V</div>
@@ -338,8 +386,7 @@ html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#F5F7FB;border-co
     <button id="btnChat" class="btn-chat" onclick="ouvrirChat()">💬 Discuter de la logistique</button>
   </div>
 
-  <p class="desc" id="descProduit" style="margin-top:12px"></p>
-  <p><span class="descLink" role="button" tabindex="0" onclick="ouvrirDesc()">Informations sur la commande</span></p>
+  <p class="commande-info-link"><span class="descLink" role="button" tabindex="0" onclick="ouvrirDesc()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ouvrirDesc();}">Informations sur la commande</span></p>
 
   <div id="zoneAcheteur">
     <div class="quantite-commande">
@@ -399,10 +446,6 @@ html[data-rocy-theme="dark"] .msgChat{background:#263448;color:#F5F7FB;border-co
       <button onclick="fermerDesc()" style="border:none;background:#eee;padding:8px 12px;border-radius:20px;cursor:pointer">✕</button>
     </div>
     <div class="boxJaune">
-      <b>Informations pratiques</b><br>
-      <span>Livraison : à discuter avec le vendeur</span><br>
-      <span>Délai : selon le pays et la ville</span><br>
-      <span>Paiement : sécurisé par FedaPay</span><br>
       <span id="detailPrix"></span><br>
       <small id="commLigne"></small><br><br>
       <b>Comment ça marche ?</b><br>
@@ -1009,20 +1052,20 @@ function afficherProduit(p){
     precommande:"Précommande"
   };
   const suiviStock = p.quantite_stock !== null && p.quantite_stock !== undefined;
-  const infosStock = suiviStock
-    ? "Stock disponible : " + Number(p.quantite_stock).toLocaleString("fr-FR")
-    : "Quantité non suivie";
-  el("stockProduit").textContent = [
-    p.etat_produit ? "État : " + (libellesEtat[p.etat_produit] || p.etat_produit) : "",
-    p.mode_disponibilite ? "Disponibilité : " + (libellesDisponibilite[p.mode_disponibilite] || p.mode_disponibilite) : "",
-    infosStock
-  ].filter(Boolean).join(" · ");
+  const badgeEtat = el("badgeEtatProduit");
+  if(badgeEtat){
+    const etat = String(p.etat_produit || "").trim();
+    badgeEtat.textContent = libellesEtat[etat] || etat;
+    badgeEtat.dataset.etat = etat;
+    badgeEtat.style.display = etat ? "inline-flex" : "none";
+  }
   const champQuantite = el("quantiteCommande");
   if(champQuantite) champQuantite.max = suiviStock ? String(Math.min(1000,Number(p.quantite_stock))) : "1000";
   quantiteStockActuelle = suiviStock ? Number(p.quantite_stock) : null;
-  el("vuesProduit").textContent = p.vues != null ? "Vues : " + p.vues : "";
+  el("vuesProduit").textContent = p.vues != null ? Number(p.vues).toLocaleString("fr-FR") + " vues" : "";
   el("villeProduit").textContent = p.ville || "";
-  el("descProduit").textContent = p.description || "";
+  el("localisationProduit").style.display = p.ville ? "inline-flex" : "none";
+  el("descProduit").textContent = p.description || "Aucune description fournie pour cet article.";
 
   el("nomVendeur").textContent = vendeurNom;
   el("infoVendeur").textContent = [p.ville].filter(Boolean).join(" • ");
