@@ -531,6 +531,29 @@ html[data-rocy-theme="dark"] #popupComment h3{color:#F1F5F9}
 #homeStories{padding:20px 0 18px;margin:0 0 10px}.home-stories-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px 12px}.home-stories-head h2{margin:0;font-size:22px;font-weight:850;color:#202938}.home-stories-head a{color:#118b91;text-decoration:none;font-weight:750;font-size:14px}.home-stories-track{display:flex;gap:18px;overflow-x:auto;padding:2px 16px 10px;scroll-snap-type:x mandatory}.home-story{border:0;background:transparent;padding:0;min-width:86px;width:86px;display:flex;flex-direction:column;align-items:center;gap:7px;color:#202938;font:500 13px Inter,Arial,sans-serif;cursor:pointer;scroll-snap-align:start}.home-story-ring{width:82px;height:82px;border-radius:50%;padding:4px;background:linear-gradient(135deg,#118b91,#d6a928,#e87924);display:block;box-shadow:0 3px 10px #101c2c22}.home-story-ring img{width:100%;height:100%;border:3px solid #fff;border-radius:50%;object-fit:cover;background:#eef1f4}.home-story>span:last-child{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-stories-empty{padding:0 16px;color:#78818d;font-size:13px}
 #storyViewer{position:fixed;inset:0;z-index:999999;background:#05090fef;display:none;align-items:center;justify-content:center;padding:14px}#storyViewer.open{display:flex}#storyViewer .viewer-card{position:relative;width:min(430px,100%);height:min(820px,94dvh);background:#101820;border-radius:18px;overflow:hidden;color:#fff}#storyViewer .viewer-progress{display:flex;gap:4px;padding:8px 10px 0;position:absolute;top:0;left:0;right:0;z-index:3}#storyViewer .viewer-progress span{height:3px;background:#ffffff66;border-radius:9px;flex:1;overflow:hidden}#storyViewer .viewer-progress i{display:block;height:100%;background:#fff}#storyViewer .viewer-head{padding:18px 12px;display:flex;align-items:center;gap:9px;position:relative;z-index:3;background:linear-gradient(#0008,transparent)}#storyViewer .viewer-head img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#fff}#storyViewer .viewer-head strong{flex:1}#storyViewer .viewer-close{border:0;border-radius:9px;padding:7px 11px;background:#fff;color:#111;font-weight:800}#storyViewer .viewer-body{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}#storyViewer .viewer-body img,#storyViewer .viewer-body video{width:100%;height:100%;object-fit:contain;background:#080b10}#storyViewer .viewer-text{padding:26px;text-align:center;font-size:clamp(24px,6vw,34px);font-weight:850;white-space:pre-wrap;overflow-wrap:anywhere;color:#fff}#storyViewer .viewer-caption{position:absolute;bottom:18px;left:16px;right:16px;text-align:center;text-shadow:0 2px 8px #000;z-index:3;color:#fff}#storyViewer .viewer-tap{position:absolute;top:65px;bottom:0;width:35%;z-index:2}#storyViewer .viewer-tap.prev{left:0}#storyViewer .viewer-tap.next{right:0}
 </style>
+
+<style id="rocyCompactProductCards">
+/* Cartes catalogue compactes : photo à gauche, informations essentielles à droite. */
+#listeProduits.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100% - 32px,1440px)}
+#listeProduits .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;min-height:112px;border-radius:12px}
+#listeProduits .card-media{height:100%;min-height:112px;aspect-ratio:auto;padding:0!important;background:#eef1f4;display:block;overflow:hidden}
+#listeProduits .card-media img{width:100%;height:100%;min-height:112px;object-fit:cover!important;object-position:center center!important;background:#eef1f4}
+#listeProduits .card-body{min-width:0;justify-content:center;gap:4px;padding:8px!important;background:linear-gradient(145deg,#fff 0%,#f7f5ef 100%)}
+#listeProduits .card-title{min-height:0;-webkit-line-clamp:2;font-size:12px;line-height:1.22;color:#123b5d}
+#listeProduits .prix-original{display:block;margin:0;color:#a77c0b;font-size:12px;font-weight:850;line-height:1.2;overflow-wrap:anywhere}
+#listeProduits .card-location{display:flex;align-items:center;gap:3px;margin:0;color:#347c83;font-size:10px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+#listeProduits .card-category,#listeProduits .card-seller,#listeProduits .card-product-state{display:none!important}
+#listeProduits .card-badges{top:5px;left:5px;gap:3px}
+#listeProduits .badge-pro,#listeProduits .badge-boost{font-size:8px;padding:3px 5px}
+html[data-rocy-theme="dark"] #listeProduits .card-body{background:linear-gradient(145deg,#1b2a3b,#142235)}
+html[data-rocy-theme="dark"] #listeProduits .card-title{color:#f1f5f9}
+html[data-rocy-theme="dark"] #listeProduits .prix-original{color:#f0cb67}
+html[data-rocy-theme="dark"] #listeProduits .card-location{color:#80c4c5}
+@media(min-width:760px){#listeProduits.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}#listeProduits .card{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}#listeProduits .card{min-height:126px}#listeProduits .card-media,#listeProduits .card-media img{min-height:126px}#listeProduits .card-body{padding:10px!important}#listeProduits .card-title{font-size:13px}#listeProduits .prix-original{font-size:13px}#listeProduits .card-location{font-size:11px}}
+@media(min-width:1180px){#listeProduits.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}}
+@media(min-width:1440px){#listeProduits.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}}
+@media(max-width:420px){#listeProduits.grid{width:calc(100% - 20px);gap:8px}#listeProduits .card{min-height:104px}#listeProduits .card-media,#listeProduits .card-media img{min-height:104px}#listeProduits .card-body{gap:3px;padding:7px!important}#listeProduits .card-title{font-size:11px}#listeProduits .prix-original{font-size:11px}#listeProduits .card-location{font-size:9px}}
+</style>
 </head>
 
 <body>
@@ -840,7 +863,7 @@ function afficher(produits,updateStatus,nouveauxProduits){
       '<div class="card-body"><span class="card-title">'+nom+'</span>'+
       '<span class="prix-original">'+echapperHTML(prix)+'</span>'+
       '<small class="prix-equivalent" data-rocy-equivalent data-rocy-amount="'+prixOriginal+'" data-rocy-currency="'+deviseOriginal+'"></small>'+
-      '<span class="card-location">⌖ '+ville+'</span>'+
+      '<span class="card-location"><svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> '+ville+'</span>'+
       '<span class="card-category">'+categorie+'</span>'+
       (p.etat_produit?'<span class="card-product-state">État : '+echapperHTML(p.etat_produit)+'</span>':'')+
       '<span class="card-seller">'+vendeur+'</span></div></a>';
