@@ -292,6 +292,27 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
     <p id="prerequisRetrait" role="status">Vérification des conditions de retrait…</p>
   </section>
 
+  <div id="formRetrait" class="form-envoi form-retrait" style="display:none">
+    <b style="font-size:11px">Nouvelle demande de retrait</b>
+    <label for="montantRetrait">Montant à retirer (FCFA)</label>
+    <input id="montantRetrait" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex : 5000">
+    <label for="methodeRetrait">Moyen de paiement souhaité</label>
+    <select id="methodeRetrait">
+      <option value="">Choisir un moyen</option>
+      <option value="MTN Mobile Money">MTN Mobile Money</option>
+      <option value="Moov Money">Moov Money</option>
+      <option value="Virement bancaire">Virement bancaire</option>
+      <option value="Autre moyen convenu">Autre moyen convenu</option>
+    </select>
+    <label for="numeroRetrait">Numéro ou coordonnées de réception</label>
+    <input id="numeroRetrait" type="text" maxlength="200" autocomplete="off" placeholder="Numéro Mobile Money ou coordonnées bancaires">
+    <button id="btnDemanderRetrait" class="btn" type="button" onclick="demanderRetrait()">ENREGISTRER LA DEMANDE</button>
+    <button class="btn" type="button" style="background:#777;margin-top:6px" onclick="fermerFormulaireRetrait()">ANNULER</button>
+    <hr>
+    <b style="font-size:11px">Mes demandes précédentes</b>
+    <div id="mesRetraits">Chargement…</div>
+  </div>
+
   <section class="pro-promo" aria-label="Abonnement Pro">
     <div class="pro-promo-copy">
       <span class="pro-crown" aria-hidden="true">♛</span>
@@ -382,26 +403,7 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
   </div>
 
   <h3 class="subsection-title">Mes ventes et commandes reçues</h3>
-  <div id="formRetrait" class="form-envoi form-retrait" style="display:none">
-    <b style="font-size:11px">Nouvelle demande de retrait</b>
-    <label for="montantRetrait">Montant à retirer (FCFA)</label>
-    <input id="montantRetrait" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex : 5000">
-    <label for="methodeRetrait">Moyen de paiement souhaité</label>
-    <select id="methodeRetrait">
-      <option value="">Choisir un moyen</option>
-      <option value="MTN Mobile Money">MTN Mobile Money</option>
-      <option value="Moov Money">Moov Money</option>
-      <option value="Virement bancaire">Virement bancaire</option>
-      <option value="Autre moyen convenu">Autre moyen convenu</option>
-    </select>
-    <label for="numeroRetrait">Numéro ou coordonnées de réception</label>
-    <input id="numeroRetrait" type="text" maxlength="200" autocomplete="off" placeholder="Numéro Mobile Money ou coordonnées bancaires">
-    <button id="btnDemanderRetrait" class="btn" type="button" onclick="demanderRetrait()">ENREGISTRER LA DEMANDE</button>
-    <button class="btn" type="button" style="background:#777;margin-top:6px" onclick="fermerFormulaireRetrait()">ANNULER</button>
-    <hr>
-    <b style="font-size:11px">Mes demandes précédentes</b>
-    <div id="mesRetraits">Chargement…</div>
-  </div>
+
 
 </div>
 
