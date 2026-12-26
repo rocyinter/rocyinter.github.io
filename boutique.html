@@ -75,6 +75,14 @@ html[data-rocy-theme="dark"] #productsGrid .product-meta{color:#80c4c5}
 @media(min-width:1440px){#productsGrid.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}}
 @media(max-width:420px){#productsGrid.grid{gap:8px}#productsGrid .product,#productsGrid .product>img{min-height:104px}#productsGrid .product-body{gap:3px;padding:7px}#productsGrid .product h3,#productsGrid .price{font-size:11px}#productsGrid .product-meta{font-size:9px}}
 </style>
+
+<style id="rocyBoutiqueCardsPhotoAbove">
+/* Boutique vendeur : photo au-dessus des informations. */
+#productsGrid .product{display:flex!important;flex-direction:column!important;min-height:0!important}
+#productsGrid .product>img{display:block;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:4/3!important;object-fit:cover!important;object-position:center!important;flex:none!important}
+#productsGrid .product-body{width:100%;min-height:0;flex:1;padding:9px 10px 11px!important;gap:4px!important}
+@media(max-width:420px){#productsGrid .product>img{aspect-ratio:4/3!important;min-height:0!important}#productsGrid .product-body{padding:8px!important}}
+</style>
 </head>
 <body>
 <main class="shell">
