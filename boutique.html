@@ -18,20 +18,29 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,s
 .shell{width:min(1120px,calc(100% - 32px));margin:26px auto 56px}
 .topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .back{color:var(--blue);font-weight:750;text-decoration:none}
-.hero{background:linear-gradient(125deg,#101C2C,#123B5D 72%,#347C83);color:#fff;padding:clamp(22px,4vw,38px);border-radius:22px;box-shadow:0 16px 38px rgba(16,28,44,.12)}
-.profile{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.avatar{width:82px;height:82px;flex:0 0 82px;border-radius:50%;background:#D6A928;color:#101C2C;display:grid;place-items:center;font-size:28px;font-weight:900;overflow:hidden;border:3px solid rgba(255,255,255,.55)}
+.hero{background:transparent;color:var(--ink);padding:14px 0 4px;border:0;border-radius:0;box-shadow:none}
+.profile{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center}
+.avatar{width:136px;height:136px;flex:0 0 136px;border-radius:50%;background:#eef2f5;color:#101C2C;display:grid;place-items:center;font-size:34px;font-weight:900;overflow:hidden;border:0;margin:4px auto 0}
 .avatar img{width:100%;height:100%;object-fit:cover}
-.identity{flex:1;min-width:180px}
-.identity h1{margin:0 0 6px;font-size:clamp(23px,4vw,34px);font-weight:850;overflow-wrap:anywhere}
-.identity p{margin:3px 0;color:#dce6ee;font-size:13px}
-.seller-verification{display:inline-flex;margin-top:7px;padding:5px 10px;border-radius:999px;background:#FCE8E8;color:#9B2525;border:1px solid #F2CACA;font-size:11px;font-weight:850}
-.seller-verification[data-verifie="true"]{background:#E7F5EC;color:#176B3A;border-color:#BFE5CC}
-.metrics{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;color:#f6e6b2;font-size:13px;font-weight:750}
-#followBtn{min-height:44px;padding:11px 19px;border:1px solid var(--gold);border-radius:11px;background:var(--gold);color:var(--ink);font-weight:850;cursor:pointer}
-#followBtn.following{background:transparent;color:#fff;border-color:#d7e2eb}
+.identity{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center}
+#followBtn{width:100%;min-height:48px;margin:34px 0 40px;padding:10px 18px;border:1.5px solid #347C83;border-radius:16px;background:#fff;color:#347C83;font-size:16px;font-weight:800;cursor:pointer}
+#followBtn.following{background:#347C83;color:#fff;border-color:#347C83}
 #followBtn:disabled{opacity:.6;cursor:wait}
-.status{min-height:24px;margin:12px 0 0;color:#e6edf3;font-size:12px}
+.identity h1{margin:0 0 8px;font-size:clamp(21px,4vw,28px);line-height:1.2;font-weight:850;overflow-wrap:anywhere;text-align:center}
+.seller-actions{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+.seller-verification{display:inline-flex;align-items:center;margin:0;padding:6px 10px;border-radius:999px;background:#FCE8E8;color:#9B2525;border:1px solid #F2CACA;font-size:11px;font-weight:850}
+.seller-verification[data-verifie="true"]{background:#E7F5EC;color:#176B3A;border-color:#BFE5CC}
+.seller-rating{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:15px;font-size:14px;color:var(--ink)}
+.seller-stars{color:#D6A928;letter-spacing:2px;font-size:25px;line-height:1}
+.seller-rating-average{font-weight:850;color:var(--ink)}
+.seller-rating-count{color:var(--muted);font-weight:500}
+.identity .seller-location{display:flex;align-items:center;justify-content:center;gap:7px;margin:13px 0 0;color:var(--muted);font-size:14px}
+.seller-location svg{width:18px;height:18px;flex:none;color:#347C83}
+.metrics{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:13px;color:var(--muted);font-size:12px;font-weight:700}
+.seller-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:30px 8px 8px;padding:5px;border-radius:40px;background:#F7F5EF;box-shadow:0 5px 18px rgba(16,28,44,.06)}
+.seller-tabs a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:32px;color:var(--ink);font-weight:800;text-decoration:none}
+.seller-tabs a:first-child{background:#347C83;color:#fff}
+.status{min-height:0;margin:8px 0 0;color:var(--muted);font-size:11px;text-align:center}
 .section{margin-top:22px;padding:22px;background:#fff;border:1px solid var(--line);border-radius:19px;box-shadow:0 10px 28px rgba(16,28,44,.045)}
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .section h2{margin:0;font-size:19px}
@@ -90,25 +99,35 @@ html[data-rocy-theme="dark"] #productsGrid .product-meta{color:#80c4c5}
   <section class="hero">
     <div class="profile">
       <div class="avatar" id="sellerAvatar">R</div>
+      <button id="followBtn" type="button" hidden>Suivre</button>
       <div class="identity">
         <h1 id="sellerName">Boutique ROCYINTER</h1>
-        <p id="sellerLocation">Chargement du profil vendeur…</p>
-        <span id="sellerVerification" class="seller-verification" data-verifie="false">Vendeur non vérifié</span>
+        <div class="seller-actions">
+          <span id="sellerVerification" class="seller-verification" data-verifie="false">Vendeur non vérifié</span>
+        </div>
+        <div class="seller-rating">
+          <span class="seller-stars" id="sellerStars" aria-label="Note sur cinq">☆☆☆☆☆</span>
+          <span class="seller-rating-average" id="sellerAverage">0,0</span>
+          <span class="seller-rating-count" id="reviewsCount">0 avis</span>
+        </div>
+        <p class="seller-location" id="sellerLocation"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Chargement du profil vendeur…</span></p>
         <div class="metrics">
           <span id="followersCount">0 abonné</span>
-          <span id="reviewsCount">0 avis · 0,00/5</span>
           <span id="productsCount">0 article</span>
         </div>
       </div>
-      <button id="followBtn" type="button" hidden>Suivre</button>
     </div>
     <p class="status" id="followStatus" role="status" aria-live="polite"></p>
   </section>
-  <section class="section">
+  <nav class="seller-tabs" aria-label="Navigation boutique">
+    <a href="#productsSection">Annonces</a>
+    <a href="#reviewsSection">Avis</a>
+  </nav>
+  <section class="section" id="reviewsSection">
     <div class="section-head"><h2>Avis des acheteurs</h2><span id="reviewsSummary">0 avis</span></div>
     <div id="reviewsList"><div class="state">Chargement des avis…</div></div>
   </section>
-  <section class="section">
+  <section class="section" id="productsSection">
     <div class="section-head"><h2>Tous les articles du vendeur</h2><span id="countArticles">Chargement…</span></div>
     <div class="grid" id="productsGrid"><div class="state">Chargement des articles…</div></div>
   </section>
@@ -161,7 +180,11 @@ async function loadReviews(){
  const {data:stats,error:statsError}=await publicClient.rpc("rocy_stats_avis_vendeur",{p_vendeur_id:vendeurId});
  if(!statsError&&stats){
   const avg=Number(stats.moyenne||0),count=Number(stats.nombre_avis||0);
-  $("reviewsCount").textContent=count.toLocaleString("fr-FR")+" avis · "+avg.toFixed(2).replace(".",",")+"/5";
+  const stars=Math.max(0,Math.min(5,Math.round(avg)));
+  $("sellerStars").textContent="★".repeat(stars)+"☆".repeat(5-stars);
+  $("sellerStars").setAttribute("aria-label",avg.toFixed(1).replace(".",",")+" sur 5");
+  $("sellerAverage").textContent=avg.toFixed(1).replace(".",",");
+  $("reviewsCount").textContent=count.toLocaleString("fr-FR")+" avis";
   $("reviewsSummary").textContent=count.toLocaleString("fr-FR")+" avis · "+avg.toFixed(2).replace(".",",")+"/5";
  }
  const {data,error}=await publicClient.rpc("rocy_lister_avis_public_vendeur",{p_vendeur_id:vendeurId,p_limite:50});
@@ -193,7 +216,7 @@ async function load(){
   if(!data||!data.vendeur)throw new Error("Boutique introuvable.");
   const seller=data.vendeur,rows=Array.isArray(data.articles)?data.articles:[];
   $("sellerName").textContent=seller.nom||"Vendeur ROCYINTER";
-  $("sellerLocation").textContent=[seller.ville,seller.pays].filter(Boolean).join(" · ")||"Vendeur ROCYINTER";
+  $("sellerLocation").querySelector("span").textContent=[seller.ville,seller.pays].filter(Boolean).join(" · ")||"Vendeur ROCYINTER";
   const sellerVerification=$("sellerVerification");
   const sellerVerified=seller.vendeur_verifie===true;
   sellerVerification.dataset.verifie=sellerVerified?"true":"false";
