@@ -952,7 +952,7 @@ async function chargerResumeVendeur(){
   const vendeurPublic=data.vendeur||{};
   const badgeVerification=el("badgeVerificationVendeur");
   if(badgeVerification){
-    const verifie=vendeurPublic.kyc_verifie===true;
+    const verifie=vendeurPublic.vendeur_verifie===true;
     badgeVerification.dataset.verifie=verifie?"true":"false";
     badgeVerification.textContent=verifie?"✓ Vendeur vérifié":"Vendeur non vérifié";
   }
