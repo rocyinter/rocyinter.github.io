@@ -53,6 +53,26 @@ html[data-rocy-theme="dark"] .section{background:#1B2A3B;border-color:#34465A}
 html[data-rocy-theme="dark"] .product{background:#202F41;border-color:#40536A;color:#F1F5F9}
 html[data-rocy-theme="dark"] .product-meta,#countArticles{color:#B9C5D2}
 </style>
+
+<style id="rocyCompactBoutiqueCards">
+/* Même langage visuel que les cartes de l'accueil. */
+#productsGrid.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#productsGrid .product{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:stretch;min-height:112px;border-radius:12px;background:#fff;box-shadow:0 4px 13px rgba(16,28,44,.06)}
+#productsGrid .product>img{width:100%;height:100%;min-height:112px;aspect-ratio:auto;object-fit:cover!important;object-position:center center!important;background:#eef1f4}
+#productsGrid .product-body{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px;background:linear-gradient(145deg,#fff 0%,#f7f5ef 100%)}
+#productsGrid .product h3{margin:0;color:#123b5d;font-size:12px;line-height:1.22;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#productsGrid .price{color:#a77c0b;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+#productsGrid .product-meta{display:flex;align-items:center;gap:3px;margin:0;color:#347c83;font-size:10px;line-height:1.25;overflow-wrap:anywhere}
+#productsGrid .product-state{display:none!important}
+html[data-rocy-theme="dark"] #productsGrid .product{background:#1b2a3b;border-color:#34465a}
+html[data-rocy-theme="dark"] #productsGrid .product-body{background:linear-gradient(145deg,#1b2a3b,#142235)}
+html[data-rocy-theme="dark"] #productsGrid .product h3{color:#f1f5f9}
+html[data-rocy-theme="dark"] #productsGrid .price{color:#f0cb67}
+html[data-rocy-theme="dark"] #productsGrid .product-meta{color:#80c4c5}
+@media(min-width:760px){#productsGrid.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}#productsGrid .product,#productsGrid .product>img{min-height:126px}#productsGrid .product-body{padding:10px}#productsGrid .product h3{font-size:13px}#productsGrid .price{font-size:13px}#productsGrid .product-meta{font-size:11px}}
+@media(min-width:1180px){#productsGrid.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
+@media(max-width:420px){#productsGrid.grid{gap:8px}#productsGrid .product,#productsGrid .product>img{min-height:104px}#productsGrid .product-body{gap:3px;padding:7px}#productsGrid .product h3,#productsGrid .price{font-size:11px}#productsGrid .product-meta{font-size:9px}}
+</style>
 </head>
 <body>
 <main class="shell">
@@ -106,8 +126,8 @@ function drawProducts(rows){
   return '<a class="product" href="article.html?id='+encodeURIComponent(p.id)+'">'+
    (photo?'<img src="'+esc(photo)+'" data-rocy-gallery="1" data-photos="'+gallery+'" alt="'+esc(p.nom||"Article")+'" loading="lazy">':'<div class="state">Photo indisponible</div>')+
    '<div class="product-body"><h3>'+esc(p.nom||"Article")+'</h3><div class="price">'+esc(money(p))+'</div>'+
-   '<div class="product-meta">'+esc(p.ville||"")+'</div>'+
-   (p.etat_produit?'<div class="product-state">État : '+esc(p.etat_produit)+'</div>':'')+'</div></a>';
+   '<div class="product-meta"><span aria-hidden="true">⌖</span> '+esc(p.ville||"")+'</div>'+
+   '</div></a>';
  }).join("");
 }
 async function setFollowing(value){
