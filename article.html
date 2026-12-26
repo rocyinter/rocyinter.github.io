@@ -330,7 +330,37 @@ html[data-rocy-theme="dark"] .description-pratique b{color:#f0cb67}
   .miniature-produit img{display:block;width:100%;height:100%;object-fit:contain!important;object-position:center;padding:5px;background:#F7F5EF}
   .product-details{padding-top:12px}
   html[data-rocy-theme="dark"] .miniature-produit img{background:#172334}
-  </style>
+  
+/* Ajustements demandés : accès commande, identité vendeur et affichage des paiements. */
+.commande-info-link{margin:16px 0 10px}
+.btn-info-commande{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #D6A928;border-radius:10px;background:#FFF9E8;color:#123B5D;font:700 12px Inter,Arial,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(16,28,44,.06)}
+.btn-info-commande:hover{background:#F5E8BD;border-color:#B88C1F}
+.vendeur#carteVendeur{width:min(100%,440px);max-width:440px;display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:10px 12px;margin:12px 0 18px;padding:13px 14px;background:linear-gradient(135deg,#F0F6FA 0%,#F9F6EA 100%);border:1px solid #D5E1E8;border-radius:16px;box-shadow:0 7px 20px rgba(18,59,93,.08)}
+#carteVendeur .avatar{width:46px;height:46px;grid-row:1;border:2px solid #fff;box-shadow:0 2px 8px rgba(16,28,44,.12)}
+#carteVendeur .vendeur-identite{min-width:0;display:flex;flex-direction:column;gap:4px}
+#carteVendeur .vendeur-titre{font-size:14px;line-height:1.25;color:#102F49;overflow-wrap:anywhere}
+#carteVendeur .badge-verification{width:max-content;max-width:100%;margin:0;padding:3px 7px;font-size:10px}
+.vendeur-avis{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.etoiles-avis{display:inline-flex;gap:1px;letter-spacing:0;line-height:1;font-size:15px}
+.etoiles-avis span{color:#fff;-webkit-text-stroke:1px #AAB3BD;text-shadow:0 0 1px #8793A0}
+.etoiles-avis span.active{color:#F2BD28;-webkit-text-stroke:1px #D39B12;text-shadow:none}
+#avisVendeur{font-size:11px;font-weight:700;color:#536273}
+.vendeur-articles{font-size:10px;color:#64748B}
+#carteVendeur .lien-boutique-action{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:9px 12px;border:1px solid #C9D9E5;border-radius:10px;background:#fff;color:#123B5D;text-decoration:none;font-size:12px;font-weight:800;transition:background .18s,border-color .18s,transform .18s}
+#carteVendeur .lien-boutique-action span{font-size:20px;line-height:1;color:#B88713}
+#carteVendeur .lien-boutique-action:hover{background:#E7F0F5;border-color:#9CB8CA;transform:translateY(-1px)}
+#carteVendeur .btn-chat{grid-column:1/-1;width:100%;padding:9px 12px;margin:0;font-size:11px}
+#choixPaiement{display:none}
+html[data-rocy-theme="dark"] .btn-info-commande{background:#342F20;color:#F0CB67;border-color:#8E742F}
+html[data-rocy-theme="dark"] .vendeur#carteVendeur{background:linear-gradient(135deg,#202F42,#303020);border-color:#40536A;box-shadow:0 7px 20px rgba(0,0,0,.18)}
+html[data-rocy-theme="dark"] #carteVendeur .vendeur-titre{color:#F1F5F9}
+html[data-rocy-theme="dark"] #avisVendeur,html[data-rocy-theme="dark"] .vendeur-articles{color:#C1CAD7}
+html[data-rocy-theme="dark"] .etoiles-avis span{color:#263448;-webkit-text-stroke:1px #718096}
+html[data-rocy-theme="dark"] .etoiles-avis span.active{color:#F2BD28;-webkit-text-stroke:1px #D39B12}
+html[data-rocy-theme="dark"] #carteVendeur .lien-boutique-action{background:#263B50;border-color:#476078;color:#F1F5F9}
+html[data-rocy-theme="dark"] #carteVendeur .lien-boutique-action:hover{background:#304B63}
+@media(max-width:560px){.vendeur#carteVendeur{width:100%;max-width:100%;padding:11px;gap:9px 10px}.btn-info-commande{font-size:11px}#carteVendeur .avatar{width:43px;height:43px}}
+</style>
   <link rel="stylesheet" href="rocy_design_system.css?v=4">
 </head>
 
@@ -374,20 +404,25 @@ html[data-rocy-theme="dark"] .description-pratique b{color:#f0cb67}
     </div>
   </section>
 
-  <div class="vendeur">
+  <p class="commande-info-link">
+    <button type="button" class="btn-info-commande" onclick="ouvrirDesc()">ⓘ Informations sur la commande</button>
+  </p>
+
+  <div class="vendeur" id="carteVendeur">
     <div class="avatar" id="avatarVendeur">V</div>
     <div class="vendeur-identite">
-      <a id="lienBoutiqueVendeur" class="lien-boutique-vendeur" href="#" aria-label="Consulter la boutique du vendeur">
-        <b id="nomVendeur">Vendeur</b><span aria-hidden="true"> ›</span>
-      </a><br>
-      <span id="infoVendeur"></span><br>
-      <span id="badgeVerificationVendeur" class="badge-verification" data-verifie="false">Vendeur non vérifié</span><br>
-      <span id="avisVendeur">Avis bientôt disponibles</span> · <span id="articlesVendeur">Chargement des articles…</span>
+      <b class="vendeur-titre" id="nomVendeur">Vendeur</b>
+      <span id="infoVendeur" hidden></span>
+      <span id="badgeVerificationVendeur" class="badge-verification" data-verifie="false">Vendeur non vérifié</span>
+      <div class="vendeur-avis">
+        <span id="etoilesAvisVendeur" class="etoiles-avis" aria-label="Note du vendeur sur cinq étoiles"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></span>
+        <span id="avisVendeur">0 avis</span>
+      </div>
+      <span id="articlesVendeur" class="vendeur-articles">0 article</span>
     </div>
+    <a id="lienBoutiqueVendeur" class="lien-boutique-action" href="#" aria-label="Voir la boutique du vendeur">Voir la boutique <span aria-hidden="true">→</span></a>
     <button id="btnChat" class="btn-chat" onclick="ouvrirChat()">💬 Discuter de la logistique</button>
   </div>
-
-  <p class="commande-info-link"><span class="descLink" role="button" tabindex="0" onclick="ouvrirDesc()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ouvrirDesc();}">Informations sur la commande</span></p>
 
   <div id="zoneAcheteur">
     <div class="quantite-commande">
@@ -397,7 +432,7 @@ html[data-rocy-theme="dark"] .description-pratique b{color:#f0cb67}
     <p class="quantite-aide">Choisissez une quantité de 1 à 1 000 articles. Le montant se met à jour automatiquement.</p>
     <button onclick="commander()" class="btnCmd">🛒 COMMANDER sur le site</button>
 
-    <div id="choixPaiement">
+    <div id="choixPaiement" style="display:none">
       <b>Récapitulatif de la commande</b>
       <p style="font-size:14px">Montant des articles : <b id="totalAPayer"></b></p>
       <label for="modeLivraisonCommande" style="display:block;margin-top:12px;font-weight:700">Frais de livraison</label>
@@ -1005,10 +1040,15 @@ async function chargerResumeVendeur(){
   if(champArticles)champArticles.textContent=total.toLocaleString("fr-FR")+" article(s)";
   const avis=data.avis||{};
   const champAvis=el("avisVendeur");
-  if(champAvis){
-    const moyenne=Number(avis.moyenne||0);
-    const nombre=Number(avis.nombre_avis||0);
-    champAvis.textContent=nombre ? "★ "+moyenne.toFixed(2).replace(".",",")+"/5 ("+nombre+" avis)" : "Aucun avis pour le moment";
+  const moyenneBrute=Number(avis.moyenne||0);
+  const moyenne=Number.isFinite(moyenneBrute)?Math.max(0,Math.min(5,moyenneBrute)):0;
+  const nombre=Math.max(0,Number(avis.nombre_avis)||0);
+  if(champAvis)champAvis.textContent=nombre.toLocaleString("fr-FR")+" avis";
+  const etoiles=el("etoilesAvisVendeur");
+  if(etoiles){
+    const noteAffichee=nombre?Math.round(moyenne):0;
+    etoiles.querySelectorAll("span").forEach((etoile,index)=>etoile.classList.toggle("active",index<noteAffichee));
+    etoiles.setAttribute("aria-label",nombre?("Note moyenne "+moyenne.toFixed(1).replace(".",",")+" sur 5, "+nombre+" avis"):"Aucun avis, note non attribuée");
   }
   const lien=el("lienBoutiqueVendeur");
   if(lien)lien.href="boutique.html?vendeur="+encodeURIComponent(vendeurId);
