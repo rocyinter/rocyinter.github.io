@@ -12,7 +12,7 @@ function statutCommande(statut){var s=String(statut||'').toLowerCase();if(s==='e
 function basculerCommande(id){var detail=document.getElementById('detail-cmd-'+id);if(!detail)return;var ouvert=detail.classList.contains('open');document.querySelectorAll('.vente-detail').forEach(function(d){d.classList.remove('open')});document.querySelectorAll('.vente-fleche').forEach(function(f){f.textContent='›'});if(!ouvert){detail.classList.add('open');var f=document.getElementById('fleche-cmd-'+id);if(f)f.textContent='⌄'}}
 async function chargerCommandes(){var zone=document.getElementById('liste');zone.innerHTML='<div class="loading">Chargement des commandes…</div>';var r=await supabaseClient.rpc('rocy_vendeur_mes_commandes');if(r.error)throw r.error;_commandesVendeur=r.data||[];afficherCommandes()}
 function afficherCommandes() {
-  var zone = document.getElementById("listeVentes");
+  var zone = document.getElementById("liste");
   _commandesVendeur = (_commandesVendeur || []).filter(function(c){ return String(c.statut || "").toLowerCase() !== "colis_recu"; });
   if (!_commandesVendeur.length) {
     zone.innerHTML = "<p style='font-size:10px;color:#666'>Aucune commande reçue pour le moment.</p>";
