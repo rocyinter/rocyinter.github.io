@@ -1086,7 +1086,8 @@ async function chargerCommandes() {
   }
 
   _commandesVendeur = res.data || [];
-  _receptionsVendeur = _commandesVendeur.filter(function(c){return String(c.statut||"").toLowerCase()==="colis_recu";}).length;
+  var historiqueRes = await supabaseClient.rpc("rocy_vendeur_historique_ventes");
+  _receptionsVendeur = historiqueRes.error ? 0 : (historiqueRes.data || []).length;
   afficherCommandes();
   mettreAJourStatistiques();
 }
