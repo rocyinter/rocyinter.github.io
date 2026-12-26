@@ -392,6 +392,20 @@ html[data-rocy-theme="dark"] .price{color:#F0CB67!important}
  .article-title-row #vuesProduit{display:none}
 }
 </style>
+
+<style id="rocyArticleImageBleed">
+/* Galerie article : l'image remplit son cadre sans marge intérieure. */
+.main-img{object-fit:cover;object-position:center}
+@media(max-width:560px){
+  .product-media{width:calc(100% + 28px);margin:-14px -14px 0}
+  .main-img{
+    display:block;width:100%;height:min(88vw,390px);max-height:none;
+    aspect-ratio:1/1;object-fit:cover;object-position:center;
+    border:0;border-radius:18px 18px 0 0;background:transparent
+  }
+}
+</style>
+
 </head>
 
 <body>
