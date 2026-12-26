@@ -568,7 +568,7 @@ function majStatutUI() {
 }
 
 async function chargerProfilVendeur() {
-  var res = await supabaseClient.from("profils").select("nom,nom_complet,nom_entreprise,type_vendeur,ville,kyc_verifie,kyc_statut,email_verifie,email_technique,tel_verifie,fin_pro,pro_fin,date_fin_pro,statut_pro,photo_profil").eq("id", vendeurIdActuel).maybeSingle();
+  var res = await supabaseClient.from("profils").select("nom,nom_complet,nom_entreprise,type_vendeur,ville,telephone,email_entreprise,ifu_entreprise,rccm_entreprise,entreprise_statut_kyc,kyc_verifie,kyc_statut,email_verifie,email_technique,tel_verifie,compte_bloque,fin_pro,pro_fin,date_fin_pro,statut_pro,photo_profil").eq("id", vendeurIdActuel).maybeSingle();
 
   if (res.error) {
     console.error("Erreur profil vendeur :", res.error.message);
@@ -1531,9 +1531,18 @@ async function supprimerProduit(id) {
 function verifierPrerequisRetrait() {
   var p = profilVendeur || {};
   var manquants = [];
-  if (p.kyc_verifie !== true || p.kyc_statut !== "verifie") manquants.push("KYC validé");
-  if (p.email_verifie !== true || p.email_technique === true) manquants.push("email réel confirmé");
-  if (p.tel_verifie !== true) manquants.push("téléphone vérifié manuellement");
+
+  if (p.compte_bloque === true) manquants.push("déblocage du compte");
+  if (p.tel_verifie !== true || !String(p.telephone || "").trim()) manquants.push("numéro de téléphone vérifié");
+  if (p.kyc_verifie !== true || p.kyc_statut !== "verifie") manquants.push("KYC personnel validé");
+
+  if (p.type_vendeur === "entreprise") {
+    if (p.email_verifie !== true || p.email_technique === true) manquants.push("adresse e-mail réelle vérifiée");
+    if (!String(p.email_entreprise || "").trim()) manquants.push("adresse e-mail de l’entreprise");
+    if (!String(p.ifu_entreprise || "").trim()) manquants.push("IFU fourni");
+    if (!String(p.rccm_entreprise || "").trim()) manquants.push("RCCM fourni");
+    if (p.entreprise_statut_kyc !== "verifie") manquants.push("validation administrative de l’IFU et du RCCM");
+  }
 
   var message = document.getElementById("prerequisRetrait");
   if (manquants.length) {
@@ -1541,7 +1550,7 @@ function verifierPrerequisRetrait() {
     if (message) message.textContent = texte;
     return false;
   }
-  if (message) message.textContent = "Vérifications du compte terminées. Solde contrôlé à la demande.";
+  if (message) message.textContent = "Toutes les vérifications requises pour ce type de vendeur sont terminées. Solde contrôlé à la demande.";
   return true;
 }
 
