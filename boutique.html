@@ -163,7 +163,7 @@ async function load(){
   $("sellerName").textContent=seller.nom||"Vendeur ROCYINTER";
   $("sellerLocation").textContent=[seller.ville,seller.pays].filter(Boolean).join(" · ")||"Vendeur ROCYINTER";
   const sellerVerification=$("sellerVerification");
-  const sellerVerified=seller.kyc_verifie===true;
+  const sellerVerified=seller.vendeur_verifie===true;
   sellerVerification.dataset.verifie=sellerVerified?"true":"false";
   sellerVerification.textContent=sellerVerified?"✓ Vendeur vérifié":"Vendeur non vérifié";
   if(seller.photo_profil){const img=document.createElement("img");img.src=seller.photo_profil;img.alt=seller.nom||"Vendeur";img.onerror=()=>{$("sellerAvatar").textContent=(seller.nom||"R").charAt(0).toUpperCase();};$("sellerAvatar").replaceChildren(img);}
