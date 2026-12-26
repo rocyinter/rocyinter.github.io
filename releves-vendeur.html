@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Mes relevés — ROCYINTER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="rocy_devise.js?v=28"></script>
+<script src="commun.js?v=8"></script>
+<link rel="stylesheet" href="rocy_design_system.css?v=4">
+<style>
+:root{--rv-ink:#172b45;--rv-teal:#16817e;--rv-line:#e3e7ec;--rv-muted:#667386;--rv-paper:#fff;--rv-bg:#f5f7f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--rv-bg);color:var(--rv-ink);font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);font-size:14px;line-height:1.5}
+.wrap{width:min(900px,calc(100% - 28px));margin:18px auto 40px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.back{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#fff;border:1px solid var(--rv-line);color:var(--rv-ink);text-decoration:none;font-size:24px}
+.heading h1{font-size:22px;line-height:1.2;margin:0;font-weight:850}.heading p{font-size:12px;color:var(--rv-muted);margin:4px 0 0}
+.summary{background:linear-gradient(135deg,#172b45,#236b73);color:#fff;padding:18px;border-radius:18px;margin-bottom:16px}
+.summary strong{display:block;font-size:13px}.summary p{margin:5px 0 0;font-size:12px;color:#e1edf0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:5px;background:#e9eef1;border-radius:13px;margin:16px 0}
+.tab{min-height:42px;border:0;border-radius:10px;background:transparent;color:#4b596a;font-weight:750;font-size:12px;cursor:pointer;padding:8px 5px}
+.tab[aria-selected=true]{background:#fff;color:#172b45;box-shadow:0 2px 8px #172b4514}
+.panel{background:#fff;border:1px solid var(--rv-line);border-radius:16px;padding:15px;margin-top:12px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.panel-head h2{font-size:16px;margin:0}.count{font-size:11px;color:var(--rv-muted)}
+.entry{padding:13px 0;border-bottom:1px solid var(--rv-line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.entry:last-child{border-bottom:0;padding-bottom:0}
+.entry-title{font-size:13px;font-weight:800;color:var(--rv-ink)}
+.entry-meta{font-size:11px;color:var(--rv-muted);margin-top:4px;line-height:1.5}
+.amount{white-space:nowrap;font-size:13px;font-weight:850;text-align:right}
+.amount.in{color:#16834a}.amount.out{color:#b45b19}
+.status{display:inline-block;margin-top:5px;border-radius:99px;padding:3px 8px;background:#edf1f4;color:#46566a;font-size:10px;font-weight:750}
+.status.ok{background:#e7f4ed;color:#17663b}.status.wait{background:#fff4d9;color:#875d00}.status.bad{background:#fdecea;color:#a12b22}
+.empty,.loading,.error{padding:28px 12px;text-align:center;color:var(--rv-muted);font-size:12px}
+.error{color:#a12b22}
+.hidden{display:none!important}
+.refresh{border:1px solid var(--rv-line);border-radius:9px;background:#f5f7f9;color:var(--rv-ink);padding:8px 10px;font-size:11px;font-weight:750}
+@media(max-width:430px){.wrap{width:calc(100% - 20px);margin:12px auto 30px}.heading h1{font-size:19px}.panel{padding:12px}.entry{gap:8px}.entry-title{font-size:12px}.amount{font-size:12px}.tab{font-size:11px}}
+html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}
+html[data-rocy-theme="dark"] .back,html[data-rocy-theme="dark"] .panel,html[data-rocy-theme="dark"] .tab[aria-selected=true]{background:#1f2937;color:#f3f4f6;border-color:#374151}
+html[data-rocy-theme="dark"] .entry{border-color:#374151}
+html[data-rocy-theme="dark"] .entry-title{color:#f3f4f6}
+html[data-rocy-theme="dark"] .entry-meta,html[data-rocy-theme="dark"] .count{color:#cbd5e1}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <header class="top">
+  <a class="back" href="vendeur.html" aria-label="Retour au tableau vendeur">‹</a>
+  <div class="heading"><h1>Mes relevés</h1><p>Historique de vos mouvements financiers</p></div>
+ </header>
+ <section class="summary"><strong>Votre historique financier</strong><p>Consultez les entrées issues de vos ventes, les demandes de retrait et les retraits effectués.</p></section>
+ <div id="message" class="loading" role="status" aria-live="polite">Vérification sécurisée de votre session…</div>
+ <div id="contenu" class="hidden">
+  <nav class="tabs" role="tablist" aria-label="Catégories des relevés">
+   <button class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-entrees" id="tab-entrees" onclick="choisirOnglet('entrees')">Entrées</button>
+   <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-demandes" id="tab-demandes" onclick="choisirOnglet('demandes')">Demandes de retrait</button>
+   <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-retraits" id="tab-retraits" onclick="choisirOnglet('retraits')">Retraits</button>
+  </nav>
+  <section class="panel" id="panel-entrees" role="tabpanel" aria-labelledby="tab-entrees">
+   <div class="panel-head"><h2>Entrées</h2><button class="refresh" type="button" onclick="chargerReleves()">Actualiser</button></div>
+   <div id="liste-entrees" class="loading">Chargement…</div>
+  </section>
+  <section class="panel hidden" id="panel-demandes" role="tabpanel" aria-labelledby="tab-demandes">
+   <div class="panel-head"><h2>Demandes de retrait</h2><button class="refresh" type="button" onclick="chargerReleves()">Actualiser</button></div>
+   <div id="liste-demandes" class="loading">Chargement…</div>
+  </section>
+  <section class="panel hidden" id="panel-retraits" role="tabpanel" aria-labelledby="tab-retraits">
+   <div class="panel-head"><h2>Retraits effectués</h2><button class="refresh" type="button" onclick="chargerReleves()">Actualiser</button></div>
+   <div id="liste-retraits" class="loading">Chargement…</div>
+  </section>
+ </div>
+</main>
+<script>
+'use strict';
+var sb=null;
+var donneesReleves={entrees:[],demandes_retrait:[],retraits:[]};
+function el(id){return document.getElementById(id)}
+function escapeHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function dateHeure(v){if(!v)return 'Date non renseignée';var d=new Date(v);return isNaN(d.getTime())?'Date non renseignée':d.toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})}
+function montant(v,devise){var n=Number(v);if(!Number.isFinite(n))return '—';return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(n)+' '+(devise||'FCFA')}
+function statutClass(s){s=String(s||'').toLowerCase();if(['confirme','paye','effectue','termine'].includes(s))return 'ok';if(['refuse','annule','echec','echoue'].includes(s))return 'bad';return 'wait'}
+function statutLabel(s){return String(s||'Statut non renseigné').replace(/_/g,' ')}
+function afficherListe(id,rows,type){
+ var box=el(id);
+ if(!Array.isArray(rows)||!rows.length){box.className='empty';box.textContent=type==='entrees'?'Aucune entrée financière enregistrée pour le moment.':type==='demandes'?'Aucune demande de retrait enregistrée.':'Aucun retrait effectué pour le moment.';return}
+ box.className='';
+ box.innerHTML=rows.map(function(r){
+  var isOut=type!=='entrees';
+  var title=type==='entrees'?(r.type_mouvement==='annulation_credit'?'Annulation de crédit de vente':'Crédit issu d’une vente'):type==='demandes'?'Demande de retrait':'Retrait effectué';
+  var when=type==='entrees'?r.date:type==='demandes'?r.date_demande:r.date_paiement;
+  var extra=[];
+  if(type==='entrees'&&r.commande_id)extra.push('Commande : '+r.commande_id);
+  if(type!=='entrees'&&r.methode)extra.push('Moyen : '+r.methode);
+  if(type==='entrees'&&r.reference)extra.push('Référence : '+r.reference);
+  if(type!=='entrees'&&r.reference)extra.push('Référence : '+r.reference);
+  if(type==='entrees'&&r.date_confirmation)extra.push('Confirmation : '+dateHeure(r.date_confirmation));
+  if(type==='demandes'&&r.confirmation_vendeur)extra.push('Confirmation vendeur : '+statutLabel(r.confirmation_vendeur));
+  return '<article class="entry"><div><div class="entry-title">'+escapeHtml(title)+'</div><div class="entry-meta">'+escapeHtml(dateHeure(when))+(extra.length?'<br>'+extra.map(escapeHtml).join(' · '):'')+'</div><span class="status '+statutClass(r.statut)+'">'+escapeHtml(statutLabel(r.statut))+'</span></div><div class="amount '+(isOut?'out':'in')+'">'+(isOut?'−':'+')+escapeHtml(montant(r.montant,r.devise==='XOF'?'FCFA':r.devise||'FCFA'))+'</div></article>';
+ }).join('');
+}
+function choisirOnglet(nom){
+ ['entrees','demandes','retraits'].forEach(function(k){el('tab-'+k).setAttribute('aria-selected',String(k===nom));el('panel-'+k).classList.toggle('hidden',k!==nom)});
+}
+async function chargerReleves(){
+ ['liste-entrees','liste-demandes','liste-retraits'].forEach(function(id){el(id).className='loading';el(id).textContent='Actualisation…'});
+ try{
+  var res=await sb.rpc('rocy_vendeur_lister_releves');
+  if(res.error)throw res.error;
+  donneesReleves=res.data||{entrees:[],demandes_retrait:[],retraits:[]};
+  afficherListe('liste-entrees',donneesReleves.entrees,'entrees');
+  afficherListe('liste-demandes',donneesReleves.demandes_retrait,'demandes');
+  afficherListe('liste-retraits',donneesReleves.retraits,'retraits');
+ }catch(e){console.error('Chargement relevés vendeur :',e);['liste-entrees','liste-demandes','liste-retraits'].forEach(function(id){el(id).className='error';el(id).textContent='Impossible de charger cet historique. Réessaie plus tard.'})}
+}
+async function initialiser(){
+ sb=window.RocySupabase||window.supabaseClient||null;
+ if(!sb){el('message').className='error';el('message').textContent='Connexion sécurisée indisponible. Rechargez la page.';return}
+ try{
+  var session=await sb.auth.getUser();
+  if(session.error||!session.data||!session.data.user){localStorage.setItem('retour_apres_connexion','releves-vendeur.html');location.href='connexion.html';return}
+  var profile=await sb.from('profils').select('role').eq('id',session.data.user.id).maybeSingle();
+  if(profile.error||!profile.data||profile.data.role!=='vendeur')throw new Error('Cette page est réservée aux comptes vendeurs.');
+  el('message').classList.add('hidden');el('contenu').classList.remove('hidden');
+  await chargerReleves();
+ }catch(e){console.error('Accès relevés :',e);el('message').className='error';el('message').textContent=e.message||'Accès refusé. Connectez-vous avec un compte vendeur.'}
+}
+document.addEventListener('DOMContentLoaded',initialiser);
+</script>
+</body>
+</html>

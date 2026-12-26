@@ -201,6 +201,70 @@ html[data-rocy-theme="dark"] .btn-small,html[data-rocy-theme="dark"] #detailFerm
 html[data-rocy-theme="dark"] .info-securite{background:#1C2B43;border-color:#344B70;color:#D7E4F7}
 html[data-rocy-theme="dark"] .vente-detail{background:#1B2738;border-top-color:#46536A}
 
+
+/* Refonte du tableau vendeur */
+body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw,30px);background:transparent;border:0;border-radius:0;box-shadow:none}
+.wallet-card{background:linear-gradient(135deg,#172b45 0%,#203d5d 100%);color:#fff;border-radius:24px;padding:22px;margin:0 0 18px;box-shadow:0 12px 28px rgba(23,43,69,.16)}
+.wallet-topline{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:800;color:#f5f7fb}
+.wallet-mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.13);font-size:23px;color:#ffc928}
+.wallet-balances{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.wallet-balance{min-width:0}
+.wallet-balance>span{display:block;font-size:12px;color:#dce5f0;font-weight:650}
+.wallet-amount-row{display:flex;align-items:center;gap:6px;min-width:0;margin-top:4px}
+.wallet-amount-row strong{font-size:clamp(21px,4vw,29px);line-height:1.2;overflow-wrap:anywhere;color:#fff}
+.wallet-amount-row small{font-size:11px;color:#e0e8f2;font-weight:700}
+.wallet-eye{border:0;background:transparent;color:#fff;font-size:20px;padding:4px 6px;cursor:pointer;line-height:1}
+.wallet-balance-pending{border-left:1px solid rgba(255,255,255,.2);padding-left:14px}
+.wallet-hint{display:block;color:#c6d4e4;font-size:10px;line-height:1.35;margin-top:4px}
+.wallet-withdraw{width:100%;min-height:48px;border:0;border-radius:13px;background:#ffc928;color:#172033;font-size:14px;font-weight:900;cursor:pointer}
+.wallet-card #prerequisRetrait{font-size:10px!important;line-height:1.45!important;color:#e4eaf2!important;margin:9px 0 0}
+.pro-promo{background:#fff7dc;border:1px solid #f1dfaa;border-radius:20px;padding:18px;margin:0 0 20px}
+.pro-promo-copy{display:flex;align-items:flex-start;gap:13px}
+.pro-promo-copy p{font-size:16px;line-height:1.4;font-weight:750;color:#172033;margin:0}
+.pro-promo-copy small{display:block;font-size:11px;line-height:1.5;color:#66501a;margin-top:6px}
+.pro-crown{flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#ffe7a0;color:#a36b00;display:grid;place-items:center;font-size:31px}
+.pro-status{display:inline-flex;margin-top:12px}
+.pro-promo #finProTexte{margin:6px 0 0!important}
+.pro-promo .btn-pro{background:#172b45;color:#fff;border-color:#172b45;margin-top:12px}
+.seller-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 26px}
+.seller-stats .card{background:#fff;border:1px solid #e0e4ea;padding:16px 10px;border-radius:16px;text-align:center;min-height:116px;display:flex;flex-direction:column;justify-content:center}
+.seller-stats .card b{font-size:22px}
+.seller-stats .card span{font-size:11px;font-weight:650}
+.quick-title{margin:26px 0 12px!important;border:0!important;padding:0!important}
+.quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 28px}
+.quick-action{min-width:0;min-height:150px;padding:14px 8px;border:1px solid #e1e5eb;border-radius:18px;background:#fff;color:#172033;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font:inherit;cursor:pointer}
+.quick-action b{font-size:12px;line-height:1.35;font-weight:800}
+.quick-action-icon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:30px;font-weight:700}
+.quick-publish{background:#fff0e3;color:#e97828}
+.quick-story{background:#e8effb;color:#1b3d73}
+.quick-boost{background:#e1f2ef;color:#16817e}
+.subsection-title{font-size:16px!important;margin:22px 0 10px!important;border:0!important;padding:0!important}
+#formRetrait{margin-top:14px}
+@media(max-width:560px){
+ body>.container{padding:16px 15px 28px}
+ .wallet-card{padding:19px 17px;border-radius:21px}
+ .wallet-balances{gap:9px}
+ .wallet-balance-pending{padding-left:10px}
+ .wallet-amount-row{gap:4px}
+ .wallet-amount-row strong{font-size:21px}
+ .wallet-amount-row small{font-size:10px}
+ .seller-stats{gap:8px}
+ .seller-stats .card{padding:13px 6px;min-height:112px}
+ .seller-stats .card b{font-size:20px}
+ .seller-stats .card span{font-size:10px}
+ .quick-actions{gap:8px}
+ .quick-action{min-height:132px;padding:12px 5px}
+ .quick-action-icon{width:50px;height:50px}
+ .quick-action b{font-size:11px}
+ #listeProduits,#listeVentes{grid-template-columns:1fr}
+}
+
+
+.wallet-actions{display:grid;grid-template-columns:1.25fr .75fr;gap:10px;align-items:stretch}
+.wallet-withdraw,.wallet-statement{min-height:48px;border:0;border-radius:13px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font-size:13px;font-weight:850}
+.wallet-statement{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;padding:8px 12px}
+@media(max-width:360px){.wallet-actions{grid-template-columns:1fr}.wallet-statement{min-height:42px}}
+
 </style>
   <link rel="stylesheet" href="rocy_design_system.css?v=4">
 </head>
@@ -208,21 +272,69 @@ html[data-rocy-theme="dark"] .vente-detail{background:#1B2738;border-top-color:#
 <body>
 <div class="container">
 
-  <div class="profil">
-    <div class="avatar" id="avatarVendeur">R</div>
-    <div>
-      <h2 id="nomVendeur">Bonjour... 👋</h2>
-      <p id="villeVendeur">Chargement...</p>
-      <span class="badge" id="badgeKYC">Vérification...</span>
+  <section class="wallet-card" aria-label="Mon portefeuille vendeur">
+    <div class="wallet-topline">
+      <span>Mon portefeuille</span>
+      <span class="wallet-mark" aria-hidden="true">▣</span>
     </div>
+    <div class="wallet-balances">
+      <div class="wallet-balance wallet-balance-primary">
+        <span>Solde disponible</span>
+        <div class="wallet-amount-row">
+          <strong id="soldeDispo" data-visible="true">Chargement…</strong><small>FCFA</small>
+          <button class="wallet-eye" type="button" aria-label="Masquer le solde disponible" aria-pressed="true" onclick="basculerMasquageSolde('soldeDispo',this)">◉</button>
+        </div>
+      </div>
+      <div class="wallet-balance wallet-balance-pending">
+        <span>Montant en attente</span>
+        <div class="wallet-amount-row">
+          <strong id="soldeEscrow" data-visible="true">Chargement…</strong><small>FCFA</small>
+          <button class="wallet-eye" type="button" aria-label="Masquer le montant en attente" aria-pressed="true" onclick="basculerMasquageSolde('soldeEscrow',this)">◉</button>
+        </div>
+        <small class="wallet-hint">Fonds des commandes pas encore disponibles au retrait</small>
+      </div>
+    </div>
+    <div class="wallet-actions">
+      <button class="wallet-withdraw" type="button" onclick="retirerArgent()">Demander un retrait</button>
+      <a class="wallet-statement" href="releves-vendeur.html">▤ Relevés</a>
+    </div>
+    <p id="prerequisRetrait" role="status">Vérification des conditions de retrait…</p>
+  </section>
+
+  <div id="formRetrait" class="form-envoi form-retrait" style="display:none">
+    <b style="font-size:11px">Nouvelle demande de retrait</b>
+    <label for="montantRetrait">Montant à retirer (FCFA)</label>
+    <input id="montantRetrait" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex : 5000">
+    <label for="methodeRetrait">Moyen de paiement souhaité</label>
+    <select id="methodeRetrait">
+      <option value="">Choisir un moyen</option>
+      <option value="MTN Mobile Money">MTN Mobile Money</option>
+      <option value="Moov Money">Moov Money</option>
+      <option value="Virement bancaire">Virement bancaire</option>
+      <option value="Autre moyen convenu">Autre moyen convenu</option>
+    </select>
+    <label for="numeroRetrait">Numéro ou coordonnées de réception</label>
+    <input id="numeroRetrait" type="text" maxlength="200" autocomplete="off" placeholder="Numéro Mobile Money ou coordonnées bancaires">
+    <button id="btnDemanderRetrait" class="btn" type="button" onclick="demanderRetrait()">ENREGISTRER LA DEMANDE</button>
+    <button class="btn" type="button" style="background:#777;margin-top:6px" onclick="fermerFormulaireRetrait()">ANNULER</button>
+    <hr>
+    <b style="font-size:11px">Mes demandes précédentes</b>
+    <div id="mesRetraits">Chargement…</div>
   </div>
 
-  <div style="background:#FFF8E1;padding:12px;border-radius:10px;margin-top:14px;text-align:center">
-    <span id="badgeStatut" class="badge-gratuit">GRATUIT - 0 F</span>
-    <p id="finProTexte" style="font-size:11px;color:#666;margin:6px 0 0"></p>
+  <section class="pro-promo" aria-label="Abonnement Pro">
+    <div class="pro-promo-copy">
+      <span class="pro-crown" aria-hidden="true">♛</span>
+      <div>
+        <p>Passer en Pro pour bénéficier de plus d'avantages.</p>
+        <small>Pro : 2 000 F CFA/mois · Gratuit : 5 produits maximum</small>
+      </div>
+    </div>
+    <span id="badgeStatut" class="pro-status badge-gratuit">GRATUIT</span>
+    <p id="finProTexte"></p>
     <p id="boostProMensuelInfo" class="boost-pro-info" style="display:none"></p>
-    <button class="btn-pro" id="btnPasserPro" onclick="passerPro()" style="display:none">⭐ Passer PRO - 2 000 F / mois</button>
-  </div>
+    <button class="btn-pro" id="btnPasserPro" onclick="passerPro()" style="display:none">Passer en Pro</button>
+  </section>
 
   <div id="alerteProImpaye" style="display:none;background:#FCE4EC;border:1px solid #E40000;padding:12px;border-radius:10px;margin-top:14px">
     <b>⚠️ Abonnement PRO à renouveler</b><br>
@@ -230,23 +342,27 @@ html[data-rocy-theme="dark"] .vente-detail{background:#1B2738;border-top-color:#
     <button class="btn-pro" onclick="passerPro()">Renouveler PRO</button>
   </div>
 
-  <div class="stats">
-    <div class="card"><b id="statArgent">Non disponible</b><span>Argent réellement payable</span></div>
+  <div class="stats seller-stats">
     <div class="card"><b id="statProduits">0</b><span>Produits</span></div>
     <div class="card"><b id="statVentes">0</b><span>Réceptions enregistrées</span></div>
     <div class="card"><b id="statCommandes">0</b><span>Commandes</span></div>
   </div>
 
-  <button class="btn" id="btnPublier" onclick="allerPublier()">+ PUBLIER UN PRODUIT</button>
-  <a class="btn" href="stories.html" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Créer / consulter mes stories</a>
+  <h3 class="quick-title">Actions rapides</h3>
+  <div class="quick-actions">
+    <a class="quick-action" href="publier.html"><span class="quick-action-icon quick-publish">＋</span><b>Publier un produit</b></a>
+    <a class="quick-action" href="stories.html"><span class="quick-action-icon quick-story">▷</span><b>Créer une story</b></a>
+    <button class="quick-action" type="button" onclick="allerBoosterProduit()"><span class="quick-action-icon quick-boost">↗</span><b>Booster un produit</b></button>
+  </div>
 
-  <h3>Mes produits</h3>
+  <h3>Actions restantes</h3>
+  <h3 class="subsection-title">Mes produits</h3>
   <div id="selectionQuotaBox" style="display:none;background:#FFF8E1;border:1px solid #F0D98A;border-radius:10px;padding:12px;margin:10px 0"></div>
   <div id="listeProduits">
     <p style="font-size:10px;color:#666">Chargement de tes produits...</p>
   </div>
 
-  <h3>Mes ventes / Commandes reçues</h3>
+  <h3 class="subsection-title">Mes ventes / Commandes reçues</h3>
 
   <div id="listeVentes">
     <p style="font-size:10px;color:#666">Chargement de tes commandes...</p>
@@ -295,41 +411,7 @@ html[data-rocy-theme="dark"] .vente-detail{background:#1B2738;border-top-color:#
     </button>
   </div>
 
-  <h3>Mon argent et mes retraits</h3>
-  <details class="info-securite">
-    <summary data-original="Comprendre les retraits">Comprendre les retraits</summary>
-    <p data-original="Seul le solde confirmé et disponible peut être demandé. La confirmation de réception par l’acheteur ne déclenche pas le paiement au vendeur. Le montant est réservé à l’enregistrement, puis la demande est vérifiée par l’équipe financière avant tout paiement réel.">Seul le solde confirmé et disponible peut être demandé. La confirmation de réception par l’acheteur ne déclenche pas le paiement au vendeur. Le montant est réservé à l’enregistrement, puis la demande est vérifiée par l’équipe financière avant tout paiement réel.</p>
-  </details>
 
-  <div class="argent">
-    <div>Solde disponible : <b id="soldeDispo">Vérifié au moment de la demande</b></div>
-    <div>Fonds en attente ou en séquestre : <b id="soldeEscrow">Non retirables</b></div>
-    <button class="btn" type="button" onclick="retirerArgent()">DEMANDER UN RETRAIT</button>
-    <p id="prerequisRetrait" role="status" style="font-size:11px;line-height:1.5;color:#7a4f00;margin:9px 0 0">
-      Vérification des conditions de retrait…
-    </p>
-  </div>
-
-  <div id="formRetrait" class="form-envoi form-retrait" style="display:none">
-    <b style="font-size:11px">Nouvelle demande de retrait</b>
-    <label for="montantRetrait">Montant à retirer (FCFA)</label>
-    <input id="montantRetrait" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex : 5000">
-    <label for="methodeRetrait">Moyen de paiement souhaité</label>
-    <select id="methodeRetrait">
-      <option value="">Choisir un moyen</option>
-      <option value="MTN Mobile Money">MTN Mobile Money</option>
-      <option value="Moov Money">Moov Money</option>
-      <option value="Virement bancaire">Virement bancaire</option>
-      <option value="Autre moyen convenu">Autre moyen convenu</option>
-    </select>
-    <label for="numeroRetrait">Numéro ou coordonnées de réception</label>
-    <input id="numeroRetrait" type="text" maxlength="200" autocomplete="off" placeholder="Numéro Mobile Money ou coordonnées bancaires">
-    <button id="btnDemanderRetrait" class="btn" type="button" onclick="demanderRetrait()">ENREGISTRER LA DEMANDE</button>
-    <button class="btn" type="button" style="background:#777;margin-top:6px" onclick="fermerFormulaireRetrait()">ANNULER</button>
-    <hr>
-    <b style="font-size:11px">Mes demandes précédentes</b>
-    <div id="mesRetraits">Chargement…</div>
-  </div>
 
 </div>
 
@@ -490,9 +572,7 @@ async function chargerProfilVendeur() {
 
   if (res.error) {
     console.error("Erreur profil vendeur :", res.error.message);
-    document.getElementById("nomVendeur").textContent = "Bonjour, vendeur 👋";
-    document.getElementById("villeVendeur").textContent = "Profil non chargé";
-    afficherPhotoProfil({nom:"V"});
+
     vendeurNomActuel = "Vendeur";
     return;
   }
@@ -500,22 +580,13 @@ async function chargerProfilVendeur() {
   profilVendeur = res.data;
 
   if (!profilVendeur) {
-    document.getElementById("nomVendeur").textContent = "Bonjour, vendeur 👋";
-    document.getElementById("villeVendeur").textContent = "Profil non renseigné";
-    afficherPhotoProfil({nom:"V"});
+
     vendeurNomActuel = "Vendeur";
     return;
   }
 
   vendeurNomActuel = profilVendeur.type_vendeur === "entreprise" ? (profilVendeur.nom_entreprise || "Entreprise") : (profilVendeur.nom_complet || profilVendeur.nom || "Vendeur");
-  document.getElementById("nomVendeur").textContent = "Bonjour, " + vendeurNomActuel + " 👋";
-  document.getElementById("villeVendeur").textContent = (profilVendeur.type_vendeur === "entreprise" ? "Entreprise" : "Vendeur") + " - " + (profilVendeur.ville || "Bénin");
-  afficherPhotoProfil(profilVendeur);
 
-  var kyc = document.getElementById("badgeKYC");
-  if (kyc) {
-    kyc.textContent = profilVendeur.kyc_verifie ? "Compte vérifié KYC" : "KYC en attente - Vérification nécessaire";
-  }
   verifierPrerequisRetrait();
 
   var statutProRes = await supabaseClient.rpc("rocy_mon_statut_pro");
@@ -1147,12 +1218,58 @@ function mettreAJourStatistiques() {
   var receptions = commandes.filter(function(c) {
     return String(c.statut || "").toLowerCase() === "colis_recu";
   }).length;
+  var ventes = document.getElementById("statVentes");
+  var total = document.getElementById("statCommandes");
+  if (ventes) ventes.textContent = receptions;
+  if (total) total.textContent = commandes.length;
+}
 
-  document.getElementById("statVentes").textContent = receptions;
-  document.getElementById("statCommandes").textContent = commandes.length;
-  document.getElementById("statArgent").textContent = "Non disponible";
-  document.getElementById("soldeDispo").textContent = "Non disponible";
-  document.getElementById("soldeEscrow").textContent = "Non disponible";
+function afficherMontantSolde(id, montant) {
+  var element = document.getElementById(id);
+  if (!element) return;
+  element.dataset.montant = String(Math.max(0, Number(montant) || 0));
+  element.textContent = element.dataset.visible === "false"
+    ? "••••••"
+    : Number(element.dataset.montant).toLocaleString("fr-FR");
+}
+
+function basculerMasquageSolde(id, bouton) {
+  var element = document.getElementById(id);
+  if (!element || !bouton) return;
+  var visible = element.dataset.visible !== "false";
+  element.dataset.visible = visible ? "false" : "true";
+  element.textContent = visible
+    ? "••••••"
+    : (element.dataset.montant == null
+        ? "Indisponible"
+        : Number(element.dataset.montant).toLocaleString("fr-FR"));
+  bouton.textContent = visible ? "◎" : "◉";
+  bouton.setAttribute("aria-pressed", visible ? "false" : "true");
+  bouton.setAttribute("aria-label", (visible ? "Afficher" : "Masquer") + (id === "soldeDispo" ? " le solde disponible" : " le montant en attente"));
+}
+
+async function chargerSoldeVendeur() {
+  var disponible = document.getElementById("soldeDispo");
+  var attente = document.getElementById("soldeEscrow");
+  if (disponible) disponible.textContent = "Chargement…";
+  if (attente) attente.textContent = "Chargement…";
+  try {
+    var res = await supabaseClient.rpc("rocy_vendeur_resume_solde");
+    if (res.error) throw res.error;
+    var data = res.data || {};
+    if (String(data.devise || "").toUpperCase() !== "XOF") throw new Error("Devise du portefeuille inattendue.");
+    afficherMontantSolde("soldeDispo", data.solde_disponible);
+    afficherMontantSolde("soldeEscrow", data.montant_en_attente);
+  } catch (error) {
+    console.error("Résumé du portefeuille vendeur :", error);
+    if (disponible) { disponible.textContent = "Indisponible"; disponible.removeAttribute("data-montant"); }
+    if (attente) { attente.textContent = "Indisponible"; attente.removeAttribute("data-montant"); }
+  }
+}
+
+function allerBoosterProduit() {
+  var zone = document.getElementById("listeProduits");
+  if (zone) zone.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function gererTransporteurAutre() {
@@ -1663,6 +1780,7 @@ async function chargerVendeur() {
   majStatutUI();
   await chargerProduits();
   await chargerCommandes();
+  await chargerSoldeVendeur();
 
   if (typeof window.traduireTouteLaPage === "function") {
     window.traduireTouteLaPage();
@@ -1674,6 +1792,8 @@ async function chargerVendeur() {
 }
 
 window.allerPublier = allerPublier;
+window.basculerMasquageSolde = basculerMasquageSolde;
+window.allerBoosterProduit = allerBoosterProduit;
 window.supprimerProduit = supprimerProduit;
 window.voirDetailProduit = voirDetailProduit;
 window.fermerDetailProduit = fermerDetailProduit;
