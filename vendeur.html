@@ -259,6 +259,12 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
  #listeProduits,#listeVentes{grid-template-columns:1fr}
 }
 
+
+.wallet-actions{display:grid;grid-template-columns:1.25fr .75fr;gap:10px;align-items:stretch}
+.wallet-withdraw,.wallet-statement{min-height:48px;border:0;border-radius:13px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font-size:13px;font-weight:850}
+.wallet-statement{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;padding:8px 12px}
+@media(max-width:360px){.wallet-actions{grid-template-columns:1fr}.wallet-statement{min-height:42px}}
+
 </style>
   <link rel="stylesheet" href="rocy_design_system.css?v=4">
 </head>
@@ -288,7 +294,10 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
         <small class="wallet-hint">Fonds des commandes pas encore disponibles au retrait</small>
       </div>
     </div>
-    <button class="wallet-withdraw" type="button" onclick="retirerArgent()">Demander un retrait</button>
+    <div class="wallet-actions">
+      <button class="wallet-withdraw" type="button" onclick="retirerArgent()">Demander un retrait</button>
+      <a class="wallet-statement" href="releves-vendeur.html">▤ Relevés</a>
+    </div>
     <p id="prerequisRetrait" role="status">Vérification des conditions de retrait…</p>
   </section>
 
