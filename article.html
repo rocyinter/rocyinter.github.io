@@ -362,6 +362,36 @@ html[data-rocy-theme="dark"] #carteVendeur .lien-boutique-action:hover{backgroun
 @media(max-width:560px){.vendeur#carteVendeur{width:100%;max-width:100%;padding:11px;gap:9px 10px}.btn-info-commande{font-size:11px}#carteVendeur .avatar{width:43px;height:43px}}
 </style>
   <link rel="stylesheet" href="rocy_design_system.css?v=4">
+
+<style id="rocyArticleTitleLocation">
+/* Titre et localisation alignés, avec les couleurs des cartes d'articles. */
+.article-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0 0 9px}
+.article-title-row #nomProduit{flex:1 1 auto;min-width:0;margin:0!important;color:#123B5D!important;font-size:clamp(20px,1.75vw,25px)!important;line-height:1.22!important;font-weight:800!important;letter-spacing:-.025em!important}
+.article-title-row .article-localisation{flex:0 1 auto;max-width:48%;min-width:0;display:inline-flex;align-items:center;gap:5px;margin:0;padding:6px 9px;border:1px solid #D5E7E7;border-radius:999px;background:linear-gradient(120deg,#EEF7F7,#F7F9FB);color:#347C83;font-size:11px;font-weight:750;line-height:1.2;box-shadow:0 2px 7px rgba(16,28,44,.045)}
+.article-title-row .localisation-icone{flex:0 0 14px;width:14px;height:14px;color:#347C83}
+.article-title-row #villeProduit{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.article-title-row #vuesProduit{flex:0 0 auto;padding-left:6px;border-left:1px solid #C9DEDF;color:#64748B;font-size:9px;font-weight:600;white-space:nowrap}
+.price{font-size:clamp(21px,1.8vw,25px)!important;line-height:1.2!important;font-weight:850!important;margin:8px 0 4px!important;color:#A77C0B!important}
+html[data-rocy-theme="dark"] .article-title-row #nomProduit{color:#F1F5F9!important}
+html[data-rocy-theme="dark"] .article-title-row .article-localisation{background:#203747;border-color:#405B6B;color:#80C4C5}
+html[data-rocy-theme="dark"] .article-title-row .localisation-icone{color:#80C4C5}
+html[data-rocy-theme="dark"] .article-title-row #vuesProduit{color:#C1CAD7;border-color:#536A7C}
+html[data-rocy-theme="dark"] .price{color:#F0CB67!important}
+@media(max-width:560px){
+ .article-title-row{gap:7px;margin-bottom:7px}
+ .article-title-row #nomProduit{font-size:18px!important;line-height:1.25!important}
+ .article-title-row .article-localisation{max-width:46%;gap:4px;padding:5px 7px;font-size:10px}
+ .article-title-row .localisation-icone{flex-basis:12px;width:12px;height:12px}
+ .article-title-row #vuesProduit{font-size:8px;padding-left:5px}
+ .price{font-size:20px!important}
+}
+@media(max-width:360px){
+ .article-title-row{align-items:flex-start}
+ .article-title-row #nomProduit{font-size:17px!important}
+ .article-title-row .article-localisation{max-width:44%;font-size:9px}
+ .article-title-row #vuesProduit{display:none}
+}
+</style>
 </head>
 
 <body>
@@ -375,16 +405,18 @@ html[data-rocy-theme="dark"] #carteVendeur .lien-boutique-action:hover{backgroun
   </div>
 
   <div class="product-details">
-  <h1 id="nomProduit">Chargement du produit...</h1>
+  <div class="article-title-row">
+    <h1 id="nomProduit">Chargement du produit...</h1>
+    <div class="article-localisation" id="localisationProduit" style="display:none" aria-label="Localisation de l'article">
+      <svg class="localisation-icone" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <span id="villeProduit"></span>
+      <small id="vuesProduit"></small>
+    </div>
+  </div>
   <div id="erreurProduit" class="erreur" data-nosnippet></div>
 
   <p class="price"><span id="prixProduit"></span></p>
   <small id="equivalentDevise" data-rocy-equivalent data-rocy-amount="0" data-rocy-currency="XOF" style="display:block;color:#647184;margin-top:-2px"></small>
-  <div class="article-localisation" id="localisationProduit" style="display:none">
-    <span class="localisation-icone" aria-hidden="true">⌖</span>
-    <span id="villeProduit"></span>
-    <small id="vuesProduit"></small>
-  </div>
 
   <div id="badgeProZone" style="display:none">
     <span class="badgePro">⭐ Vendeur PRO</span>
