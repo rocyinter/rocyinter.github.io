@@ -194,3 +194,64 @@ html[data-rocy-theme="dark"] #langBox .lang-option[aria-pressed="true"] {
     animation-duration: .01ms !important;
   }
 }
+
+
+/* -------------------------------------------------------------------------
+   ROCYINTER — couche de finition responsive (référence : accueil)
+   Conserve les styles métier existants ; harmonise les contrôles et surfaces.
+   ------------------------------------------------------------------------- */
+:root {
+  --rocy-radius-card: 16px;
+  --rocy-radius-control: 11px;
+  --rocy-shadow-card: 0 5px 20px rgba(16, 28, 44, .06);
+  --rocy-shadow-float: 0 14px 38px rgba(16, 28, 44, .12);
+  --rocy-space-section: clamp(18px, 3vw, 30px);
+}
+body :where(button, .btn, [role="button"]) {
+  border-radius: var(--rocy-radius-control);
+  font-weight: 650;
+  -webkit-tap-highlight-color: transparent;
+}
+body :where(input, select, textarea) {
+  border-radius: var(--rocy-radius-control);
+  border-color: var(--rocy-border);
+}
+body :where(.card, .panel, .form-card, .dashboard-card) {
+  border-radius: var(--rocy-radius-card);
+}
+body :where(button, a, input, select, textarea) {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: .16s;
+  transition-timing-function: ease;
+}
+@media (min-width: 768px) {
+  body { line-height: 1.55; }
+  body :where(input, select, textarea) { min-height: 42px; }
+}
+@media (max-width: 600px) {
+  body { font-size: 13px !important; line-height: 1.48; }
+  body p, body li, body dd, body dt { line-height: 1.5; }
+  body h1, body .page-title, body .hero-title {
+    font-size: 21px !important;
+    line-height: 1.2 !important;
+    letter-spacing: -.025em;
+  }
+  body h2, body .section-title {
+    font-size: 18px !important;
+    line-height: 1.25 !important;
+  }
+  body h3 { font-size: 15px !important; line-height: 1.3 !important; }
+  body :where(button, .btn, [role="button"]) {
+    font-size: 12.5px;
+    min-height: 36px;
+  }
+  body :where(input, select, textarea) {
+    font-size: 13px !important;
+    min-height: 40px;
+  }
+  body :where(label, legend) { font-size: 12px; }
+  body :where(small, .text-muted, .muted, .subtitle) { font-size: 10.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body :where(button, a, input, select, textarea) { transition: none !important; }
+}
