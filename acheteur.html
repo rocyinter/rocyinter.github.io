@@ -49,6 +49,8 @@ h3{font-family:var(--rocy-font-display,Manrope,Arial,sans-serif);font-size:clamp
 .message-financier{background:#fff9e8;border:1px solid #f0dfb0;border-left:4px solid #D6A928;padding:12px;margin-top:12px;border-radius:10px;font-size:12px;line-height:1.65;color:#65501a}
 #listeCommandes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 #listeCommandes>p{grid-column:1/-1}
+.empty-state{grid-column:1/-1;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 18px;color:#536273;font-size:15px;line-height:1.8}
+.chargement-commandes{grid-column:1/-1;text-align:center;color:#667386;font-size:13px}
 :focus-visible{outline:3px solid rgba(224,177,0,.55);outline-offset:2px}
 @media(max-width:850px){.container{width:min(760px,calc(100% - 28px));margin:18px auto 32px;padding:clamp(17px,3vw,26px)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}#listeCommandes{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.container{width:calc(100% - 20px);margin:12px auto 24px;padding:16px;border-radius:17px}.profil{gap:12px;padding-bottom:16px}.avatar{width:50px;height:50px}.stats{gap:9px;margin:18px 0}.card{padding:15px 8px;border-radius:13px}.card span{font-size:11px}.btn{padding:14px 12px}.commande{gap:11px;padding:12px;font-size:13px}.commande>img{width:76px;height:76px}.btn-small{width:100%}.overlay{padding:0;align-items:flex-end}.pop{width:100%;max-height:90vh;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}h3{margin-top:24px}}
@@ -115,38 +117,9 @@ html[data-rocy-theme="dark"] .btn-small{background:#123B5D;border-color:#123B5D;
   <body>
     <div class="container">
       <div id="noticeRetourFedaPay" class="info" role="status" aria-live="polite" hidden></div>
-      <p class="aide-commandes">
-        Lorsque le vendeur expédie ton colis, tu peux consulter les informations d'expédition et le suivi.
-        Confirme la réception uniquement lorsque tu as réellement reçu ton colis.
-        <button type="button" class="commentLink" onclick="ouvrirComment()" aria-haspopup="dialog" aria-controls="commentPopup">Comment ça marche</button>
-      </p>
+      <button type="button" class="commentLink" onclick="ouvrirComment()" aria-haspopup="dialog" aria-label="Voir comment fonctionnent les commandes">Comment ça marche</button>
       <div id="listeCommandes" aria-live="polite" aria-busy="false">
-        <p style="font-size:13px;color:#666">Chargement de tes commandes...</p>
-      </div>
-      <p style="margin-top:22px">
-        <button type="button" class="commentLink" onclick="ouvrirComment()" aria-haspopup="dialog" aria-controls="commentPopup">Comment ça marche pour toi ? ›</button>
-      </p>
-    </div>
-    <div id="commentPopup" class="overlay" role="presentation" onclick="if(event.target===this) fermerComment()">
-      <div class="pop" role="dialog" aria-modal="true" aria-labelledby="titreCommentAcheteur" tabindex="-1">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <b id="titreCommentAcheteur" style="color:#123B5D">Comment ça marche pour toi ?</b>
-          <button onclick="fermerComment()" style="border:none;background:#eee;padding:8px 12px;border-radius:20px;cursor:pointer">✕</button>
-        </div>
-        <div class="info">
-          <b>1. Tu commandes</b>
-          → Ta commande est enregistrée sur ROCYINTER.<br>
-          <b>2. Le vendeur expédie</b>
-          → Il renseigne le transporteur et le numéro de colis.<br>
-          <b>3. Le transporteur livre</b>
-          → Le suivi indique la livraison.<br>
-          <b>4. Tu confirmes</b>
-          → Tu confirmes personnellement que tu as reçu le colis.<br>
-          <br>
-          <b>Important :</b>
-          confirmer la réception ne débloque pas automatiquement l'argent du vendeur.
-          Le traitement financier est séparé et soumis à ses propres contrôles.
-        </div>
+        <p class="chargement-commandes">Chargement de tes commandes...</p>
       </div>
     </div>
     <script>
@@ -155,20 +128,12 @@ html[data-rocy-theme="dark"] .btn-small{background:#123B5D;border-color:#123B5D;
 // =====================================================
 
 function ouvrirComment(){
-  const popup=document.getElementById("commentPopup");
-  if(!popup)return;
-  popup.classList.add("open");
-  const dialogue=popup.querySelector('[role="dialog"]');
-  if(dialogue)dialogue.focus();
+  if(window.parent!==window){
+    window.parent.postMessage({type:"rocy-open-how-it-works"} ,location.origin);
+    return;
+  }
 }
-
-function fermerComment(){
-  const popup=document.getElementById("commentPopup");
-  if(!popup)return;
-  popup.classList.remove("open");
-  const declencheur=document.querySelector(".commentLink");
-  if(declencheur)declencheur.focus();
-}
+function fermerComment(){}
 
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape")fermerComment();
@@ -549,8 +514,7 @@ function afficherCommandes(){
   if(!zone)return;
 
   if(!commandesAcheteur.length){
-    zone.textContent=
-      "Tu n’as encore aucune commande. Va dans Accueil, choisis un produit et clique COMMANDER.";
+    zone.innerHTML='<div class="empty-state">Tu n’as encore aucune commande.<br>Va dans Accueil, choisis un produit et clique <b>COMMANDER</b>.</div>';
     return;
   }
 
@@ -956,8 +920,8 @@ if(document.readyState==="loading"){
 <script>
 (function(){
   if(window.parent===window || new URLSearchParams(location.search).get("embed")!=="1")return;
-  var style=document.createElement("style");style.textContent="#rocyHeader,#rocyConvertisseur,footer,.rocy-footer,#rocyFooter{display:none!important}html,body{height:auto!important;min-height:0!important}body{display:flow-root;background:transparent!important;padding:0 0 16px!important}.container{width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:16px!important}";document.head.appendChild(style);
-  function fit(){try{if(window.frameElement&&document.body){var h=Math.max(220,document.body.offsetHeight+2);if(Math.abs(window.frameElement.offsetHeight-h)>2)window.frameElement.style.height=h+"px";}}catch(e){}}
+  var style=document.createElement("style");style.textContent="#rocyHeader,#rocyConvertisseur,footer,.rocy-footer,#rocyFooter{display:none!important}html,body{height:auto!important;min-height:0!important}body{display:flow-root;background:transparent!important;padding:0 0 16px!important}.container{width:100%!important;max-width:none!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:16px!important}";document.head.appendChild(style);
+  function fit(){try{if(window.frameElement&&document.body){var h=Math.max(260,document.body.offsetHeight+2);if(Math.abs(window.frameElement.offsetHeight-h)>2)window.frameElement.style.height=h+"px";}}catch(e){}}
   if(window.ResizeObserver){new ResizeObserver(fit).observe(document.body);}window.addEventListener("load",fit);window.addEventListener("resize",fit);fit();
 })();
 </script>
