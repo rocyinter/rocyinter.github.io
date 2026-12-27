@@ -463,7 +463,6 @@ async function chargerAcheteur(){
     }
 
     afficherCommandes();
-    mettreAJourStatistiques();
     afficherRetourFedaPay();
 
     if(typeof window.RocyConvertirPrixPage==="function"){
@@ -650,6 +649,7 @@ function afficherCommandes(){
       html+='<div class="message-financier"><b>Information financière :</b> '+
         'ta confirmation est enregistrée. Elle ne déclenche aucun déblocage automatique des fonds. '+
         'Le traitement financier reste une opération distincte.</div>';
+      html+='<a class="btn-small" style="text-decoration:none" href="mes-avis.html">⭐ DONNER MON AVIS ET MES ÉTOILES</a>';
 
     }else if(livreTransporteur){
       html+='<button class="btn-small green-bg" onclick="colisRecu(\''+
@@ -734,10 +734,6 @@ function mettreAJourStatistiques(){
 
   const enCours=Math.max(0,total-recueSafe(recues)-litiges);
 
-  document.getElementById("statCommandes").innerText=total;
-  document.getElementById("statEnCours").innerText=enCours;
-  document.getElementById("statRecues").innerText=recues;
-  document.getElementById("statLitige").innerText=litiges;
 }
 
 function recueSafe(nombre){
@@ -885,7 +881,6 @@ async function signalerLitige(commandeId){
     );
 
     afficherCommandes();
-    mettreAJourStatistiques();
 
   }catch(e){
     console.error("Ouverture du litige :",e);
