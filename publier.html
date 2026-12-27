@@ -393,17 +393,8 @@ async function protegerPublier(){
 
     profilActuel = profilResultat.data;
 
-    if(profilActuel.role === 'acheteur'){
-        afficherErreur("Accès réservé aux vendeurs.");
-        location.href = 'acheteur.html';
-        return false;
-    }
-
-    if(profilActuel.role !== 'vendeur' && profilActuel.role !== 'admin'){
-        afficherErreur("Ton compte n'est pas autorisé à publier.");
-        location.href = 'index.html';
-        return false;
-    }
+    // Compte ROCYINTER unifié : tout profil actif peut acheter et vendre.
+    // Les droits de publication, quotas et modération sont contrôlés côté Supabase.
 
     if(!utilisateurActuel.email ||
        !utilisateurActuel.email.includes('@') ||
