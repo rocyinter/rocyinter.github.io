@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Historique des ventes — ROCYINTER</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=29"></script><script src="commun.js?v=8"></script>
+<script src="rocy_devise.js?v=30"></script><script src="commun.js?v=8"></script>
 <link rel="stylesheet" href="rocy_design_system.css?v=4">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7f9;color:#172b45;font-family:var(--rocy-font-ui,Inter,Arial,sans-serif);font-size:14px;line-height:1.5}
@@ -19,7 +19,7 @@ h1{font-size:22px;margin:0;font-weight:850}.sub{font-size:12px;color:#667386;mar
 @media(max-width:430px){.wrap{width:calc(100% - 20px);margin:12px auto 30px}h1{font-size:19px}.item{padding:11px;gap:10px}.item img{width:70px;height:70px}.name{font-size:13px}}
 html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}html[data-rocy-theme="dark"] .item,html[data-rocy-theme="dark"] .back,html[data-rocy-theme="dark"] .empty,html[data-rocy-theme="dark"] .loading{background:#1f2937;color:#f3f4f6;border-color:#374151}html[data-rocy-theme="dark"] .name{color:#f3f4f6}html[data-rocy-theme="dark"] .meta{color:#cbd5e1}
 </style></head><body><main class="wrap">
-<header class="top"><a class="back" href="vendeur.html" aria-label="Retour au tableau vendeur">‹</a><div><h1>Historique des ventes</h1><p class="sub">Les commandes terminées après confirmation de réception par l’acheteur.</p></div></header>
+<header class="top"><a class="back" href="historique.html?vue=ventes" aria-label="Retour à l’historique commun">‹</a><div><h1>Historique des ventes</h1><p class="sub">Les commandes terminées après confirmation de réception par l’acheteur.</p></div></header>
 <div id="message" class="loading">Vérification sécurisée de votre session…</div>
 <div id="liste" class="list" hidden></div></main>
 <script>
@@ -45,4 +45,5 @@ async function chargerPage(){
  el('liste').innerHTML=rows.map(function(c){var name=c.nom_produit||c.nom||'Produit';var carrier=String(c.transporteur||'');if(carrier.toLowerCase()==='autre')carrier=c.transporteur_autre||'Autre';var shipping=[];if(carrier)shipping.push('Transporteur : '+esc(carrier));if(c.telephone_livreur)shipping.push('Téléphone livreur : '+esc(c.telephone_livreur));if(c.numero_colis)shipping.push('Numéro de suivi : '+esc(c.numero_colis));if(c.date_envoi)shipping.push('Expédié le : '+esc(date(c.date_envoi)));if(c.note_envoi)shipping.push('Note : '+esc(c.note_envoi));var proof=c.preuve_envoi&&/^https?:\/\//i.test(c.preuve_envoi)?'<br><a href="'+esc(c.preuve_envoi)+'" target="_blank" rel="noopener noreferrer">Consulter la preuve d’expédition</a>':'';return '<article class="item"><div class="item-main"><div class="name">'+esc(name)+'</div><div class="meta">Acheteur : '+esc(c.nom_acheteur||c.email_acheteur||'Acheteur')+'<br>Ville : '+esc(c.ville_acheteur||'Non renseignée')+'<br>Réception confirmée · '+esc(date(c.date_commande||c.created_at))+'<br>Quantité : '+esc(c.qty||1)+(shipping.length?'<br>'+shipping.join('<br>'):'')+proof+'</div><div class="price">'+esc(money(c.total||c.montant_total||c.prix))+'</div><span class="status">Colis reçu</span></div></article>'}).join('');
 }
 document.addEventListener('DOMContentLoaded',initPage);
-</script></body></html>
+</script><script>if(window.parent===window)location.replace("historique.html?vue=ventes");</script>
+</body></html>

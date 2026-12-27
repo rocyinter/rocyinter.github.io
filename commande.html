@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Mes commandes — ROCYINTER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="rocy_devise.js?v=30"></script><script src="commun.js?v=8"></script>
+<link rel="stylesheet" href="rocy_design_system.css?v=4">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#101c2c;font:14px/1.5 var(--rocy-font-ui,Inter,Arial,sans-serif)}
+main{width:min(1100px,calc(100% - 28px));margin:22px auto 42px}.hero{margin-bottom:16px}.hero h1{font-size:clamp(22px,3vw,30px);margin:0;font-weight:850}.hero p{margin:5px 0;color:#647084;font-size:13px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;background:#e9edf1;border-radius:14px;margin:16px 0}
+.tabs button{min-height:46px;border:0;border-radius:10px;background:transparent;color:#34445a;font:800 13px var(--rocy-font-ui,Inter,Arial,sans-serif);cursor:pointer}
+.tabs button[aria-selected=true]{background:#123b5d;color:#fff;box-shadow:0 4px 12px #101c2c20}
+.panel{background:#fff;border:1px solid #e3e7ec;border-radius:16px;overflow:hidden;min-height:240px}
+.panel[hidden]{display:none!important}.panel iframe{display:block;width:100%;min-height:300px;border:0;background:transparent}
+.message{padding:30px;text-align:center;background:#fff;border:1px solid #e3e7ec;border-radius:14px;color:#647084}
+@media(max-width:520px){main{width:calc(100% - 16px);margin:14px auto 30px}.tabs{gap:5px;padding:5px}.tabs button{font-size:12px;padding:8px 5px}}
+html[data-rocy-theme=dark] body{background:#101c2c;color:#f3f4f6}html[data-rocy-theme=dark] .panel,html[data-rocy-theme=dark] .message{background:#1b2a3b;border-color:#34465a;color:#f3f4f6}html[data-rocy-theme=dark] .hero p{color:#cbd5e1}html[data-rocy-theme=dark] .tabs{background:#26364a}
+</style></head>
+<body><main>
+<header class="hero"><h1>Mes commandes</h1><p>Retrouvez séparément les commandes de vos achats et celles de vos ventes.</p></header>
+<div id="message" class="message" role="status">Vérification sécurisée de votre compte…</div>
+<div id="workspace" hidden>
+<nav class="tabs" role="tablist" aria-label="Type de commandes">
+<button type="button" id="tabAchats" role="tab" aria-controls="panelAchats" aria-selected="true">Mes achats</button>
+<button type="button" id="tabVentes" role="tab" aria-controls="panelVentes" aria-selected="false">Mes ventes</button>
+</nav>
+<section id="panelAchats" class="panel" role="tabpanel" aria-labelledby="tabAchats"><iframe id="frameAchats" title="Commandes pour mes achats" loading="eager"></iframe></section>
+<section id="panelVentes" class="panel" role="tabpanel" aria-labelledby="tabVentes" hidden><iframe id="frameVentes" title="Commandes pour mes ventes" loading="lazy"></iframe></section>
+</div></main>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function activer(vue){
+ var achats=vue!=='ventes';
+ $('tabAchats').setAttribute('aria-selected',achats?'true':'false');
+ $('tabVentes').setAttribute('aria-selected',achats?'false':'true');
+ $('panelAchats').hidden=!achats;$('panelVentes').hidden=achats;
+ if(!achats&&!$('frameVentes').src)$('frameVentes').src='commandes-vendeur.html?embed=1';
+ if(achats&&!$('frameAchats').src)$('frameAchats').src='acheteur.html?embed=1'+retourParams();
+ var u=new URL(location.href);u.searchParams.set('vue',achats?'achats':'ventes');history.replaceState({},'',u.pathname+u.search);
+}
+function retourParams(){var p=new URLSearchParams(location.search),s=new URLSearchParams();['retour_fedapay','commande_id','id','status'].forEach(function(k){if(p.has(k))s.set(k,p.get(k))});var q=s.toString();return q?'&'+q:''}
+$('tabAchats').addEventListener('click',function(){activer('achats')});
+$('tabVentes').addEventListener('click',function(){activer('ventes')});
+async function init(){
+ var sb=window.RocySupabase||window.supabaseClient;
+ if(!sb){$('message').textContent='Le service sécurisé est indisponible. Rechargez la page.';return}
+ try{var u=await sb.auth.getUser();if(u.error)throw u.error;if(!u.data||!u.data.user){localStorage.setItem('retour_apres_connexion','commande.html');location.href='connexion.html';return}
+ $('message').hidden=true;$('workspace').hidden=false;
+ var vue=new URLSearchParams(location.search).get('vue')||'achats';activer(vue);
+ }catch(e){$('message').textContent=e.message||'Impossible de vérifier votre compte.'}
+}
+document.addEventListener('DOMContentLoaded',init);
+})();
+</script></body></html>

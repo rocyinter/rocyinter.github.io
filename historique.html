@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Mon historique — ROCYINTER</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="rocy_devise.js?v=30"></script><script src="commun.js?v=8"></script><link rel="stylesheet" href="rocy_design_system.css?v=4">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#101c2c;font:14px/1.5 var(--rocy-font-ui,Inter,Arial,sans-serif)}main{width:min(960px,calc(100% - 28px));margin:22px auto 42px}
+h1{font-size:clamp(22px,3vw,28px);margin:0;font-weight:850}.sub{font-size:13px;color:#647084;margin:5px 0 17px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;background:#e9edf1;border-radius:14px;margin-bottom:14px}
+.tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;color:#34445a;font:800 13px var(--rocy-font-ui,Inter,Arial,sans-serif);cursor:pointer}.tabs button[aria-selected=true]{background:#123b5d;color:#fff}
+.list{display:grid;gap:11px}.item{display:flex;gap:13px;padding:14px;background:#fff;border:1px solid #e3e7ec;border-radius:14px;min-width:0}
+.item img{width:82px;height:82px;object-fit:cover;border-radius:10px;background:#edf0f4;flex:0 0 auto}.body{min-width:0;flex:1}.name{font-weight:850;font-size:14px;overflow-wrap:anywhere}.meta{font-size:12px;color:#647084;line-height:1.65;margin-top:5px}.price{font-weight:850;margin-top:7px}.kind{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf3f7;color:#123b5d;font-size:10px;font-weight:850;margin-top:7px}
+.state{padding:28px 14px;text-align:center;background:#fff;border:1px solid #e3e7ec;border-radius:14px;color:#647084}
+@media(max-width:480px){main{width:calc(100% - 18px);margin:14px auto 30px}.item{padding:11px;gap:10px}.item img{width:66px;height:66px}}
+html[data-rocy-theme=dark] body{background:#101c2c;color:#f3f4f6}html[data-rocy-theme=dark] .item,html[data-rocy-theme=dark] .state{background:#1b2a3b;border-color:#34465a;color:#f3f4f6}html[data-rocy-theme=dark] .meta,html[data-rocy-theme=dark] .sub{color:#cbd5e1}html[data-rocy-theme=dark] .tabs{background:#26364a}
+</style></head><body><main>
+<header><h1>Mon historique</h1><p class="sub">Retrouvez les achats évalués et les ventes dont la réception a été confirmée.</p></header>
+<div id="message" class="state" role="status">Vérification sécurisée de votre compte…</div>
+<div id="zone" hidden><nav class="tabs" role="tablist" aria-label="Historique"><button id="tabAchats" role="tab" aria-selected="true">Historique des achats</button><button id="tabVentes" role="tab" aria-selected="false">Historique des ventes</button></nav><section id="listeAchats" class="list" role="tabpanel"></section><section id="listeVentes" class="list" role="tabpanel" hidden></section></div>
+</main><script>
+(function(){
+'use strict';var sb=null,$=function(id){return document.getElementById(id)};
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function date(v){if(!v)return 'Date non renseignée';var d=new Date(v);return isNaN(d.getTime())?'Date non renseignée':d.toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})}
+function money(v){var n=Number(v);return Number.isFinite(n)?new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(n)+' FCFA':'Montant non renseigné'}
+function render(rows,kind){
+ if(!rows.length)return '<div class="state">Aucun '+(kind==='achat'?'achat évalué':'vente terminée')+' pour le moment.</div>';
+ return rows.map(function(c){
+  var name=c.nom_produit||c.nom||'Article';var who=kind==='achat'?'Vendeur : '+(c.nom_vendeur||'Vendeur'):'Acheteur : '+(c.nom_acheteur||c.email_acheteur||'Acheteur');
+  var img=c.photo_produit||c.photo||c.image||'';var carrier=String(c.transporteur||'');if(carrier.toLowerCase()==='autre')carrier=c.transporteur_autre||'Autre';
+  var details=[who,'Commande du '+date(c.created_at||c.date_commande),'Quantité : '+(c.qty||1)];
+  if(kind==='vente'&&carrier)details.push('Transporteur : '+carrier);if(c.numero_colis)details.push('Suivi : '+c.numero_colis);
+  return '<article class="item">'+(img&&/^https?:\/\//i.test(img)?'<img src="'+esc(img)+'" alt="">':'')+'<div class="body"><div class="name">'+esc(name)+'</div><div class="meta">'+details.map(esc).join('<br>')+'</div><div class="price">'+esc(money(c.total||c.montant_total||c.prix))+'</div><span class="kind">'+(kind==='achat'?'Achat évalué':'Vente reçue')+'</span></div></article>';
+ }).join('');
+}
+function activer(v){var achats=v!=='ventes';$('tabAchats').setAttribute('aria-selected',achats?'true':'false');$('tabVentes').setAttribute('aria-selected',achats?'false':'true');$('listeAchats').hidden=!achats;$('listeVentes').hidden=achats;var u=new URL(location.href);u.searchParams.set('vue',achats?'achats':'ventes');history.replaceState({},'',u.pathname+u.search)}
+async function init(){
+ sb=window.RocySupabase||window.supabaseClient;if(!sb){$('message').textContent='Service sécurisé indisponible.';return}
+ try{var u=await sb.auth.getUser();if(u.error)throw u.error;if(!u.data||!u.data.user){localStorage.setItem('retour_apres_connexion','historique.html');location.href='connexion.html';return}
+ var results=await Promise.all([sb.rpc('rocy_acheteur_historique_achats'),sb.rpc('rocy_vendeur_historique_ventes')]);
+ if(results[0].error)throw results[0].error;if(results[1].error)throw results[1].error;
+ $('listeAchats').innerHTML=render(results[0].data||[],'achat');$('listeVentes').innerHTML=render(results[1].data||[],'vente');
+ $('message').hidden=true;$('zone').hidden=false;activer(new URLSearchParams(location.search).get('vue')||'achats');
+ if(window.RocyConvertirPrixPage)window.RocyConvertirPrixPage();if(window.traduireTouteLaPage)window.traduireTouteLaPage();
+ }catch(e){console.error(e);$('message').textContent=e.message||'Impossible de charger votre historique.'}
+}
+$('tabAchats').addEventListener('click',function(){activer('achats')});$('tabVentes').addEventListener('click',function(){activer('ventes')});
+document.addEventListener('DOMContentLoaded',init);
+})();
+</script></body></html>
