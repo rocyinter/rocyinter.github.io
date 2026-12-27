@@ -53,7 +53,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .top{background:linear-gradient(135deg,#101C2C,#123B5D)}
 input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline-color:rgba(168,117,0,.55)}
 #popupPaiement>div{width:min(92vw,440px);margin:12vh auto!important;box-shadow:0 20px 60px #0003}
-@media(min-width:760px){.wrap{width:min(100% - 56px,1120px)}.top{padding:34px}.card{padding:26px}.card#cardVendeur,.card#cardAcheteur{display:block}}
+@media(min-width:760px){.wrap{width:min(100% - 56px,1120px)}.top{padding:34px}.card{padding:26px}}
 @media(max-width:600px){.wrap{width:calc(100% - 20px);margin:12px auto 20px}.top{padding:22px 14px;border-radius:17px}.card{padding:16px;margin:12px 0;border-radius:15px}.card h2{font-size:18px}.infos-ligne{font-size:13px;gap:10px}.tel-row{grid-template-columns:minmax(105px,.8fr) minmax(0,1.2fr)}.info-attente{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}
@@ -710,37 +710,20 @@ function statutPro(p){
 
 function majAffichageParRole(role,isPro){
   const blocPro=el('blocPasserPro');
-  const cardVendeur=el('cardVendeur');
-  const cardAcheteur=el('cardAcheteur');
+  if(blocPro) blocPro.style.display=isPro?'none':'block';
 
-  // Tous les comptes ROCYINTER peuvent acheter et vendre.
-  const estVendeur=true;
-  const estAcheteur=true;
-
-  if(estVendeur){
-    cardVendeur.style.display='block';
-    blocPro.style.display=isPro?'none':'block';
-
-    const entreprise=String(monProfil?.type_vendeur||'particulier').toLowerCase()==='entreprise';
-    texte('texteKYC',entreprise
-      ? "Pour retirer l’argent d’un compte entreprise, le KYC personnel et les documents légaux de l’entreprise doivent être validés."
-      : "Pour retirer ton argent, ton téléphone doit être vérifié manuellement et ton KYC doit être validé.");
-    texte('texteVerification',entreprise
-      ? "Pour une entreprise, l’email réel doit être confirmé, le téléphone vérifié manuellement et les documents IFU/RCCM validés avant tout retrait."
-      : "Pour un compte particulier, l’email personnel est facultatif. Le téléphone doit être vérifié manuellement et le KYC validé pour demander un retrait.");
-    texte('texteBlocEmail',entreprise
-      ? "Complète et confirme l’email réel de l’entreprise."
-      : "L’email personnel est facultatif pour un compte particulier.");
-  }else{
-    cardVendeur.style.display='none';
-    blocPro.style.display='none';
-
-    texte('texteKYC','La vérification KYC n’est pas obligatoire pour l’usage général de ton compte acheteur. Elle peut être demandée pour certaines opérations sensibles ou situations particulières.');
-    texte('texteVerification',"La vérification du téléphone n’est pas requise pour les acheteurs. L’email peut être confirmé après un changement d’adresse.");
-    texte('texteBlocEmail','Complète ton vrai email pour recevoir les informations de tes commandes.');
-  }
-
-  cardAcheteur.style.display=estAcheteur?'block':'none';
+  // Les comptes ROCYINTER sont unifiés : achats et ventes sont gérés
+  // dans leurs espaces dédiés, pas dans la page Mon profil.
+  const entreprise=String(monProfil?.type_vendeur||'particulier').toLowerCase()==='entreprise';
+  texte('texteKYC',entreprise
+    ? "Pour retirer l’argent d’un compte entreprise, le KYC personnel et les documents légaux de l’entreprise doivent être validés."
+    : "Pour retirer ton argent, ton téléphone doit être vérifié manuellement et ton KYC doit être validé.");
+  texte('texteVerification',entreprise
+    ? "Pour une entreprise, l’email réel doit être confirmé, le téléphone vérifié manuellement et les documents IFU/RCCM validés avant tout retrait."
+    : "Pour un compte particulier, l’email personnel est facultatif. Le téléphone doit être vérifié manuellement et le KYC validé pour demander un retrait.");
+  texte('texteBlocEmail',entreprise
+    ? "Complète et confirme l’email réel de l’entreprise."
+    : "L’email personnel est facultatif pour un compte particulier.");
 }
 
 /* =========================
