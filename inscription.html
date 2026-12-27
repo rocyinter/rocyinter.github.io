@@ -151,6 +151,7 @@ html[data-rocy-theme="dark"] .info-vendeur,html[data-rocy-theme="dark"] .info-ac
 <label for="email" data-original="Email (optionnel)">Email (optionnel)</label>
 <input type="email" id="email" data-ph-original="Ex: toi@gmail.com" placeholder="Ex: toi@gmail.com">
 <p style="font-size:12px;color:#666;margin:5px 0 0" data-original="Tu peux t'inscrire sans email. Tu compléteras ton vrai email dans Profil.">Tu peux t'inscrire sans email. Tu compléteras ton vrai email dans <b>Profil</b>.</p>
+<label for="codeParrainage">Code de parrainage (facultatif)</label><input id="codeParrainage" type="text" maxlength="20" autocomplete="off" placeholder="Ex. : ABCD1234" autocapitalize="characters"><p class="auth-subtle">Si quelqu’un t’a invité sur ROCYINTER, saisis son code ici.</p>
 <label for="tel" data-original="Téléphone WhatsApp * (indicatif international + numéro)">Téléphone WhatsApp * (indicatif international + numéro)</label>
 <div class="phone-fields">
 <select id="indicatif" autocomplete="tel-country-code" aria-label="Choisir l'indicatif téléphonique international" onchange="changerPaysDepuisIndicatif()" required>
@@ -409,6 +410,7 @@ async function inscrire(e){
             pays:pays,
             ville:ville,
             conditions_acceptees:true,
+            code_parrainage:(document.getElementById("codeParrainage")?.value||"").trim().toUpperCase(),
             type_vendeur:typeVendeur,
             ...(typeVendeur==='entreprise'?entreprise:{})
           }
@@ -516,6 +518,8 @@ async function inscrire(e){
 
 document.addEventListener('DOMContentLoaded', function(){
   choisirTypeVendeur('particulier');
+  const code = new URLSearchParams(window.location.search).get('parrain');
+  if(code && document.getElementById('codeParrainage')) document.getElementById('codeParrainage').value=code.trim().toUpperCase();
 });
 
 window.inscrire = inscrire;
