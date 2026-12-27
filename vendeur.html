@@ -47,9 +47,6 @@ h3{color:var(--ri-ink);margin:30px 0 12px;border-bottom:1px solid var(--ri-line)
 .produit a.red{color:#c62828}
 #listeProduits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 #listeProduits>p{grid-column:1/-1}
-.vente{background:#fff;border:1px solid var(--ri-line);border-radius:16px;margin:0;overflow:hidden;min-width:0}
-#listeVentes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-#listeVentes>p{grid-column:1/-1}
 .vente-ligne{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;cursor:pointer;background:#fff;min-width:0}
 .vente-ligne:active{background:var(--ri-yellow-soft)}
 .vente-ligne>div:first-child{min-width:0}
@@ -102,7 +99,6 @@ h3{color:var(--ri-ink);margin:30px 0 12px;border-bottom:1px solid var(--ri-line)
 @media(max-width:900px){
   body>.container{width:calc(100% - 32px);padding:24px}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #listeVentes{grid-template-columns:1fr}
 }
 @media(max-width:600px){
   body>.container{width:calc(100% - 20px);margin:12px auto 22px;padding:18px 14px;border-radius:18px}
@@ -256,7 +252,7 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
  .quick-action{min-height:132px;padding:12px 5px}
  .quick-action-icon{width:50px;height:50px}
  .quick-action b{font-size:11px}
- #listeProduits,#listeVentes{grid-template-columns:1fr}
+ #listeProduits{grid-template-columns:1fr}
 }
 
 
@@ -286,6 +282,9 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
 }
 .seller-stats .card b{color:#101C2C!important}
 .seller-stats .card span{color:#596777!important}
+.seller-stats .stat-link{display:flex;flex-direction:column;justify-content:center;text-align:center;text-decoration:none;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.seller-stats .stat-link:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,28,44,.09)}
+.seller-stats .stat-link:focus-visible{outline:3px solid rgba(181,139,43,.45);outline-offset:3px}
 </style>
   <link rel="stylesheet" href="rocy_design_system.css?v=4">
 </head>
@@ -364,8 +363,8 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
 
   <div class="stats seller-stats">
     <div class="card"><b id="statProduits">0</b><span>Produits</span></div>
-    <div class="card"><b id="statVentes">0</b><span>Réceptions enregistrées</span></div>
-    <div class="card"><b id="statCommandes">0</b><span>Commandes</span></div>
+    <a class="card stat-link" href="commandes-vendeur.html"><b id="statCommandes">0</b><span>Commandes clients · Gérer</span></a>
+    <a class="card stat-link" href="historique-ventes-vendeur.html"><b id="statVentes">0</b><span>Ventes terminées · Historique</span></a>
   </div>
 
   <h3 class="quick-title">Actions rapides</h3>
@@ -381,52 +380,6 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
   </div>
 
 
-  <div id="listeVentes" style="display:none">
-    <p style="font-size:10px;color:#666">Chargement de tes commandes...</p>
-  </div>
-
-  <div id="formEnvoi" class="form-envoi">
-    <b style="font-size:11px">📦 Déclarer l'expédition - <span id="nomProduitEnvoi"></span></b>
-    <p data-original="Ajoute le transporteur et le numéro de suivi. La photo de preuve est facultative." style="color:#666;font-size:10px;line-height:1.5">
-      Ajoute le transporteur et le numéro de suivi. La photo de preuve est facultative.
-    </p>
-
-    <label>Transporteur</label>
-    <select id="transporteurEnvoi" onchange="gererTransporteurAutre()">
-      <option value="DHL">DHL - Mondial</option>
-      <option value="Bus">Bus - Afrique</option>
-      <option value="STM">STM - Bénin / Afrique</option>
-      <option value="Autre">Autre</option>
-    </select>
-
-    <div id="transporteurAutreWrap" style="display:none">
-      <label data-original="Nom du livreur ou de la société">Nom du livreur ou de la société</label>
-      <input id="transporteurAutre" maxlength="120" placeholder="Nom du livreur ou de la société" data-ph-original="Nom du livreur ou de la société">
-    </div>
-
-    <label>Numéro de colis / Suivi</label>
-    <input id="numeroColis" placeholder="Ex : DHL 1234567890">
-
-    <label data-original="Numéro de téléphone du livreur (facultatif)">Numéro de téléphone du livreur (facultatif)</label>
-    <input id="telephoneLivreur" type="tel" inputmode="tel" maxlength="30" placeholder="Ex : +229 01 00 00 00 00" data-ph-original="Ex : +229 01 00 00 00 00">
-
-    <label data-original="Photo de la preuve d'envoi (facultatif)">Photo de la preuve d'envoi (facultatif)</label>
-    <input id="preuveEnvoi" type="file" accept="image/jpeg,image/png,image/webp" onchange="previsualiserPreuveEnvoi(this)">
-    <small id="aidePreuveEnvoi" data-original="Choisis une photo dans ton téléphone (JPG, PNG ou WebP, 5 Mo maximum)." style="display:block;color:#666;font-size:11px;margin:2px 0 8px">Choisis une photo dans ton téléphone (JPG, PNG ou WebP, 5 Mo maximum).</small>
-    <img id="apercuPreuveEnvoi" alt="Aperçu de la preuve d'expédition" style="display:none;width:100%;max-height:220px;object-fit:contain;background:#fff;border:1px solid #ddd;border-radius:10px;margin:8px 0">
-
-    <label>Note pour l'acheteur (facultatif)</label>
-    <input id="noteEnvoi" maxlength="500" placeholder="Ex : Colis déposé à DHL Cotonou">
-
-    <input type="hidden" id="idCommandeEnvoi">
-
-    <button id="btnConfirmerEnvoi" onclick="confirmerEnvoi()" style="width:100%;padding:12px;background:#FF6B00;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:8px;cursor:pointer;font-size:11px">
-      📦 CONFIRMER L'EXPÉDITION
-    </button>
-    <button onclick="fermerEnvoi()" style="width:100%;padding:10px;background:#fff;border:1px solid #ddd;border-radius:8px;margin-top:6px;cursor:pointer;font-size:11px">
-      Annuler
-    </button>
-  </div>
 
 
 
@@ -468,8 +421,6 @@ var vendeurNomActuel = "Vendeur";
 
 var profilVendeur = null;
 var _produitsVendeur = [];
-var _commandesVendeur = [];
-var _receptionsVendeur = 0;
 var _produitDetailId = null;
 var _isPro = false;
 var _finPro = null;
@@ -1062,176 +1013,33 @@ async function chargerProduits() {
   if(window.traduireTouteLaPage) window.traduireTouteLaPage();
 }
 
-function statutCommande(statut) {
-  var s = String(statut || "").toLowerCase();
-  if (s === "envoye" || s === "colis_envoye") return {classe:"statut-envoye",texte:"📦 Expédié"};
-  if (s === "colis_recu") return {classe:"statut-recu",texte:"Réception enregistrée"};
-  if (s === "litige") return {classe:"statut-bloque",texte:"⚠️ Litige"};
-  if (s === "rembourse") return {classe:"statut-neutre",texte:"Remboursement enregistré"};
-  if (s === "paiement_confirme") return {classe:"statut-bloque",texte:"Paiement confirmé - Expédition à déclarer"};
-  if (s === "en_attente_paiement") return {classe:"statut-bloque",texte:"En attente de paiement vérifié"};
-  return {classe:"statut-neutre",texte:statut || "Statut en attente"};
-}
+async function chargerResumeCommandesEtVentes() {
+  var commandesEl = document.getElementById("statCommandes");
+  var ventesEl = document.getElementById("statVentes");
+  if (commandesEl) commandesEl.textContent = "…";
+  if (ventesEl) ventesEl.textContent = "…";
 
-function basculerCommande(id) {
-  var detail = document.getElementById("detail-cmd-" + id);
-  if (!detail) return;
-  var ouvert = detail.classList.contains("open");
+  var resultats = await Promise.all([
+    supabaseClient.rpc("rocy_vendeur_mes_commandes"),
+    supabaseClient.rpc("rocy_vendeur_historique_ventes")
+  ]);
 
-  document.querySelectorAll(".vente-detail").forEach(function(d) { d.classList.remove("open"); });
-  document.querySelectorAll(".vente-fleche").forEach(function(f) { f.textContent = "›"; });
-
-  if (!ouvert) {
-    detail.classList.add("open");
-    var fleche = document.getElementById("fleche-cmd-" + id);
-    if (fleche) fleche.textContent = "⌄";
-  }
-}
-
-async function chargerCommandes() {
-  var zone = document.getElementById("listeVentes");
-  zone.innerHTML = "<p style='font-size:10px;color:#666'>Chargement des commandes...</p>";
-
-  var res = await supabaseClient.rpc("rocy_vendeur_mes_commandes");
-
-  if (res.error) {
-    console.error("Erreur RPC commandes vendeur :", res.error.message);
-    _commandesVendeur = [];
-    zone.textContent = "Impossible de charger tes commandes pour le moment. Réessaie dans quelques instants."
-    mettreAJourStatistiques();
-    return;
-  }
-
-  _commandesVendeur = res.data || [];
-  var historiqueRes = await supabaseClient.rpc("rocy_vendeur_historique_ventes");
-  _receptionsVendeur = historiqueRes.error ? 0 : (historiqueRes.data || []).length;
-  afficherCommandes();
-  mettreAJourStatistiques();
-}
-
-function afficherCommandes() {
-  var zone = document.getElementById("listeVentes");
-  _commandesVendeur = (_commandesVendeur || []).filter(function(c){ return String(c.statut || "").toLowerCase() !== "colis_recu"; });
-  if (!_commandesVendeur.length) {
-    zone.innerHTML = "<p style='font-size:10px;color:#666'>Aucune commande reçue pour le moment.</p>";
-    return;
-  }
-
-  zone.innerHTML = "";
-
-  _commandesVendeur.forEach(function(c, index) {
-    var id = c.id;
-    var nom = c.nom_produit || c.nom || "Produit";
-    var acheteur = c.nom_acheteur || c.email_acheteur || "Acheteur";
-    var ville = c.ville_acheteur || "";
-    var statut = String(c.statut || "");
-    var st = statutCommande(statut);
-    var total = Number(c.total || c.montant_total || c.prix || 0);
-
-    var infosEnvoi = "";
-    if (c.transporteur) {
-      var transporteurEstAutre = String(c.transporteur).toLowerCase() === "autre";
-      var transporteurAffiche = transporteurEstAutre ? (c.transporteur_autre || "Autre") : c.transporteur;
-      infosEnvoi += ligneDetail("Transporteur", transporteurAffiche);
-    }
-    if (c.telephone_livreur) infosEnvoi += ligneDetail("Téléphone du livreur", c.telephone_livreur);
-    if (c.numero_colis) infosEnvoi += ligneDetail("Numéro de suivi", c.numero_colis);
-    if (c.date_envoi) infosEnvoi += ligneDetail("Date d'expédition", dateFr(c.date_envoi));
-    if (c.note_envoi) infosEnvoi += ligneDetail("Note d'expédition", c.note_envoi);
-
-    if (c.preuve_envoi && /^https?:\/\//i.test(c.preuve_envoi)) {
-      infosEnvoi += '<div class="detail-row"><span>Preuve d’envoi</span><b><a href="' + echapper(c.preuve_envoi) + '" target="_blank" rel="noopener noreferrer">Consulter</a></b></div>';
-    }
-
-    var actionHtml = "";
-
-    if (statut.toLowerCase() === "paiement_confirme") {
-      actionHtml =
-        '<button class="btn-small" onclick="event.stopPropagation();ouvrirPreuveEnvoi(\'' +
-        echapper(id) + '\',\'' + echapper(nom).replace(/'/g, "\\'") +
-        '\')">📦 Déclarer l’expédition</button>' +
-        '<div style="font-size:10px;color:#1565C0;margin-top:6px">Le paiement est confirmé. Tu peux déclarer l’expédition.</div>';
-    } else if (statut.toLowerCase() === "envoye" || statut.toLowerCase() === "colis_envoye") {
-      actionHtml = '<div style="font-size:10px;color:#1565C0;margin-top:8px;font-weight:700">📦 Expédition déclarée. Le suivi de livraison est géré séparément.</div>';
-    } else if (statut.toLowerCase() === "colis_recu") {
-      actionHtml = '<div style="font-size:10px;color:#2E7D32;margin-top:8px;font-weight:700">La réception a été enregistrée. Cela ne signifie pas qu’un versement a été effectué.</div>';
-    } else if (statut.toLowerCase() === "litige") {
-      actionHtml = '<div style="font-size:10px;color:#E65100;margin-top:8px;font-weight:700">⚠️ Commande en litige. Aucun versement automatique ne doit être effectué.</div>';
-    } else if (statut.toLowerCase() === "rembourse") {
-      actionHtml = '<div style="font-size:10px;color:#666;margin-top:8px;font-weight:700">Remboursement enregistré dans le statut de la commande.</div>';
+  if (commandesEl) {
+    if (resultats[0].error) {
+      console.error("Résumé commandes vendeur :", resultats[0].error);
+      commandesEl.textContent = "—";
     } else {
-      actionHtml = '<div style="font-size:10px;color:#E65100;margin-top:8px">L’expédition sera possible après confirmation sécurisée du paiement.</div>';
+      commandesEl.textContent = (resultats[0].data || []).length;
     }
-
-    var vente = document.createElement("div");
-    vente.className = "vente";
-
-    var ligne = document.createElement("div");
-    ligne.className = "vente-ligne";
-    ligne.onclick = function() { basculerCommande(id); };
-
-    var gauche = document.createElement("div");
-    var titre = document.createElement("b");
-    titre.textContent = "Commande #" + String(index + 1).padStart(4, "0") + " - " + nom;
-
-    var acheteurEl = document.createElement("small");
-    acheteurEl.textContent = acheteur + (ville ? " - " + ville : "");
-
-    var badge = document.createElement("span");
-    badge.className = "badge-statut " + st.classe;
-    badge.textContent = st.texte;
-
-    gauche.appendChild(titre);
-    gauche.appendChild(acheteurEl);
-    gauche.appendChild(badge);
-
-    var droite = document.createElement("div");
-    droite.style.textAlign = "right";
-
-    var prix = document.createElement("div");
-    prix.className = "vente-prix";
-    prix.textContent = fmt(total);
-
-    var fleche = document.createElement("div");
-    fleche.className = "vente-fleche";
-    fleche.id = "fleche-cmd-" + id;
-    fleche.textContent = "›";
-
-    droite.appendChild(prix);
-    droite.appendChild(fleche);
-    ligne.appendChild(gauche);
-    ligne.appendChild(droite);
-
-    var detail = document.createElement("div");
-    detail.className = "vente-detail";
-    detail.id = "detail-cmd-" + id;
-    detail.innerHTML =
-      ligneDetail("Produit", nom) +
-      ligneDetail("Acheteur", acheteur) +
-      ligneDetail("Ville", ville || "Non renseignée") +
-      ligneDetail("Statut", statut || "Non renseigné") +
-      ligneDetail("Date de commande", dateFr(c.created_at || c.date_commande)) +
-      ligneDetail("Montant de la commande", fmt(total)) +
-      infosEnvoi +
-      actionHtml;
-
-    vente.appendChild(ligne);
-    vente.appendChild(detail);
-    zone.appendChild(vente);
-  });
-}
-
-function ligneDetail(label, valeur) {
-  return '<div class="detail-row"><span>' + echapper(label) + '</span><b>' + echapper(valeur) + '</b></div>';
-}
-
-function mettreAJourStatistiques() {
-  var commandes = _commandesVendeur || [];
-  var receptions = _receptionsVendeur;
-  var ventes = document.getElementById("statVentes");
-  var total = document.getElementById("statCommandes");
-  if (ventes) ventes.textContent = receptions;
-  if (total) total.textContent = commandes.length;
+  }
+  if (ventesEl) {
+    if (resultats[1].error) {
+      console.error("Résumé historique ventes vendeur :", resultats[1].error);
+      ventesEl.textContent = "—";
+    } else {
+      ventesEl.textContent = (resultats[1].data || []).length;
+    }
+  }
 }
 
 function afficherMontantSolde(id, montant) {
@@ -1280,185 +1088,6 @@ async function chargerSoldeVendeur() {
 function allerBoosterProduit() {
   var zone = document.getElementById("listeProduits");
   if (zone) zone.scrollIntoView({behavior:"smooth",block:"start"});
-}
-
-function gererTransporteurAutre() {
-  var autre = document.getElementById("transporteurEnvoi").value === "Autre";
-  var zone = document.getElementById("transporteurAutreWrap");
-  var champ = document.getElementById("transporteurAutre");
-  zone.style.display = autre ? "block" : "none";
-  champ.required = autre;
-  if (!autre) champ.value = "";
-}
-
-function previsualiserPreuveEnvoi(input) {
-  var fichier = input.files && input.files[0];
-  var apercu = document.getElementById("apercuPreuveEnvoi");
-  var aide = document.getElementById("aidePreuveEnvoi");
-  if (!fichier) {
-    apercu.removeAttribute("src");
-    apercu.style.display = "none";
-    aide.textContent = "Choisis une photo dans ton téléphone (JPG, PNG ou WebP, 5 Mo maximum).";
-    return;
-  }
-  var types = ["image/jpeg", "image/png", "image/webp"];
-  if (types.indexOf(fichier.type) === -1 || fichier.size > 5 * 1024 * 1024) {
-    input.value = "";
-    apercu.removeAttribute("src");
-    apercu.style.display = "none";
-    aide.textContent = "Format non accepté ou photo supérieure à 5 Mo.";
-    alert("Choisis une image JPG, PNG ou WebP de 5 Mo maximum.");
-    return;
-  }
-  if (apercu.dataset.objectUrl) URL.revokeObjectURL(apercu.dataset.objectUrl);
-  var url = URL.createObjectURL(fichier);
-  apercu.dataset.objectUrl = url;
-  apercu.src = url;
-  apercu.style.display = "block";
-  aide.textContent = fichier.name + " · " + (fichier.size / 1024 / 1024).toFixed(2) + " Mo";
-}
-
-function ouvrirPreuveEnvoi(idCommande, nomProduit) {
-  var commande = _commandesVendeur.find(function(c) {
-    return String(c.id) === String(idCommande);
-  });
-  if (!commande) {
-    alert("Commande introuvable.");
-    return;
-  }
-  if (String(commande.statut || "").toLowerCase() !== "paiement_confirme") {
-    alert("L'expédition n'est pas autorisée : le paiement de cette commande n'est pas confirmé par le système.");
-    return;
-  }
-  document.getElementById("idCommandeEnvoi").value = idCommande;
-  document.getElementById("nomProduitEnvoi").textContent = nomProduit || "";
-  document.getElementById("formEnvoi").style.display = "block";
-  gererTransporteurAutre();
-  document.getElementById("formEnvoi").scrollIntoView({behavior:"smooth"});
-}
-
-function fermerEnvoi() {
-  document.getElementById("formEnvoi").style.display = "none";
-  document.getElementById("idCommandeEnvoi").value = "";
-  document.getElementById("numeroColis").value = "";
-  document.getElementById("transporteurEnvoi").value = "DHL";
-  document.getElementById("transporteurAutre").value = "";
-  document.getElementById("telephoneLivreur").value = "";
-  document.getElementById("preuveEnvoi").value = "";
-  document.getElementById("noteEnvoi").value = "";
-  var apercu = document.getElementById("apercuPreuveEnvoi");
-  if (apercu.dataset.objectUrl) URL.revokeObjectURL(apercu.dataset.objectUrl);
-  apercu.removeAttribute("src");
-  delete apercu.dataset.objectUrl;
-  apercu.style.display = "none";
-  document.getElementById("aidePreuveEnvoi").textContent = "Choisis une photo dans ton téléphone (JPG, PNG ou WebP, 5 Mo maximum).";
-  gererTransporteurAutre();
-}
-
-async function confirmerEnvoi() {
-  var idCommande = document.getElementById("idCommandeEnvoi").value;
-  var numero = document.getElementById("numeroColis").value.trim();
-  var transporteur = document.getElementById("transporteurEnvoi").value;
-  var nomAutre = document.getElementById("transporteurAutre").value.trim();
-  var telephoneLivreur = document.getElementById("telephoneLivreur").value.trim();
-  var fichierPreuve = document.getElementById("preuveEnvoi").files[0] || null;
-  var note = document.getElementById("noteEnvoi").value.trim();
-  var bouton = document.getElementById("btnConfirmerEnvoi");
-  var cheminPreuve = null;
-
-  if (!idCommande) {
-    alert("Commande introuvable.");
-    return;
-  }
-  var commande = _commandesVendeur.find(function(c) {
-    return String(c.id) === String(idCommande);
-  });
-  if (!commande || String(commande.statut || "").toLowerCase() !== "paiement_confirme") {
-    alert("Cette commande n'est pas autorisée à être expédiée.");
-    return;
-  }
-  if (!numero) {
-    alert("Saisis le numéro de colis ou de suivi.");
-    return;
-  }
-  if (numero.length > 150) {
-    alert("Le numéro de suivi est trop long.");
-    return;
-  }
-  if (transporteur === "Autre" && !nomAutre) {
-    alert("Précise le nom du livreur ou de la société de livraison.");
-    return;
-  }
-  if (nomAutre.length > 120 || telephoneLivreur.length > 30) {
-    alert("Vérifie le nom du livreur et son numéro de téléphone.");
-    return;
-  }
-  if (fichierPreuve) {
-    var typesImage = ["image/jpeg", "image/png", "image/webp"];
-    if (typesImage.indexOf(fichierPreuve.type) === -1 || fichierPreuve.size > 5 * 1024 * 1024) {
-      alert("Choisis une image JPG, PNG ou WebP de 5 Mo maximum.");
-      return;
-    }
-  }
-  if (note.length > 500) {
-    alert("La note ne doit pas dépasser 500 caractères.");
-    return;
-  }
-  if (!supabaseClient) {
-    alert("Connexion à la base de données indisponible.");
-    return;
-  }
-
-  bouton.disabled = true;
-  bouton.textContent = "Enregistrement...";
-  try {
-    if (fichierPreuve) {
-      var extension = fichierPreuve.type === "image/png" ? "png" :
-        (fichierPreuve.type === "image/webp" ? "webp" : "jpg");
-      var identifiantFichier = (window.crypto && crypto.randomUUID)
-        ? crypto.randomUUID()
-        : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
-      cheminPreuve = vendeurIdActuel + "/" + idCommande + "/" + identifiantFichier + "." + extension;
-
-      var upload = await supabaseClient.storage
-        .from("preuves_expedition")
-        .upload(cheminPreuve, fichierPreuve, {
-          cacheControl: "3600",
-          upsert: false,
-          contentType: fichierPreuve.type
-        });
-      if (upload.error) throw upload.error;
-    }
-
-    var res = await supabaseClient.rpc("rocy_vendeur_declarer_expedition", {
-      p_commande_id:idCommande,
-      p_transporteur:transporteur,
-      p_numero_colis:numero,
-      p_transporteur_autre:nomAutre || null,
-      p_telephone_livreur:telephoneLivreur || null,
-      p_preuve_envoi:cheminPreuve,
-      p_note:note || null
-    });
-
-    if (res.error) {
-      if (cheminPreuve) await supabaseClient.storage.from("preuves_expedition").remove([cheminPreuve]);
-      console.error("Erreur déclaration expédition :", res.error);
-      alert("L’expédition n’a pas pu être enregistrée. Vérifie les informations puis réessaie.");
-      return;
-    }
-    alert("Expédition enregistrée. Le suivi de livraison reste une étape distincte.");
-    fermerEnvoi();
-    await chargerCommandes();
-  } catch(e) {
-    if (cheminPreuve) {
-      try { await supabaseClient.storage.from("preuves_expedition").remove([cheminPreuve]); } catch(_) {}
-    }
-    console.error(e);
-    alert("Une erreur est survenue lors de l'enregistrement de l'expédition ou de la photo.");
-  } finally {
-    bouton.disabled = false;
-    bouton.textContent = "📦 CONFIRMER L'EXPÉDITION";
-  }
 }
 
 function voirDetailProduit(id) {
@@ -1798,7 +1427,7 @@ async function chargerVendeur() {
   await chargerProfilVendeur();
   majStatutUI();
   await chargerProduits();
-  await chargerCommandes();
+  await chargerResumeCommandesEtVentes();
   await chargerSoldeVendeur();
 
   if (typeof window.traduireTouteLaPage === "function") {
@@ -1818,9 +1447,6 @@ window.voirDetailProduit = voirDetailProduit;
 window.fermerDetailProduit = fermerDetailProduit;
 window.modifierDepuisDetail = modifierDepuisDetail;
 window.supprimerDepuisDetail = supprimerDepuisDetail;
-window.ouvrirPreuveEnvoi = ouvrirPreuveEnvoi;
-window.confirmerEnvoi = confirmerEnvoi;
-window.fermerEnvoi = fermerEnvoi;
 window.retirerArgent = retirerArgent;
 window.demanderRetrait = demanderRetrait;
 window.chargerMesRetraits = chargerMesRetraits;
@@ -1830,7 +1456,6 @@ window.passerPro = passerPro;
 window.ouvrirPaiement = ouvrirPaiement;
 window.fermerPaiement = fermerPaiement;
 window.confirmerPaiement = confirmerPaiement;
-window.basculerCommande = basculerCommande;
 window.activerBoost = activerBoost;
 window.activerPro = activerPro;
 
