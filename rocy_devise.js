@@ -1430,7 +1430,6 @@
     var connecte = acces.connecte === true;
     var actif = acces.actif === true;
 
-    var roleProfil = acces.role_profil || "visiteur";
     var principal = acces.est_admin_principal === true;
 
     var bj = document.getElementById("menuBonjour");
@@ -1474,7 +1473,7 @@
       afficherLienMenu("commandes_vendeur",true);
       afficherLienMenu("historique_ventes_vendeur",true);
       afficherLienMenu("messages",true);
-      if(roleProfil === "vendeur"){
+      if(actif){
         afficherLienMenu("mes_produits_vendeur",true);
         afficherLienMenu("releves_vendeur",true);
         afficherLienMenu("stories",true);
