@@ -1494,35 +1494,20 @@
         afficherLienMenu("litiges",true);
         afficherLienMenu("profil",true);
       }
-      if(actif && !principal && ["admin_secondaire","gestionnaire_annonces","gestionnaire_commandes","gestionnaire_financier","service_client"].includes(acces.role)){
-        if(acces.role==="gestionnaire_annonces") afficherLienMenu("stories",true);
-        afficherLienMenu("gestion_annonces",true);
-        afficherLienMenu("gestion_avis",true);
-        afficherLienMenu("collaborateur",true);
-      }
-      if(actif && !principal && acces.role === "service_client"){
-        afficherLienMenu("comptes",true);
-      }
-      if(actif && !principal && possedePermission("gestion_publicites")){
-        afficherLienMenu("gestion_publicites",true);
-      }
-      if(actif && !principal && aAuMoinsUnePermission()){
-        afficherLienMenu("collaborateur",true);
+      if(actif && !principal){
+        if(possedePermission("produits.lire")) afficherLienMenu("gestion_annonces",true);
+        if(possedePermission("avis.lire")) afficherLienMenu("gestion_avis",true);
+        if(possedePermission("kyc.gerer")) afficherLienMenu("comptes",true);
+        if(possedePermission("gestion_publicites")) afficherLienMenu("gestion_publicites",true);
+        if(aAuMoinsUnePermission()) afficherLienMenu("collaborateur",true);
+
         if([
-          "retraits.lire",
-          "retraits.refuser",
-          "retraits.declarer_paiement_manuel",
-          "retraits.preuves.lire",
-          "journal_financier.lire",
-          "paiements.lire",
-          "commissions.lire",
-          "fonds.lire"
+          "paiements.lire","commissions.lire","fonds.lire",
+          "retraits.lire","retraits.modifier","retraits.refuser",
+          "retraits.declarer_paiement_manuel","retraits.preuves.lire",
+          "remboursements.traiter","journal_financier.lire","paiements.verifier"
         ].some(possedePermission)){
           afficherLienMenu("finances",true);
-        afficherLienMenu("litiges",true);
-        }
-        if(possedePermission("messages.lire") || possedePermission("messages.repondre")){
-          afficherLienMenu("messages",true);
         }
         if(["litiges.lire","litiges.instruire","litiges.traiter"].some(possedePermission)){
           afficherLienMenu("litiges",true);
