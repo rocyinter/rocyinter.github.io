@@ -25,7 +25,7 @@
 .dk-progress-meta{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:#e0ecee;font-size:12px}
 .dk-wallet-foot{display:flex;align-items:center;gap:9px;margin-top:25px;color:#f3f7f8;font-weight:700;font-size:14px}.dk-wallet-foot svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8}
 .dk-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:19px 0;padding:5px;border-radius:15px;background:#e9eef1}
-.dk-tabs button{min-height:43px;border:0;border-radius:11px;background:transparent;color:#566577;font:750 13px var(--rocy-font-ui,Inter,Arial,sans-serif)}.dk-tabs button[aria-selected=true]{background:#fff;color:var(--dk-navy);box-shadow:0 3px 12px #101c2c12}
+.dk-tabs button{min-height:43px;border:0;border-radius:11px;background:transparent;color:#566577;font:750 13px var(--rocy-font-ui,Inter,Arial,sans-serif)}.dk-tabs button[aria-selected=true],.dk-tabs .dk-navlink{background:#fff;color:var(--dk-navy);box-shadow:0 3px 12px #101c2c12}.dk-tabs .dk-navlink{display:flex;align-items:center;justify-content:center;min-height:43px;border-radius:11px;text-decoration:none;font-size:13px;font-weight:750}
 .dk-panel[hidden]{display:none!important}
 .dk-section-title{margin:21px 0 11px;font-size:19px;font-weight:850}
 .dk-history{display:grid;gap:10px}.dk-movement{display:flex;align-items:center;gap:12px;width:100%;padding:15px;border:1px solid var(--dk-line);border-radius:16px;background:#fff;text-align:left;box-shadow:0 5px 15px #101c2c06}
@@ -68,8 +68,8 @@ html[data-rocy-theme="dark"] .dk-empty{background:#1f2937;border-color:#4b5563}
  </section>
  <nav class="dk-tabs" aria-label="Navigation Dɔ̀kùn">
   <button type="button" data-tab="points" aria-selected="true">Mes points</button>
-  <button type="button" data-tab="parrainage" aria-selected="false">Parrainage</button>
-  <button type="button" data-tab="filleuls" aria-selected="false">Mes filleuls</button>
+  <a href="parrainage.html" class="dk-navlink">Parrainage</a>
+  <a href="mes-filleuls.html" class="dk-navlink">Mes filleuls</a>
  </nav>
  <section class="dk-panel" id="panel-points">
   <h2 class="dk-section-title">Historique des points</h2>
@@ -82,7 +82,7 @@ html[data-rocy-theme="dark"] .dk-empty{background:#1f2937;border-color:#4b5563}
   </div>
   <div class="dk-code-box"><span class="dk-muted">VOTRE CODE PERSONNEL</span><div class="dk-code-row"><strong class="dk-code" id="dkCode">—</strong><button class="dk-copy" id="dkCopy" type="button">Copier</button></div><button class="dk-share" id="dkShare" type="button">Partager mon invitation</button></div>
   <div class="dk-stats"><div class="dk-stat"><small>Filleuls inscrits</small><b id="dkRefCount">0</b></div><div class="dk-stat"><small>Points générés</small><b id="dkRefPoints">0</b></div></div>
-  <button class="dk-link" type="button" data-tab-go="filleuls">Voir mes filleuls →</button>
+  <a class="dk-link" href="mes-filleuls.html">Voir mes filleuls →</a>
  </section>
  <section class="dk-panel" id="panel-filleuls" hidden>
   <h2 class="dk-section-title">Mes filleuls</h2>
@@ -161,7 +161,7 @@ async function load(){
  }catch(e){console.error("Dɔ̀kùn:",e);status.textContent="Impossible de charger Dɔ̀kùn pour le moment. Réessaie après actualisation.";}
 }
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
-document.querySelectorAll("[data-tab-go]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tabGo)));
+
 $("dkHistory").addEventListener("click",e=>{const b=e.target.closest("[data-move]");if(!b)return;const m=(board?.historique||[]).find(x=>x.id===b.dataset.move);if(m)showDetail(m);});
 $("dkClose").addEventListener("click",()=>$("dkSheet").classList.remove("open"));
 $("dkSheet").addEventListener("click",e=>{if(e.target===$("dkSheet"))$("dkSheet").classList.remove("open");});
