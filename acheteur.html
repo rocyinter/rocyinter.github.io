@@ -36,7 +36,9 @@ h3{font-family:var(--rocy-font-display,Manrope,Arial,sans-serif);font-size:clamp
 .green-bg{background:#237a43}
 .info[hidden]{display:none}
 .info{background:#fff9e8;border:1px solid #f2dfaa;padding:16px;border-radius:14px;margin-top:12px;line-height:1.8;font-size:14px;color:#394252}
-.commentLink{color:#805A08;font-weight:850;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:15px;background:transparent;border:0;padding:0;font:inherit}
+.aide-commandes{font-size:12px;color:#536273;margin:0 0 16px;line-height:1.7}
+.commentLink{color:#1565C0;font-weight:750;cursor:pointer;text-decoration:none;font-size:12px;background:transparent;border:0;padding:0 0 0 4px;font:inherit}
+.commentLink:hover,.commentLink:focus{text-decoration:none;color:#0D47A1}
 .overlay{position:fixed;inset:0;background:rgba(12,18,28,.64);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;backdrop-filter:blur(3px)}
 .overlay.open{display:flex}
 .pop{background:#fff;color:#202938;width:min(100%,720px);max-height:min(88vh,900px);overflow:auto;border:1px solid #e8ebef;border-radius:20px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.22)}
@@ -113,16 +115,10 @@ html[data-rocy-theme="dark"] .btn-small{background:#123B5D;border-color:#123B5D;
   <body>
     <div class="container">
       <div id="noticeRetourFedaPay" class="info" role="status" aria-live="polite" hidden></div>
-      <h3>Commandes pour mes achats</h3>
-      <p style="font-size:12px;color:#666;margin:-5px 0 10px">
+      <p class="aide-commandes">
         Lorsque le vendeur expédie ton colis, tu peux consulter les informations d'expédition et le suivi.
         Confirme la réception uniquement lorsque tu as réellement reçu ton colis.
-      </p>
-      <button class="btn-small" id="btnActualiserCommandes" onclick="actualiserCommandes()">
-        🔄 ACTUALISER MES COMMANDES
-      </button>
-      <p style="margin:10px 0 14px">
-        <a href="mes-avis.html" class="btn-small" style="display:inline-block;text-decoration:none;text-align:center">⭐ NOTER MES ACHATS REÇUS</a>
+        <button type="button" class="commentLink" onclick="ouvrirComment()" aria-haspopup="dialog" aria-controls="commentPopup">Comment ça marche</button>
       </p>
       <div id="listeCommandes" aria-live="polite" aria-busy="false">
         <p style="font-size:13px;color:#666">Chargement de tes commandes...</p>
@@ -162,7 +158,7 @@ function ouvrirComment(){
   const popup=document.getElementById("commentPopup");
   if(!popup)return;
   popup.classList.add("open");
-  const dialogue=popup.querySelector("[role=\"dialog\"]");
+  const dialogue=popup.querySelector('[role="dialog"]');
   if(dialogue)dialogue.focus();
 }
 
@@ -222,7 +218,7 @@ function afficherRetourFedaPay() {
   if (statut === "paiement_confirme") {
     zone.textContent = "Paiement confirmé. Ta commande est maintenant enregistrée.";
   } else if (statut === "en_attente_paiement") {
-    zone.textContent = "Retour de FedaPay reçu. La confirmation du paiement est en cours de vérification. Actualise tes commandes dans quelques instants.";
+    zone.textContent = "Retour de FedaPay reçu. La confirmation du paiement est en cours de vérification. Recharge cette page dans quelques instants.";
   } else {
     zone.textContent = "Retour de FedaPay reçu. Consulte le statut de ta commande après actualisation. Seule la confirmation sécurisée du serveur fait foi.";
   }
@@ -439,13 +435,6 @@ async function chargerAcheteur(){
 
   chargementEnCours=true;
   const zone=document.getElementById("listeCommandes");
-  const bouton=document.getElementById("btnActualiserCommandes");
-
-  if(bouton){
-    bouton.disabled=true;
-    bouton.textContent="⏳ Actualisation...";
-  }
-
   try{
     const ok=await verifierAcheteur();
     if(!ok)return;
@@ -478,15 +467,7 @@ async function chargerAcheteur(){
     }
   }finally{
     chargementEnCours=false;
-    if(bouton){
-      bouton.disabled=false;
-      bouton.textContent="🔄 ACTUALISER MES COMMANDES";
-    }
   }
-}
-
-async function actualiserCommandes(){
-  await chargerAcheteur();
 }
 
 // =====================================================
@@ -945,7 +926,7 @@ async function lancerPaiement(commandeId){
     window.location.assign(url.href);
   }catch(e){
     console.error("Préparation paiement FedaPay :",e);
-    alert("Le paiement n’a pas pu être préparé. Ta commande reste en attente. Actualise tes commandes puis réessaie.");
+    alert("Le paiement n’a pas pu être préparé. Ta commande reste en attente. Recharge cette page puis réessaie.");
     if(bouton){bouton.disabled=false;bouton.textContent="💳 PAYER MAINTENANT — FedaPay";}
   }
 }
@@ -962,7 +943,6 @@ window.voirDetails=voirDetails;
 window.ouvrirComment=ouvrirComment;
 window.fermerComment=fermerComment;
 window.chargerAcheteur=chargerAcheteur;
-window.actualiserCommandes=actualiserCommandes;
 
 // Démarrage après initialisation du client central ROCYINTER.
 if(document.readyState==="loading"){
@@ -976,9 +956,9 @@ if(document.readyState==="loading"){
 <script>
 (function(){
   if(window.parent===window || new URLSearchParams(location.search).get("embed")!=="1")return;
-  var style=document.createElement("style");style.textContent="#rocyHeader,.rocy-footer,#rocyFooter{display:none!important}body{background:transparent!important}.container{width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:16px!important}";document.head.appendChild(style);
-  function fit(){try{if(window.frameElement){var h=Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0);window.frameElement.style.height=(h+18)+"px";}}catch(e){}}
-  if(window.ResizeObserver){new ResizeObserver(fit).observe(document.documentElement);}window.addEventListener("load",fit);window.addEventListener("resize",fit);setTimeout(fit,150);setTimeout(fit,700);setTimeout(fit,1500);
+  var style=document.createElement("style");style.textContent="#rocyHeader,#rocyConvertisseur,footer,.rocy-footer,#rocyFooter{display:none!important}html,body{height:auto!important;min-height:0!important}body{display:flow-root;background:transparent!important;padding:0 0 16px!important}.container{width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:16px!important}";document.head.appendChild(style);
+  function fit(){try{if(window.frameElement&&document.body){var h=Math.max(220,document.body.offsetHeight+2);if(Math.abs(window.frameElement.offsetHeight-h)>2)window.frameElement.style.height=h+"px";}}catch(e){}}
+  if(window.ResizeObserver){new ResizeObserver(fit).observe(document.body);}window.addEventListener("load",fit);window.addEventListener("resize",fit);fit();
 })();
 </script>
 </body>
