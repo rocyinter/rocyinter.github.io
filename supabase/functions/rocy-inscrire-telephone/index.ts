@@ -192,6 +192,7 @@ Deno.serve(async (req: Request) => {
         pays,
         ville,
         conditions_acceptees: true,
+        code_parrainage: String(body?.code_parrainage ?? "").trim().toUpperCase().slice(0,20),
         type_vendeur: typeVendeur,
         ...(typeVendeur === "entreprise" ? entreprise : {}),
       },
