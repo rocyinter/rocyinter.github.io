@@ -1,0 +1,56 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Mes récompenses Dɔ̀kùn | ROCYINTER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="rocy_devise.js?v=35"></script><script src="commun.js?v=12"></script><link rel="stylesheet" href="rocy_design_system.css?v=4">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8fa;color:#142238;font-family:var(--rocy-font-ui,Inter,Arial,sans-serif)}main{width:min(900px,calc(100% - 28px));margin:25px auto 45px}.head{display:flex;align-items:center;gap:12px;margin-bottom:20px}.back{width:42px;height:42px;border:1px solid #e2e8ef;border-radius:50%;background:#fff;color:#123b5d;font-size:22px}.head h1{margin:0;font-size:25px}.head p{margin:4px 0 0;color:#64748b;font-size:12px}.hero{padding:19px;border-radius:18px;background:linear-gradient(120deg,#123b5d,#148b8c);color:#fff}.hero b{font-size:17px}.hero p{margin:6px 0 0;color:#e2eeee;font-size:13px;line-height:1.6}.catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px}.reward{padding:17px;border:1px solid #e2e8ef;border-radius:16px;background:#fff}.reward h2{margin:0;font-size:16px}.cost{margin-top:8px;color:#138b65;font-size:21px;font-weight:900}.desc{min-height:38px;margin:6px 0 13px;color:#64748b;font-size:12px;line-height:1.5}.reward button{width:100%;min-height:42px;border:0;border-radius:11px;background:#148b8c;color:#fff;font-weight:800}.reward button:disabled{opacity:.45}.select{width:100%;margin:0 0 10px;padding:10px;border:1px solid #d9e1e8;border-radius:10px;background:#fff;color:#152235}.section{margin:24px 0 10px;font-size:19px}.history{display:grid;gap:9px}.request{display:flex;justify-content:space-between;gap:12px;padding:14px;border:1px solid #e2e8ef;border-radius:14px;background:#fff}.request b{font-size:13px}.request small{display:block;margin-top:5px;color:#64748b;font-size:11px}.status{align-self:center;padding:6px 10px;border-radius:20px;background:#eef2f6;color:#475569;font-size:11px;font-weight:800}.note,.empty{padding:16px;border:1px dashed #cbd5e1;border-radius:14px;background:#fff;color:#64748b;font-size:12px;line-height:1.6}.msg{margin-top:12px;font-size:13px;color:#b42318}.hidden{display:none!important}html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}html[data-rocy-theme="dark"] .reward,html[data-rocy-theme="dark"] .request,html[data-rocy-theme="dark"] .note,html[data-rocy-theme="dark"] .empty{background:#1f2937;border-color:#374151;color:#f3f4f6}html[data-rocy-theme="dark"] .select{background:#1f2937;color:#fff;border-color:#4b5563}
+</style></head><body><main>
+<header class="head"><button class="back" onclick="history.back()" aria-label="Retour">‹</button><div><h1>Mes récompenses</h1><p>Échangez vos points Dɔ̀kùn contre des avantages.</p></div></header>
+<section class="hero"><b>Vos points, vos avantages</b><p>Choisissez une récompense. Votre demande sera examinée par l’équipe ROCYINTER. Les points sont réservés pendant l’attente, puis débités uniquement si la demande est approuvée.</p></section>
+<div id="balance" class="section">Solde : — points</div><section id="catalog" class="catalog"><div class="empty">Chargement du catalogue…</div></section>
+<h2 class="section">Mes demandes</h2><section id="history" class="history"><div class="empty">Chargement…</div></section><p id="message" class="msg" role="status"></p>
+</main><script>
+(async function(){
+"use strict";const $=id=>document.getElementById(id),c=window.RocySupabase||window.supabaseClient;
+const fmt=v=>new Date(v).toLocaleString("fr-FR");
+const names={boost_24h:"Boost 24 heures",boost_48h:"Boost 2 jours",boost_72h:"Boost 3 jours",pro_7j:"PRO 7 jours",pro_30j:"PRO 30 jours",pack_pro_boost:"PRO 30 jours + 2 Boosts 3 jours"};
+let user=null,items=[],products=[];
+function say(s){$("message").textContent=s||"";}
+async function load(){
+ if(!c){say("Service indisponible.");return;}
+ const {data:{user:u},error:ue}=await c.auth.getUser();if(ue||!u){say("Connectez-vous pour utiliser vos points.");return;}user=u;
+ const [{data:rewards,error:re},{data:board,error:be},{data:prod}]=await Promise.all([
+  c.from("rocy_dokun_recompenses").select("id,nom,description,cout_points,type_recompense,duree_heures,nombre_boosts,duree_boost_heures").eq("actif",true).order("ordre"),
+  c.rpc("rocy_dokun_tableau_bord"),
+  c.from("produits").select("id,titre,nom").or("vendeur_id.eq."+u.id+",user_id.eq."+u.id).eq("statut","en_ligne").limit(100)
+ ]);
+ if(re||be){say((re||be).message||"Chargement impossible.");return;}
+ items=rewards||[];products=prod||[];$("balance").textContent="Solde disponible : "+Number(board?.points_solde||0).toLocaleString("fr-FR")+" points";
+ renderCatalog();await loadHistory();
+}
+function renderCatalog(){
+ $("catalog").innerHTML=items.map(r=>{
+  const need=r.type_recompense!=="pro";
+  const opts=products.map(p=>'<option value="'+p.id+'">'+String(p.titre||p.nom||("Annonce #"+p.id)).replace(/[<>&"]/g,"")+'</option>').join("");
+  return '<article class="reward"><h2>'+r.nom+'</h2><div class="cost">'+Number(r.cout_points).toLocaleString("fr-FR")+' points</div><p class="desc">'+(r.description||"Récompense Dɔ̀kùn")+'</p>'+(need?'<select class="select" data-product="'+r.id+'"><option value="">Choisir une annonce active</option>'+opts+'</select>':'')+'<button data-reward="'+r.id+'">Demander cette récompense</button></article>';
+ }).join("");
+}
+async function loadHistory(){
+ const {data,error}=await c.rpc("rocy_dokun_mes_demandes");if(error){$("history").innerHTML='<div class="empty">Historique temporairement indisponible.</div>';return;}
+ const rows=Array.isArray(data)?data:[];
+ $("history").innerHTML=rows.length?rows.map(r=>'<article class="request"><div><b>'+r.nom+'</b><small>'+fmt(r.demande_at)+' · '+Number(r.points||0)+' points</small>'+(r.motif?'<small>'+String(r.motif).replace(/[<>&"]/g,"")+'</small>':'')+'</div><span class="status">'+({en_attente:"En attente",approuvee:"Approuvée",refusee:"Refusée",annulee:"Annulée"}[r.statut]||r.statut)+'</span></article>').join(""):'<div class="empty">Vous n’avez pas encore demandé de récompense.</div>';
+}
+$("catalog").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-reward]");if(!b)return;
+ const r=items.find(x=>x.id===b.dataset.reward);if(!r)return;
+ const sel=$("catalog").querySelector('[data-product="'+r.id+'"]');
+ const product=sel?Number(sel.value):null;
+ if(r.type_recompense!=="pro"&&!product){say("Sélectionnez d’abord une annonce active qui vous appartient.");return;}
+ if(!confirm("Envoyer une demande de "+r.nom+" pour "+r.cout_points+" points ? Les points seront réservés jusqu’à la décision."))return;
+ b.disabled=true;say("Envoi de la demande…");
+ const {data,error}=await c.rpc("rocy_dokun_demander_recompense",{p_recompense_id:r.id,p_produit_id:product});
+ b.disabled=false;if(error){say(error.message);return;}
+ say("Demande envoyée. Vos points sont réservés en attendant la validation.");
+ await load();
+});
+await load();
+})();
+</script></body></html>
