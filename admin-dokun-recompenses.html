@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Validation des récompenses Dɔ̀kùn | ROCYINTER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="rocy_devise.js?v=35"></script><script src="commun.js?v=12"></script>
+<link rel="stylesheet" href="rocy_design_system.css?v=4">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#152235;font-family:var(--rocy-font-ui,Inter,Arial,sans-serif)}main{width:min(1050px,calc(100% - 28px));margin:28px auto 50px}.head{display:flex;align-items:center;gap:14px;margin-bottom:22px}.back{width:42px;height:42px;border:1px solid #e1e7ed;border-radius:50%;background:#fff;color:#123b5d;font-size:22px}.head h1{margin:0;font-size:clamp(22px,4vw,30px)}.head p{margin:5px 0 0;color:#64748b;font-size:13px}.intro{padding:20px;border-radius:18px;background:linear-gradient(120deg,#123b5d,#148b8c);color:#fff;margin-bottom:18px}.intro b{font-size:17px}.intro p{margin:6px 0 0;color:#e1eeee;font-size:13px;line-height:1.6}.list{display:grid;gap:12px}.item{padding:18px;border:1px solid #e2e8ef;border-radius:17px;background:#fff;box-shadow:0 5px 16px #10243a08}.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.item h2{margin:0;font-size:17px}.meta{margin-top:7px;color:#64748b;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.tag{padding:6px 10px;border-radius:30px;background:#fff4df;color:#8a5b00;font-size:11px;font-weight:800;white-space:nowrap}.details{margin-top:12px;padding:11px 13px;border-radius:12px;background:#f6f8fa;font-size:12px;color:#475569}.actions{display:flex;gap:9px;margin-top:14px}.actions button{min-height:42px;padding:9px 17px;border:0;border-radius:11px;font-weight:800}.approve{background:#138b65;color:#fff}.refuse{background:#fff0ef;color:#b42318}.empty,.status{padding:22px;border:1px dashed #cbd5e1;border-radius:15px;background:#fff;color:#64748b;text-align:center;font-size:13px}.status{margin-bottom:15px;border-style:solid}.hidden{display:none!important}html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}html[data-rocy-theme="dark"] .item,html[data-rocy-theme="dark"] .empty,html[data-rocy-theme="dark"] .status{background:#1f2937;border-color:#374151;color:#f3f4f6}html[data-rocy-theme="dark"] .details{background:#273445;color:#e2e8f0}
+</style></head><body><main>
+<header class="head"><button class="back" onclick="history.back()" aria-label="Retour">‹</button><div><h1>Récompenses Dɔ̀kùn</h1><p>Examen et validation des demandes des membres</p></div></header>
+<section class="intro"><b>Contrôle administratif</b><p>Une approbation débite les points réservés et active exactement les avantages prévus au catalogue. Un refus libère les points réservés. Vérifiez l’annonce sélectionnée avant toute approbation.</p></section>
+<div id="status" class="status">Vérification des autorisations…</div><section id="list" class="list"></section>
+</main><script>
+(async function(){
+"use strict";
+const $=id=>document.getElementById(id),client=window.RocySupabase||window.supabaseClient;
+const safe=v=>String(v??"—").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+function message(s){$("status").textContent=s;}
+async function load(){
+ if(!client){message("Connexion Supabase indisponible.");return;}
+ const {data:{user},error:ue}=await client.auth.getUser();
+ if(ue||!user){message("Connectez-vous avec un compte administrateur autorisé.");return;}
+ const {data:allowed,error:pe}=await client.rpc("rocy_a_permission",{p_permission:"dokun.recompenses"});
+ if(pe){message("Impossible de vérifier votre permission. Contactez l’administrateur principal.");return;}
+ if(!allowed){message("Accès refusé : la permission dokun.recompenses est requise.");return;}
+ const {data,error}=await client.rpc("rocy_dokun_lister_demandes_admin");
+ if(error){message("Erreur de chargement : "+error.message);return;}
+ const rows=Array.isArray(data)?data:[];
+ if(!rows.length){message("Aucune demande en attente.");$("list").innerHTML="";return;}
+ $("status").classList.add("hidden");
+ $("list").innerHTML=rows.map((r,i)=>'<article class="item" data-id="'+safe(r.id)+'"><div class="itemtop"><div><h2>'+safe(r.nom)+'</h2><div class="meta">Membre : '+safe(r.user_id)+'<br>Demandé le : '+safe(new Date(r.demande_at).toLocaleString("fr-FR"))+'<br>Coût : '+safe(r.cout_points)+' points</div></div><span class="tag">En attente</span></div><div class="details">Type : '+safe(r.type_recompense)+' · PRO : '+safe(r.duree_heures||0)+' h · Boost : '+safe(r.nombre_boosts||0)+' × '+safe(r.duree_boost_heures||r.duree_heures||0)+' h · Annonce : '+safe(r.details?.produit_id||"Non concernée")+'</div><div class="actions"><button class="approve" data-action="approuver">Approuver</button><button class="refuse" data-action="refuser">Refuser</button></div></article>').join("");
+}
+$("list").addEventListener("click",async e=>{
+ const btn=e.target.closest("button[data-action]");if(!btn)return;
+ const card=btn.closest("[data-id]"),id=card?.dataset.id,decision=btn.dataset.action;
+ let motif="";
+ if(decision==="approuver"&&!confirm("Confirmer ? Les points seront débités et les avantages activés immédiatement."))return;
+ if(decision==="refuser"){motif=prompt("Motif du refus (facultatif) :")??null;if(motif===null)return;}
+ btn.disabled=true;message("Traitement de la demande…");
+ const {data,error}=await client.rpc("rocy_dokun_decider_demande",{p_demande_id:id,p_decision:decision,p_motif:motif});
+ if(error){btn.disabled=false;message("Échec : "+error.message);return;}
+ card.remove();message(decision==="approuver"?"Demande approuvée et avantages activés.":"Demande refusée ; les points sont libérés.");
+ if(!$("list").children.length)message("Aucune demande en attente.");
+});
+await load();
+})();
+</script></body></html>
