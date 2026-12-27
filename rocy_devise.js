@@ -1709,7 +1709,7 @@
           : (donnees.role || "utilisateur");
 
         // Étape 5 : récupérer le rôle de base du profil.
-        // Le rôle acheteur/vendeur reste distinct du rôle
+        // Le compte ROCYINTER (achat et vente) reste distinct du rôle
         // de collaborateur renvoyé par le RPC.
         var roleProfil = "utilisateur";
         var profilCompte = null;
