@@ -15,7 +15,7 @@ button{border:0;border-radius:10px;padding:11px 16px;background:var(--ink);color
 html[data-rocy-theme="dark"] body{background:#101C2C;color:#f3f4f6}html[data-rocy-theme="dark"] .card,html[data-rocy-theme="dark"] .message{background:#1f2937;border-color:#374151;color:#f3f4f6}html[data-rocy-theme="dark"] .meta{color:#cbd5e1}
 </style>  <link rel="stylesheet" href="rocy_design_system.css?v=4">
 </head><body><main>
-<a class="back" href="index.html">← Retour à l’accueil</a>
+<a class="back" href="commande.html?vue=achats">← Retour à mes commandes</a>
 <section class="hero"><h1>Mes avis sur mes achats</h1><p>Évaluez un article uniquement après avoir confirmé sa réception.</p></section>
 <div id="message" class="message" hidden role="status" aria-live="polite"></div>
 <div id="loading" class="empty">Vérification de votre compte…</div><section id="list" hidden></section>
@@ -38,7 +38,7 @@ async function load(){
  const {data,error}=await sb.rpc("rocy_acheteur_lister_avis_a_deposer");if(error)throw error;
  $("loading").hidden=true;$("list").hidden=false;
  const rows=Array.isArray(data)?data:[];
- if(!rows.length){$("list").innerHTML='<div class="empty">Aucun avis à déposer pour le moment. Les achats dont la réception est confirmée apparaîtront ici.</div>';return;}
+ if(!rows.length){$("list").innerHTML='<div class="empty">Aucun avis à déposer pour le moment. Les achats évalués ont été transférés dans votre historique. <a href="historique.html?vue=achats">Consulter mon historique</a>.</div>';return;}
  $("list").innerHTML=rows.map((r,i)=>'<article class="card"><h2>'+esc(r.nom_article)+'</h2><div class="meta">Vendeur : '+esc(r.nom_vendeur)+' · Réception confirmée le '+new Date(r.reception_confirmee_le).toLocaleDateString("fr-FR")+'</div><form data-order="'+esc(r.commande_id)+'"><p><strong>Votre note</strong></p><div class="stars" role="radiogroup" aria-label="Note sur cinq">'+[5,4,3,2,1].map(n=>'<label data-star="'+n+'">★<input type="radio" name="note-'+i+'" value="'+n+'" required aria-label="'+n+' sur 5"></label>').join("")+'</div><label for="comment-'+i+'"><strong>Votre commentaire (facultatif)</strong></label><textarea id="comment-'+i+'" maxlength="2000" placeholder="Partagez votre expérience avec cet article…"></textarea><p class="meta">Un seul avis est autorisé par commande. Votre note sera visible sur la boutique du vendeur.</p><button type="submit">Publier mon avis</button></form></article>').join("");
  $("list").querySelectorAll(".stars").forEach(group=>{
   const labels=[...group.querySelectorAll("label")];
