@@ -495,11 +495,11 @@
 
         '<a href="publier.html" data-original="Publier un produit" data-menu="publier">Publier un produit</a>' +
 
-        '<a href="vendeur.html" data-original="Tableau Vendeur" data-menu="vendeur">Tableau Vendeur</a>' +
+        '<a href="vendeur.html" data-original="Tableau de bord" data-menu="vendeur">Tableau de bord</a>' +
 
-        '<a href="commandes-vendeur.html" data-original="Mes Commandes" data-menu="commandes_vendeur">Mes Commandes</a>' +
+        '<a href="commande.html" data-original="Mes commandes" data-menu="commandes_vendeur">Mes commandes</a>' +
 
-        '<a href="historique-ventes-vendeur.html" data-original="Historique des ventes" data-menu="historique_ventes_vendeur">Historique des ventes</a>' +
+        '<a href="historique.html" data-original="Historique" data-menu="historique_ventes_vendeur">Historique</a>' +
 
         '<a href="mes-produits-vendeur.html" data-original="Mes produits" data-menu="mes_produits_vendeur">Mes produits</a>' +
 
@@ -507,7 +507,6 @@
 
         '<a href="stories.html" data-original="Stories" data-menu="stories">Stories</a>' +
 
-        '<a href="acheteur.html" data-original="Tableau Acheteur" data-menu="acheteur">Tableau Acheteur</a>' +
 
         '<a href="admin.html" data-original="Tableau Admin" data-menu="admin">Tableau Admin</a>' +
 
@@ -1470,18 +1469,15 @@
     if(connecte){
       afficherLienMenu("profil",true);
       afficherLienMenu("notifications",true);
-      if(roleProfil === "acheteur"){
-        afficherLienMenu("acheteur",true);
-        afficherLienMenu("messages",true);
-      }
+      // Un espace unique pour tous les membres : tableau de bord, commandes et historique.
+      afficherLienMenu("vendeur",true);
+      afficherLienMenu("commandes_vendeur",true);
+      afficherLienMenu("historique_ventes_vendeur",true);
+      afficherLienMenu("messages",true);
       if(roleProfil === "vendeur"){
-        afficherLienMenu("vendeur",true);
-        afficherLienMenu("commandes_vendeur",true);
-        afficherLienMenu("historique_ventes_vendeur",true);
         afficherLienMenu("mes_produits_vendeur",true);
         afficherLienMenu("releves_vendeur",true);
         afficherLienMenu("stories",true);
-        afficherLienMenu("messages",true);
         if(actif) afficherLienMenu("publier",true);
       }
       if(actif && principal){
@@ -1490,7 +1486,6 @@
         afficherLienMenu("messages",true);
         afficherLienMenu("publier",true);
         afficherLienMenu("vendeur",true);
-        afficherLienMenu("acheteur",true);
         afficherLienMenu("admin",true);
         afficherLienMenu("gestion_annonces",true);
         afficherLienMenu("gestion_avis",true);
