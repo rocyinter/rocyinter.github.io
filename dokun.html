@@ -71,6 +71,7 @@ html[data-rocy-theme="dark"] .dk-empty{background:#1f2937;border-color:#4b5563}
   <a href="parrainage.html" class="dk-navlink">Parrainage</a>
   <a href="mes-filleuls.html" class="dk-navlink">Mes filleuls</a>
  </nav>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px"><a href="dokun-recompenses.html" class="dk-share" style="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:46px">Découvrir mes récompenses</a><a href="admin-dokun-recompenses.html" id="dkAdminLink" class="dk-copy" style="display:none;align-items:center;justify-content:center;text-decoration:none">Validation administrative</a></div>
  <section class="dk-panel" id="panel-points">
   <h2 class="dk-section-title">Historique des points</h2>
   <div id="dkHistory" class="dk-history"><div class="dk-message">Chargement de vos points…</div></div>
@@ -158,6 +159,8 @@ async function load(){
   const {data,error}=await client.rpc("rocy_dokun_tableau_bord");
   if(error)throw error;
   board=data||{};render();status.hidden=true;
+  const {data:canAdmin}=await client.rpc("rocy_a_permission",{p_permission:"dokun.recompenses"});
+  if(canAdmin){$("dkAdminLink").style.display="flex";}
  }catch(e){console.error("Dɔ̀kùn:",e);status.textContent="Impossible de charger Dɔ̀kùn pour le moment. Réessaie après actualisation.";}
 }
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
