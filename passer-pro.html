@@ -5,10 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#101C2C">
 <title>Passer à PRO & Booster | ROCYINTER</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=34"></script>
-<script src="commun.js?v=8"></script>
+<script src="rocy_devise.js?v=35"></script>
+<script src="commun.js?v=12"></script>
 <style>
 :root{--rocy-yellow:#f4c400;--rocy-ink:#171717;--rocy-bg:#f6f7fb;--rocy-card:#fff;--rocy-line:#e7e9ef;--rocy-muted:#68707b;--rocy-shadow:0 10px 30px rgba(20,28,45,.07)}
 *{box-sizing:border-box}
@@ -116,7 +117,7 @@ body{background:#F7F5EF!important;color:#1C2938!important}.wrap{max-width:900px!
   <br>
   <label for="photoProfilInput" class="btn-photo">📷 Changer ma photo</label>
   <input type="file" id="photoProfilInput" accept="image/jpeg,image/png,image/webp" hidden>
-  <h1 id="identiteProfil">Passer à PRO & Booster</h1>
+  <h1 id="identiteProfil" data-page-title="Passer à PRO & Booster">Passer à PRO & Booster</h1>
   <p id="emailProfil">Gérez vos informations en toute sécurité.</p>
   <span id="badgeRole">...</span>
   <span id="badgeKYC">KYC : non_verifie</span>
@@ -864,7 +865,7 @@ async function chargerProfil(){
     const identiteCommerciale = data.type_vendeur==='entreprise'
       ? (data.nom_entreprise || data.nom_complet || data.nom || 'Mon profil')
       : (data.nom_complet || data.nom || 'Mon profil');
-    texte('identiteProfil',identiteCommerciale || 'Mon profil');
+    texte('identiteProfil',el('identiteProfil')?.dataset.pageTitle || document.title.split('|')[0].trim() || 'Mon profil');
     const nomPersonnel = data.type_vendeur==='entreprise'
       ? [data.gerant_prenom,data.gerant_nom].filter(Boolean).join(' ') || data.nom_complet || data.nom
       : (data.nom || data.nom_complet);
