@@ -121,42 +121,10 @@ html[data-rocy-theme="dark"] .info-vendeur,html[data-rocy-theme="dark"] .info-ac
 <main class="container auth-card">
 <div class="auth-brand" aria-label="ROCYINTER"><span class="auth-brand-mark" aria-hidden="true">R</span><span class="auth-brand-name">ROCYINTER</span></div>
 <h2 class="auth-title" data-original="Crée ton compte">Crée ton compte</h2>
-<p class="sub" data-original="Choisis ton rôle pour commencer">Choisis ton rôle pour commencer</p>
-<div class="auth-message" style="display:block;background:#fffbea;border-color:#f1df91;color:#5f4b00;text-align:center">
-<b data-original="Tu commences en GRATUIT - 0 F">Tu commences en GRATUIT - 0 F</b><br>
-<span data-original="GRATUIT : 5 produits max. PRO : 2 000 F / mois, illimité, badge doré. Tu pourras passer PRO plus tard.">GRATUIT : 5 produits max. PRO : 2 000 F / mois, illimité, badge doré. Tu pourras passer PRO plus tard.</span>
-</div>
-<div class="choice" role="group" aria-label="Choix du type de compte">
-<button type="button" id="btnVendeur" aria-pressed="true" onclick="choisir('vendeur')">🛍️ <span data-original="Je suis VENDEUR">Je suis VENDEUR</span><br><span data-original="Je veux vendre">Je veux vendre</span></button>
-<button type="button" id="btnAcheteur" aria-pressed="false" onclick="choisir('acheteur')">🛒 <span data-original="Je suis ACHETEUR">Je suis ACHETEUR</span><br><span data-original="Je veux acheter">Je veux acheter</span></button>
-</div>
-<div id="infoVendeur" class="info-vendeur" data-original="Compte VENDEUR : Tu pourras publier tes produits, vendre, recevoir les commandes et envoyer les preuves en toutes sécurités.">Compte VENDEUR : Tu pourras publier tes produits, vendre, recevoir les commandes et envoyer les preuves en toutes sécurités.</div>
-<div id="infoAcheteur" class="info-acheteur" data-original="Compte ACHETEUR : Tu pourras commander sur le site en toutes sécurités, discuter logistique, suivre ton colis et cliquer sur &quot;Colis reçu&quot;.">Compte ACHETEUR : Tu pourras commander sur le site en toutes sécurités, discuter logistique, suivre ton colis et cliquer sur "Colis reçu".</div>
+<p class="sub" data-original="Un seul compte pour acheter et vendre sur ROCYINTER.">Un seul compte pour acheter et vendre sur ROCYINTER.</p>
+<div class="auth-message" style="display:block;background:#fffbea;border-color:#f1df91;color:#5f4b00;text-align:center"><b data-original="Tu commences en GRATUIT - 0 F">Tu commences en GRATUIT - 0 F</b><br><span data-original="Tu peux acheter dès ton inscription et activer ton espace vendeur plus tard, sans créer un autre compte.">Tu peux acheter dès ton inscription et activer ton espace vendeur plus tard, sans créer un autre compte.</span></div>
 <p id="msgErreur" class="auth-message" role="alert" aria-live="assertive"></p>
 <form onsubmit="inscrire(event)">
-<label for="role" data-original="Ton rôle *">Ton rôle *</label>
-<input type="text" id="role" value="vendeur" readonly>
-<div id="typeVendeurWrap" class="hidden">
-  <label>Type de vendeur *</label>
-  <div class="choice" role="group" aria-label="Type de vendeur">
-    <button type="button" id="btnParticulier" class="active" aria-pressed="true" onclick="choisirTypeVendeur('particulier')">👤 Particulier</button>
-    <button type="button" id="btnEntreprise" aria-pressed="false" onclick="choisirTypeVendeur('entreprise')">🏢 Entreprise</button>
-  </div>
-</div>
-<div id="blocEntreprise" class="hidden">
-  <p class="auth-subtle">Informations légales et commerciales de l’entreprise. Ces informations ne remplacent pas le profil personnel du responsable.</p>
-  <label for="nomEntreprise">Nom légal de l’entreprise *</label><input id="nomEntreprise" maxlength="200" autocomplete="organization" required disabled>
-  <label for="paysEntreprise">Pays de l’entreprise *</label><input id="paysEntreprise" maxlength="100" autocomplete="country-name" required disabled>
-  <label for="villeEntreprise">Ville de l’entreprise *</label><input id="villeEntreprise" maxlength="150" required disabled>
-  <label for="telephoneEntreprise">Téléphone de l’entreprise *</label><div class="phone-fields"><select id="indicatifEntreprise" autocomplete="tel-country-code" aria-label="Indicatif international du téléphone de l’entreprise" required disabled><option value="+229">+229 Bénin</option></select><input id="telephoneEntreprise" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="Numéro sans indicatif" required disabled></div>
-  <label for="emailEntreprise">Email professionnel *</label><input id="emailEntreprise" type="email" maxlength="254" autocomplete="email" required disabled>
-  <label for="ifuEntreprise">IFU *</label><input id="ifuEntreprise" maxlength="80" required disabled>
-  <label for="rccmEntreprise">RCCM *</label><input id="rccmEntreprise" maxlength="80" required disabled>
-  <label for="gerantPrenom">Prénom du responsable légal *</label><input id="gerantPrenom" maxlength="100" autocomplete="given-name" required disabled>
-  <label for="gerantNom">Nom du responsable légal *</label><input id="gerantNom" maxlength="100" autocomplete="family-name" required disabled>
-  <label for="adresseEntreprise">Adresse professionnelle complète *</label><input id="adresseEntreprise" maxlength="250" autocomplete="street-address" required disabled>
-  <p class="auth-subtle">Les justificatifs IFU et RCCM seront déposés de manière privée depuis ton profil après connexion, puis examinés par l’administration.</p>
-</div>
 <label for="nom" data-original="Nom complet *">Nom complet *</label>
 <input type="text" id="nom" data-ph-original="Ex: Rochelle Agossou" placeholder="Ex: Rochelle Agossou" required>
 <label for="email" data-original="Email (optionnel)">Email (optionnel)</label>
@@ -193,64 +161,10 @@ html[data-rocy-theme="dark"] .info-vendeur,html[data-rocy-theme="dark"] .info-ac
 <script>
 // ===== INSCRIPTION.HTML - CONTENU SEUL - TOUT LE RESTE VIENT DE rocy_devise.js V7 =====
 let supabaseClient = window.RocySupabase || window.supabaseClient || null;
-let roleChoisi = 'vendeur';
-let typeVendeurChoisi = 'particulier';
-
-function choisirTypeVendeur(type){
-  typeVendeurChoisi = type === 'entreprise' ? 'entreprise' : 'particulier';
-  const entreprise = typeVendeurChoisi === 'entreprise';
-  const bloc = document.getElementById('blocEntreprise');
-  const btnP = document.getElementById('btnParticulier');
-  const btnE = document.getElementById('btnEntreprise');
-  if(bloc) bloc.classList.toggle('hidden', !entreprise);
-  if(btnP){btnP.classList.toggle('active',!entreprise);btnP.setAttribute('aria-pressed',String(!entreprise));}
-  if(btnE){btnE.classList.toggle('active',entreprise);btnE.setAttribute('aria-pressed',String(entreprise));}
-  ['nomEntreprise','paysEntreprise','villeEntreprise','indicatifEntreprise','telephoneEntreprise','emailEntreprise','ifuEntreprise','rccmEntreprise','gerantPrenom','gerantNom'].forEach(function(id){
-    const el=document.getElementById(id);if(el){el.disabled=!entreprise;el.required=entreprise;}
-  });
-  const adresse=document.getElementById('adresseEntreprise');if(adresse){adresse.disabled=!entreprise;adresse.required=entreprise;}
-  const label=document.querySelector('label[for="nom"]');
-  const champNom=document.getElementById('nom');
-  if(label)label.style.display=entreprise?'none':'block';
-  if(champNom){champNom.style.display=entreprise?'none':'block';champNom.required=!entreprise;}
-  if(label)label.textContent='Nom complet *';
-}
-
-function donneesEntreprise(){
-  const v=id=>String(document.getElementById(id)?.value||'').trim();
-  return {nom_entreprise:v('nomEntreprise'),pays_entreprise:v('paysEntreprise'),ville_entreprise:v('villeEntreprise'),telephone_entreprise:(v('indicatifEntreprise')+v('telephoneEntreprise').replace(/\D/g,'')),email_entreprise:v('emailEntreprise'),ifu_entreprise:v('ifuEntreprise'),rccm_entreprise:v('rccmEntreprise'),gerant_prenom:v('gerantPrenom'),gerant_nom:v('gerantNom'),adresse_entreprise:v('adresseEntreprise')};
-}
 
 function afficherErreur(msg){
   var el=document.getElementById('msgErreur');
   if(el){ el.style.display='block'; el.textContent=msg; }
-}
-
-function choisir(role){
-  roleChoisi = role;
-  var typeWrap=document.getElementById('typeVendeurWrap');
-  if(typeWrap)typeWrap.classList.toggle('hidden',role!=='vendeur');
-  if(role!=='vendeur')choisirTypeVendeur('particulier');
-  var elRole = document.getElementById('role');
-  var btnV = document.getElementById('btnVendeur');
-  var btnA = document.getElementById('btnAcheteur');
-  var infoV = document.getElementById('infoVendeur');
-  var infoA = document.getElementById('infoAcheteur');
-  if(!btnV || !btnA) return;
-  if(elRole) elRole.value = role;
-  btnV.classList.remove('active');
-  btnA.classList.remove('active');
-  if(infoV) infoV.style.display = 'none';
-  if(infoA) infoA.style.display = 'none';
-  btnV.setAttribute('aria-pressed', role === 'vendeur' ? 'true' : 'false');
-  btnA.setAttribute('aria-pressed', role === 'acheteur' ? 'true' : 'false');
-  if(role==='vendeur'){
-    btnV.classList.add('active');
-    if(infoV) infoV.style.display = 'block';
-  }else{
-    btnA.classList.add('active');
-    if(infoA) infoA.style.display = 'block';
-  }
 }
 
 const ROCY_PAYS_PAR_INDICATIF = {
@@ -391,16 +305,6 @@ async function inscrire(e){
   }
 
   let nom = document.getElementById('nom').value.trim();
-  const typeVendeur = roleChoisi === 'vendeur' ? typeVendeurChoisi : 'particulier';
-  const entreprise = donneesEntreprise();
-  if(typeVendeur === 'entreprise'){
-    const champs=[entreprise.nom_entreprise,entreprise.pays_entreprise,entreprise.ville_entreprise,entreprise.telephone_entreprise,entreprise.email_entreprise,entreprise.ifu_entreprise,entreprise.rccm_entreprise,entreprise.gerant_prenom,entreprise.gerant_nom,entreprise.adresse_entreprise];
-    if(champs.some(v=>!v)){afficherErreur('Tous les champs obligatoires de l’entreprise doivent être renseignés.');return;}
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entreprise.email_entreprise)){afficherErreur('Adresse email professionnelle invalide.');return;}
-    if(!/^\+[0-9]{8,15}$/.test(entreprise.telephone_entreprise)){afficherErreur('Téléphone professionnel invalide.');return;}
-    nom=(entreprise.gerant_prenom+' '+entreprise.gerant_nom).trim();
-    document.getElementById('nom').value=nom;
-  }
   let email = document.getElementById('email').value.trim();
   const tel = getTelephoneComplet();
   const pays = document.getElementById('pays').value;
@@ -443,12 +347,12 @@ async function inscrire(e){
             telephone:tel,
             password:mdp,
             nom:nom,
-            role:roleChoisi,
+            role:'acheteur',
             pays:pays,
             ville:ville,
             conditions_acceptees:true,
-            type_vendeur:typeVendeur,
-            ...(typeVendeur==='entreprise'?entreprise:{})
+            type_vendeur:'particulier',
+            
           }
         }
       );
@@ -479,12 +383,12 @@ async function inscrire(e){
             nom_complet:nom,
             nom:nom,
             telephone:tel,
-            role:roleChoisi,
+            role:'acheteur',
             pays:pays,
             ville:ville,
             conditions_acceptees:true,
-            type_vendeur:typeVendeur,
-            ...(typeVendeur==='entreprise'?entreprise:{})
+            type_vendeur:'particulier',
+            
           }
         }
       });
@@ -514,7 +418,7 @@ async function inscrire(e){
     localStorage.setItem('email_user', email);
     localStorage.setItem('telephone_user', tel);
     localStorage.setItem('ville_user', ville);
-    localStorage.setItem('role_user', roleChoisi);
+    localStorage.setItem('role_user', 'acheteur');
     localStorage.setItem('statut_user','gratuit');
     localStorage.setItem('type_compte','gratuit');
 
@@ -553,11 +457,9 @@ async function inscrire(e){
 }
 
 document.addEventListener('DOMContentLoaded', function(){
-  choisir('vendeur');
 });
 
 window.inscrire = inscrire;
-window.choisir = choisir;
 window.verifierMdp = verifierMdp;
 window.changerPaysDepuisIndicatif = changerPaysDepuisIndicatif;
 window.changerIndicatifDepuisPays = changerIndicatifDepuisPays;
