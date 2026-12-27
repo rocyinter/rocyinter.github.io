@@ -18,8 +18,12 @@ verify_jwt = true
 [functions.rocy-inscrire-telephone]
 verify_jwt = false
 
-[functions.rocy-creer-paiement]
+# Rafraîchissement planifié protégé par une signature HMAC horodatée vérifiée dans Vault.
+[functions.rocy-actualiser-taux]
 verify_jwt = false
+
+[functions.rocy-creer-paiement]
+verify_jwt = true
 
 [functions.rocy-acheteur-retirer-commande]
 verify_jwt = false
