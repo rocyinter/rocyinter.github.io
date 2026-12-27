@@ -6,7 +6,7 @@
 h1{font-size:clamp(22px,3vw,28px);margin:0;font-weight:850}.sub{font-size:13px;color:#647084;margin:5px 0 17px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;background:#e9edf1;border-radius:14px;margin-bottom:14px}
 .tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;color:#34445a;font:800 13px var(--rocy-font-ui,Inter,Arial,sans-serif);cursor:pointer}.tabs button[aria-selected=true]{background:#123b5d;color:#fff}
-.list{display:grid;gap:11px}.item{display:flex;gap:13px;padding:14px;background:#fff;border:1px solid #e3e7ec;border-radius:14px;min-width:0}
+.list{display:grid;gap:11px}#listeAchats[hidden],#listeVentes[hidden]{display:none!important}.item{display:flex;gap:13px;padding:14px;background:#fff;border:1px solid #e3e7ec;border-radius:14px;min-width:0}
 .item img{width:82px;height:82px;object-fit:cover;border-radius:10px;background:#edf0f4;flex:0 0 auto}.body{min-width:0;flex:1}.name{font-weight:850;font-size:14px;overflow-wrap:anywhere}.meta{font-size:12px;color:#647084;line-height:1.65;margin-top:5px}.price{font-weight:850;margin-top:7px}.kind{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf3f7;color:#123b5d;font-size:10px;font-weight:850;margin-top:7px}
 .state{padding:28px 14px;text-align:center;background:#fff;border:1px solid #e3e7ec;border-radius:14px;color:#647084}.empty-state{padding:18px 8px;text-align:center;color:#647084;background:transparent;border:0;border-radius:0}
 @media(max-width:480px){main{width:calc(100% - 18px);margin:14px auto 30px}.item{padding:11px;gap:10px}.item img{width:66px;height:66px}}
@@ -31,7 +31,7 @@ function render(rows,kind){
   return '<article class="item">'+(img&&/^https?:\/\//i.test(img)?'<img src="'+esc(img)+'" alt="">':'')+'<div class="body"><div class="name">'+esc(name)+'</div><div class="meta">'+details.map(esc).join('<br>')+'</div><div class="price">'+esc(money(c.total||c.montant_total||c.prix))+'</div><span class="kind">'+(kind==='achat'?'Achat évalué':'Vente reçue')+'</span></div></article>';
  }).join('');
 }
-function activer(v){var achats=v!=='ventes';$('tabAchats').setAttribute('aria-selected',achats?'true':'false');$('tabVentes').setAttribute('aria-selected',achats?'false':'true');$('listeAchats').hidden=!achats;$('listeVentes').hidden=achats;var u=new URL(location.href);u.searchParams.set('vue',achats?'achats':'ventes');history.replaceState({},'',u.pathname+u.search)}
+function activer(v){var achats=v!=='ventes';$('tabAchats').setAttribute('aria-selected',achats?'true':'false');$('tabVentes').setAttribute('aria-selected',achats?'false':'true');$('listeAchats').hidden=!achats;$('listeVentes').hidden=achats;$('listeAchats').setAttribute('aria-hidden',achats?'false':'true');$('listeVentes').setAttribute('aria-hidden',achats?'true':'false');var u=new URL(location.href);u.searchParams.set('vue',achats?'achats':'ventes');history.replaceState({},'',u.pathname+u.search)}
 async function init(){
  sb=window.RocySupabase||window.supabaseClient;if(!sb){$('message').textContent='Service sécurisé indisponible.';return}
  try{var u=await sb.auth.getUser();if(u.error)throw u.error;if(!u.data||!u.data.user){localStorage.setItem('retour_apres_connexion','historique.html');location.href='connexion.html';return}
