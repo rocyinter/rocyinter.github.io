@@ -266,20 +266,22 @@
   body.rocy-has-bottom-nav{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
   body footer{display:none!important}
   #rocyBottomNav{position:fixed;z-index:1250;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:2px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid rgba(16,28,44,.09);box-shadow:0 -8px 28px rgba(16,28,44,.10);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-family:var(--rocy-font-ui,Inter,sans-serif)}
-  #rocyBottomNav a{min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 1px;color:#647181;text-decoration:none;font-size:10px;font-weight:650;line-height:1.1;letter-spacing:.01em;white-space:nowrap}
-  #rocyBottomNav a svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #rocyBottomNav a{min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 1px;color:#647181;text-decoration:none;font-size:13px;font-weight:650;line-height:1.15;letter-spacing:.005em;white-space:nowrap}
+  #rocyBottomNav a svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   #rocyBottomNav a[aria-current="page"]{color:#347C83;font-weight:800}
+  #rocyBottomNav a.navReward{color:#A77B16}
+  #rocyBottomNav a.navReward[aria-current="page"]{color:#347C83}
   #rocyBottomNav a[aria-current="page"] svg{stroke-width:2.3}
-  #rocyBottomNav .navSell{position:relative;transform:translateY(-9px);gap:5px;color:#101C2C;font-size:10px;font-weight:800}
-  #rocyBottomNav .navSell .navSellIcon{width:52px;height:52px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#347C83,#123B5D);color:#fff;border:2px solid #fff;box-shadow:0 7px 18px rgba(18,59,93,.28)}
-  #rocyBottomNav .navSell svg{width:25px;height:25px;stroke:#fff;stroke-width:2.2}
+  #rocyBottomNav .navSell{position:relative;transform:translateY(-9px);gap:5px;color:#101C2C;font-size:13px;font-weight:800}
+  #rocyBottomNav .navSell .navSellIcon{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#347C83,#123B5D);color:#fff;border:2px solid #fff;box-shadow:0 6px 16px rgba(18,59,93,.24),0 0 0 1px rgba(214,169,40,.35)}
+  #rocyBottomNav .navSell svg{width:22px;height:22px;stroke:#fff;stroke-width:2.2}
   #rocyBottomNav .navSell[aria-current="page"] .navSellIcon{background:linear-gradient(145deg,#D6A928,#B88B18)}
   #rocyBottomNav a:focus-visible{outline:3px solid #D6A928;outline-offset:2px;border-radius:12px}
   html[data-rocy-theme="dark"] #rocyBottomNav{background:rgba(16,28,44,.97);border-color:rgba(255,255,255,.1)}
   html[data-rocy-theme="dark"] #rocyBottomNav a{color:#C7D0DA}
   html[data-rocy-theme="dark"] #rocyBottomNav a[aria-current="page"]{color:#E8C65C}
   @media(min-width:760px){#rocyBottomNav{left:50%;right:auto;bottom:16px;width:min(680px,calc(100% - 40px));transform:translateX(-50%);border:1px solid rgba(16,28,44,.10);border-radius:22px;padding:8px 16px;box-shadow:0 12px 38px rgba(16,28,44,.16)}body.rocy-has-bottom-nav{padding-bottom:110px!important}}
-  @media(max-width:380px){#rocyBottomNav{padding-left:5px;padding-right:5px}#rocyBottomNav a{font-size:9px}#rocyBottomNav .navSell .navSellIcon{width:48px;height:48px}}
+  @media(max-width:380px){#rocyBottomNav{padding-left:5px;padding-right:5px}#rocyBottomNav a{font-size:11px}#rocyBottomNav .navSell .navSellIcon{width:44px;height:44px}}
 
   html[data-rocy-theme="dark"] #menuBox{background:#1B2A3B;color:#F8FAFC;border-color:#34465A}
   html[data-rocy-theme="dark"] #menuBox .menuHead b,html[data-rocy-theme="dark"] #menuBox a,html[data-rocy-theme="dark"] #menuBox .menuLink{color:#F8FAFC}
@@ -602,7 +604,7 @@
         {href:"index.html",label:"Accueil",key:["index.html"],icon:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'},
         {href:"messages.html",label:"Messages",key:["messages.html"],icon:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>'},
         {href:"publier.html",label:"Vendre",key:["publier.html"],sell:true,icon:'<path d="M12 5v14M5 12h14"/>'},
-        {href:"dokun.html",label:"Dɔ̀kùn",key:["dokun.html"],icon:'<circle cx="12" cy="12" r="9"/><path d="M8 9h8M8 12h8M8 15h5"/><path d="M15.5 15.5 17 17l2.5-2.5"/>'},
+        {href:"dokun.html",label:"Dɔ̀kùn",key:["dokun.html"],reward:true,icon:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.8"/><path d="m12 7.8 1.25 2.55 2.82.41-2.04 1.99.48 2.81L12 14.23l-2.51 1.33.48-2.81-2.04-1.99 2.82-.41z"/>'},
         {href:"profil.html",label:"Mon ROCYINTER",key:["profil.html","vendeur.html"],icon:'<circle cx="12" cy="8" r="3.5"/><path d="M4 20c.8-3.2 3.5-5 8-5s7.2 1.8 8 5"/>'}
       ];
       var nav = document.createElement("nav");
@@ -610,7 +612,7 @@
       nav.setAttribute("aria-label","Navigation principale");
       nav.innerHTML = navItems.map(function(item){
         var active = item.key.indexOf(currentPage) !== -1;
-        return '<a href="'+item.href+'"'+(active?' aria-current="page"':'')+(item.sell?' class="navSell"':'')+' aria-label="'+item.label+'">'+
+        return '<a href="'+item.href+'"'+(active?' aria-current="page"':'')+(item.sell?' class="navSell"':(item.reward?' class="navReward"':''))+' aria-label="'+item.label+'">'+
           (item.sell?'<span class="navSellIcon"><svg viewBox="0 0 24 24" aria-hidden="true">'+item.icon+'</svg></span>':'<svg viewBox="0 0 24 24" aria-hidden="true">'+item.icon+'</svg>')+
           '<span>'+item.label+'</span></a>';
       }).join("");
