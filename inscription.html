@@ -447,6 +447,7 @@ async function inscrire(e){
             pays:pays,
             ville:ville,
             conditions_acceptees:true,
+            code_parrainage:(document.getElementById("codeParrainage")?.value||"").trim().toUpperCase(),
             type_vendeur:typeVendeur,
             ...(typeVendeur==='entreprise'?entreprise:{})
           }
