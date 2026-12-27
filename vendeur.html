@@ -476,7 +476,7 @@ async function verifierVendeur() {
 
   if (sessionRes.error || !sessionRes.data || !sessionRes.data.user) {
     localStorage.setItem("retour_apres_connexion", "vendeur.html");
-    alert("Ta session a expiré. Connecte-toi pour accéder à ton tableau vendeur.");
+    alert("Ta session a expiré. Connecte-toi pour accéder à ton tableau de bord.");
     window.location.href = "connexion.html";
     return false;
   }
@@ -1443,7 +1443,7 @@ async function chargerStatistiquesAcheteur(){
     var litiges=commandes.filter(function(c){return String(c.statut||"").toLowerCase()==="litige"}).length;
     var pendingReviewIds=new Set((results[2]&&!results[2].error?(results[2].data||[]):[]).map(function(x){return String(x.commande_id)}));
     var confirmeesActives=commandes.filter(function(c){return pendingReviewIds.has(String(c.id))}).length;
-    var enCours=Math.max(0,commandes.length-confirmeesActives-litiges);
+    var enCours=commandes.filter(function(c){var st=String(c.statut||"").toLowerCase();return !pendingReviewIds.has(String(c.id)) && !["litige","rembourse","annule","annulee"].includes(st)}).length;
     document.getElementById("statAchatsEnCours").textContent=enCours;
     document.getElementById("statAchatsRecus").textContent=recues;
     document.getElementById("statAchatsLitiges").textContent=litiges;
