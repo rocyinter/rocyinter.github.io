@@ -859,7 +859,7 @@ async function chargerProfil(){
 
     monProfil=data;
     const blocInfosEntreprise=el('blocInfosEntreprise');
-    const estEntreprise=data.role==='vendeur' && data.type_vendeur==='entreprise';
+    const estEntreprise=data.type_vendeur==='entreprise';
     if(blocInfosEntreprise && estEntreprise){
       blocInfosEntreprise.style.display='block';
       texte('profilNomEntreprise',data.nom_entreprise);
@@ -872,7 +872,7 @@ async function chargerProfil(){
       texte('profilStatutEntreprise',data.entreprise_statut_kyc==='verifie'?'Documents validés':data.entreprise_statut_kyc==='refuse'?'Documents à corriger':data.entreprise_statut_kyc==='en_attente'?'En cours d’examen':'Non soumis');
     }
     const blocDocumentsEntreprise=el('blocDocumentsEntreprise');
-    if(blocDocumentsEntreprise && data.role==='vendeur' && data.type_vendeur==='entreprise'){
+    if(blocDocumentsEntreprise && data.type_vendeur==='entreprise'){
       blocDocumentsEntreprise.style.display='block';
       await chargerDocumentsEntreprise();
     }
@@ -882,7 +882,7 @@ async function chargerProfil(){
     }
 
     const email=data.email || session.user.email || '';
-    const identiteCommerciale = data.role==='vendeur' && data.type_vendeur==='entreprise'
+    const identiteCommerciale = data.type_vendeur==='entreprise'
       ? (data.nom_entreprise || data.nom_complet || data.nom || 'Mon profil')
       : (data.nom_complet || data.nom || 'Mon profil');
     texte('identiteProfil',identiteCommerciale || 'Mon profil');
