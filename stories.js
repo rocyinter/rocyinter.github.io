@@ -126,11 +126,8 @@ async function initComposer(){
  if(window.RocyActualiserAcces)await window.RocyActualiserAcces();
  const access=window.RocyAcces||{};
  if(!access.connecte){location.href="connexion.html";return;}
- const profileRole=access.role_profil||access.role;
- if(profileRole!=="vendeur"&&!access.est_admin_principal&&access.role!=="gestionnaire_annonces"){
-  notice.textContent="Cette page est réservée aux vendeurs et à l’équipe de gestion des annonces.";
-  form.style.display="none";return;
- }
+ // Tous les comptes ordinaires peuvent accéder au module ; la publication reste
+ // strictement contrôlée côté serveur par le statut PRO et les permissions admin.
  const {data:userData}=await client.auth.getUser();user=userData&&userData.user;
  const {data:canPublish,error}=await client.rpc("rocy_story_peut_publier");
  const allowed=!error&&canPublish===true;

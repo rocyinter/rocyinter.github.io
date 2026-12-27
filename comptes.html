@@ -97,7 +97,7 @@ html[data-rocy-theme="dark"] td{border-color:#374151}
     <div class="page-head" style="margin-bottom:12px"><div><h2 style="font-size:19px;margin:0">Répertoire des comptes</h2><p class="sub">Les résultats et statistiques proviennent directement de Supabase.</p></div><span class="muted" id="lastUpdated" style="font-size:12px"></span></div>
     <div class="toolbar">
       <div class="field"><label for="search">Recherche</label><input id="search" type="search" placeholder="Nom, email, téléphone ou ville"></div>
-      <div class="field"><label for="roleFilter">Rôle</label><select id="roleFilter"><option value="tous">Tous les rôles</option><option value="acheteur">Acheteur</option><option value="vendeur">Vendeur</option><option value="admin">Administrateur</option></select></div>
+      <div class="field"><label for="roleFilter">Type de compte</label><select id="roleFilter"><option value="tous">Tous les comptes</option><option value="particulier">Particulier</option><option value="entreprise">Entreprise</option><option value="admin">Administrateur</option></select></div>
       <div class="field"><label for="emailFilter">Email</label><select id="emailFilter"><option value="tous">Tous</option><option value="verifie">Vérifié</option><option value="non_verifie">Non vérifié</option></select></div>
       <div class="field"><label for="phoneFilter">Téléphone</label><select id="phoneFilter"><option value="tous">Tous</option><option value="verifie">Vérifié</option><option value="non_verifie">Non vérifié</option></select></div>
       <div class="field"><label for="kycFilter">KYC</label><select id="kycFilter"><option value="tous">Tous les statuts</option><option value="verifie">Validé</option><option value="en_attente">En attente</option><option value="refuse">Refusé</option><option value="non_soumis">Non soumis</option></select></div>
@@ -190,13 +190,13 @@ function renderRows(){
     const numberAction=adminPrincipal&&u.dossier_id&&u.numero_piece_chiffre_disponible===true?
       '<button class="btn-view" data-decrypt="'+esc(u.dossier_id)+'" type="button">Consulter</button>':"";
     return '<tr>'+
-      '<td><span class="name">'+esc(u.role==="vendeur"&&u.type_vendeur==="entreprise"&&u.nom_entreprise?u.nom_entreprise:u.nom||"Sans nom")+'</span></td>'+
+      '<td><span class="name">'+esc(u.type_vendeur==="entreprise"&&u.nom_entreprise?u.nom_entreprise:u.nom||"Sans nom")+'</span></td>'+
       '<td>'+esc(u.email||"—")+'</td><td>'+yesNo(u.email_verifie)+'</td>'+
       '<td>'+esc(u.telephone||"—")+'</td><td>'+yesNo(u.tel_verifie)+'</td>'+
-      '<td>'+esc(u.role==="vendeur"&&u.type_vendeur==="entreprise"?u.telephone_entreprise||"—":"—")+'</td>'+
-      '<td>'+esc(u.role==="vendeur"&&u.type_vendeur==="entreprise"?u.ifu_entreprise||"—":"—")+'</td>'+
-      '<td>'+esc(u.role==="vendeur"&&u.type_vendeur==="entreprise"?u.rccm_entreprise||"—":"—")+'</td>'+
-      '<td>'+esc(u.role||"—")+'</td><td>'+esc(u.ville||"—")+'</td>'+
+      '<td>'+esc(u.type_vendeur==="entreprise"?u.telephone_entreprise||"—":"—")+'</td>'+
+      '<td>'+esc(u.type_vendeur==="entreprise"?u.ifu_entreprise||"—":"—")+'</td>'+
+      '<td>'+esc(u.type_vendeur==="entreprise"?u.rccm_entreprise||"—":"—")+'</td>'+
+      '<td>'+esc(u.role==="admin"?"Administrateur":u.type_vendeur==="entreprise"?"Entreprise":"Particulier")+'</td><td>'+esc(u.ville||"—")+'</td>'+
       '<td>'+esc(dateText(u.created_at))+'</td>'+
       '<td><span class="pill '+kycClass(kyc)+'">'+esc(kycLabel(kyc))+'</span></td>'+
       '<td>'+esc(u.document_type||"—")+'</td><td>'+idCell+' '+numberAction+'</td>'+
@@ -236,7 +236,7 @@ async function changerBlocageCompte(userId,bloquer,button){
 }
 async function loadCompanyDocuments(user){
   const panel=$("companyDocsPanel"),zone=$("companyDocsList");
-  const isCompany=user.role==="vendeur"&&user.type_vendeur==="entreprise";
+  const isCompany=user.type_vendeur==="entreprise";
   panel.hidden=!(isCompany&&canManageKyc);
   if(panel.hidden)return;
   zone.textContent="Chargement des documents…";
@@ -290,10 +290,10 @@ function openProfile(id){
   const details=[
     ["Nom du titulaire / responsable",u.nom],["Email",u.email],["Email vérifié",u.email_verifie?"Oui":"Non"],
     ["Téléphone",u.telephone],["Téléphone vérifié",u.tel_verifie?"Oui":"Non"],
-    ["Rôle",u.role],["Ville",u.ville],["Inscription",dateText(u.created_at)],
+    ["Type de compte",u.role==="admin"?"Administrateur":u.type_vendeur==="entreprise"?"Entreprise":"Particulier"],["Ville",u.ville],["Inscription",dateText(u.created_at)],
     ["Statut KYC",kycLabel(u.kyc_statut)],["Type de pièce",u.document_type],
     ["Date de décision",dateText(u.date_decision)],["Décision prise par",u.decide_par_nom],
-    ["Type de vendeur",u.role==="vendeur"?(u.type_vendeur==="entreprise"?"Entreprise":"Particulier"):"Sans objet"],
+    ["Type de compte",u.type_vendeur==="entreprise"?"Entreprise":"Particulier"],
     ["Nom commercial",u.nom_entreprise],["Pays de l’entreprise",u.pays_entreprise],["Ville de l’entreprise",u.ville_entreprise],
     ["Téléphone professionnel",u.telephone_entreprise],["Email professionnel",u.email_entreprise],["IFU",u.ifu_entreprise],["RCCM",u.rccm_entreprise],
     ["Responsable légal",[u.gerant_prenom,u.gerant_nom].filter(Boolean).join(" ")],["Statut des documents entreprise",u.entreprise_statut_kyc],

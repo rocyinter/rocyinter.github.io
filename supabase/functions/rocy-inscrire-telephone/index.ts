@@ -110,7 +110,7 @@ Deno.serve(async (req: Request) => {
     };
 
     if (!telephone || typeof password !== "string" || password.length < 8 || password.length > 256 ||
-        !nom || nom.length > 200 || !["acheteur", "vendeur"].includes(role) ||
+        !nom || nom.length > 200 ||
         pays.length > 100 || ville.length > 150 ||
         !["particulier", "entreprise"].includes(typeVendeur) ||
         (typeVendeur === "entreprise" && (

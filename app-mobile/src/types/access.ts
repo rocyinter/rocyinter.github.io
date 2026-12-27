@@ -1,4 +1,5 @@
-export type ProfileRole = "acheteur" | "vendeur" | "admin";
+// "acheteur" reste toléré temporairement pour les anciens jetons/profils ; il ne constitue plus un type de compte distinct.
+export type ProfileRole = "vendeur" | "admin" | "acheteur";
 
 export type CollaboratorRole =
   | "admin_secondaire"

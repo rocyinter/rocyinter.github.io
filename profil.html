@@ -256,17 +256,17 @@ html[data-rocy-theme="dark"] .aide-details{background:#142235;color:#E5E7EB}
 </div>
 
 <div class="card" id="cardVendeur" style="display:none">
-  <h2>🛍️ Mes produits & Mes gains - Vendeur</h2>
+  <h2>🛍️ Mes ventes & Mes gains</h2>
   <p>Mes gains : <b id="gainsVendeur">0 F</b></p>
   <p>Mes produits : <b id="nbProduitsVendeur">0</b> <span id="limiteProduits" style="font-size:12px;color:#666"></span></p>
   <div id="listeProduitsVendeur"></div>
-  <button class="btn" onclick="location.href='vendeur.html'">→ Aller à mon Tableau Vendeur</button>
+  <button class="btn" onclick="location.href='vendeur.html'">→ Aller à mon Tableau de bord</button>
 </div>
 
 <div class="card" id="cardAcheteur" style="display:none">
-  <h2>🛒 Historique de mes achats - Acheteur</h2>
+  <h2>🛒 Historique de mes achats</h2>
   <div id="listeAchats">Chargement...</div>
-  <button class="btn" onclick="location.href='acheteur.html'">→ Aller à mon Tableau Acheteur</button>
+  <button class="btn" onclick="location.href='commande.html'">→ Voir mes commandes et achats</button>
 </div>
 
 <div class="card" id="cardKYC">
@@ -859,7 +859,7 @@ async function chargerProfil(){
 
     monProfil=data;
     const blocInfosEntreprise=el('blocInfosEntreprise');
-    const estEntreprise=data.role==='vendeur' && data.type_vendeur==='entreprise';
+    const estEntreprise=data.type_vendeur==='entreprise';
     if(blocInfosEntreprise && estEntreprise){
       blocInfosEntreprise.style.display='block';
       texte('profilNomEntreprise',data.nom_entreprise);
@@ -872,7 +872,7 @@ async function chargerProfil(){
       texte('profilStatutEntreprise',data.entreprise_statut_kyc==='verifie'?'Documents validés':data.entreprise_statut_kyc==='refuse'?'Documents à corriger':data.entreprise_statut_kyc==='en_attente'?'En cours d’examen':'Non soumis');
     }
     const blocDocumentsEntreprise=el('blocDocumentsEntreprise');
-    if(blocDocumentsEntreprise && data.role==='vendeur' && data.type_vendeur==='entreprise'){
+    if(blocDocumentsEntreprise && data.type_vendeur==='entreprise'){
       blocDocumentsEntreprise.style.display='block';
       await chargerDocumentsEntreprise();
     }
@@ -882,7 +882,7 @@ async function chargerProfil(){
     }
 
     const email=data.email || session.user.email || '';
-    const identiteCommerciale = data.role==='vendeur' && data.type_vendeur==='entreprise'
+    const identiteCommerciale = data.type_vendeur==='entreprise'
       ? (data.nom_entreprise || data.nom_complet || data.nom || 'Mon profil')
       : (data.nom_complet || data.nom || 'Mon profil');
     texte('identiteProfil',identiteCommerciale || 'Mon profil');
@@ -899,7 +899,7 @@ async function chargerProfil(){
         ? email
         : '';
 
-    texte('badgeRole',data.role || 'acheteur');
+    texte('badgeRole',data.type_vendeur==='entreprise'?'Entreprise':'Particulier');
     texte('badgeKYC','KYC : '+(data.kyc_statut || 'non_verifie'));
 
     const sep=separerTelephoneComplet(data.telephone || '');
@@ -921,7 +921,7 @@ async function chargerProfil(){
 
     majStatutsVerif(data);
     const demandeTelBtn=el('btnDemanderVerificationTel');
-    if(demandeTelBtn) demandeTelBtn.style.display=data.role==='vendeur'?'block':'none';
+    if(demandeTelBtn) demandeTelBtn.style.display='block';
     await chargerDossierKyc(data);
 
     const statutProRes = await supabaseClient.rpc('rocy_mon_statut_pro');
@@ -936,8 +936,9 @@ async function chargerProfil(){
       isPro=false;
     }
 
-    const role=data.role || 'acheteur';
-    const estVendeur=(role==='vendeur'||role==='admin');
+    const role=data.role || 'vendeur';
+    // Tout profil Particulier ou Entreprise dispose des espaces achats et ventes.
+    const estVendeur=true;
 
     if(isPro && estVendeur){
       badge.style.display='inline-block';
@@ -1163,8 +1164,8 @@ async function chargerAchats(userId,email){
     detail.textContent=montant+' - '+label;
 
     const lien=document.createElement('a');
-    lien.href='acheteur.html';
-    lien.textContent='Voir dans mon Tableau Acheteur →';
+    lien.href='commande.html';
+    lien.textContent='Voir dans mes commandes →';
 
     item.append(nom,document.createElement('br'),detail,document.createElement('br'),lien);
     box.appendChild(item);
