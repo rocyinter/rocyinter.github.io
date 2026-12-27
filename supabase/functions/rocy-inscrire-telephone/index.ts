@@ -92,42 +92,11 @@ Deno.serve(async (req: Request) => {
     const telephone = normaliserTelephone(body?.telephone);
     const password = body?.password;
     const nom = String(body?.nom ?? "").trim();
-    const role = String(body?.role ?? "acheteur");
+    const role = "acheteur";
     const pays = String(body?.pays ?? "").trim();
     const ville = String(body?.ville ?? "").trim();
-    const typeVendeur = String(body?.type_vendeur ?? "particulier");
-    const entreprise = {
-      nom_entreprise: String(body?.nom_entreprise ?? "").trim(),
-      pays_entreprise: String(body?.pays_entreprise ?? "").trim(),
-      ville_entreprise: String(body?.ville_entreprise ?? "").trim(),
-      telephone_entreprise: String(body?.telephone_entreprise ?? "").trim(),
-      email_entreprise: String(body?.email_entreprise ?? "").trim(),
-      ifu_entreprise: String(body?.ifu_entreprise ?? "").trim(),
-      rccm_entreprise: String(body?.rccm_entreprise ?? "").trim(),
-      gerant_prenom: String(body?.gerant_prenom ?? "").trim(),
-      gerant_nom: String(body?.gerant_nom ?? "").trim(),
-      adresse_entreprise: String(body?.adresse_entreprise ?? "").trim(),
-    };
-
     if (!telephone || typeof password !== "string" || password.length < 8 || password.length > 256 ||
-        !nom || nom.length > 200 || !["acheteur", "vendeur"].includes(role) ||
-        pays.length > 100 || ville.length > 150 ||
-        !["particulier", "entreprise"].includes(typeVendeur) ||
-        (role === "acheteur" && typeVendeur !== "particulier") ||
-        (typeVendeur === "entreprise" && (
-          !entreprise.nom_entreprise || entreprise.nom_entreprise.length > 200 ||
-          !entreprise.pays_entreprise || entreprise.pays_entreprise.length > 100 ||
-          !entreprise.ville_entreprise || entreprise.ville_entreprise.length > 150 ||
-          !entreprise.telephone_entreprise || entreprise.telephone_entreprise.length > 40 ||
-          !/^\+?[0-9 ()-]{8,20}$/.test(entreprise.telephone_entreprise) ||
-          !entreprise.email_entreprise || entreprise.email_entreprise.length > 254 ||
-          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entreprise.email_entreprise) ||
-          !entreprise.ifu_entreprise || entreprise.ifu_entreprise.length > 80 ||
-          !entreprise.rccm_entreprise || entreprise.rccm_entreprise.length > 80 ||
-          !entreprise.gerant_prenom || entreprise.gerant_prenom.length > 100 ||
-          !entreprise.gerant_nom || entreprise.gerant_nom.length > 100 ||
-          !entreprise.adresse_entreprise || entreprise.adresse_entreprise.length > 250
-        )) ||
+        !nom || nom.length > 200 || pays.length > 100 || ville.length > 150 ||
         body?.conditions_acceptees !== true) {
       return response({ error: "Vérifie les informations saisies puis réessaie." }, 400, origin);
     }
@@ -156,13 +125,6 @@ Deno.serve(async (req: Request) => {
     }
 
     const telephoneVariantes = telephoneCandidates(telephone);
-    const telephoneEntreprise = typeVendeur === "entreprise"
-      ? normaliserTelephone(entreprise.telephone_entreprise)
-      : null;
-    const telephoneEntrepriseVariantes = telephoneEntreprise
-      ? telephoneCandidates(telephoneEntreprise)
-      : [];
-
     const verifications = await Promise.all([
       admin.from("profils").select("id").in("telephone", telephoneVariantes).limit(1),
       admin.from("profils").select("id").in("telephone_entreprise", telephoneVariantes).limit(1),
@@ -193,8 +155,7 @@ Deno.serve(async (req: Request) => {
         pays,
         ville,
         conditions_acceptees: true,
-        type_vendeur: role === "vendeur" ? typeVendeur : "particulier",
-        ...(role === "vendeur" && typeVendeur === "entreprise" ? entreprise : {}),
+        type_vendeur: "particulier",
       },
     });
 
