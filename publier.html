@@ -396,14 +396,6 @@ async function protegerPublier(){
     // Compte ROCYINTER unifié : tout profil actif peut acheter et vendre.
     // Les droits de publication, quotas et modération sont contrôlés côté Supabase.
 
-    if(!utilisateurActuel.email ||
-       !utilisateurActuel.email.includes('@') ||
-       utilisateurActuel.email.endsWith('@rocyinter.bj')){
-        afficherMessageSecurite(true);
-        afficherErreur("Ajoute un véritable email à ton compte avant de publier.");
-        return false;
-    }
-
     isPro = estProProfil(profilActuel);
 
     return true;
