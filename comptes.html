@@ -78,14 +78,14 @@ html[data-rocy-theme="dark"] td{border-color:#374151}
 <main class="wrap" id="comptesApp">
   <header class="page-head">
     <div><h1>Comptes inscrits</h1><p class="sub">Suivi des comptes, des vérifications et des dossiers d’identité.</p></div>
-    <div class="actions"><button class="btn btn-light" type="button" onclick="location.href='admin.html'">Retour à l’administration</button><button class="btn btn-gold" id="refreshBtn" type="button">Actualiser</button></div>
+    <div class="actions"><button class="btn btn-light" type="button" onclick="location.href=adminPrincipal?'admin.html':'collaborateurs.html'">Retour à mon espace</button><button class="btn btn-gold" id="refreshBtn" type="button">Actualiser</button></div>
   </header>
   <section class="stats" aria-label="Statistiques des comptes">
     <article class="stat"><span class="label">Personnes inscrites</span><strong id="statTotal">—</strong><small>Tous les comptes</small></article>
-    <article class="stat"><span class="label">Vendeurs</span><strong id="statVendeurs">—</strong><small>Comptes avec le rôle vendeur</small></article>
-    <article class="stat"><span class="label">Acheteurs</span><strong id="statAcheteurs">—</strong><small>Comptes avec le rôle acheteur</small></article>
+    <article class="stat"><span class="label">Particuliers</span><strong id="statVendeurs">—</strong><small>Comptes particuliers autorisés à acheter et vendre</small></article>
+    <article class="stat"><span class="label">Entreprises</span><strong id="statAcheteurs">—</strong><small>Comptes entreprise autorisés à acheter et vendre</small></article>
     <article class="stat"><span class="label">Comptes PRO</span><strong id="statComptesPro">—</strong><small>Abonnements actifs à l’instant T</small></article>
-    <article class="stat"><span class="label">Comptes gratuits</span><strong id="statComptesGratuits">—</strong><small>Vendeurs sans PRO actif à l’instant T</small></article>
+    <article class="stat"><span class="label">Comptes gratuits</span><strong id="statComptesGratuits">—</strong><small>Comptes sans PRO actif à l’instant T</small></article>
     <article class="stat"><span class="label">Produits boostés</span><strong id="statProduitsBoostes">—</strong><small>Boosts actifs à l’instant T</small></article>
     <article class="stat" id="statVisitesCard" hidden><span class="label">Visites connectées</span><strong id="statVisites">—</strong><small>Parmi les 500 journaux récents</small></article>
     <article class="stat"><span class="label">Comptes vérifiés</span><strong id="statVerified">—</strong><small>Email ou téléphone confirmé</small></article>
@@ -110,7 +110,7 @@ html[data-rocy-theme="dark"] td{border-color:#374151}
     <div class="status" id="statusMsg" role="status">Chargement des comptes…</div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Nom et prénom</th><th>Email</th><th>Email vérifié</th><th>Téléphone</th><th>Téléphone vérifié</th><th>Téléphone de l’entreprise</th><th>IFU</th><th>RCCM</th><th>Rôle</th><th>Ville</th><th>Inscription</th><th>Statut KYC</th><th>Type de pièce</th><th>Numéro de pièce</th><th>Date de validation</th><th>Validé par</th><th>État du compte</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Nom et prénom</th><th>Email</th><th>Email vérifié</th><th>Téléphone</th><th>Téléphone vérifié</th><th>Téléphone de l’entreprise</th><th>IFU</th><th>RCCM</th><th>Type de compte</th><th>Ville</th><th>Inscription</th><th>Statut KYC</th><th>Type de pièce</th><th>Numéro de pièce</th><th>Date de validation</th><th>Validé par</th><th>État du compte</th><th>Actions</th></tr></thead>
         <tbody id="accountRows"><tr><td colspan="18">Chargement…</td></tr></tbody>
       </table>
     </div>
@@ -143,8 +143,8 @@ function showError(message){$("statusMsg").textContent=message;$("statusMsg").cl
 function setStats(stats){
   stats=stats||{};
   $("statTotal").textContent=stats.total??"0";
-  $("statVendeurs").textContent=stats.vendeurs??"0";
-  $("statAcheteurs").textContent=stats.acheteurs??"0";
+  $("statVendeurs").textContent=stats.vendeurs_particuliers??"0";
+  $("statAcheteurs").textContent=stats.vendeurs_entreprise??"0";
   $("statComptesPro").textContent=stats.comptes_pro_actifs??"0";
   $("statComptesGratuits").textContent=stats.comptes_gratuits_actifs??"0";
   $("statProduitsBoostes").textContent=stats.produits_boostes_actifs??"0";
@@ -348,8 +348,8 @@ async function start(){
     adminPrincipal=access.est_admin_principal===true;
     canManageKyc=adminPrincipal || access.permissions?.["kyc.gerer"]===true;
     $("statVisitesCard").hidden=!adminPrincipal;
-    if(!access.connecte||!access.actif||(!adminPrincipal&&access.role!=="service_client")){
-      $("statusMsg").textContent="Cette page est réservée à l'administrateur principal et au service clients.";
+    if(!access.connecte||!access.actif||(!adminPrincipal&&!canManageKyc)){
+      $("statusMsg").textContent="Cette page est réservée aux administrateurs et aux collaborateurs disposant de la permission KYC.";
       return;
     }
     await loadAccounts();
