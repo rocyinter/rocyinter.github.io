@@ -12,8 +12,8 @@ main{width:min(1100px,calc(100% - 28px));margin:22px auto 42px}.hero{margin-bott
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;background:#e9edf1;border-radius:14px;margin:16px 0}
 .tabs button{min-height:46px;border:0;border-radius:10px;background:transparent;color:#34445a;font:800 13px var(--rocy-font-ui,Inter,Arial,sans-serif);cursor:pointer}
 .tabs button[aria-selected=true]{background:#123b5d;color:#fff;box-shadow:0 4px 12px #101c2c20}
-.panel{background:#fff;border:1px solid #e3e7ec;border-radius:16px;overflow:hidden;min-height:240px}
-.panel[hidden]{display:none!important}.panel iframe{display:block;width:100%;min-height:300px;border:0;background:transparent}
+.panel{background:transparent;border:0;border-radius:0;overflow:visible;min-height:0}
+.panel[hidden]{display:none!important}.panel iframe{display:block;width:100%;min-height:0;height:300px;border:0;background:transparent}
 .message{padding:30px;text-align:center;background:#fff;border:1px solid #e3e7ec;border-radius:14px;color:#647084}
 @media(max-width:520px){main{width:calc(100% - 16px);margin:14px auto 30px}.tabs{gap:5px;padding:5px}.tabs button{font-size:12px;padding:8px 5px}}
 html[data-rocy-theme=dark] body{background:#101c2c;color:#f3f4f6}html[data-rocy-theme=dark] .panel,html[data-rocy-theme=dark] .message{background:#1b2a3b;border-color:#34465a;color:#f3f4f6}html[data-rocy-theme=dark] .hero p{color:#cbd5e1}html[data-rocy-theme=dark] .tabs{background:#26364a}
@@ -29,6 +29,35 @@ html[data-rocy-theme=dark] body{background:#101c2c;color:#f3f4f6}html[data-rocy-
 <section id="panelAchats" class="panel" role="tabpanel" aria-labelledby="tabAchats"><iframe id="frameAchats" title="Commandes pour mes achats" loading="eager"></iframe></section>
 <section id="panelVentes" class="panel" role="tabpanel" aria-labelledby="tabVentes" hidden><iframe id="frameVentes" title="Commandes pour mes ventes" loading="lazy"></iframe></section>
 </div></main>
+<div id="howItWorksOverlay" class="how-overlay" hidden role="presentation">
+  <section class="how-dialog" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <header class="how-head">
+      <h2 id="howTitle">Comment ça marche pour toi ?</h2>
+      <button type="button" id="closeHow" aria-label="Fermer">×</button>
+    </header>
+    <div class="how-content">
+      <p class="how-intro">Lorsque le vendeur expédie ton colis, tu peux consulter les informations d'expédition et le suivi. Confirme la réception uniquement lorsque tu as réellement reçu ton colis.</p>
+      <p><b>1. Tu commandes</b> → Ta commande est enregistrée sur ROCYINTER.</p>
+      <p><b>2. Le vendeur expédie</b> → Il renseigne le transporteur et le numéro de colis.</p>
+      <p><b>3. Le transporteur livre</b> → Le suivi indique la livraison.</p>
+      <p><b>4. Tu confirmes</b> → Tu confirmes personnellement que tu as reçu le colis.</p>
+      <p class="how-important"><b>Important :</b> confirmer la réception ne débloque pas automatiquement l'argent du vendeur. Le traitement financier est séparé et soumis à ses propres contrôles.</p>
+    </div>
+  </section>
+</div>
+<style>
+.how-overlay{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,20,32,.72);backdrop-filter:blur(3px)}
+.how-overlay[hidden]{display:none!important}
+.how-dialog{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border:1px solid #e3e7ec;border-radius:18px;padding:20px;color:#172536;box-shadow:0 24px 70px rgba(0,0,0,.28)}
+.how-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.how-head h2{font-size:17px;line-height:1.3;margin:0;color:#123b5d}
+.how-head button{flex:0 0 34px;width:34px;height:34px;border:0;border-radius:50%;background:#eef1f4;color:#172536;font-size:23px;line-height:1;cursor:pointer}
+.how-content{font-size:13px;line-height:1.5}
+.how-content p{margin:8px 0}
+.how-content .how-intro{padding:10px 12px;margin:0 0 12px;background:#f7f5ef;border-radius:10px;color:#34445a}
+.how-content .how-important{border-top:1px solid #e6e9ed;padding-top:10px;margin-top:12px}
+@media(max-width:520px){.how-dialog{padding:16px;border-radius:16px}.how-head h2{font-size:16px}.how-content{font-size:12.5px;line-height:1.45}.how-content p{margin:7px 0}}
+</style>
 <script>
 (function(){
 'use strict';
@@ -45,6 +74,15 @@ function activer(vue){
 function retourParams(){var p=new URLSearchParams(location.search),s=new URLSearchParams();['retour_fedapay','commande_id','id','status'].forEach(function(k){if(p.has(k))s.set(k,p.get(k))});var q=s.toString();return q?'&'+q:''}
 $('tabAchats').addEventListener('click',function(){activer('achats')});
 $('tabVentes').addEventListener('click',function(){activer('ventes')});
+var how=$('howItWorksOverlay'),closeHow=$('closeHow');
+function fermerHow(){how.hidden=true}
+closeHow.addEventListener('click',fermerHow);
+how.addEventListener('click',function(e){if(e.target===how)fermerHow()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')fermerHow()});
+window.addEventListener('message',function(e){
+ if(e.origin!==location.origin||!e.data||e.data.type!=='rocy-open-how-it-works')return;
+ how.hidden=false;closeHow.focus();
+});
 async function init(){
  var sb=window.RocySupabase||window.supabaseClient;
  if(!sb){$('message').textContent='Le service sécurisé est indisponible. Rechargez la page.';return}
