@@ -32,8 +32,8 @@ async function initPage(){
  sb=window.RocySupabase||window.supabaseClient||null;
  if(!sb){el('message').className='error';el('message').textContent='Connexion sécurisée indisponible. Rechargez la page.';return}
  try{var u=await sb.auth.getUser();if(u.error||!u.data||!u.data.user){localStorage.setItem('retour_apres_connexion',location.pathname.split('/').pop());location.href='connexion.html';return}
- var p=await sb.from('profils').select('role').eq('id',u.data.user.id).maybeSingle();
- if(p.error||!p.data||p.data.role!=='vendeur')throw new Error('Cette page est réservée aux comptes vendeurs.');
+ var p=await sb.from('profils').select('id').eq('id',u.data.user.id).maybeSingle();
+ if(p.error||!p.data)throw new Error('Profil introuvable ou accès indisponible.');
  el('message').hidden=true;el('liste').hidden=false;await chargerPage();
  }catch(e){el('message').className='error';el('message').textContent=e.message||'Impossible de vérifier votre accès vendeur.'}
 }
