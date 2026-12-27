@@ -503,7 +503,7 @@
 
         '<a href="mes-produits-vendeur.html" data-original="Mes produits" data-menu="mes_produits_vendeur">Mes produits</a>' +
 
-        '<a href="releves-vendeur.html" data-original="Relevés" data-menu="releves_vendeur">Relevés</a>' +
+        '<a href="releves-vendeur.html" data-original="Mes relevés" data-menu="releves_vendeur">Mes relevés</a>' +
 
         '<a href="stories.html" data-original="Stories" data-menu="stories">Stories</a>' +
 
