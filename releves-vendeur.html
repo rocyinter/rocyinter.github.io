@@ -121,8 +121,7 @@ async function initialiser(){
  try{
   var session=await sb.auth.getUser();
   if(session.error||!session.data||!session.data.user){localStorage.setItem('retour_apres_connexion','releves-vendeur.html');location.href='connexion.html';return}
-  var profile=await sb.from('profils').select('role').eq('id',session.data.user.id).maybeSingle();
-  if(profile.error||!profile.data||profile.data.role!=='vendeur')throw new Error('Cette page est réservée aux comptes vendeurs.');
+  // Les relevés sont communs au compte : la RPC ne retourne que les mouvements de auth.uid().
   el('message').classList.add('hidden');el('contenu').classList.remove('hidden');
   await chargerReleves();
  }catch(e){console.error('Accès relevés :',e);el('message').className='error';el('message').textContent=e.message||'Accès refusé. Connectez-vous avec un compte vendeur.'}

@@ -292,7 +292,7 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
 <body>
 <div class="container">
 
-  <section class="wallet-card" aria-label="Mon portefeuille vendeur" data-vendeur-only>
+  <section class="wallet-card" aria-label="Mon portefeuille">
     <div class="wallet-topline">
       <span>Mon portefeuille</span>
       <a class="wallet-mark" href="releves-vendeur.html" aria-label="Ouvrir mes relevés" title="Mes relevés">▣</a>
@@ -321,7 +321,7 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
     <p id="prerequisRetrait" role="status">Vérification des conditions de retrait…</p>
   </section>
 
-  <div id="formRetrait" data-vendeur-only class="form-envoi form-retrait" style="display:none">
+  <div id="formRetrait" class="form-envoi form-retrait" style="display:none">
     <b style="font-size:11px">Nouvelle demande de retrait</b>
     <label for="montantRetrait">Montant à retirer (FCFA)</label>
     <input id="montantRetrait" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex : 5000">
@@ -1455,11 +1455,14 @@ async function chargerVendeur() {
   if (!ok) return;
 
   await chargerProfilVendeur();
+  // Le portefeuille est commun à toute identité ROCYINTER (acheteur et vendeur).
+  // Les données restent isolées côté Supabase par auth.uid().
+  await chargerSoldeVendeur();
+
   if (_estVendeur) {
     majStatutUI();
     await chargerProduits();
     await chargerResumeCommandesEtVentes();
-    await chargerSoldeVendeur();
   } else {
     document.querySelectorAll("[data-vendeur-only]").forEach(function(el){el.hidden=true;});
   }
