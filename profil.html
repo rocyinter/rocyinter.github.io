@@ -727,8 +727,9 @@ function majAffichageParRole(role,isPro){
   const cardVendeur=el('cardVendeur');
   const cardAcheteur=el('cardAcheteur');
 
-  const estVendeur=(role==='vendeur'||role==='admin');
-  const estAcheteur=(role==='acheteur'||role==='admin');
+  // Tous les comptes ROCYINTER peuvent acheter et vendre.
+  const estVendeur=true;
+  const estAcheteur=true;
 
   if(estVendeur){
     cardVendeur.style.display='block';
@@ -747,10 +748,6 @@ function majAffichageParRole(role,isPro){
   }
 
   cardAcheteur.style.display=estAcheteur?'block':'none';
-
-  if(role==='vendeur'){
-    cardAcheteur.style.display='none';
-  }
 }
 
 /* =========================
@@ -966,9 +963,8 @@ async function chargerProfil(){
       await chargerVendeur(session.user.id,email,isPro);
     }
 
-    if(role==='acheteur'||role==='admin'){
-      await chargerAchats(session.user.id,email);
-    }
+    // Les achats restent disponibles même lorsque le compte vend aussi.
+    await chargerAchats(session.user.id,email);
 
     if(typeof window.traduireTouteLaPage==='function'){
       window.traduireTouteLaPage();
