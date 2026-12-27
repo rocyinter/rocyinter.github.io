@@ -240,7 +240,7 @@ async function confirmerEnvoi() {
 async function initPage(){supabaseClient=window.RocySupabase||window.supabaseClient||null;if(!supabaseClient){document.getElementById('message').className='error';document.getElementById('message').textContent='Connexion sécurisée indisponible. Rechargez la page.';return}try{var u=await supabaseClient.auth.getUser();if(u.error||!u.data||!u.data.user){localStorage.setItem('retour_apres_connexion','commande.html?vue=ventes');location.href='connexion.html';return}vendeurIdActuel=u.data.user.id;document.getElementById('message').hidden=true;document.getElementById('liste').hidden=false;await chargerCommandes()}catch(e){console.error(e);document.getElementById('message').className='error';document.getElementById('message').textContent=e.message||'Impossible de charger les commandes.'}}
 document.addEventListener('DOMContentLoaded',initPage);
 
-<script>(function(){if(window.parent===window&&new URLSearchParams(location.search).get("embed")!=="1")location.replace("commande.html?vue=ventes")})();</script>
+if(window.parent===window&&new URLSearchParams(location.search).get("embed")!=="1"){location.replace("commande.html?vue=ventes");}
 (function(){
  if(window.parent===window||new URLSearchParams(location.search).get("embed")!=="1")return;
  var style=document.createElement("style");style.textContent="#rocyHeader,.top{display:none!important}body{background:transparent!important}.wrap{width:100%!important;max-width:none!important;margin:0!important;padding:16px!important}";document.head.appendChild(style);
