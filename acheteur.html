@@ -974,6 +974,7 @@ if(document.readyState==="loading"){
 }
 </script>
   
+<script>(function(){var p=new URLSearchParams(location.search);if(window.parent===window&&p.get("embed")!=="1"){var q=new URLSearchParams();["retour_fedapay","commande_id","id","status"].forEach(function(k){if(p.has(k))q.set(k,p.get(k))});var suffix=q.toString();location.replace("commande.html?vue=achats"+(suffix?"&"+suffix:""));}})();</script>
 <script>
 (function(){
   if(window.parent===window || new URLSearchParams(location.search).get("embed")!=="1")return;
