@@ -263,7 +263,7 @@
   #menuBox .menuLink#rocyThemeToggle{margin:0 0 8px;background:#f5f6f8;font-weight:650}
   #menuBox .menuLink.rouge{margin-top:8px;background:#fff5f3;color:#a52b20;font-weight:700}
   #menuFermer{width:100%;min-height:46px;margin-top:12px;padding:12px 16px;border:1px solid #e5e8ed;border-radius:12px;background:var(--rocy-menu-ink);color:#fff;font:700 14px/1.3 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer}
-  body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
+  body.rocy-has-bottom-nav{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
   body footer{display:none!important}
   #rocyBottomNav{position:fixed;z-index:1250;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:2px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid rgba(16,28,44,.09);box-shadow:0 -8px 28px rgba(16,28,44,.10);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-family:var(--rocy-font-ui,Inter,sans-serif)}
   #rocyBottomNav a{min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 1px;color:#647181;text-decoration:none;font-size:10px;font-weight:650;line-height:1.1;letter-spacing:.01em;white-space:nowrap}
@@ -278,7 +278,7 @@
   html[data-rocy-theme="dark"] #rocyBottomNav{background:rgba(16,28,44,.97);border-color:rgba(255,255,255,.1)}
   html[data-rocy-theme="dark"] #rocyBottomNav a{color:#C7D0DA}
   html[data-rocy-theme="dark"] #rocyBottomNav a[aria-current="page"]{color:#E8C65C}
-  @media(min-width:760px){#rocyBottomNav{left:50%;right:auto;bottom:16px;width:min(680px,calc(100% - 40px));transform:translateX(-50%);border:1px solid rgba(16,28,44,.10);border-radius:22px;padding:8px 16px;box-shadow:0 12px 38px rgba(16,28,44,.16)}body{padding-bottom:110px!important}}
+  @media(min-width:760px){#rocyBottomNav{left:50%;right:auto;bottom:16px;width:min(680px,calc(100% - 40px));transform:translateX(-50%);border:1px solid rgba(16,28,44,.10);border-radius:22px;padding:8px 16px;box-shadow:0 12px 38px rgba(16,28,44,.16)}body.rocy-has-bottom-nav{padding-bottom:110px!important}}
   @media(max-width:380px){#rocyBottomNav{padding-left:5px;padding-right:5px}#rocyBottomNav a{font-size:9px}#rocyBottomNav .navSell .navSellIcon{width:48px;height:48px}}
 
   html[data-rocy-theme="dark"] #menuBox{background:#1B2A3B;color:#F8FAFC;border-color:#34465A}
@@ -615,6 +615,7 @@
           '<span>'+item.label+'</span></a>';
       }).join("");
       document.body.appendChild(nav);
+      document.body.classList.add("rocy-has-bottom-nav");
     }
   };
 
