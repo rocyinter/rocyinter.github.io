@@ -293,7 +293,7 @@ function redirigerSelonRole(role){
   // Elles ne donnent aucun droit d'accès.
 
   // Valeur de compatibilité uniquement ; les droits viennent de Supabase.
-  localStorage.setItem("role_user",role || "acheteur");
+  localStorage.setItem("role_user","vendeur");
 
   localStorage.removeItem("retour_apres_connexion");
 
@@ -510,7 +510,7 @@ async function connecter(e){
 
     }
 
-    var role = profil?.role || "acheteur";
+    var role = profil?.role || "vendeur";
     email = user.email || email;
 
 
