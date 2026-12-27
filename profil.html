@@ -255,20 +255,6 @@ html[data-rocy-theme="dark"] .aide-details{background:#142235;color:#E5E7EB}
   
 </div>
 
-<div class="card" id="cardVendeur" style="display:none">
-  <h2>🛍️ Mes ventes & Mes gains</h2>
-  <p>Mes gains : <b id="gainsVendeur">0 F</b></p>
-  <p>Mes produits : <b id="nbProduitsVendeur">0</b> <span id="limiteProduits" style="font-size:12px;color:#666"></span></p>
-  <div id="listeProduitsVendeur"></div>
-  <button class="btn" onclick="location.href='vendeur.html'">→ Aller à mon Tableau de bord</button>
-</div>
-
-<div class="card" id="cardAcheteur" style="display:none">
-  <h2>🛒 Historique de mes achats</h2>
-  <div id="listeAchats">Chargement...</div>
-  <button class="btn" onclick="location.href='commande.html'">→ Voir mes commandes et achats</button>
-</div>
-
 <div class="card" id="cardKYC">
   <h2>🛡️ KYC - Vérification d'identité</h2>
   <p id="texteKYC">Vérifie ton identité pour accéder aux opérations qui le nécessitent.</p>
@@ -944,8 +930,6 @@ async function chargerProfil(){
     }
 
     const role=data.role || 'vendeur';
-    // Tout profil Particulier ou Entreprise dispose des espaces achats et ventes.
-    const estVendeur=true;
 
     if(isPro && estVendeur){
       badge.style.display='inline-block';
@@ -967,13 +951,6 @@ async function chargerProfil(){
 
     afficherBlocEmail();
 
-    if(estVendeur){
-      await chargerVendeur(session.user.id,email,isPro);
-    }
-
-    // Les achats restent disponibles même lorsque le compte vend aussi.
-    await chargerAchats(session.user.id,email);
-
     if(typeof window.traduireTouteLaPage==='function'){
       window.traduireTouteLaPage();
     }
@@ -982,201 +959,6 @@ async function chargerProfil(){
     console.error('Erreur chargement profil:',error);
     alert('Une erreur est survenue pendant le chargement du profil.');
   }
-}
-
-/* =========================
-   CHARGEMENT PRODUITS VENDEUR
-========================= */
-
-async function chargerVendeur(userId,email,isPro){
-  let gains=0;
-  let produits=[];
-
-  try{
-    const r=await supabaseClient
-      .from('produits')
-      .select('id,nom,titre,prix,prix_montant,devise_prix,prix_produit,categorie,ville,livraison,description,photo,photo_url,image,image_url,photos,images,photo_vendeur,nom_vendeur,stock,vues,created_at,date_creation,statut,boost,booster,est_booste,is_boosted,boost_actif,boost_fin,boost_debut,statut_vendeur,abonnement,vendeur_id')
-      .eq('vendeur_id',userId)
-      .order('created_at',{ascending:false});
-
-    if(r.error) throw r.error;
-    if(r.data) produits=r.data;
-
-  }catch(error){
-    console.error('Erreur produits par vendeur_id:',error);
-  }
-
-  try{
-    const rc=await supabaseClient
-      .from('commandes')
-      .select('*')
-      .eq('vendeur_id',userId);
-
-    if(rc.error) throw rc.error;
-
-    if(rc.data){
-      rc.data.forEach(function(c){
-        if(['paye','recu','termine'].includes(c.statut)){
-          if(window.RocyCalculCommande){
-            const calc=window.RocyCalculCommande(Number(c.total||c.prix||0));
-            gains+=Number(calc.net)||0;
-          }else{
-            gains+=Number(c.total||0);
-          }
-        }
-      });
-    }
-
-  }catch(error){
-    console.error('Erreur calcul gains:',error);
-  }
-
-  texte('gainsVendeur',
-    window.fmtMontant
-      ? window.fmtMontant(gains)
-      : gains.toLocaleString('fr-FR')+' F'
-  );
-
-  texte('nbProduitsVendeur',produits.length);
-
-  texte('limiteProduits',
-    isPro
-      ? ' - Illimité PRO'
-      : ' - Limite GRATUIT : 5 max'
-  );
-
-  const liste=el('listeProduitsVendeur');
-  liste.replaceChildren();
-
-  if(!produits.length){
-    const p=document.createElement('p');
-    p.textContent='Aucun produit pour le moment.';
-    liste.appendChild(p);
-    return;
-  }
-
-  produits.forEach(function(produit){
-    const item=document.createElement('div');
-    item.className='prod-item';
-
-    const img=document.createElement('img');
-    img.src=produit.photo || 'https://via.placeholder.com/52';
-    img.alt='Photo du produit';
-    img.onerror=function(){
-      img.src='https://via.placeholder.com/52';
-    };
-
-    const contenu=document.createElement('div');
-    contenu.style.flex='1';
-
-    const nom=document.createElement('b');
-    nom.textContent=produit.nom || 'Produit';
-
-    const detail=document.createElement('span');
-    const montantPrix=Number(produit.prix_montant != null ? produit.prix_montant : produit.prix || 0);
-    const devisePrix=String(produit.devise_prix || 'XOF').toUpperCase();
-    const prix=window.RocyFormatMontantDevise
-      ? window.RocyFormatMontantDevise(montantPrix,devisePrix)
-      : montantPrix.toLocaleString('fr-FR')+' '+devisePrix;
-
-    detail.textContent=prix+' - '+(produit.ville || '');
-
-    contenu.append(nom,document.createElement('br'),detail);
-
-    const lien=document.createElement('a');
-    lien.textContent='Voir';
-
-    if(produit.id !== undefined && produit.id !== null){
-      lien.href='article.html?id='+encodeURIComponent(String(produit.id));
-    }else{
-      lien.href='#';
-      lien.addEventListener('click',e=>e.preventDefault());
-    }
-
-    item.append(img,contenu,lien);
-    liste.appendChild(item);
-  });
-}
-
-/* =========================
-   HISTORIQUE ACHATS
-========================= */
-
-async function chargerAchats(userId,email){
-  const box=el('listeAchats');
-  box.textContent='Chargement...';
-
-  let commandes=[];
-
-  try{
-    if(email){
-      const r=await supabaseClient
-        .from('commandes')
-        .select('*')
-        .eq('email_acheteur',email)
-        .order('created_at',{ascending:false});
-
-      if(r.error) throw r.error;
-      if(r.data) commandes=r.data;
-    }
-  }catch(error){
-    console.error('Erreur achats par email:',error);
-  }
-
-  if(!commandes.length){
-    try{
-      const r2=await supabaseClient
-        .from('commandes')
-        .select('*')
-        .eq('acheteur_id',userId);
-
-      if(r2.error) throw r2.error;
-      if(r2.data) commandes=r2.data;
-    }catch(error){
-      console.error('Erreur achats par acheteur_id:',error);
-    }
-  }
-
-  box.replaceChildren();
-
-  if(!commandes.length){
-    const p=document.createElement('p');
-    p.textContent='Aucun achat pour le moment.';
-    box.appendChild(p);
-    return;
-  }
-
-  commandes.forEach(function(c){
-    const item=document.createElement('div');
-    item.className='cmd-item';
-
-    const nom=document.createElement('b');
-    nom.textContent=c.nom || c.produit_nom || 'Produit';
-
-    const statut=c.statut || 'en_cours';
-
-    const labels={
-      recu:'✅ Reçu',
-      litige:'⚠️ Litige',
-      paye:'💰 Payé - En cours'
-    };
-
-    const label=labels[statut] || '⏳ En cours';
-
-    const montant=window.fmtMontant
-      ? window.fmtMontant(c.total || c.prix || 0)
-      : (Number(c.total || c.prix)||0).toLocaleString('fr-FR')+' F';
-
-    const detail=document.createElement('div');
-    detail.textContent=montant+' - '+label;
-
-    const lien=document.createElement('a');
-    lien.href='commande.html';
-    lien.textContent='Voir dans mes commandes →';
-
-    item.append(nom,document.createElement('br'),detail,document.createElement('br'),lien);
-    box.appendChild(item);
-  });
 }
 
 /* =========================
