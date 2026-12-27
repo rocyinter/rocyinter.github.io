@@ -735,9 +735,16 @@ function majAffichageParRole(role,isPro){
     cardVendeur.style.display='block';
     blocPro.style.display=isPro?'none':'block';
 
-    texte('texteKYC','Pour retirer ton argent, tu dois vérifier ton identité.');
-    texte('texteVerification',"L’email réel sera exigé et confirmé lors d’une demande de retrait. Le téléphone est validé manuellement par l’équipe ROCYINTER, sans SMS.");
-    texte('texteBlocEmail','Complète ton vrai email dans Profil.');
+    const entreprise=String(monProfil?.type_vendeur||'particulier').toLowerCase()==='entreprise';
+    texte('texteKYC',entreprise
+      ? "Pour retirer l’argent d’un compte entreprise, le KYC personnel et les documents légaux de l’entreprise doivent être validés."
+      : "Pour retirer ton argent, ton téléphone doit être vérifié manuellement et ton KYC doit être validé.");
+    texte('texteVerification',entreprise
+      ? "Pour une entreprise, l’email réel doit être confirmé, le téléphone vérifié manuellement et les documents IFU/RCCM validés avant tout retrait."
+      : "Pour un compte particulier, l’email personnel est facultatif. Le téléphone doit être vérifié manuellement et le KYC validé pour demander un retrait.");
+    texte('texteBlocEmail',entreprise
+      ? "Complète et confirme l’email réel de l’entreprise."
+      : "L’email personnel est facultatif pour un compte particulier.");
   }else{
     cardVendeur.style.display='none';
     blocPro.style.display='none';
@@ -886,7 +893,7 @@ async function chargerProfil(){
       ? (data.nom_entreprise || data.nom_complet || data.nom || 'Mon profil')
       : (data.nom_complet || data.nom || 'Mon profil');
     texte('identiteProfil',identiteCommerciale || 'Mon profil');
-    const nomPersonnel = data.role==='vendeur' && data.type_vendeur==='entreprise'
+    const nomPersonnel = data.type_vendeur==='entreprise'
       ? [data.gerant_prenom,data.gerant_nom].filter(Boolean).join(' ') || data.nom_complet || data.nom
       : (data.nom || data.nom_complet);
 

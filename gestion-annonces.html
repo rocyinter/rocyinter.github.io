@@ -99,8 +99,9 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
 (function(){
  const sb=window.RocySupabase||window.supabaseClient;
  const $=id=>document.getElementById(id);
- let annonces=[],filtre="toutes",operation=false,historiqueParProduit={};
- const roles=["admin_secondaire","gestionnaire_annonces","gestionnaire_commandes","gestionnaire_financier","service_client"];
+ let annonces=[],filtre="toutes",operation=false,historiqueParProduit={},droits={},adminPrincipal=false;
+ function aPermission(permission){return adminPrincipal||droits[permission]===true;}
+
  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function notice(t,type){const e=$("message");e.textContent=t;e.className="message"+(type?" "+type:"");e.classList.remove("hidden");}
  function clearNotice(){$("message").classList.add("hidden");}
@@ -118,10 +119,10 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
    if(userError)throw userError;
    if(!sessionData.session||!user){location.replace("connexion.html");return;}
    const access=await rpc("rocy_mes_acces");
-   const principal=access&&access.est_admin_principal===true;
-   const permissions=access&&access.permissions||{};
-   const collaborator=access&&access.connecte===true&&access.actif===true&&roles.includes(access.role);
-   if(!principal&&!collaborator){$("loading").textContent="Cet espace est réservé aux administrateurs et aux collaborateurs autorisés à consulter les annonces.";return;}
+   adminPrincipal=access&&access.est_admin_principal===true;
+   droits=access&&access.permissions||{};
+   const autorise=adminPrincipal||(access&&access.connecte===true&&access.actif===true&&droits["produits.lire"]===true);
+   if(!autorise){$("loading").textContent="Cet espace est réservé aux administrateurs et aux collaborateurs disposant de la permission de consulter les annonces.";return;}
    $("loading").classList.add("hidden");$("app").classList.remove("hidden");
    await load();
   }catch(e){console.error("Accès gestion annonces:",e);$("loading").textContent="Impossible de vérifier votre accès. Reconnectez-vous puis réessayez.";}
@@ -168,11 +169,18 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
      ? window.RocyFormatMontantDevise(montantPrix,devisePrix)
      : montantPrix.toLocaleString("fr-FR")+" "+devisePrix;
    let actions="";
-   if(p.statut==="en_attente_validation")actions='<button class="success" type="button" data-action="approve" data-id="'+p.id+'">Valider et publier</button><button class="danger" type="button" data-action="reject" data-id="'+p.id+'">Refuser avec motif</button>';
-   if(p.statut==="en_ligne")actions='<button class="danger" type="button" data-action="suspend" data-id="'+p.id+'">Suspendre l’annonce</button><button class="light" type="button" data-action="reject" data-id="'+p.id+'">Refuser définitivement</button>';
-   if(p.statut==="suspendue")actions='<button class="success" type="button" data-action="reactivate" data-id="'+p.id+'">Réactiver l’annonce</button>';
+   if(p.statut==="en_attente_validation"){
+    if(aPermission("produits.valider"))actions+='<button class="success" type="button" data-action="approve" data-id="'+p.id+'">Valider et publier</button>';
+    if(aPermission("produits.refuser"))actions+='<button class="danger" type="button" data-action="reject" data-id="'+p.id+'">Refuser avec motif</button>';
+   }
+   if(p.statut==="en_ligne"){
+    if(aPermission("produits.signaler"))actions+='<button class="danger" type="button" data-action="suspend" data-id="'+p.id+'">Suspendre l’annonce</button>';
+    if(aPermission("produits.refuser"))actions+='<button class="light" type="button" data-action="reject" data-id="'+p.id+'">Refuser définitivement</button>';
+   }
+   if(p.statut==="suspendue"&&aPermission("produits.signaler"))actions+='<button class="success" type="button" data-action="reactivate" data-id="'+p.id+'">Réactiver l’annonce</button>';
    if(p.revision_en_attente){
-    actions+='<button class="success" type="button" data-revision-action="approve" data-revision-id="'+p.revision_en_attente_id+'">Valider la modification</button><button class="danger" type="button" data-revision-action="reject" data-revision-id="'+p.revision_en_attente_id+'">Refuser la modification</button>';
+    if(aPermission("produits.valider"))actions+='<button class="success" type="button" data-revision-action="approve" data-revision-id="'+p.revision_en_attente_id+'">Valider la modification</button>';
+    if(aPermission("produits.refuser"))actions+='<button class="danger" type="button" data-revision-action="reject" data-revision-id="'+p.revision_en_attente_id+'">Refuser la modification</button>';
    }
    const modes={disponible_immediatement:"Disponible immédiatement",fabrication_sur_commande:"Fabrication sur commande",approvisionnement_apres_commande:"Approvisionnement après commande",precommande:"Précommande"};
    const stock=p.quantite_stock===null||p.quantite_stock===undefined?"Stock non suivi":(Number(p.quantite_stock)===0?"Rupture de stock":"Quantité : "+Number(p.quantite_stock));
