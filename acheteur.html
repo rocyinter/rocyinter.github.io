@@ -920,7 +920,7 @@ if(document.readyState==="loading"){
 <script>
 (function(){
   if(window.parent===window || new URLSearchParams(location.search).get("embed")!=="1")return;
-  var style=document.createElement("style");style.textContent="#rocyHeader,#rocyConvertisseur,footer,.rocy-footer,#rocyFooter{display:none!important}html,body{height:auto!important;min-height:0!important}body{display:flow-root;background:transparent!important;padding:0 0 16px!important}.container{width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:16px!important}";document.head.appendChild(style);
+  var style=document.createElement("style");style.textContent="#rocyHeader,#rocyConvertisseur,footer,.rocy-footer,#rocyFooter{display:none!important}html,body{height:auto!important;min-height:0!important}body{display:flow-root;background:transparent!important;padding:0 0 16px!important}.container{width:100%!important;max-width:none!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:16px!important}";document.head.appendChild(style);
   function fit(){try{if(window.frameElement&&document.body){var h=Math.max(260,document.body.offsetHeight+2);if(Math.abs(window.frameElement.offsetHeight-h)>2)window.frameElement.style.height=h+"px";}}catch(e){}}
   if(window.ResizeObserver){new ResizeObserver(fit).observe(document.body);}window.addEventListener("load",fit);window.addEventListener("resize",fit);fit();
 })();
