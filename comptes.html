@@ -236,7 +236,7 @@ async function changerBlocageCompte(userId,bloquer,button){
 }
 async function loadCompanyDocuments(user){
   const panel=$("companyDocsPanel"),zone=$("companyDocsList");
-  const isCompany=user.role==="vendeur"&&user.type_vendeur==="entreprise";
+  const isCompany=user.type_vendeur==="entreprise";
   panel.hidden=!(isCompany&&canManageKyc);
   if(panel.hidden)return;
   zone.textContent="Chargement des documents…";
