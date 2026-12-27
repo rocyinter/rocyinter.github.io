@@ -225,7 +225,7 @@ function construireInterface(){const modules=[];const has=k=>!!droits[k];
  const add=(title,desc,sec)=>{modules.push(`<article class="card"><h2>${title}</h2><p>${desc}</p><span class="pill">Accès autorisé</span></article>`);show(sec);};
  if(has('produits.lire'))add('Annonces','Consultation des annonces et permissions associées.','sec-produits');
  if(has('kyc.gerer')){show('sec-kyc');add('Dossiers KYC','Gestion des dossiers d’identité.','sec-kyc');}
- if(has('telephones.verifier')){show('sec-telephones');add('Vérification téléphonique','Contrôle manuel des numéros déclarés par les vendeurs.','sec-telephones');chargerVerificationsTelephone();}
+ if(has('telephones.verifier')){show('sec-telephones');add('Vérification téléphonique','Contrôle manuel des numéros déclarés par les utilisateurs ROCYINTER.','sec-telephones');chargerVerificationsTelephone();}
  if(has('commandes.lire'))add('Commandes','Consultation des commandes.','sec-commandes');
  if(has('livraisons.lire'))add('Livraisons','Consultation du suivi logistique.','sec-livraisons');
  if(['paiements.lire','commissions.lire','fonds.lire','retraits.lire','retraits.modifier','retraits.refuser','retraits.declarer_paiement_manuel','retraits.preuves.lire','remboursements.traiter','journal_financier.lire'].some(has))add('Espace financier','Transactions, commissions, retraits et journal centralisés.','sec-finance');
