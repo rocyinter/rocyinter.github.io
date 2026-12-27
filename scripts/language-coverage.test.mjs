@@ -4,11 +4,11 @@ import { readFile } from "node:fs/promises";
 
 const pages = [
   "index.html", "conditions.html", "connexion.html", "inscription.html",
-  "admin.html", "acheteur.html", "apropos.html", "article.html",
+  "admin.html", "acheteur.html", "apropos.html", "article.html", "commande.html", "commandes-vendeur.html",
   "centre_admin.html", "collaborateurs.html", "comptes.html", "contact.html",
-  "finances.html", "gestion-annonces.html", "kyc.html", "litiges.html",
-  "messages.html", "migration_photos.html", "notifications.html",
-  "profil.html", "publier.html", "vendeur.html"
+  "finances.html", "gestion-annonces.html", "historique.html", "historique-ventes-vendeur.html", "kyc.html", "litiges.html",
+  "messages.html", "mes-avis.html", "mes-produits-vendeur.html", "migration_photos.html", "notifications.html",
+  "profil.html", "publier.html", "releves-vendeur.html", "stories.html", "vendeur.html"
 ];
 
 test("every web page uses the refreshed shared language engine", async () => {
@@ -17,7 +17,7 @@ test("every web page uses the refreshed shared language engine", async () => {
     assert.match(
       html,
       /<script\b[^>]*src=["']rocy_devise\.js\?v=28["']/i,
-      page + " must load rocy_devise.js?v=28"
+      page + " must load a versioned rocy_devise.js"
     );
   }
 });
