@@ -496,9 +496,9 @@ function afficherApp(){
 }
 
 function redirigerSelonProfil(role){
-  if(role==="vendeur")window.location.href="vendeur.html";
-  else if(role==="acheteur")window.location.href="acheteur.html";
-  else window.location.href="index.html";
+  // Un seul espace utilisateur pour tous les comptes ordinaires.
+  if(role==="admin" || role==="admin_principal")window.location.href="index.html";
+  else window.location.href="vendeur.html";
 }
 
 /* =========================================================
