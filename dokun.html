@@ -1,68 +1,175 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Dɔ̀kùn — ROCYINTER</title>
+<title>Dɔ̀kùn — Mes points et parrainage | ROCYINTER</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=34"></script>
-<script src="commun.js?v=12"></script>
+<script src="rocy_devise.js?v=35"></script><script src="commun.js?v=12"></script>
 <link rel="stylesheet" href="rocy_design_system.css?v=4">
 <style>
-:root{--dk-ink:#101C2C;--dk-teal:#347C83;--dk-gold:#D6A928;--dk-muted:#657386;--dk-line:#e6eaf0}
-*{box-sizing:border-box}
-body{margin:0;background:#F7F8FA;color:var(--dk-ink);font-family:var(--rocy-font-ui,Inter,Arial,sans-serif)}
-.dk-wrap{width:min(900px,calc(100% - 28px));margin:26px auto 34px}
-.dk-head{display:flex;align-items:center;gap:13px;margin-bottom:20px}
-.dk-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,var(--dk-teal),#123B5D);color:white;box-shadow:0 7px 18px #123b5d24}
-.dk-mark svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.dk-title h1{margin:0;font-size:clamp(23px,5vw,30px);font-weight:850;letter-spacing:-.03em}
-.dk-title p{margin:4px 0 0;color:var(--dk-muted);font-size:13px}
-.dk-hero{position:relative;overflow:hidden;padding:23px;border-radius:22px;background:linear-gradient(125deg,#101C2C 0%,#123B5D 58%,#347C83 100%);color:white}
-.dk-hero:after{content:"";position:absolute;width:180px;height:180px;right:-48px;top:-70px;border:1px solid #ffffff2b;border-radius:50%;box-shadow:0 0 0 22px #ffffff0c,0 0 0 46px #ffffff08}
-.dk-eyebrow{display:inline-flex;align-items:center;gap:7px;color:#F1D98F;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-.dk-hero h2{max-width:560px;margin:12px 0 8px;font-size:clamp(21px,4.5vw,29px);line-height:1.18}
-.dk-hero p{max-width:570px;margin:0;color:#e1e9ef;font-size:13px;line-height:1.65}
-.dk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:16px}
-.dk-card{min-height:156px;padding:18px;border:1px solid var(--dk-line);border-radius:18px;background:#fff;box-shadow:0 7px 22px #101c2c08}
-.dk-card-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#edf5f4;color:var(--dk-teal)}
-.dk-card-icon.gold{background:#fbf5e5;color:#9b7417}
-.dk-card-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.dk-card h3{margin:13px 0 4px;font-size:16px}
-.dk-card p{margin:0;color:var(--dk-muted);font-size:12px;line-height:1.5}
-.dk-note{margin-top:15px;padding:13px 15px;border:1px solid #e9dfc2;border-radius:13px;background:#fffaf0;color:#695522;font-size:12px;line-height:1.55}
-@media(max-width:560px){.dk-wrap{margin:17px auto 26px}.dk-hero{padding:20px}.dk-grid{grid-template-columns:1fr}.dk-card{min-height:136px}}
+:root{--dk-ink:#101c2c;--dk-navy:#123b5d;--dk-teal:#148b8c;--dk-gold:#d6a928;--dk-orange:#f47721;--dk-muted:#687789;--dk-line:#e5e9ee}
+*{box-sizing:border-box}body{margin:0;background:#f7f8fa;color:var(--dk-ink);font-family:var(--rocy-font-ui,Inter,Arial,sans-serif)}
+.dk-wrap{width:min(900px,calc(100% - 28px));margin:22px auto 40px}
+.dk-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.dk-brand{display:flex;align-items:center;gap:12px}.dk-logo{width:45px;height:45px;border-radius:15px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--dk-teal),var(--dk-navy));box-shadow:0 7px 20px #123b5d24}.dk-logo svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dk-brand h1{margin:0;font-size:clamp(23px,5vw,29px);font-weight:850;letter-spacing:-.035em}.dk-brand p{margin:3px 0 0;color:var(--dk-muted);font-size:12px}
+.dk-info{width:40px;height:40px;border:1px solid var(--dk-line);border-radius:50%;background:white;color:var(--dk-navy);font-size:20px;font-weight:800}
+.dk-wallet{position:relative;overflow:hidden;padding:23px;border-radius:23px;color:white;background:linear-gradient(125deg,#123b5d 0%,#147f83 65%,#169596 100%);box-shadow:0 15px 34px #123b5d24}
+.dk-wallet:after{content:"";position:absolute;width:210px;height:210px;right:-80px;top:-105px;border:1px solid #ffffff38;border-radius:50%;box-shadow:0 0 0 22px #ffffff0d,0 0 0 48px #ffffff08;pointer-events:none}
+.dk-wallet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.dk-wallet-label{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}.dk-star{width:43px;height:43px;border-radius:14px;background:var(--dk-orange);display:grid;place-items:center;font-size:23px}
+.dk-level{padding:8px 17px;border-radius:30px;background:linear-gradient(100deg,#f6df9c,#d6a928);color:#3d3215;font-size:13px;font-weight:850}
+.dk-balance{margin-top:27px;position:relative;z-index:1}.dk-balance small{color:#c6d9dc;font-size:12px;letter-spacing:.1em}.dk-balance strong{display:block;margin-top:1px;font-size:clamp(44px,10vw,62px);line-height:1.12;letter-spacing:-.04em}.dk-balance strong span{font-size:17px;letter-spacing:0}
+.dk-progress{height:9px;margin-top:20px;border-radius:20px;background:#ffffff38;overflow:hidden}.dk-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#f47721,#e6b52d);border-radius:20px}
+.dk-progress-meta{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:#e0ecee;font-size:12px}
+.dk-wallet-foot{display:flex;align-items:center;gap:9px;margin-top:25px;color:#f3f7f8;font-weight:700;font-size:14px}.dk-wallet-foot svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8}
+.dk-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:19px 0;padding:5px;border-radius:15px;background:#e9eef1}
+.dk-tabs button{min-height:43px;border:0;border-radius:11px;background:transparent;color:#566577;font:750 13px var(--rocy-font-ui,Inter,Arial,sans-serif)}.dk-tabs button[aria-selected=true]{background:#fff;color:var(--dk-navy);box-shadow:0 3px 12px #101c2c12}
+.dk-panel[hidden]{display:none!important}
+.dk-section-title{margin:21px 0 11px;font-size:19px;font-weight:850}
+.dk-history{display:grid;gap:10px}.dk-movement{display:flex;align-items:center;gap:12px;width:100%;padding:15px;border:1px solid var(--dk-line);border-radius:16px;background:#fff;text-align:left;box-shadow:0 5px 15px #101c2c06}
+.dk-move-icon{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#e9f6ef;color:#219653;font-size:19px;font-weight:900}
+.dk-move-main{min-width:0;flex:1}.dk-move-main b{display:block;font-size:14px}.dk-move-main small{display:block;margin-top:4px;color:var(--dk-muted);font-size:11px}.dk-points{color:#209653;font-weight:850;font-size:16px;white-space:nowrap}
+.dk-empty{padding:28px 18px;border:1px dashed #cbd4dc;border-radius:16px;background:#fff;text-align:center;color:var(--dk-muted);font-size:13px;line-height:1.6}
+.dk-referral-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(110px,.8fr);align-items:center;gap:12px;padding:20px;border:1px solid #f3c7a9;border-radius:21px;background:linear-gradient(120deg,#fff7ef,#fff 68%);overflow:hidden}
+.dk-referral-hero .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:30px;background:var(--dk-orange);color:white;font-size:11px;font-weight:850}
+.dk-referral-hero h2{margin:12px 0 7px;font-size:clamp(20px,4.5vw,27px);line-height:1.18}.dk-referral-hero h2 em{color:var(--dk-orange);font-style:normal}.dk-referral-hero p{margin:0;color:#78818c;font-size:12px;line-height:1.6}
+.dk-gift{justify-self:center;width:min(145px,100%);height:auto;filter:drop-shadow(0 9px 8px #6b3a2020)}
+.dk-code-box{margin-top:19px;padding:17px;border:1px solid var(--dk-line);border-radius:17px;background:#fff}
+.dk-muted{color:var(--dk-muted);font-size:12px}.dk-code-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.dk-code{font-size:clamp(23px,6vw,31px);font-weight:900;letter-spacing:.04em}.dk-copy{min-height:40px;padding:8px 16px;border:1px solid #dce2e7;border-radius:30px;background:white;color:var(--dk-ink);font-weight:750}
+.dk-share{width:100%;min-height:50px;margin-top:13px;border:0;border-radius:14px;background:var(--dk-teal);color:#fff;font:800 14px var(--rocy-font-ui,Inter,Arial,sans-serif)}
+.dk-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:17px}.dk-stat{padding:17px 12px;border:1px solid var(--dk-line);border-radius:16px;background:white;text-align:center}.dk-stat small{color:var(--dk-muted);font-size:12px}.dk-stat b{display:block;margin-top:5px;font-size:25px}
+.dk-link{display:block;width:100%;margin-top:18px;padding:14px;border:0;background:transparent;color:var(--dk-teal);font-weight:850;font-size:14px;text-align:center}
+.dk-filleul{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;border:1px solid var(--dk-line);border-radius:14px;background:white}.dk-filleul b{display:block;font-size:13px}.dk-filleul small{color:var(--dk-muted);font-size:11px}
+.dk-sheet{position:fixed;inset:0;z-index:99999;display:none;align-items:flex-end;justify-content:center;background:#101c2c88}.dk-sheet.open{display:flex}.dk-sheet-card{width:min(640px,100%);max-height:82vh;overflow:auto;padding:24px 20px 30px;border-radius:25px 25px 0 0;background:white;text-align:center;box-shadow:0 -12px 40px #101c2c24}.dk-close{display:flex;justify-content:flex-end}.dk-close button{border:0;background:transparent;color:#777;font-size:28px}.dk-sheet-icon{width:70px;height:70px;margin:8px auto 14px;border-radius:22px;background:#e4f4e9;color:#249b58;display:grid;place-items:center;font-size:33px}.dk-sheet-points{color:#219653;font-size:35px;font-weight:900}.dk-sheet-card h3{margin:7px 0;font-size:21px}.dk-detail-list{margin-top:20px;border:1px solid #e0e0e0;border-radius:13px;overflow:hidden;text-align:left}.dk-detail-row{display:flex;justify-content:space-between;gap:14px;padding:13px;border-bottom:1px solid #e0e0e0;font-size:13px}.dk-detail-row:last-child{border:0}.dk-detail-row b{text-align:right;overflow-wrap:anywhere}
+.dk-message{padding:15px;border-radius:13px;background:#f7f8fa;color:var(--dk-muted);font-size:13px;text-align:center}
+@media(max-width:520px){.dk-wrap{margin:16px auto 28px}.dk-wallet{padding:19px}.dk-referral-hero{grid-template-columns:minmax(0,1fr) 105px;padding:16px}.dk-gift{width:105px}.dk-tabs button{font-size:12px}.dk-code-box{padding:15px}}
 html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}
-html[data-rocy-theme="dark"] .dk-card{background:#1f2937;border-color:#374151}
-html[data-rocy-theme="dark"] .dk-card p,html[data-rocy-theme="dark"] .dk-title p{color:#cbd5e1}
-html[data-rocy-theme="dark"] .dk-note{background:#302b1c;border-color:#5b4b24;color:#f1d98f}
+html[data-rocy-theme="dark"] .dk-movement,html[data-rocy-theme="dark"] .dk-stat,html[data-rocy-theme="dark"] .dk-code-box,html[data-rocy-theme="dark"] .dk-filleul,html[data-rocy-theme="dark"] .dk-sheet-card{background:#1f2937;border-color:#374151;color:#f3f4f6}
+html[data-rocy-theme="dark"] .dk-tabs{background:#273445}html[data-rocy-theme="dark"] .dk-tabs button[aria-selected=true]{background:#374151;color:#fff}
+html[data-rocy-theme="dark"] .dk-referral-hero{background:#30291f;border-color:#684b35}html[data-rocy-theme="dark"] .dk-referral-hero p{color:#d1d5db}
+html[data-rocy-theme="dark"] .dk-copy{background:#1f2937;color:#fff;border-color:#4b5563}
+html[data-rocy-theme="dark"] .dk-empty{background:#1f2937;border-color:#4b5563}
 </style>
 </head>
 <body>
 <main class="dk-wrap">
- <header class="dk-head">
-  <span class="dk-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span>
-  <div class="dk-title"><h1>Dɔ̀kùn</h1><p>Vos points et votre espace de parrainage</p></div>
+ <header class="dk-top">
+  <div class="dk-brand"><span class="dk-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8 14.7 8l5.7.8-4.1 4 1 5.7-5.3-2.7-5.2 2.7 1-5.7-4.2-4L9.3 8z"/></svg></span><div><h1>Dɔ̀kùn</h1><p>Votre fidélité mérite des avantages.</p></div></div>
+  <button class="dk-info" type="button" id="dkInfo" aria-label="Informations sur Dɔ̀kùn">ⓘ</button>
  </header>
- <section class="dk-hero">
-  <span class="dk-eyebrow">ROCYINTER · AVANTAGES</span>
-  <h2>Chaque interaction pourra compter.</h2>
-  <p>Dɔ̀kùn réunira votre programme de points et le parrainage ROCYINTER dans un espace unique, clair et transparent.</p>
+ <section class="dk-wallet" aria-label="Solde Dɔ̀kùn">
+  <div class="dk-wallet-head"><div class="dk-wallet-label"><span class="dk-star">★</span><span>Mes Dɔ̀kùn</span></div><span class="dk-level" id="dkLevel">Bronze</span></div>
+  <div class="dk-balance"><small>VOTRE SOLDE DE POINTS</small><strong><span id="dkBalance">—</span> <span>pts</span></strong></div>
+  <div class="dk-progress"><span id="dkProgress"></span></div>
+  <div class="dk-progress-meta"><b id="dkNext">Progression vers Argent</b><span id="dkTarget">500 pts</span></div>
+  <div class="dk-wallet-foot"><svg viewBox="0 0 24 24"><path d="M3 6.5h17a1 1 0 0 1 1 1v11H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h15v3.5"/><path d="M16 12h5M17.5 12a.5.5 0 1 0 0 .01"/></svg><span>Les points ne sont pas de l'argent retirable.</span></div>
  </section>
- <section class="dk-grid" aria-label="Fonctionnalités Dɔ̀kùn">
-  <article class="dk-card">
-   <span class="dk-card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c0-1.1-1.2-2-3-2s-3 .8-3 2 1.2 2 3 2 3 .9 3 2-1.2 2-3 2-3-.8-3-2"/></svg></span>
-   <h3>Mes points</h3>
-   <p>Suivi des points gagnés, de leur origine et des avantages associés.</p>
-  </article>
-  <article class="dk-card">
-   <span class="dk-card-icon gold"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6M17 11h6"/></svg></span>
-   <h3>Parrainage</h3>
-   <p>Invitation de nouveaux membres et suivi des parrainages validés.</p>
-  </article>
+ <nav class="dk-tabs" aria-label="Navigation Dɔ̀kùn">
+  <button type="button" data-tab="points" aria-selected="true">Mes points</button>
+  <button type="button" data-tab="parrainage" aria-selected="false">Parrainage</button>
+  <button type="button" data-tab="filleuls" aria-selected="false">Mes filleuls</button>
+ </nav>
+ <section class="dk-panel" id="panel-points">
+  <h2 class="dk-section-title">Historique des points</h2>
+  <div id="dkHistory" class="dk-history"><div class="dk-message">Chargement de vos points…</div></div>
  </section>
- <p class="dk-note">Cet espace est la première structure de Dɔ̀kùn. Les soldes, règles de points, récompenses et mécanismes de parrainage seront ajoutés après validation de leur fonctionnement.</p>
+ <section class="dk-panel" id="panel-parrainage" hidden>
+  <div class="dk-referral-hero">
+   <div><span class="pill">★ PROGRAMME Dɔ̀KÙN</span><h2>Invitez vos proches.<br><em>Gagnez des points.</em></h2><p>Partagez votre code et progressez ensemble sur ROCYINTER.</p></div>
+   <svg class="dk-gift" viewBox="0 0 160 150" role="img" aria-label="Cadeau de récompense"><defs><linearGradient id="gift" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d9e0e5"/></linearGradient></defs><path d="M28 59h104v75H28z" fill="url(#gift)" stroke="#c7cdd2" stroke-width="2"/><path d="M20 49h120v22H20z" fill="#e9edf0" stroke="#c7cdd2" stroke-width="2"/><path d="M73 49h14v85H73z" fill="#e5483d"/><path d="M20 49h120v22H20z" fill="#f4f6f7"/><path d="M73 49h14v22H73z" fill="#e5483d"/><path d="M80 49c-38-1-52-21-39-32 15-12 32 11 39 32Z" fill="#d52f2b"/><path d="M80 49c38-1 52-21 39-32-15-12-32 11-39 32Z" fill="#ee5148"/><path d="M80 49c-8-23-3-36 8-36 16 0 10 22-8 36Z" fill="#b91f26"/><path d="M20 49h120" stroke="#c7cdd2" stroke-width="2"/></svg>
+  </div>
+  <div class="dk-code-box"><span class="dk-muted">VOTRE CODE PERSONNEL</span><div class="dk-code-row"><strong class="dk-code" id="dkCode">—</strong><button class="dk-copy" id="dkCopy" type="button">Copier</button></div><button class="dk-share" id="dkShare" type="button">Partager mon invitation</button></div>
+  <div class="dk-stats"><div class="dk-stat"><small>Filleuls inscrits</small><b id="dkRefCount">0</b></div><div class="dk-stat"><small>Points générés</small><b id="dkRefPoints">0</b></div></div>
+  <button class="dk-link" type="button" data-tab-go="filleuls">Voir mes filleuls →</button>
+ </section>
+ <section class="dk-panel" id="panel-filleuls" hidden>
+  <h2 class="dk-section-title">Mes filleuls</h2>
+  <p class="dk-muted">Retrouvez les invitations associées à votre code et les points qu'elles ont générés.</p>
+  <div id="dkFilleuls" class="dk-history"><div class="dk-message">Chargement…</div></div>
+  <button class="dk-link" type="button" data-tab-go="points">Voir mon activité récente →</button>
+ </section>
+ <p class="dk-message" id="dkStatus" role="status" style="margin-top:16px">Connexion aux services Dɔ̀kùn…</p>
 </main>
-</body>
-</html>
+<div class="dk-sheet" id="dkSheet" role="dialog" aria-modal="true" aria-labelledby="dkSheetTitle">
+ <div class="dk-sheet-card"><div class="dk-close"><button type="button" id="dkClose" aria-label="Fermer">×</button></div><div class="dk-sheet-icon" id="dkSheetIcon">↑</div><div class="dk-sheet-points" id="dkSheetPoints">+0 pts</div><h3 id="dkSheetTitle">Points reçus</h3><p id="dkSheetSubtitle" class="dk-muted">Crédit sur votre compte Dɔ̀kùn</p><div class="dk-detail-list" id="dkSheetDetails"></div></div>
+</div>
+<script>
+(function(){
+"use strict";
+const labels={
+ compte_verifie:"Compte vérifié",
+ premiere_annonce_approuvee:"Première annonce approuvée",
+ premiere_vente_terminee:"Première vente terminée",
+ activite_30_jours:"30 jours d'activité réelle",
+ premiere_commande_recue:"Première commande reçue",
+ deuxieme_commande_recue:"Deuxième commande terminée",
+ recompense_utilisee:"Récompense utilisée",
+ regularisation_admin:"Régularisation ROCYINTER",
+ annulation_fraude:"Annulation pour fraude"
+};
+const descriptions={
+ compte_verifie:"Votre compte a satisfait aux vérifications ROCYINTER.",
+ premiere_annonce_approuvee:"Votre première annonce a été approuvée par la modération.",
+ premiere_vente_terminee:"Une vente a été effectivement terminée et sa réception confirmée.",
+ activite_30_jours:"Votre compte a démontré une activité réelle après 30 jours.",
+ premiere_commande_recue:"Votre première commande a été payée et effectivement reçue.",
+ deuxieme_commande_recue:"Votre deuxième commande a été effectivement terminée."
+};
+let client=null,board=null;
+const $=id=>document.getElementById(id);
+function fmtDate(v){try{return new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(v));}catch(_){return "";}}
+function setTab(name){document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name?"true":"false"));["points","parrainage","filleuls"].forEach(k=>$( "panel-"+k).hidden=k!==name);}
+function showDetail(m){
+ const title=labels[m.evenement]||"Mouvement Dɔ̀kùn",positive=m.sens==="credit";
+ $("dkSheetIcon").textContent=positive?"↑":"↓";
+ $("dkSheetPoints").textContent=(positive?"+":"−")+Number(m.points||0)+" pts";
+ $("dkSheetPoints").style.color=positive?"#219653":"#bd5a45";
+ $("dkSheetTitle").textContent=title;
+ $("dkSheetSubtitle").textContent=descriptions[m.evenement]||"Détail de votre opération Dɔ̀kùn.";
+ const rows=[["Date",fmtDate(m.created_at)],["Statut",positive?"Crédité":"Débité"],["Référence",m.reference_id||m.id||"—"],["Origine",m.details?.role_recompense==="parrain"?"Récompense de parrainage":m.details?.role_recompense==="filleul"?"Récompense personnelle":"ROCYINTER"]];
+ $("dkSheetDetails").innerHTML=rows.map(([a,b])=>'<div class="dk-detail-row"><span>'+a+'</span><b>'+String(b||"—").replace(/[<>&"]/g,"")+'</b></div>').join("");
+ $("dkSheet").classList.add("open");
+}
+function render(){
+ if(!board)return;
+ const balance=Number(board.points_solde||0),level=board.niveau||"Bronze";
+ $("dkBalance").textContent=balance.toLocaleString("fr-FR");$("dkLevel").textContent=level;
+ const ranges={Bronze:[0,500,"Argent"],Argent:[500,1500,"Or"],Or:[1500,4000,"Diamant"],Diamant:[4000,4000,"Diamant"]};
+ const [start,end,next]=ranges[level]||ranges.Bronze;
+ const pct=level==="Diamant"?100:Math.max(0,Math.min(100,(balance-start)/(end-start)*100));
+ $("dkProgress").style.width=pct+"%";$("dkNext").textContent=level==="Diamant"?"Niveau maximal atteint":"Encore "+Math.max(0,end-balance).toLocaleString("fr-FR")+" pts pour "+next;$("dkTarget").textContent=level==="Diamant"?"Diamant":"Objectif : "+end.toLocaleString("fr-FR")+" pts";
+ $("dkCode").textContent=board.code_parrainage||"—";
+ const history=Array.isArray(board.historique)?board.historique:[];
+ $("dkHistory").innerHTML=history.length?history.map(m=>'<button class="dk-movement" type="button" data-move="'+m.id+'"><span class="dk-move-icon">'+(m.sens==="credit"?"↑":"↓")+'</span><span class="dk-move-main"><b>'+ (labels[m.evenement]||"Opération Dɔ̀kùn")+'</b><small>'+fmtDate(m.created_at)+'</small></span><span class="dk-points" style="color:'+(m.sens==="credit"?"#219653":"#bd5a45")+'">'+(m.sens==="credit"?"+":"−")+Number(m.points).toLocaleString("fr-FR")+'</span></button>').join(""):'<div class="dk-empty">Aucun mouvement pour le moment.<br>Vos points apparaîtront ici dès qu’une action sera validée.</div>';
+ const refs=Array.isArray(board.parrainages)?board.parrainages:[];
+ $("dkRefCount").textContent=refs.length.toLocaleString("fr-FR");
+ $("dkRefPoints").textContent=refs.reduce((n,x)=>n+Number(x.points_generes||0),0).toLocaleString("fr-FR");
+ $("dkFilleuls").innerHTML=refs.length?refs.map((r,i)=>'<div class="dk-filleul"><div><b>Filleul n°'+(i+1)+'</b><small>Invitation du '+fmtDate(r.created_at)+'</small></div><strong style="color:#219653">+'+Number(r.points_generes||0).toLocaleString("fr-FR")+' pts</strong></div>').join(""):'<div class="dk-empty">Tu n’as pas encore de filleul.<br>Partage ton code pour commencer.</div>';
+}
+async function load(){
+ const status=$("dkStatus");
+ try{
+  client=window.RocySupabase||window.supabaseClient;
+  if(!client){status.textContent="Service de connexion indisponible. Recharge la page.";return;}
+  const {data:{user},error:userError}=await client.auth.getUser();
+  if(userError||!user){status.textContent="Connecte-toi pour consulter tes points et ton parrainage.";return;}
+  const {data,error}=await client.rpc("rocy_dokun_tableau_bord");
+  if(error)throw error;
+  board=data||{};render();status.hidden=true;
+ }catch(e){console.error("Dɔ̀kùn:",e);status.textContent="Impossible de charger Dɔ̀kùn pour le moment. Réessaie après actualisation.";}
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+document.querySelectorAll("[data-tab-go]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tabGo)));
+$("dkHistory").addEventListener("click",e=>{const b=e.target.closest("[data-move]");if(!b)return;const m=(board?.historique||[]).find(x=>x.id===b.dataset.move);if(m)showDetail(m);});
+$("dkClose").addEventListener("click",()=>$("dkSheet").classList.remove("open"));
+$("dkSheet").addEventListener("click",e=>{if(e.target===$("dkSheet"))$("dkSheet").classList.remove("open");});
+$("dkInfo").addEventListener("click",()=>alert("Dɔ̀kùn récompense les actions réelles réalisées sur ROCYINTER. Les points ne sont pas convertibles en argent et ne peuvent pas être retirés."));
+$("dkCopy").addEventListener("click",async()=>{const code=board?.code_parrainage;if(!code)return;try{await navigator.clipboard.writeText(code);$("dkCopy").textContent="Copié ✓";setTimeout(()=>$("dkCopy").textContent="Copier",1800);}catch(_){alert("Ton code : "+code);}});
+$("dkShare").addEventListener("click",async()=>{const code=board?.code_parrainage;if(!code)return;const url="https://rocyinter.com/inscription.html?parrain="+encodeURIComponent(code);const share={title:"Rejoins ROCYINTER",text:"Inscris-toi sur ROCYINTER avec mon code de parrainage "+code+" et gagne des Dɔ̀kùn en participant à la marketplace.",url};try{if(navigator.share)await navigator.share(share);else{await navigator.clipboard.writeText(share.text+" "+url);alert("Invitation copiée.");}}catch(e){if(e?.name!=="AbortError")console.warn(e);}});
+document.addEventListener("DOMContentLoaded",load,{once:true});
+if(document.readyState!=="loading")load();
+})();
+</script>
+</body></html>
