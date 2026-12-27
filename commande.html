@@ -76,12 +76,14 @@ $('tabAchats').addEventListener('click',function(){activer('achats')});
 $('tabVentes').addEventListener('click',function(){activer('ventes')});
 var how=$('howItWorksOverlay'),closeHow=$('closeHow');
 function fermerHow(){how.hidden=true}
+function ouvrirHow(){how.hidden=false;closeHow.focus()}
+window.rocyOpenHowItWorks=ouvrirHow;
 closeHow.addEventListener('click',fermerHow);
 how.addEventListener('click',function(e){if(e.target===how)fermerHow()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')fermerHow()});
 window.addEventListener('message',function(e){
  if(e.origin!==location.origin||!e.data||e.data.type!=='rocy-open-how-it-works')return;
- how.hidden=false;closeHow.focus();
+ ouvrirHow();
 });
 async function init(){
  var sb=window.RocySupabase||window.supabaseClient;
