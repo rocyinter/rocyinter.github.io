@@ -450,8 +450,6 @@ async function chargerAcheteur(){
     const ok=await verifierAcheteur();
     if(!ok)return;
 
-    await // Le profil est centralisé dans profil.html et n'est pas répété ici.
-
     commandesAcheteur=await chargerCommandesAcheteur();
 
     suivisCommandes={};
@@ -828,7 +826,7 @@ async function signalerLitige(commandeId){
   const dateConfirmation=new Date(confirmation.created_at).getTime();
   if(!Number.isFinite(dateConfirmation)||
      Date.now()<dateConfirmation||
-     Date.now()-dateConfirmation>48*60*60*1000){
+     Date.now()-dateConfirmation>24*60*60*1000){
     alert("Le délai de 24 heures après ta confirmation de réception est dépassé ou la date de confirmation est invalide. Le serveur vérifiera toujours l’éligibilité.");
     return;
   }
