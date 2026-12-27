@@ -45,11 +45,6 @@ h3{color:var(--ri-ink);margin:30px 0 12px;border-bottom:1px solid var(--ri-line)
 .produit b{font-size:14px;overflow-wrap:anywhere}
 .produit a{font-size:13px;color:#765600;text-decoration:none;font-weight:800}
 .produit a.red{color:#c62828}
-#listeProduits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-#listeProduits>p{grid-column:1/-1}
-.vente{background:#fff;border:1px solid var(--ri-line);border-radius:16px;margin:0;overflow:hidden;min-width:0}
-#listeVentes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-#listeVentes>p{grid-column:1/-1}
 .vente-ligne{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;cursor:pointer;background:#fff;min-width:0}
 .vente-ligne:active{background:var(--ri-yellow-soft)}
 .vente-ligne>div:first-child{min-width:0}
@@ -102,7 +97,6 @@ h3{color:var(--ri-ink);margin:30px 0 12px;border-bottom:1px solid var(--ri-line)
 @media(max-width:900px){
   body>.container{width:calc(100% - 32px);padding:24px}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #listeVentes{grid-template-columns:1fr}
 }
 @media(max-width:600px){
   body>.container{width:calc(100% - 20px);margin:12px auto 22px;padding:18px 14px;border-radius:18px}
@@ -256,7 +250,7 @@ body>.container{width:min(1200px,100%);margin:0 auto 24px;padding:clamp(16px,3vw
  .quick-action{min-height:132px;padding:12px 5px}
  .quick-action-icon{width:50px;height:50px}
  .quick-action b{font-size:11px}
- #listeProduits,#listeVentes{grid-template-columns:1fr}
+ #listeProduits{grid-template-columns:1fr}
 }
 
 
