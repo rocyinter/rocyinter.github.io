@@ -493,52 +493,52 @@
 
         '<a href="notifications.html" data-original="🔔 Notifications" data-menu="notifications">🔔 Notifications</a>' +
 
-        '<a href="publier.html" data-original="Publier un produit" data-menu="publier">Publier un produit</a>' +
+        '<a href="publier.html" data-original="Publier une annonce" data-menu="publier">Publier une annonce</a>' +
 
         '<a href="vendeur.html" data-original="Tableau de bord" data-menu="vendeur">Tableau de bord</a>' +
 
-        '<a href="commande.html" data-original="Mes commandes" data-menu="commandes_vendeur">Mes commandes</a>' +
+        '<a href="commande.html" data-original="Commandes et ventes" data-menu="commandes_vendeur">Commandes et ventes</a>' +
 
-        '<a href="historique.html" data-original="Historique" data-menu="historique_ventes_vendeur">Historique</a>' +
+        '<a href="historique.html" data-original="Historique des opérations" data-menu="historique_ventes_vendeur">Historique des opérations</a>' +
 
-        '<a href="mes-produits-vendeur.html" data-original="Mes produits" data-menu="mes_produits_vendeur">Mes produits</a>' +
+        '<a href="mes-produits-vendeur.html" data-original="Mes annonces" data-menu="mes_produits_vendeur">Mes annonces</a>' +
 
         '<a href="releves-vendeur.html" data-original="Mes relevés" data-menu="releves_vendeur">Mes relevés</a>' +
 
         '<a href="stories.html" data-original="Stories" data-menu="stories">Stories</a>' +
 
 
-        '<a href="admin.html" data-original="Tableau Admin" data-menu="admin">Tableau Admin</a>' +
+        '<a href="admin.html" data-original="Tableau de bord administrateur" data-menu="admin">Tableau de bord administrateur</a>' +
 
         '<a href="gestion-annonces.html" data-original="Gestion des annonces" data-menu="gestion_annonces">Gestion des annonces</a>' +
 
-        '<a href="gestion-publicites.html" data-original="Gestion des publicités" data-menu="gestion_publicites">Gestion des publicités</a>' +
+        '<a href="gestion-publicites.html" data-original="Gestion des campagnes publicitaires" data-menu="gestion_publicites">Gestion des campagnes publicitaires</a>' +
 
-        '<a href="gestion-avis.html" data-original="Évaluations des vendeurs" data-menu="gestion_avis">Évaluations des vendeurs</a>' +
+        '<a href="gestion-avis.html" data-original="Avis et évaluations des vendeurs" data-menu="gestion_avis">Avis et évaluations des vendeurs</a>' +
 
-        '<a href="comptes.html" data-original="Comptes inscrits" data-menu="comptes">Comptes inscrits</a>' +
+        '<a href="comptes.html" data-original="Gestion des comptes" data-menu="comptes">Gestion des comptes</a>' +
 
         '<a href="centre_admin.html" data-original="Centre administratif" data-menu="centre_admin">Centre administratif</a>' +
 
-        '<a href="collaborateurs.html" data-original="Espace collaborateur" data-menu="collaborateur">Espace collaborateur</a>' +
+        '<a href="collaborateurs.html" data-original="Espace des collaborateurs" data-menu="collaborateur">Espace des collaborateurs</a>' +
 
-        '<a href="finances.html" data-original="Espace financier" data-menu="finances">Espace financier</a>' +
+        '<a href="finances.html" data-original="Gestion financière" data-menu="finances">Gestion financière</a>' +
 
-        '<a href="litiges.html" data-original="Espace litiges" data-menu="litiges">Espace litiges</a>' +
+        '<a href="litiges.html" data-original="Gestion des litiges" data-menu="litiges">Gestion des litiges</a>' +
 
-        '<a href="profil.html" data-original="Profil" data-menu="profil">Profil</a>' +
+        '<a href="profil.html" data-original="Mon profil" data-menu="profil">Mon profil</a>' +
 
-        '<a href="conditions.html" data-original="Conditions" data-menu="conditions">Conditions</a>' +
+        '<a href="conditions.html" data-original="Conditions générales" data-menu="conditions">Conditions générales</a>' +
 
-        '<a href="contact.html" data-original="Contact" data-menu="contact">Contact</a>' +
+        '<a href="contact.html" data-original="Nous contacter" data-menu="contact">Nous contacter</a>' +
 
-        '<a href="apropos.html" data-original="À Propos" data-menu="apropos">À Propos</a>' +
+        '<a href="apropos.html" data-original="À propos de ROCYINTER" data-menu="apropos">À propos de ROCYINTER</a>' +
 
-        '<a href="inscription.html" data-original="Inscription" data-menu="inscription">Inscription</a>' +
+        '<a href="inscription.html" data-original="Créer un compte" data-menu="inscription">Créer un compte</a>' +
 
-        '<button class="menuLink rouge" id="btnAuth" onclick="gererAuth()" data-original="Connecter">Connecter</button>' +
+        '<button class="menuLink rouge" id="btnAuth" onclick="gererAuth()" data-original="Se connecter">Se connecter</button>' +
 
-        '<button id="menuFermer" type="button" onclick="fermerMenu()" data-original="Fermer">Fermer</button>';
+        '<button id="menuFermer" type="button" onclick="fermerMenu()" data-original="Fermer le menu">Fermer le menu</button>';
 
       document.body.appendChild(menu);
     }
