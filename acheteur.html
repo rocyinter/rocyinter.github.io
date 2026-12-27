@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,follow">
-    <title>Tableau Acheteur - Rocyinter</title>
+    <title>Commandes pour mes achats — ROCYINTER</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="rocy_devise.js?v=28"></script>
 <script src="commun.js?v=8"></script>
@@ -112,35 +112,8 @@ html[data-rocy-theme="dark"] .btn-small{background:#123B5D;border-color:#123B5D;
 </head>
   <body>
     <div class="container">
-      <div class="profil">
-        <div class="avatar" id="avatarAcheteur">A</div>
-        <div>
-          <h2 id="nomAcheteur" data-original="Bonjour... 👋">Bonjour... 👋</h2>
-          <p id="villeAcheteur" data-original="Chargement...">Chargement...</p>
-          <span class="badge" id="badgeAcheteur">Compte vérifié</span>
-        </div>
-      </div>
-      <div id="noticeRetourFedaPay" class="info" role="status" aria-live="polite" hidden></div>
-      <div class="stats">
-        <div class="card">
-          <b id="statCommandes">0</b>
-          <span>Commandes</span>
-        </div>
-        <div class="card">
-          <b id="statEnCours">0</b>
-          <span>En cours</span>
-        </div>
-        <div class="card">
-          <b id="statRecues">0</b>
-          <span>Réceptions confirmées</span>
-        </div>
-        <div class="card">
-          <b id="statLitige">0</b>
-          <span>Litiges</span>
-        </div>
-      </div>
-      <button class="btn" onclick="allerAccueil()">🛒 CONTINUER MES ACHATS</button>
-      <h3>Mes commandes</h3>
+      <div id="noticeRetourFedaPay class="info" role="status" aria-live="polite" hidden></div>
+      <h3>Commandes pour mes achats</h3>
       <p style="font-size:12px;color:#666;margin:-5px 0 10px">
         Lorsque le vendeur expédie ton colis, tu peux consulter les informations d'expédition et le suivi.
         Confirme la réception uniquement lorsque tu as réellement reçu ton colis.
@@ -350,7 +323,7 @@ async function verifierAcheteur(){
   const utilisateur=data?.user;
 
   if(!utilisateur){
-    localStorage.setItem("retour_apres_connexion","acheteur.html");
+    localStorage.setItem("retour_apres_connexion","commande.html?vue=achats");
     alert("Connecte-toi à ton compte pour voir tes commandes.");
     window.location.href="connexion.html";
     return false;
@@ -477,7 +450,7 @@ async function chargerAcheteur(){
     const ok=await verifierAcheteur();
     if(!ok)return;
 
-    await chargerProfilAcheteur();
+    await // Le profil est centralisé dans profil.html et n'est pas répété ici.
 
     commandesAcheteur=await chargerCommandesAcheteur();
 
@@ -716,7 +689,7 @@ function afficherCommandes(){
       ?new Date(confirmation.created_at).getTime()
       :NaN;
     const delaiLitigeActif=Number.isFinite(confirmationDate)&&
-      Date.now()-confirmationDate<=48*60*60*1000&&
+      Date.now()-confirmationDate<=24*60*60*1000&&
       Date.now()>=confirmationDate;
 
     if(litigesSignalesSession[id]||statut==="litige"){
@@ -725,11 +698,11 @@ function afficherCommandes(){
       html+='<button class="btn-small" style="background:#fff;border:1px solid #d00;color:#d00" '+
         'onclick="signalerLitige(\''+echapperHTML(id)+'\')">'+
         '⚠️ SIGNALER UN PROBLÈME</button>';
-      html+='<small style="display:block;color:#666;margin-top:6px">Tu disposes de 48 heures après ta confirmation de réception pour ouvrir un litige.</small>';
+      html+='<small style="display:block;color:#666;margin-top:6px">Tu disposes de 24 heures après ta confirmation de réception pour ouvrir un litige.</small>';
     }else if(!confirmation&&statut!=="rembourse"&&statut!=="litige"){
-      html+='<small style="display:block;color:#666;margin-top:6px">Pour ouvrir un litige, confirme d’abord la réception réelle du colis. Le délai de signalement est ensuite de 48 heures.</small>';
+      html+='<small style="display:block;color:#666;margin-top:6px">Pour ouvrir un litige, confirme d’abord la réception réelle du colis. Le délai de signalement est ensuite de 24 heures.</small>';
     }else if(confirmation&&statut!=="rembourse"&&statut!=="litige"){
-      html+='<small style="display:block;color:#666;margin-top:6px">Le délai de 48 heures après ta confirmation de réception est dépassé. Le serveur reste seul juge de l’éligibilité.</small>';
+      html+='<small style="display:block;color:#666;margin-top:6px">Le délai de 24 heures après ta confirmation de réception est dépassé. Le serveur reste seul juge de l’éligibilité.</small>';
     }
 
     html+='</div></div>';
@@ -852,7 +825,7 @@ async function signalerLitige(commandeId){
 
   const confirmation=confirmationsCommandes[commandeId];
   if(!confirmation||!confirmation.created_at){
-    alert("Tu dois d’abord confirmer personnellement la réception réelle du colis. Le délai de signalement est de 48 heures après cette confirmation.");
+    alert("Tu dois d’abord confirmer personnellement la réception réelle du colis. Le délai de signalement est de 24 heures après cette confirmation.");
     return;
   }
 
@@ -860,7 +833,7 @@ async function signalerLitige(commandeId){
   if(!Number.isFinite(dateConfirmation)||
      Date.now()<dateConfirmation||
      Date.now()-dateConfirmation>48*60*60*1000){
-    alert("Le délai de 48 heures après ta confirmation de réception est dépassé ou la date de confirmation est invalide. Le serveur vérifiera toujours l’éligibilité.");
+    alert("Le délai de 24 heures après ta confirmation de réception est dépassé ou la date de confirmation est invalide. Le serveur vérifiera toujours l’éligibilité.");
     return;
   }
 
@@ -1005,5 +978,14 @@ if(document.readyState==="loading"){
   chargerSupabaseAcheteur();
 }
 </script>
-  </body>
+  
+<script>
+(function(){
+  if(window.parent===window || new URLSearchParams(location.search).get("embed")!=="1")return;
+  var style=document.createElement("style");style.textContent="#rocyHeader,.rocy-footer,#rocyFooter{display:none!important}body{background:transparent!important}.container{width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:16px!important}";document.head.appendChild(style);
+  function fit(){try{if(window.frameElement){var h=Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0);window.frameElement.style.height=(h+18)+"px";}}catch(e){}}
+  if(window.ResizeObserver){new ResizeObserver(fit).observe(document.documentElement);}window.addEventListener("load",fit);window.addEventListener("resize",fit);setTimeout(fit,150);setTimeout(fit,700);setTimeout(fit,1500);
+})();
+</script>
+</body>
 </html>
