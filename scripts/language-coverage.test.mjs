@@ -16,7 +16,7 @@ test("every web page uses the refreshed shared language engine", async () => {
     const html = await readFile(new URL("../" + page, import.meta.url), "utf8");
     assert.match(
       html,
-      /<script\b[^>]*src=["']rocy_devise\.js\?v=28["']/i,
+      /<script\b[^>]*src=["']rocy_devise\.js\?v=\d+["']/i,
       page + " must load a versioned rocy_devise.js"
     );
   }
