@@ -92,7 +92,7 @@ Deno.serve(async (req: Request) => {
     const telephone = normaliserTelephone(body?.telephone);
     const password = body?.password;
     const nom = String(body?.nom ?? "").trim();
-    const role = String(body?.role ?? "acheteur");
+    const role = "vendeur";
     const pays = String(body?.pays ?? "").trim();
     const ville = String(body?.ville ?? "").trim();
     const typeVendeur = String(body?.type_vendeur ?? "particulier");
@@ -113,7 +113,6 @@ Deno.serve(async (req: Request) => {
         !nom || nom.length > 200 || !["acheteur", "vendeur"].includes(role) ||
         pays.length > 100 || ville.length > 150 ||
         !["particulier", "entreprise"].includes(typeVendeur) ||
-        (role === "acheteur" && typeVendeur !== "particulier") ||
         (typeVendeur === "entreprise" && (
           !entreprise.nom_entreprise || entreprise.nom_entreprise.length > 200 ||
           !entreprise.pays_entreprise || entreprise.pays_entreprise.length > 100 ||
@@ -193,8 +192,8 @@ Deno.serve(async (req: Request) => {
         pays,
         ville,
         conditions_acceptees: true,
-        type_vendeur: role === "vendeur" ? typeVendeur : "particulier",
-        ...(role === "vendeur" && typeVendeur === "entreprise" ? entreprise : {}),
+        type_vendeur: typeVendeur,
+        ...(typeVendeur === "entreprise" ? entreprise : {}),
       },
     });
 

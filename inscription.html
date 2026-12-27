@@ -121,28 +121,17 @@ html[data-rocy-theme="dark"] .info-vendeur,html[data-rocy-theme="dark"] .info-ac
 <main class="container auth-card">
 <div class="auth-brand" aria-label="ROCYINTER"><span class="auth-brand-mark" aria-hidden="true">R</span><span class="auth-brand-name">ROCYINTER</span></div>
 <h2 class="auth-title" data-original="Crée ton compte">Crée ton compte</h2>
-<p class="sub" data-original="Choisis ton rôle pour commencer">Choisis ton rôle pour commencer</p>
+<p class="sub" data-original="Choisis ton type de compte pour commencer">Choisis ton type de compte pour commencer</p>
 <div class="auth-message" style="display:block;background:#fffbea;border-color:#f1df91;color:#5f4b00;text-align:center">
 <b data-original="Tu commences en GRATUIT - 0 F">Tu commences en GRATUIT - 0 F</b><br>
 <span data-original="GRATUIT : 5 produits max. PRO : 2 000 F / mois, illimité, badge doré. Tu pourras passer PRO plus tard.">GRATUIT : 5 produits max. PRO : 2 000 F / mois, illimité, badge doré. Tu pourras passer PRO plus tard.</span>
 </div>
-<div class="choice" role="group" aria-label="Choix du type de compte">
-<button type="button" id="btnVendeur" aria-pressed="true" onclick="choisir('vendeur')">🛍️ <span data-original="Je suis VENDEUR">Je suis VENDEUR</span><br><span data-original="Je veux vendre">Je veux vendre</span></button>
-<button type="button" id="btnAcheteur" aria-pressed="false" onclick="choisir('acheteur')">🛒 <span data-original="Je suis ACHETEUR">Je suis ACHETEUR</span><br><span data-original="Je veux acheter">Je veux acheter</span></button>
+<div class="choice" role="group" aria-label="Type de compte">
+<button type="button" id="btnParticulier" class="active" aria-pressed="true" onclick="choisirTypeVendeur('particulier')">👤 <span data-original="PARTICULIER">PARTICULIER</span><br><span data-original="Acheter et vendre avec un compte personnel">Acheter et vendre avec un compte personnel</span></button>
+<button type="button" id="btnEntreprise" aria-pressed="false" onclick="choisirTypeVendeur('entreprise')">🏢 <span data-original="ENTREPRISE">ENTREPRISE</span><br><span data-original="Compte professionnel vendeur et acheteur">Compte professionnel vendeur et acheteur</span></button>
 </div>
-<div id="infoVendeur" class="info-vendeur" data-original="Compte VENDEUR : Tu pourras publier tes produits, vendre, recevoir les commandes et envoyer les preuves en toutes sécurités.">Compte VENDEUR : Tu pourras publier tes produits, vendre, recevoir les commandes et envoyer les preuves en toutes sécurités.</div>
-<div id="infoAcheteur" class="info-acheteur" data-original="Compte ACHETEUR : Tu pourras commander sur le site en toutes sécurités, discuter logistique, suivre ton colis et cliquer sur &quot;Colis reçu&quot;.">Compte ACHETEUR : Tu pourras commander sur le site en toutes sécurités, discuter logistique, suivre ton colis et cliquer sur "Colis reçu".</div>
 <p id="msgErreur" class="auth-message" role="alert" aria-live="assertive"></p>
 <form onsubmit="inscrire(event)">
-<label for="role" data-original="Ton rôle *">Ton rôle *</label>
-<input type="text" id="role" value="vendeur" readonly>
-<div id="typeVendeurWrap" class="hidden">
-  <label>Type de vendeur *</label>
-  <div class="choice" role="group" aria-label="Type de vendeur">
-    <button type="button" id="btnParticulier" class="active" aria-pressed="true" onclick="choisirTypeVendeur('particulier')">👤 Particulier</button>
-    <button type="button" id="btnEntreprise" aria-pressed="false" onclick="choisirTypeVendeur('entreprise')">🏢 Entreprise</button>
-  </div>
-</div>
 <div id="blocEntreprise" class="hidden">
   <p class="auth-subtle">Informations légales et commerciales de l’entreprise. Ces informations ne remplacent pas le profil personnel du responsable.</p>
   <label for="nomEntreprise">Nom légal de l’entreprise *</label><input id="nomEntreprise" maxlength="200" autocomplete="organization" required disabled>
@@ -224,33 +213,6 @@ function donneesEntreprise(){
 function afficherErreur(msg){
   var el=document.getElementById('msgErreur');
   if(el){ el.style.display='block'; el.textContent=msg; }
-}
-
-function choisir(role){
-  roleChoisi = role;
-  var typeWrap=document.getElementById('typeVendeurWrap');
-  if(typeWrap)typeWrap.classList.toggle('hidden',role!=='vendeur');
-  if(role!=='vendeur')choisirTypeVendeur('particulier');
-  var elRole = document.getElementById('role');
-  var btnV = document.getElementById('btnVendeur');
-  var btnA = document.getElementById('btnAcheteur');
-  var infoV = document.getElementById('infoVendeur');
-  var infoA = document.getElementById('infoAcheteur');
-  if(!btnV || !btnA) return;
-  if(elRole) elRole.value = role;
-  btnV.classList.remove('active');
-  btnA.classList.remove('active');
-  if(infoV) infoV.style.display = 'none';
-  if(infoA) infoA.style.display = 'none';
-  btnV.setAttribute('aria-pressed', role === 'vendeur' ? 'true' : 'false');
-  btnA.setAttribute('aria-pressed', role === 'acheteur' ? 'true' : 'false');
-  if(role==='vendeur'){
-    btnV.classList.add('active');
-    if(infoV) infoV.style.display = 'block';
-  }else{
-    btnA.classList.add('active');
-    if(infoA) infoA.style.display = 'block';
-  }
 }
 
 const ROCY_PAYS_PAR_INDICATIF = {
@@ -391,7 +353,7 @@ async function inscrire(e){
   }
 
   let nom = document.getElementById('nom').value.trim();
-  const typeVendeur = roleChoisi === 'vendeur' ? typeVendeurChoisi : 'particulier';
+  const typeVendeur = typeVendeurChoisi;
   const entreprise = donneesEntreprise();
   if(typeVendeur === 'entreprise'){
     const champs=[entreprise.nom_entreprise,entreprise.pays_entreprise,entreprise.ville_entreprise,entreprise.telephone_entreprise,entreprise.email_entreprise,entreprise.ifu_entreprise,entreprise.rccm_entreprise,entreprise.gerant_prenom,entreprise.gerant_nom,entreprise.adresse_entreprise];
@@ -553,11 +515,10 @@ async function inscrire(e){
 }
 
 document.addEventListener('DOMContentLoaded', function(){
-  choisir('vendeur');
+  choisirTypeVendeur('particulier');
 });
 
 window.inscrire = inscrire;
-window.choisir = choisir;
 window.verifierMdp = verifierMdp;
 window.changerPaysDepuisIndicatif = changerPaysDepuisIndicatif;
 window.changerIndicatifDepuisPays = changerIndicatifDepuisPays;

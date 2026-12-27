@@ -542,7 +542,8 @@ async function chargerProfilVendeur() {
   }
 
   profilVendeur = res.data;
-  _estVendeur = !!profilVendeur && (profilVendeur.role === "vendeur" || profilVendeur.role === "admin");
+  // Le compte ROCYINTER est unifié : tout profil connecté dispose de l'espace achats et ventes.
+  _estVendeur = !!profilVendeur;
   document.querySelectorAll("[data-vendeur-only]").forEach(function(el){el.hidden=!_estVendeur;});
 
   if (!profilVendeur) {
