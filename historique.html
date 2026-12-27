@@ -8,7 +8,7 @@ h1{font-size:clamp(22px,3vw,28px);margin:0;font-weight:850}.sub{font-size:13px;c
 .tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;color:#34445a;font:800 13px var(--rocy-font-ui,Inter,Arial,sans-serif);cursor:pointer}.tabs button[aria-selected=true]{background:#123b5d;color:#fff}
 .list{display:grid;gap:11px}.item{display:flex;gap:13px;padding:14px;background:#fff;border:1px solid #e3e7ec;border-radius:14px;min-width:0}
 .item img{width:82px;height:82px;object-fit:cover;border-radius:10px;background:#edf0f4;flex:0 0 auto}.body{min-width:0;flex:1}.name{font-weight:850;font-size:14px;overflow-wrap:anywhere}.meta{font-size:12px;color:#647084;line-height:1.65;margin-top:5px}.price{font-weight:850;margin-top:7px}.kind{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf3f7;color:#123b5d;font-size:10px;font-weight:850;margin-top:7px}
-.state{padding:28px 14px;text-align:center;background:#fff;border:1px solid #e3e7ec;border-radius:14px;color:#647084}
+.state{padding:28px 14px;text-align:center;background:#fff;border:1px solid #e3e7ec;border-radius:14px;color:#647084}.empty-state{padding:18px 8px;text-align:center;color:#647084;background:transparent;border:0;border-radius:0}
 @media(max-width:480px){main{width:calc(100% - 18px);margin:14px auto 30px}.item{padding:11px;gap:10px}.item img{width:66px;height:66px}}
 html[data-rocy-theme=dark] body{background:#101c2c;color:#f3f4f6}html[data-rocy-theme=dark] .item,html[data-rocy-theme=dark] .state{background:#1b2a3b;border-color:#34465a;color:#f3f4f6}html[data-rocy-theme=dark] .meta,html[data-rocy-theme=dark] .sub{color:#cbd5e1}html[data-rocy-theme=dark] .tabs{background:#26364a}
 </style></head><body><main>
@@ -22,7 +22,7 @@ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){retur
 function date(v){if(!v)return 'Date non renseignée';var d=new Date(v);return isNaN(d.getTime())?'Date non renseignée':d.toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})}
 function money(v){var n=Number(v);return Number.isFinite(n)?new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(n)+' FCFA':'Montant non renseigné'}
 function render(rows,kind){
- if(!rows.length)return '<div class="state">Aucun '+(kind==='achat'?'achat évalué':'vente terminée')+' pour le moment.</div>';
+ if(!rows.length)return '<div class="empty-state">'+(kind==='achat'?'Aucun achat évalué pour le moment.':'Aucune vente terminée pour le moment.')+'</div>';
  return rows.map(function(c){
   var name=c.nom_produit||c.nom||'Article';var who=kind==='achat'?'Vendeur : '+(c.nom_vendeur||'Vendeur'):'Acheteur : '+(c.nom_acheteur||c.email_acheteur||'Acheteur');
   var img=c.photo_produit||c.photo||c.image||'';var carrier=String(c.transporteur||'');if(carrier.toLowerCase()==='autre')carrier=c.transporteur_autre||'Autre';
