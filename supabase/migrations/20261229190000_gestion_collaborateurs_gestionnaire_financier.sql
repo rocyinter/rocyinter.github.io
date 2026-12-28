@@ -20,6 +20,7 @@ select jsonb_build_object(
   'gestionnaire_annonces',jsonb_build_object('produits.lire',true,'produits.valider',true,'produits.refuser',true,'produits.signaler',true,'dokun.recompenses',true),
   'gestionnaire_commandes',jsonb_build_object('commandes.lire',true,'commandes.modifier',true,'livraisons.lire',true,'livraisons.modifier',true),
   'gestionnaire_financier',jsonb_build_object(
+   'commandes.lire',true,'commandes.modifier',true,'livraisons.lire',true,'livraisons.modifier',true,
    'paiements.lire',true,'commissions.lire',true,'fonds.lire',true,'retraits.lire',true,
    'retraits.modifier',true,'retraits.refuser',true,'retraits.declarer_paiement_manuel',true,
    'retraits.preuves.lire',true,'journal_financier.lire',true,'remboursements.traiter',true,
@@ -103,8 +104,13 @@ begin
 end;
 $function$;
 
--- Active immédiatement le droit sur les comptes financiers déjà existants.
+-- Active immédiatement les droits de gestion des collaborateurs, commandes et livraisons
+-- sur les comptes financiers déjà existants.
 update public.rocy_collaborateurs
-set permissions=coalesce(permissions,'{}'::jsonb)||jsonb_build_object('collaborateurs.gerer',true),
-    updated_at=now()
+set permissions=coalesce(permissions,'{}'::jsonb)||jsonb_build_object(
+  'collaborateurs.gerer',true,
+  'commandes.lire',true,'commandes.modifier',true,
+  'livraisons.lire',true,'livraisons.modifier',true
+),
+updated_at=now()
 where role='gestionnaire_financier' and actif=true;
