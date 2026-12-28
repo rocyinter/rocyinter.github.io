@@ -1484,7 +1484,8 @@
         afficherLienMenu("profil",true);
       }
       if(actif && !principal){
-        if(possedePermission("produits.lire")) afficherLienMenu("gestion_annonces",true);
+        // Tous les collaborateurs actifs et l’administrateur principal accèdent à la modération des annonces.
+        afficherLienMenu("gestion_annonces",true);
         if(possedePermission("avis.lire")) afficherLienMenu("gestion_avis",true);
         if(possedePermission("kyc.gerer")) afficherLienMenu("comptes",true);
         if(possedePermission("gestion_publicites")) afficherLienMenu("gestion_publicites",true);
