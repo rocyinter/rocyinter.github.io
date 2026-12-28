@@ -561,6 +561,8 @@ async function protegerPage(){
       document.getElementById("sectionCollaborateurs").open=true;
       document.getElementById("roleCollaborateur").querySelector('option[value="admin_secondaire"]').disabled=true;
       document.getElementById("nouveauRoleCollaborateur").querySelector('option[value="admin_secondaire"]').disabled=true;
+      document.getElementById("roleCollaborateur").value="gestionnaire_annonces";
+      document.getElementById("nouveauRoleCollaborateur").value="gestionnaire_annonces";
     }else{
       document.getElementById("adminConnecte").textContent=
         "Connecté en tant qu'administrateur principal : "+(user.email||"Administrateur");
@@ -710,7 +712,8 @@ function selectionnerCollaborateur(id,nom,email){
     "<b>Compte sélectionné :</b><br>"+esc(nom)+"<br>"+esc(email);
 
   document.getElementById("formCollaborateur").classList.remove("hidden");
-  document.getElementById("roleCollaborateur").value="admin_secondaire";
+  document.getElementById("roleCollaborateur").value=
+    window.ROCY_MODE_GESTION_COLLABORATEURS?"gestionnaire_annonces":"admin_secondaire";
 
   document.querySelectorAll("#listePermissions .permission-check").forEach(function(c){
     c.checked=false;
