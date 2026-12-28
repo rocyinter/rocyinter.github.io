@@ -1,4 +1,4 @@
--- Gestion des collaborateurs : accès complet au gestionnaire financier.
+-- Gestion des collaborateurs : le gestionnaire financier conserve ses droits financiers et commandes/livraisons, sans gérer les collaborateurs.
 -- L'administrateur principal conserve seul le pouvoir d'attribuer le rôle admin_secondaire.
 
 create or replace function public.rocy_configuration_permissions_collaborateur()
@@ -26,7 +26,7 @@ select jsonb_build_object(
    'retraits.preuves.lire',true,'journal_financier.lire',true,'remboursements.traiter',true,
    'litiges.lire',true,'litiges.traiter',true,'avantages.lire',true,'avantages.attribuer',true,
    'paiements.verifier',true,'kyc.gerer',true,'telephones.verifier',true,
-   'avis.lire',true,'dokun.recompenses',true,'collaborateurs.gerer',true
+   'avis.lire',true,'dokun.recompenses',true
   ),
   'service_client',jsonb_build_object('messages.lire',true,'messages.repondre',true,'reclamations.lire',true,'reclamations.traiter',true,'litiges.lire',true,'litiges.instruire',true,'avantages.lire',true,'kyc.gerer',true,'telephones.verifier',true,'avis.lire',true,'dokun.recompenses',true),
   'gestionnaire_dokun',jsonb_build_object('dokun.recompenses',true)
@@ -104,11 +104,10 @@ begin
 end;
 $function$;
 
--- Active immédiatement les droits de gestion des collaborateurs, commandes et livraisons
--- sur les comptes financiers déjà existants.
+-- Applique les droits commandes/livraisons aux comptes financiers existants et retire
+-- tout droit de gestion des collaborateurs.
 update public.rocy_collaborateurs
 set permissions=coalesce(permissions,'{}'::jsonb)||jsonb_build_object(
-  'collaborateurs.gerer',true,
   'commandes.lire',true,'commandes.modifier',true,
   'livraisons.lire',true,'livraisons.modifier',true
 ),
