@@ -112,7 +112,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const bearerMatch = authorization.match(/^Bearer\\s+(\\S+)$/i);
+    const bearerMatch = authorization.match(/^Bearer\s+(\S+)$/i);
     const token = bearerMatch ? bearerMatch[1] : "";
 
     if (!token) {
