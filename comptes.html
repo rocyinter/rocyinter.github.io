@@ -78,7 +78,7 @@ html[data-rocy-theme="dark"] td{border-color:#374151}
 <main class="wrap" id="comptesApp">
   <header class="page-head">
     <div><h1>Comptes inscrits</h1><p class="sub">Suivi des comptes, des vérifications et des dossiers d’identité.</p></div>
-    <div class="actions"><button class="btn btn-light" type="button" onclick="location.href=adminPrincipal?'admin.html':'collaborateurs.html'">Retour à mon espace</button><button class="btn btn-gold" id="refreshBtn" type="button">Actualiser</button></div>
+    <div class="actions"><a class="btn btn-dark" id="kycPageBtn" href="kyc.html" hidden style="display:inline-flex;align-items:center;text-decoration:none">Gestion des dossiers KYC</a><button class="btn btn-light" type="button" onclick="location.href=adminPrincipal?'admin.html':'collaborateurs.html'">Retour à mon espace</button><button class="btn btn-gold" id="refreshBtn" type="button">Actualiser</button></div>
   </header>
   <section class="stats" aria-label="Statistiques des comptes">
     <article class="stat"><span class="label">Personnes inscrites</span><strong id="statTotal">—</strong><small>Tous les comptes</small></article>
@@ -347,6 +347,7 @@ async function start(){
     const access=window.RocyAcces||{};
     adminPrincipal=access.est_admin_principal===true;
     canManageKyc=adminPrincipal || access.permissions?.["kyc.gerer"]===true;
+    $("kycPageBtn").hidden=!canManageKyc;
     $("statVisitesCard").hidden=!adminPrincipal;
     if(!access.connecte||!access.actif||(!adminPrincipal&&!canManageKyc)){
       $("statusMsg").textContent="Cette page est réservée aux administrateurs et aux collaborateurs disposant de la permission KYC.";
