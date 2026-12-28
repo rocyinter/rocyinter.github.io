@@ -509,7 +509,6 @@
         '<a href="gestion-annonces.html" data-original="Gestion des annonces" data-menu="gestion_annonces">Gestion des annonces</a>' +
         '<a href="gestion-publicites.html" data-original="Gestion des campagnes publicitaires" data-menu="gestion_publicites">Gestion des campagnes publicitaires</a>' +
         '<a href="admin-dokun-recompenses.html" data-original="Gestion des récompenses Dɔ̀kùn" data-menu="admin_dokun">Gestion des récompenses Dɔ̀kùn</a>' +
-        '<a href="admin-commandes-livraisons.html" data-original="Commandes et livraisons" data-menu="admin_commandes">Commandes et livraisons</a>' +
         '<a href="gestion-avis.html" data-original="Avis et évaluations des vendeurs" data-menu="gestion_avis">Avis et évaluations des vendeurs</a>' +
         '<a href="comptes.html" data-original="Gestion des comptes" data-menu="comptes">Gestion des comptes</a>' +
         '<a href="centre_admin.html" data-original="Centre administratif" data-menu="centre_admin">Centre administratif</a>' +
@@ -1520,7 +1519,7 @@
     }
     var adminHeading=document.getElementById("menuAdminHeading");
     if(adminHeading){
-      var adminLinks=menu?menu.querySelectorAll('[data-menu="admin"],[data-menu="gestion_annonces"],[data-menu="gestion_publicites"],[data-menu="gestion_avis"],[data-menu="comptes"],[data-menu="centre_admin"],[data-menu="collaborateur"],[data-menu="finances"],[data-menu="litiges"], [data-menu="admin_dokun"], [data-menu="admin_commandes"]'):[];
+      var adminLinks=menu?menu.querySelectorAll('[data-menu="admin"],[data-menu="gestion_annonces"],[data-menu="gestion_publicites"],[data-menu="gestion_avis"],[data-menu="comptes"],[data-menu="centre_admin"],[data-menu="collaborateur"],[data-menu="finances"],[data-menu="litiges"], [data-menu="admin_dokun"]'):[];
       adminHeading.hidden=!Array.prototype.some.call(adminLinks,function(link){return !link.hidden;});
     }
 
