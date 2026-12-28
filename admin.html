@@ -156,6 +156,8 @@ html[data-rocy-theme="dark"] .mode-collab button.actif{background:var(--ri-sapph
 html[data-rocy-theme="dark"] th{background:#123B5D}
 html[data-rocy-theme="dark"] .permission-item{background:#142235;border-color:#374151}
 
+html[data-rocy-collab-manager="true"] #adminApp > .admin-section:not(#sectionCollaborateurs){display:none!important}
+html[data-rocy-collab-manager="true"] #sectionCollaborateurs{display:block!important}
 </style>
     <link rel="stylesheet" href="rocy_design_system.css?v=4">
 </head>
@@ -182,7 +184,7 @@ html[data-rocy-theme="dark"] .permission-item{background:#142235;border-color:#3
         </div>
       </details>
       <!-- GESTION DES COLLABORATEURS -->
-      <details class="box admin-section">
+      <details class="box admin-section" id="sectionCollaborateurs">
         <summary>👥 Gestion des collaborateurs</summary>
         <div class="admin-section-content">
         <details class="rocy-help"><summary>Comprendre les rôles et les accès</summary><p class="note">Attribue un rôle à un compte existant ou invite une nouvelle personne. Le compte ROCYINTER permet à chaque utilisateur d’acheter et de vendre. Le rôle professionnel de collaborateur reste distinct de ce compte. La désactivation d’une collaboration retire les accès professionnels sans supprimer les opérations du compte.</p></details>
@@ -537,18 +539,32 @@ async function protegerPage(){
       }
     }
 
+    const estPrincipal=acces.est_admin_principal===true;
+    const permissionCollaborateurs=await supabaseAdmin.rpc("rocy_a_permission",{p_permission:"collaborateurs.gerer"});
+    const gestionnaireCollaborateurs=!estPrincipal && !permissionCollaborateurs.error && permissionCollaborateurs.data===true;
+
     if(
-      acces.est_admin_principal!==true ||
       acces.connecte!==true ||
-      acces.actif!==true
+      acces.actif!==true ||
+      (!estPrincipal && !gestionnaireCollaborateurs)
     ){
-      alert("⛔ Accès réservé à l'administrateur principal ROCYINTER.");
+      alert("⛔ Accès réservé à l’administrateur principal ou au gestionnaire autorisé des collaborateurs.");
       redirigerSelonProfil(acces.role||"visiteur");
       return false;
     }
 
-    document.getElementById("adminConnecte").textContent=
-      "Connecté en tant qu'administrateur principal : "+(user.email||"Administrateur");
+    window.ROCY_MODE_GESTION_COLLABORATEURS=gestionnaireCollaborateurs;
+    if(gestionnaireCollaborateurs){
+      document.documentElement.setAttribute("data-rocy-collab-manager","true");
+      document.getElementById("adminConnecte").textContent=
+        "Gestion des collaborateurs — "+(user.email||"Gestionnaire financier");
+      document.getElementById("sectionCollaborateurs").open=true;
+      document.getElementById("roleCollaborateur").querySelector('option[value="admin_secondaire"]').disabled=true;
+      document.getElementById("nouveauRoleCollaborateur").querySelector('option[value="admin_secondaire"]').disabled=true;
+    }else{
+      document.getElementById("adminConnecte").textContent=
+        "Connecté en tant qu'administrateur principal : "+(user.email||"Administrateur");
+    }
 
     if(window.RocyRestaurerDevise)window.RocyRestaurerDevise();
 
@@ -1574,6 +1590,11 @@ window.repasserGratuit=repasserGratuit;
 
   const autorise=await protegerPage();
   if(!autorise)return;
+
+  if(window.ROCY_MODE_GESTION_COLLABORATEURS){
+    await chargerCollaborateurs();
+    return;
+  }
 
   await chargerAdmin();
   await chargerVerificationsTelephoneAdmin();
