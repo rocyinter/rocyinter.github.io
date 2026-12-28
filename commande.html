@@ -31,7 +31,7 @@ html[data-rocy-theme=dark] body{background:#101c2c;color:#f3f4f6}html[data-rocy-
 </nav>
 <section id="panelAchats" class="panel" role="tabpanel" aria-labelledby="tabAchats"><iframe id="frameAchats" title="Commandes pour mes achats" loading="eager"></iframe></section>
 <section id="panelVentes" class="panel" role="tabpanel" aria-labelledby="tabVentes" hidden><iframe id="frameVentes" title="Commandes pour mes ventes" loading="lazy"></iframe></section>
-<section id="panelAdmin" class="panel" role="tabpanel" aria-labelledby="tabAdmin" hidden><div class="admin-tools"><div class="admin-tools-head"><div><h2>Suivi administratif des commandes et livraisons</h2><p>Consultez les commandes et gérez les étapes de livraison après expédition.</p></div><button type="button" id="refreshAdmin">Actualiser</button></div><div class="admin-stats"><div><b id="adminTotal">—</b><span>Commandes affichées</span></div><div><b id="adminExpediees">—</b><span>Expédiées</span></div><div><b id="adminSuivies">—</b><span>Suivi commencé</span></div><div><b id="adminLivrees">—</b><span>Livrées par transporteur</span></div></div><label class="admin-search" for="adminSearch">Rechercher une commande, un produit, un acheteur ou un vendeur</label><input id="adminSearch" type="search" placeholder="Nom, référence ou numéro de suivi"><div id="adminMessage" class="message" role="status">Chargement des commandes…</div><div id="adminOrders" class="admin-orders"></div></div></section>
+<section id="panelAdmin" class="panel" role="tabpanel" aria-labelledby="tabAdmin" hidden><div class="admin-tools"><div class="admin-tools-head"><div><h2>Suivi administratif des commandes et livraisons</h2><p>Consultez les commandes et gérez les étapes de livraison après expédition.</p></div><button type="button" id="refreshAdmin">Actualiser</button></div><div class="admin-stats"><div><b id="adminTotal">—</b><span>Commandes affichées</span></div><div><b id="adminAttente">—</b><span>À expédier</span></div><div><b id="adminExpediees">—</b><span>Expédiées</span></div><div><b id="adminRecues">—</b><span>Réception confirmée</span></div></div><label class="admin-search" for="adminSearch">Rechercher une commande, un produit, un acheteur ou un vendeur</label><input id="adminSearch" type="search" placeholder="Nom, référence ou numéro de suivi"><div id="adminMessage" class="message" role="status">Chargement des commandes…</div><div id="adminOrders" class="admin-orders"></div></div></section>
 </div></main>
 <div id="howItWorksOverlay" class="how-overlay" hidden role="presentation">
   <section class="how-dialog" role="dialog" aria-modal="true" aria-labelledby="howTitle">
@@ -113,8 +113,9 @@ async function chargerAdminOrders(){
   if(r.error)throw r.error;
   adminOrdersCache=r.data||[];
   $('adminTotal').textContent=adminOrdersCache.length;
+  $('adminAttente').textContent=adminOrdersCache.filter(function(o){return o.statut==='paiement_confirme'}).length;
   $('adminExpediees').textContent=adminOrdersCache.filter(function(o){return o.statut==='envoye'}).length;
-  $('adminSuivies').textContent='—';$('adminLivrees').textContent='—';
+  $('adminRecues').textContent=adminOrdersCache.filter(function(o){return o.statut==='colis_recu'}).length;
   $('adminMessage').textContent=adminOrdersCache.length+' commande(s) chargée(s).';
   showAdminOrders();
  }catch(e){console.error(e);$('adminMessage').textContent='Impossible de charger les commandes avec les autorisations actuelles.'}
@@ -134,8 +135,8 @@ async function init(){
  if(!sb){$('message').textContent='Le service sécurisé est indisponible. Rechargez la page.';return}
  try{var u=await sb.auth.getUser();if(u.error)throw u.error;if(!u.data||!u.data.user){localStorage.setItem('retour_apres_connexion','commande.html');location.href='connexion.html';return}
  $('message').hidden=true;$('workspace').hidden=false;
- var perms=await Promise.all([sb.rpc('rocy_a_permission',{p_permission:'commandes.lire'}),sb.rpc('rocy_a_permission',{p_permission:'livraisons.modifier'})]);
- if(!perms[0].error&&perms[0].data===true&&perms[1].data===true){$('tabAdmin').hidden=false;$('tabAdmin').addEventListener('click',function(){activer('admin');chargerAdminOrders()});$('refreshAdmin').addEventListener('click',chargerAdminOrders);$('adminSearch').addEventListener('input',showAdminOrders);}
+ var perms=await Promise.all(['commandes.lire','commandes.modifier','livraisons.lire','livraisons.modifier'].map(function(p){return sb.rpc('rocy_a_permission',{p_permission:p})}));
+ if(perms.every(function(r){return !r.error&&r.data===true})){$('tabAdmin').hidden=false;$('tabAdmin').addEventListener('click',function(){activer('admin');chargerAdminOrders()});$('refreshAdmin').addEventListener('click',chargerAdminOrders);$('adminSearch').addEventListener('input',showAdminOrders);}
  var vue=new URLSearchParams(location.search).get('vue')||'achats';activer(vue);
  if(vue==='admin'&&!$('tabAdmin').hidden)chargerAdminOrders();
  }catch(e){$('message').textContent=e.message||'Impossible de vérifier votre compte.'}
