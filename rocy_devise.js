@@ -1472,6 +1472,7 @@
       }
       if(actif && principal){
         afficherLienMenu("gestion_publicites",true);
+        afficherLienMenu("admin_dokun",true);
         afficherLienMenu("stories",true);
         afficherLienMenu("messages",true);
         afficherLienMenu("publier",true);
