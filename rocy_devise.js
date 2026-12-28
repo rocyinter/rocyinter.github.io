@@ -508,6 +508,7 @@
         '<a href="admin.html" data-original="Tableau de bord administrateur" data-menu="admin">Tableau de bord administrateur</a>' +
         '<a href="gestion-annonces.html" data-original="Gestion des annonces" data-menu="gestion_annonces">Gestion des annonces</a>' +
         '<a href="gestion-publicites.html" data-original="Gestion des campagnes publicitaires" data-menu="gestion_publicites">Gestion des campagnes publicitaires</a>' +
+        '<a href="admin-dokun-recompenses.html" data-original="Gestion des récompenses Dɔ̀kùn" data-menu="admin_dokun">Gestion des récompenses Dɔ̀kùn</a>' +
         '<a href="gestion-avis.html" data-original="Avis et évaluations des vendeurs" data-menu="gestion_avis">Avis et évaluations des vendeurs</a>' +
         '<a href="comptes.html" data-original="Gestion des comptes" data-menu="comptes">Gestion des comptes</a>' +
         '<a href="centre_admin.html" data-original="Centre administratif" data-menu="centre_admin">Centre administratif</a>' +
@@ -1444,6 +1445,7 @@
     afficherLienMenu("admin",false);
     afficherLienMenu("gestion_annonces",false);
     afficherLienMenu("gestion_publicites",false);
+    afficherLienMenu("admin_dokun",false);
     afficherLienMenu("gestion_avis",false);
     afficherLienMenu("comptes",false);
     afficherLienMenu("centre_admin",false);
@@ -1489,6 +1491,7 @@
         if(possedePermission("avis.lire")) afficherLienMenu("gestion_avis",true);
         if(possedePermission("kyc.gerer")) afficherLienMenu("comptes",true);
         if(possedePermission("gestion_publicites")) afficherLienMenu("gestion_publicites",true);
+        if(possedePermission("dokun.recompenses")) afficherLienMenu("admin_dokun",true);
         if(aAuMoinsUnePermission()) afficherLienMenu("collaborateur",true);
 
         if([
@@ -1512,7 +1515,7 @@
     }
     var adminHeading=document.getElementById("menuAdminHeading");
     if(adminHeading){
-      var adminLinks=menu?menu.querySelectorAll('[data-menu="admin"],[data-menu="gestion_annonces"],[data-menu="gestion_publicites"],[data-menu="gestion_avis"],[data-menu="comptes"],[data-menu="centre_admin"],[data-menu="collaborateur"],[data-menu="finances"],[data-menu="litiges"]'):[];
+      var adminLinks=menu?menu.querySelectorAll('[data-menu="admin"],[data-menu="gestion_annonces"],[data-menu="gestion_publicites"],[data-menu="gestion_avis"],[data-menu="comptes"],[data-menu="centre_admin"],[data-menu="collaborateur"],[data-menu="finances"],[data-menu="litiges"], [data-menu="admin_dokun"]'):[];
       adminHeading.hidden=!Array.prototype.some.call(adminLinks,function(link){return !link.hidden;});
     }
 
