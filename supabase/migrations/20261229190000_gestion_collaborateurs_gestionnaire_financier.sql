@@ -102,3 +102,9 @@ begin
  'ancien_actif',v_ancien_actif,'nouvel_actif',v_nouvel_actif,'collaborateur_existant',v_existe),'rpc');
 end;
 $function$;
+
+-- Active immédiatement le droit sur les comptes financiers déjà existants.
+update public.rocy_collaborateurs
+set permissions=coalesce(permissions,'{}'::jsonb)||jsonb_build_object('collaborateurs.gerer',true),
+    updated_at=now()
+where role='gestionnaire_financier' and actif=true;
