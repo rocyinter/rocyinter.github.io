@@ -260,7 +260,7 @@
   #menuBox .menuBonjour{margin:8px 2px 10px;padding:12px 13px;border-radius:12px;background:#F8F0D9;color:#594300;font-size:13px;font-weight:600;line-height:1.45}
   #menuBox .menuSectionLabel{margin:13px 4px 4px;padding:9px 8px 5px;border-top:1px solid var(--rocy-menu-line);color:#687789;font:700 11px/1.3 var(--rocy-font-ui,Inter,sans-serif);letter-spacing:.09em;text-transform:uppercase}
   #menuBox .menuLangBtn{justify-content:space-between}
-  #menuBox .menuLangBtn span:first-of-type{margin-left:auto;color:#687789;font-weight:600}
+  #menuBox .menuLangBtn #langLabel{margin-left:auto;color:#687789;font-weight:600}
   #menuBox a,#menuBox .menuLink{width:100%;min-height:46px;display:flex;align-items:center;gap:10px;padding:11px 13px;border:0;border-radius:11px;background:transparent;color:var(--rocy-menu-ink);text-align:start;text-decoration:none;font:550 14px/1.35 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer;transition:background .16s ease,color .16s ease}
   #menuBox a:hover,#menuBox .menuLink:hover{background:#f5f6f8}
   #menuBox a[aria-current="page"]{background:#F8F0D9;color:#594300;font-weight:700}
@@ -507,7 +507,7 @@
         '<a href="comptes-suivis.html" data-original="Comptes suivis" data-menu="comptes_suivis">Comptes suivis</a>' +
         '<a href="stories.html" data-original="Stories" data-menu="stories">Stories</a>' +
         '<div class="menuSectionLabel" data-original="Préférences et assistance">Préférences et assistance</div>' +
-        '<button type="button" class="menuLink menuLangBtn" aria-controls="langBox" aria-expanded="false" onclick="toggleLang(event)" data-original="Langue">Langue <span id="langLabel">Français</span><span aria-hidden="true">⌄</span></button>' +
+        '<button type="button" class="menuLink menuLangBtn" aria-controls="langBox" aria-expanded="false" onclick="toggleLang(event)"><span data-original="Langue">Langue</span><span id="langLabel">Français</span><span aria-hidden="true">⌄</span></button>' +
         '<a href="notifications.html" data-original="Notifications" data-menu="notifications">Notifications</a>' +
         '<a href="contact.html" data-original="Aide et contact" data-menu="contact">Aide et contact</a>' +
         '<div class="menuSectionLabel" data-original="Informations">Informations</div>' +
