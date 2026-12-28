@@ -906,10 +906,10 @@ async function chargerProfil(){
     const identiteCommerciale = data.type_vendeur==='entreprise'
       ? (data.nom_entreprise || data.nom_complet || data.nom || 'Mon profil')
       : (data.nom_complet || data.nom || 'Mon profil');
-    texte('identiteProfil',nomPersonnel || identiteCommerciale || 'Mon profil');
     const nomPersonnel = data.type_vendeur==='entreprise'
-      ? [data.gerant_prenom,data.gerant_nom].filter(Boolean).join(' ') || data.nom_complet || data.nom
+      ? [data.gerant_prenom,data.gerant_nom].filter(Boolean).join(' ') || data.nom_complet || data.nom || data.nom_entreprise
       : (data.nom_complet || data.nom);
+    texte('identiteProfil',nomPersonnel || identiteCommerciale || 'Mon profil');
 
     texte('emailProfil',email);
 
