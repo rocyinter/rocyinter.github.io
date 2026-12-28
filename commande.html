@@ -124,7 +124,10 @@ async function chargerAdminOrders(){
 async function chargerHistoriqueAdmin(id){
  var zone=$('history-'+id);if(!zone||zone.dataset.loaded==='1')return;
  zone.textContent='Chargement du suivi…';
- try{var r=await window.RocySupabase.rpc('rocy_livraison_consulter_suivi',{p_commande_id:id});if(r.error)throw r.error;var rows=r.data||[];zone.innerHTML=rows.length?rows.map(function(x){return '<p><b>'+escAdmin(x.statut_suivi)+'</b> · '+escAdmin(adminDate(x.created_at))+(x.note?' — '+escAdmin(x.note):'')+(x.preuve_livraison?' · <a href="'+escAdmin(x.preuve_livraison)+'" target="_blank" rel="noopener noreferrer">Preuve</a>':'')+'</p>'}).join(''):'Aucune étape enregistrée.';zone.dataset.loaded='1';}catch(e){console.error(e);zone.textContent='Historique indisponible.'}
+ try{var r=await window.RocySupabase.rpc('rocy_livraison_consulter_suivi',{p_commande_id:id});if(r.error)throw r.error;var rows=r.data||[];zone.innerHTML=rows.length?rows.map(function(x){return '<p><b>'+escAdmin(x.statut_suivi)+'</b> · '+escAdmin(adminDate(x.created_at))+(x.note?' — '+escAdmin(x.note):'')+(x.preuve_livraison?' · <a href="'+escAdmin(x.preuve_livraison)+'" target="_blank" rel="noopener noreferrer">Preuve</a>':'')+'</p>'}).join(''):'Aucune étape enregistrée.';
+ var form=zone.closest('.admin-order').querySelector('form[data-track]');
+ if(form){var last=rows.length?rows[rows.length-1].statut_suivi:null;var next=last===null?['pris_en_charge']:last==='pris_en_charge'?['en_transit','incident']:last==='en_transit'?['tentative_livraison','livre_transporteur','incident']:last==='tentative_livraison'?['en_transit','livre_transporteur','incident']:last==='incident'?['en_transit','tentative_livraison']:[];var labels={pris_en_charge:'Pris en charge',en_transit:'En transit',tentative_livraison:'Tentative de livraison',livre_transporteur:'Livré par le transporteur',incident:'Incident'};form.elements.statut.innerHTML=next.map(function(v){return '<option value="'+v+'">'+labels[v]+'</option>'}).join('');form.hidden=next.length===0;}
+ zone.dataset.loaded='1';}catch(e){console.error(e);zone.textContent='Historique indisponible.'}
 }
 async function ajouterEtapeAdmin(form){
  var id=form.dataset.track,fd=new FormData(form),status=fd.get('statut'),proof=String(fd.get('preuve')||'').trim(),note=String(fd.get('note')||'').trim(),btn=form.querySelector('button');
