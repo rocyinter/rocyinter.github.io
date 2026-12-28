@@ -244,6 +244,7 @@
   #rocyHeader .langBtn:hover,#rocyHeader .menuBtn:hover,#rocyHeader .notifBtn:hover,#rocyHeader button[aria-expanded="true"]{background:rgba(214,169,40,.18);border-color:rgba(214,169,40,.72)}
   #rocyHeader button:focus-visible,#langBox button:focus-visible,#menuBox button:focus-visible,#menuBox a:focus-visible{outline:3px solid #D6A928;outline-offset:3px}
   .popMenu#langBox{display:none;position:fixed;top:74px;right:clamp(12px,2.5vw,28px);width:min(270px,calc(100vw - 24px));max-height:min(72vh,480px);overflow:auto;z-index:1300;padding:9px;background:var(--rocy-menu-surface);color:var(--rocy-menu-ink);border:1px solid #e8ebf0;border-radius:18px;box-shadow:var(--rocy-menu-shadow)}
+  .popMenu#langBox.menu-inline-languages{position:static;top:auto;right:auto;width:100%;max-width:none;max-height:none;margin:0 0 8px;padding:7px;background:rgba(16,28,44,.035);border:1px solid var(--rocy-menu-line);border-radius:12px;box-shadow:none;z-index:auto}
   #langBox .lang-option{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:var(--rocy-menu-ink);text-align:start;font:500 14px/1.4 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer;transition:background .16s ease,color .16s ease}
   #langBox .lang-option:hover{background:#f5f6f8}
   #langBox .lang-option[aria-pressed="true"]{background:#F8F0D9;color:#594300;font-weight:700}
@@ -257,6 +258,9 @@
   #menuBox .menuHead b{color:var(--rocy-menu-ink);font:800 21px/1.2 var(--rocy-font-display,Manrope,sans-serif);letter-spacing:.035em}
   #menuBox .inter{color:var(--rocy-brand-gold)}
   #menuBox .menuBonjour{margin:8px 2px 10px;padding:12px 13px;border-radius:12px;background:#F8F0D9;color:#594300;font-size:13px;font-weight:600;line-height:1.45}
+  #menuBox .menuSectionLabel{margin:13px 4px 4px;padding:9px 8px 5px;border-top:1px solid var(--rocy-menu-line);color:var(--rocy-menu-muted);font:700 11px/1.3 var(--rocy-font-ui,Inter,sans-serif);letter-spacing:.09em;text-transform:uppercase}
+  #menuBox .menuLangBtn{justify-content:space-between}
+  #menuBox .menuLangBtn span:first-of-type{margin-left:auto;color:var(--rocy-menu-muted);font-weight:600}
   #menuBox a,#menuBox .menuLink{width:100%;min-height:46px;display:flex;align-items:center;gap:10px;padding:11px 13px;border:0;border-radius:11px;background:transparent;color:var(--rocy-menu-ink);text-align:start;text-decoration:none;font:550 14px/1.35 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer;transition:background .16s ease,color .16s ease}
   #menuBox a:hover,#menuBox .menuLink:hover{background:#f5f6f8}
   #menuBox a[aria-current="page"]{background:#F8F0D9;color:#594300;font-weight:700}
@@ -443,6 +447,8 @@
       }
     }
 
+    if(!auth){var headerLang=h.querySelector(".langBtn");if(headerLang)headerLang.remove();}
+
     var langTrigger = h.querySelector(".langBtn");
     if(langTrigger){
       langTrigger.setAttribute("aria-controls","langBox");
@@ -497,61 +503,33 @@
         '<div class="menuHead"><b class="menuLogoWrap"><img class="rocyLogoMenu" src="Logo%20e-commerce%20Rocyinter%20dynamique.png" alt="ROCYINTER"></b></div>' +
         '<div class="menuBonjour" id="menuBonjour" aria-live="polite">Bienvenue</div>' +
         '<button type="button" class="menuLink" id="rocyThemeToggle" onclick="window.RocyBasculerTheme()" data-original="Activer le mode sombre">🌙 Activer le mode sombre</button>' +
-
-        '<a href="index.html" data-original="Accueil" data-menu="accueil">Accueil</a>' +
-
-        '<a href="messages.html" data-original="💬 Messages" data-menu="messages">💬 Messages</a>' +
-
-        '<a href="notifications.html" data-original="🔔 Notifications" data-menu="notifications">🔔 Notifications</a>' +
-
-        '<a href="publier.html" data-original="Publier une annonce" data-menu="publier">Publier une annonce</a>' +
-
-        '<a href="vendeur.html" data-original="Tableau de bord" data-menu="vendeur">Tableau de bord</a>' +
-
-        '<a href="commande.html" data-original="Commandes et ventes" data-menu="commandes_vendeur">Commandes et ventes</a>' +
-
-        '<a href="historique.html" data-original="Historique des opérations" data-menu="historique_ventes_vendeur">Historique des opérations</a>' +
-
-        '<a href="mes-produits-vendeur.html" data-original="Mes annonces" data-menu="mes_produits_vendeur">Mes annonces</a>' +
-
-        '<a href="releves-vendeur.html" data-original="Mes relevés" data-menu="releves_vendeur">Mes relevés</a>' +
-
+        '<div class="menuSectionLabel" id="menuDiscoverHeading">Découvrir</div>' +
+        '<a href="comptes-suivis.html" data-original="Comptes suivis" data-menu="comptes_suivis">Comptes suivis</a>' +
         '<a href="stories.html" data-original="Stories" data-menu="stories">Stories</a>' +
-
-
-        '<a href="admin.html" data-original="Tableau de bord administrateur" data-menu="admin">Tableau de bord administrateur</a>' +
-
-        '<a href="gestion-annonces.html" data-original="Gestion des annonces" data-menu="gestion_annonces">Gestion des annonces</a>' +
-
-        '<a href="gestion-publicites.html" data-original="Gestion des campagnes publicitaires" data-menu="gestion_publicites">Gestion des campagnes publicitaires</a>' +
-
-        '<a href="gestion-avis.html" data-original="Avis et évaluations des vendeurs" data-menu="gestion_avis">Avis et évaluations des vendeurs</a>' +
-
-        '<a href="comptes.html" data-original="Gestion des comptes" data-menu="comptes">Gestion des comptes</a>' +
-
-        '<a href="centre_admin.html" data-original="Centre administratif" data-menu="centre_admin">Centre administratif</a>' +
-
-        '<a href="collaborateurs.html" data-original="Espace des collaborateurs" data-menu="collaborateur">Espace des collaborateurs</a>' +
-
-        '<a href="finances.html" data-original="Gestion financière" data-menu="finances">Gestion financière</a>' +
-
-        '<a href="litiges.html" data-original="Gestion des litiges" data-menu="litiges">Gestion des litiges</a>' +
-
-        '<a href="profil.html" data-original="Mon profil" data-menu="profil">Mon profil</a>' +
-
+        '<div class="menuSectionLabel">Préférences et assistance</div>' +
+        '<button type="button" class="menuLink menuLangBtn" aria-controls="langBox" aria-expanded="false" onclick="toggleLang(event)" data-original="Langue">Langue <span id="langLabel">Français</span><span aria-hidden="true">⌄</span></button>' +
+        '<a href="notifications.html" data-original="Notifications" data-menu="notifications">Notifications</a>' +
+        '<a href="contact.html" data-original="Aide et contact" data-menu="contact">Aide et contact</a>' +
+        '<div class="menuSectionLabel">Informations</div>' +
         '<a href="conditions.html" data-original="Conditions générales" data-menu="conditions">Conditions générales</a>' +
-
-        '<a href="contact.html" data-original="Nous contacter" data-menu="contact">Nous contacter</a>' +
-
         '<a href="apropos.html" data-original="À propos de ROCYINTER" data-menu="apropos">À propos de ROCYINTER</a>' +
-
+        '<div class="menuSectionLabel" id="menuAdminHeading" hidden>Administration</div>' +
+        '<a href="admin.html" data-original="Tableau de bord administrateur" data-menu="admin">Tableau de bord administrateur</a>' +
+        '<a href="gestion-annonces.html" data-original="Gestion des annonces" data-menu="gestion_annonces">Gestion des annonces</a>' +
+        '<a href="gestion-publicites.html" data-original="Gestion des campagnes publicitaires" data-menu="gestion_publicites">Gestion des campagnes publicitaires</a>' +
+        '<a href="gestion-avis.html" data-original="Avis et évaluations des vendeurs" data-menu="gestion_avis">Avis et évaluations des vendeurs</a>' +
+        '<a href="comptes.html" data-original="Gestion des comptes" data-menu="comptes">Gestion des comptes</a>' +
+        '<a href="centre_admin.html" data-original="Centre administratif" data-menu="centre_admin">Centre administratif</a>' +
+        '<a href="collaborateurs.html" data-original="Espace des collaborateurs" data-menu="collaborateur">Espace des collaborateurs</a>' +
+        '<a href="finances.html" data-original="Gestion financière" data-menu="finances">Gestion financière</a>' +
+        '<a href="litiges.html" data-original="Gestion des litiges" data-menu="litiges">Gestion des litiges</a>' +
         '<a href="inscription.html" data-original="Créer un compte" data-menu="inscription">Créer un compte</a>' +
-
         '<button class="menuLink rouge" id="btnAuth" onclick="gererAuth()" data-original="Se connecter">Se connecter</button>' +
-
         '<button id="menuFermer" type="button" onclick="fermerMenu()" data-original="Fermer le menu">Fermer le menu</button>';
 
       document.body.appendChild(menu);
+      var menuLanguageBox=document.getElementById("langBox");
+      if(menuLanguageBox){menuLanguageBox.classList.add("menu-inline-languages");menu.appendChild(menuLanguageBox);}
     }
 
     if(auth){
@@ -1357,7 +1335,7 @@
       var check=option.querySelector(".lang-check");
       if(check) check.textContent=active?"✓":"";
     });
-    var bouton=document.querySelector("#rocyHeader .langBtn");
+    var bouton=document.querySelector("#menuBox .menuLangBtn")||document.querySelector("#rocyHeader .langBtn");
     if(bouton) bouton.setAttribute("aria-expanded","false");
     if(typeof window.fermerMenu==="function") window.fermerMenu();
 
@@ -1371,11 +1349,12 @@
   window.toggleLang = function(e){
     if(e) e.stopPropagation();
     var b=document.getElementById("langBox");
-    window.fermerMenu();
+    var menuButton=document.querySelector("#menuBox .menuLangBtn");
+    var bouton=menuButton||document.querySelector("#rocyHeader .langBtn");
+    if(!menuButton) window.fermerMenu();
     if(b){
       var ouvrir=b.style.display!=="block";
       b.style.display=ouvrir?"block":"none";
-      var bouton=document.querySelector("#rocyHeader .langBtn");
       if(bouton) bouton.setAttribute("aria-expanded",ouvrir?"true":"false");
       if(ouvrir){var actif=b.querySelector('[data-lang="'+(window.LANGUE_ACTUELLE||"fr")+'"]');if(actif)actif.focus();}
     }
@@ -1390,7 +1369,7 @@
     var l = document.getElementById("langBox");
 
     if(l) l.style.display = "none";
-    var langButton=document.querySelector("#rocyHeader .langBtn");if(langButton)langButton.setAttribute("aria-expanded","false");
+    var langButton=document.querySelector("#menuBox .menuLangBtn")||document.querySelector("#rocyHeader .langBtn");if(langButton)langButton.setAttribute("aria-expanded","false");
     if(!m) return;
 
     if(m.classList.contains("open")){
@@ -1483,9 +1462,11 @@
     afficherLienMenu("finances",false);
     afficherLienMenu("litiges",false);
     afficherLienMenu("profil",false);
+    afficherLienMenu("comptes_suivis",false);
 
     if(connecte){
       afficherLienMenu("profil",true);
+      afficherLienMenu("comptes_suivis",true);
       afficherLienMenu("notifications",true);
       // Un espace unique pour tous les membres : tableau de bord, commandes et historique.
       afficherLienMenu("vendeur",true);
@@ -1533,6 +1514,18 @@
         }
       }
     }
+    var menu=document.getElementById("menuBox");
+    var discoverHeading=document.getElementById("menuDiscoverHeading");
+    if(discoverHeading){
+      var discoverLinks=menu?menu.querySelectorAll('[data-menu="comptes_suivis"],[data-menu="stories"]'):[];
+      discoverHeading.hidden=!Array.prototype.some.call(discoverLinks,function(link){return !link.hidden;});
+    }
+    var adminHeading=document.getElementById("menuAdminHeading");
+    if(adminHeading){
+      var adminLinks=menu?menu.querySelectorAll('[data-menu="admin"],[data-menu="gestion_annonces"],[data-menu="gestion_publicites"],[data-menu="gestion_avis"],[data-menu="comptes"],[data-menu="centre_admin"],[data-menu="collaborateur"],[data-menu="finances"],[data-menu="litiges"]'):[];
+      adminHeading.hidden=!Array.prototype.some.call(adminLinks,function(link){return !link.hidden;});
+    }
+
     var b = document.getElementById("btnAuth");
 
     if(b){
@@ -1995,13 +1988,13 @@
   document.addEventListener("click",function(e){
     if(!e.target.closest("#langBox")&&!e.target.closest(".langBtn")){
       var l=document.getElementById("langBox");if(l)l.style.display="none";
-      var b=document.querySelector("#rocyHeader .langBtn");if(b)b.setAttribute("aria-expanded","false");
+      var b=document.querySelector("#menuBox .menuLangBtn")||document.querySelector("#rocyHeader .langBtn");if(b)b.setAttribute("aria-expanded","false");
     }
   });
   document.addEventListener("keydown",function(e){
     if(e.key!=="Escape")return;
     var l=document.getElementById("langBox");
-    if(l&&l.style.display==="block"){l.style.display="none";var lb=document.querySelector("#rocyHeader .langBtn");if(lb){lb.setAttribute("aria-expanded","false");lb.focus();}return;}
+    if(l&&l.style.display==="block"){l.style.display="none";var lb=document.querySelector("#menuBox .menuLangBtn")||document.querySelector("#rocyHeader .langBtn");if(lb){lb.setAttribute("aria-expanded","false");lb.focus();}return;}
     var m=document.getElementById("menuBox");if(m&&m.classList.contains("open"))window.fermerMenu();
   });
 
