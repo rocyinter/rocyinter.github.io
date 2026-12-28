@@ -130,6 +130,7 @@ Deno.serve(async (req: Request) => {
           persistSession: false,
           autoRefreshToken: false,
         },
+        global: { headers: { Authorization: authorization } },
       }
     );
 
@@ -146,16 +147,20 @@ Deno.serve(async (req: Request) => {
     }
 
     // -------------------------------------------------
-    // 4. ADMINISTRATEUR PRINCIPAL UNIQUEMENT
+    // 4. AUTORISATION ADMIN OU GESTIONNAIRE FINANCIER
     // -------------------------------------------------
 
     const administrateurId = authData.user.id;
+    const { data: peutGerer, error: permissionError } =
+      await supabaseAuth.rpc("rocy_a_permission", {
+        p_permission: "collaborateurs.gerer",
+      });
 
-    if (administrateurId !== ADMIN_PRINCIPAL_ID) {
+    const estPrincipal = administrateurId === ADMIN_PRINCIPAL_ID;
+    if (permissionError || (!estPrincipal && peutGerer !== true)) {
       return jsonResponse(403, {
         success: false,
-        message:
-          "Accès refusé : seul l'administrateur principal peut inviter des collaborateurs.",
+        message: "Accès refusé : permission de gestion des collaborateurs requise.",
       });
     }
 
@@ -205,6 +210,13 @@ Deno.serve(async (req: Request) => {
         : "";
 
     const permissionsRecues = body.permissions;
+
+    if (!estPrincipal && role === "admin_secondaire") {
+      return jsonResponse(403, {
+        success: false,
+        message: "Seul l’administrateur principal peut inviter un administrateur secondaire.",
+      });
+    }
 
     // -------------------------------------------------
     // 7. VALIDATION DES INFORMATIONS
