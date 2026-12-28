@@ -102,16 +102,15 @@ html[data-rocy-theme="dark"] .top{background:linear-gradient(135deg,#0B1522,#123
 html[data-rocy-theme="dark"] .verif-box{background:#1B2A3B}
 html[data-rocy-theme="dark"] .aide-details{background:#142235;color:#E5E7EB}
 
-body{background:#F7F5EF!important;color:#1C2938!important}.wrap{max-width:900px!important}.top{background:linear-gradient(135deg,#101C2C,#123B5D)!important;border-radius:22px!important}.top:after{background:rgba(214,169,40,.16)!important}.card{border:1px solid #E3E7EC!important;border-radius:18px!important;box-shadow:0 12px 32px rgba(16,28,44,.07)!important}.btn,.btn-light{border-radius:12px!important}.btn{background:#101C2C!important}.btn-pro,.btn-photo{background:#D6A928!important;color:#101C2C!important}.wrap>.card{display:none!important}#blocInfosEntreprise,#blocDocumentsEntreprise{display:block!important}.wrap>.card:nth-of-type(6){display:block!important}#cardVerification,#cardKYC,#blocPasserPro{display:none!important}
- .wrap>.card{display:none}.wrap>.card:nth-of-type(6){display:block}
+body{background:#F7F5EF!important;color:#1C2938!important}.wrap{max-width:900px!important}.top{background:linear-gradient(135deg,#101C2C,#123B5D)!important;border-radius:22px!important}.top:after{background:rgba(214,169,40,.16)!important}.card{border:1px solid #E3E7EC!important;border-radius:18px!important;box-shadow:0 12px 32px rgba(16,28,44,.07)!important}.btn,.btn-light{border-radius:12px!important}.btn{background:#101C2C!important}.btn-pro,.btn-photo{background:#D6A928!important;color:#101C2C!important}.wrap>.card{display:none}.wrap>.card:nth-of-type(6){display:block}#cardVerification,#cardKYC,#blocPasserPro{display:none!important}
 .profile-back{display:inline-flex;align-items:center;margin:0 0 12px;color:#347C83;text-decoration:none;font-weight:750;font-size:14px}
 
 /* Affichage robuste des informations et photo sans déformation. */
-#photoProfilImg{display:block;width:112px!important;height:112px!important;max-width:112px;aspect-ratio:1/1;object-fit:cover;object-position:center;border-radius:50%;flex:0 0 112px}
+#photoProfilImg{display:block;width:112px!important;height:112px!important;min-width:112px;min-height:112px;max-width:112px;aspect-ratio:1/1;object-fit:cover;object-position:center;border:3px solid #D6A928;border-radius:50%;flex:0 0 112px;background:#F7F5EF}
 .infos-ligne{display:grid;grid-template-columns:minmax(130px,.72fr) minmax(0,1.28fr);align-items:start;gap:14px;min-height:48px;padding:13px 2px}
 .infos-ligne span{min-width:0;line-height:1.5}
 .infos-ligne b{display:block;min-width:0;text-align:right;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.5}
-@media(max-width:600px){.infos-ligne{grid-template-columns:minmax(0,1fr);gap:3px;padding:12px 0}.infos-ligne span{font-size:12px;font-weight:650}.infos-ligne b{text-align:left;font-size:14px;line-height:1.55}#photoProfilImg{width:112px!important;height:112px!important;max-width:112px;aspect-ratio:1/1}}
+@media(max-width:600px){.infos-ligne{grid-template-columns:minmax(0,1fr);gap:3px;padding:12px 0}.infos-ligne span{font-size:12px;font-weight:650}.infos-ligne b{text-align:left;font-size:14px;line-height:1.55}#photoProfilImg{width:112px!important;height:112px!important;min-width:112px;min-height:112px;max-width:112px;aspect-ratio:1/1;object-fit:cover}}
 </style>
   <link rel="stylesheet" href="rocy_design_system.css?v=4">
 </head>
