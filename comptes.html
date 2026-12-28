@@ -346,7 +346,9 @@ async function start(){
     if(window.RocyActualiserAcces)await window.RocyActualiserAcces();
     const access=window.RocyAcces||{};
     adminPrincipal=access.est_admin_principal===true;
-    canManageKyc=adminPrincipal || access.permissions?.["kyc.gerer"]===true;
+    const kycPermission=await sb.rpc("rocy_a_permission",{p_permission:"kyc.gerer"});
+    if(kycPermission.error)throw kycPermission.error;
+    canManageKyc=adminPrincipal || kycPermission.data===true;
     $("kycPageBtn").hidden=!canManageKyc;
     $("statVisitesCard").hidden=!adminPrincipal;
     if(!access.connecte||!access.actif||(!adminPrincipal&&!canManageKyc)){
