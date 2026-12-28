@@ -122,6 +122,14 @@ html[data-rocy-theme="dark"] .info-vendeur,html[data-rocy-theme="dark"] .info-ac
 html[data-rocy-theme="dark"] .choice button{background:#101C2C;color:#F3F6FA;border-color:#52657A}
 html[data-rocy-theme="dark"] .choice button.active{background:#243C4D;border-color:#347C83;color:#F3F6FA}
 
+
+/* Messages de validation du mot de passe : masqués par défaut et affichés uniquement au bon moment. */
+.errInline,.okInline{display:none;align-items:center;gap:8px;margin:8px 0 0;font-size:12px;font-weight:600;line-height:1.5}
+.errInline{color:#B42318}.okInline{color:#18794E}
+.errInline svg,.okInline svg{width:17px;height:17px;flex:0 0 17px}
+html[data-rocy-theme="dark"] .errInline{color:#FF9999}
+html[data-rocy-theme="dark"] .okInline{color:#80D6A5}
+
 </style>
   <link rel="stylesheet" href="rocy_design_system.css?v=4">
 </head>
@@ -177,12 +185,12 @@ html[data-rocy-theme="dark"] .choice button.active{background:#243C4D;border-col
 <label for="ville" data-original="Ville *">Ville *</label>
 <input type="text" id="ville" data-ph-original="Ex: Abomey-Calavi, Cotonou" placeholder="Ex: Abomey-Calavi, Cotonou" required>
 <label for="mdp" data-original="Mot de passe *">Mot de passe *</label>
-<input type="password" id="mdp" autocomplete="new-password" data-ph-original="Minimum 8 caractères" placeholder="Minimum 8 caractères" required oninput="verifierMdp()">
-<p id="errMdp" class="errInline" data-original="⚠️ Mot de passe trop court. Minimum 8 caractères.">⚠️ Mot de passe trop court. Minimum 8 caractères.</p>
+<input type="password" id="mdp" autocomplete="new-password" data-ph-original="Minimum 8 caractères" placeholder="Minimum 8 caractères" required oninput="verifierMdp()" onblur="verifierMdp(true)">
+<p id="errMdp" class="errInline" role="status" aria-live="polite"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v6m0 4h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Le mot de passe doit contenir au moins 8 caractères.</span></p>
 <label for="mdp2" data-original="Confirme mot de passe *">Confirme mot de passe *</label>
 <input type="password" id="mdp2" autocomplete="new-password" data-ph-original="Retape ton mot de passe" placeholder="Retape ton mot de passe" required oninput="verifierMdp()">
-<p id="errMdp2" class="errInline" data-original="⚠️ Les deux mots de passe ne correspondent pas.">⚠️ Les deux mots de passe ne correspondent pas.</p>
-<p id="okMdp2" class="okInline" data-original="✅ Les deux mots de passe correspondent.">✅ Les deux mots de passe correspondent.</p>
+<p id="errMdp2" class="errInline" role="alert" aria-live="polite"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v6m0 4h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Les deux mots de passe ne correspondent pas.</span></p>
+<p id="okMdp2" class="okInline" role="status" aria-live="polite"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8 12 2.5 2.5L16 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Les deux mots de passe sont identiques.</span></p>
 <label class="check"><input type="checkbox" id="checkConditions" required><span><span data-original="J'ai lu et j'accepte les">J'ai lu et j'accepte les</span> <a href="conditions.html" data-original="Conditions générales d'utilisation de RocyInter">Conditions générales d'utilisation de RocyInter</a></span></label>
 <button class="btn" id="btnInscrire" type="submit" data-original="CRÉER MON COMPTE →">CRÉER MON COMPTE →</button>
 </form>
@@ -303,7 +311,10 @@ function getTelephoneComplet(){
   return indicatif + numero;
 }
 
-function verifierMdp(){
+let mdpChampQuitte = false;
+
+function verifierMdp(quitteChamp){
+  if(quitteChamp === true) mdpChampQuitte = true;
   var mdp=document.getElementById('mdp').value;
   var mdp2=document.getElementById('mdp2').value;
   var errMdp=document.getElementById('errMdp');
@@ -311,26 +322,18 @@ function verifierMdp(){
   var ok2=document.getElementById('okMdp2');
   var input2=document.getElementById('mdp2');
 
-  if(errMdp) errMdp.style.display = (mdp.length>0 && mdp.length<8) ? 'block' : 'none';
+  var motDePasseValide = mdp.length >= 8;
+  var tropCourt = mdpChampQuitte && mdp.length > 0 && !motDePasseValide;
+  if(errMdp) errMdp.style.display = tropCourt ? 'flex' : 'none';
 
-  if(!mdp2){
-    if(err2) err2.style.display='none';
-    if(ok2) ok2.style.display='none';
-    if(input2) input2.classList.remove('erreur');
-    return false;
-  }
+  var confirmationRenseignee = mdp2.length > 0;
+  var identiques = motDePasseValide && confirmationRenseignee && mdp === mdp2;
+  var differents = motDePasseValide && confirmationRenseignee && mdp !== mdp2;
 
-  if(mdp !== mdp2){
-    if(err2) err2.style.display='block';
-    if(ok2) ok2.style.display='none';
-    if(input2) input2.classList.add('erreur');
-    return false;
-  }else{
-    if(err2) err2.style.display='none';
-    if(ok2) ok2.style.display='block';
-    if(input2) input2.classList.remove('erreur');
-    return true;
-  }
+  if(err2) err2.style.display = differents ? 'flex' : 'none';
+  if(ok2) ok2.style.display = identiques ? 'flex' : 'none';
+  if(input2) input2.classList.toggle('erreur', differents);
+  return identiques;
 }
 
 async function inscrire(e){
