@@ -1529,11 +1529,11 @@
     var b = document.getElementById("btnAuth");
 
     if(b){
-      b.textContent = connecte ? "Déconnecter" : "Connecter";
+      b.textContent = connecte ? "Se déconnecter" : "Se connecter";
 
       b.setAttribute(
         "data-original",
-        connecte ? "Déconnecter" : "Connecter"
+        connecte ? "Se déconnecter" : "Se connecter"
       );
     }
 
