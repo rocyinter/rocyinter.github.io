@@ -300,7 +300,7 @@
   html[dir="rtl"] #menuBox.open{transform:translateX(0)}
   html[dir="rtl"] #langBox{right:auto;left:clamp(12px,2.5vw,28px)}
   html[dir="rtl"] #menuBox .menuBonjour{text-align:right}
-  @media(max-width:600px){#menuBox .menuHead{margin:-16px -14px 8px;padding:10px 48px 10px 14px}#rocyHeader>a{height:40px;max-width:120px}#rocyHeader .rocyLogoHeader{max-height:40px}#menuBox .rocyLogoMenu{width:138px;height:46px}#rocyHeader{min-height:60px;padding:8px 12px}#rocyHeader .hr{gap:6px}#rocyHeader .langBtn{min-width:98px;min-height:40px;padding:0 9px;font-size:12px}#rocyHeader .menuBtn,#rocyHeader .notifBtn{min-width:40px;min-height:40px}.popMenu#langBox{top:68px;right:10px;width:min(260px,calc(100vw - 20px))}#menuBox{width:min(320px,calc(100vw - 48px));padding:16px 14px max(18px,env(safe-area-inset-bottom))}}
+  @media(max-width:600px){#menuBox .menuHead{margin:-16px -14px 8px;padding:10px 48px 10px 14px}#rocyHeader>a{height:40px;max-width:120px}#rocyHeader .rocyLogoHeader{max-height:40px}#menuBox .rocyLogoMenu{width:132px;height:44px;pointer-events:none;user-select:none}#rocyHeader{min-height:60px;padding:8px 12px}#rocyHeader .hr{gap:6px}#rocyHeader .langBtn{min-width:98px;min-height:40px;padding:0 9px;font-size:12px}#rocyHeader .menuBtn,#rocyHeader .notifBtn{min-width:40px;min-height:40px}.popMenu#langBox{top:68px;right:10px;width:min(260px,calc(100vw - 20px))}#menuBox{width:min(320px,calc(100vw - 48px))!important;max-width:calc(100vw - 48px);padding:16px 14px max(18px,env(safe-area-inset-bottom))}}
   @media(prefers-reduced-motion:reduce){#rocyHeader button,#langBox .lang-option,#menuBox,#menuOverlay{transition:none!important}}
   `;
 
