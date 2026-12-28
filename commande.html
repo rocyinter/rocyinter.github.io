@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#101c2c;font:14px/1.5 var(--rocy-font-ui,Inter,Arial,sans-serif)}
 main{width:min(1100px,calc(100% - 28px));margin:22px auto 42px}.hero{margin-bottom:16px}.hero h1{font-size:clamp(22px,3vw,30px);margin:0;font-weight:850}.hero p{margin:5px 0;color:#647084;font-size:13px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;background:#e9edf1;border-radius:14px;margin:16px 0}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:6px;background:#e9edf1;border-radius:14px;margin:16px 0}
 .tabs button{min-height:46px;border:0;border-radius:10px;background:transparent;color:#34445a;font:800 13px var(--rocy-font-ui,Inter,Arial,sans-serif);cursor:pointer}
 .tabs button[aria-selected=true]{background:#123b5d;color:#fff;box-shadow:0 4px 12px #101c2c20}
 .panel{background:transparent;border:0;border-radius:0;overflow:visible;min-height:0}
@@ -17,6 +17,8 @@ main{width:min(1100px,calc(100% - 28px));margin:22px auto 42px}.hero{margin-bott
 .message{padding:30px;text-align:center;background:#fff;border:1px solid #e3e7ec;border-radius:14px;color:#647084}
 @media(max-width:520px){main{width:calc(100% - 16px);margin:14px auto 30px}.tabs{gap:5px;padding:5px}.tabs button{font-size:12px;padding:8px 5px}}
 html[data-rocy-theme=dark] body{background:#101c2c;color:#f3f4f6}html[data-rocy-theme=dark] .panel,html[data-rocy-theme=dark] .message{background:#1b2a3b;border-color:#34465a;color:#f3f4f6}html[data-rocy-theme=dark] .hero p{color:#cbd5e1}html[data-rocy-theme=dark] .tabs{background:#26364a}
+.admin-tools{background:#fff;border:1px solid #e3e7ec;border-radius:16px;padding:16px}.admin-tools-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.admin-tools-head h2{font-size:18px;margin:0}.admin-tools-head p{font-size:12px;color:#647084;margin:4px 0}.admin-tools-head button,.admin-order button{border:0;border-radius:9px;background:#123b5d;color:#fff;padding:10px 13px;font-weight:750;cursor:pointer}.admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.admin-stats>div{background:#f7f5ef;border-radius:11px;padding:11px}.admin-stats b{display:block;font-size:21px}.admin-stats span{font-size:11px;color:#647084}.admin-search{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}#adminSearch{width:100%;min-height:42px;border:1px solid #d7dde5;border-radius:9px;padding:10px;font:inherit}.admin-orders{display:grid;gap:10px;margin-top:12px}.admin-order{border:1px solid #e3e7ec;border-radius:13px;padding:13px;background:#fff}.admin-order h3{font-size:15px;margin:0 0 5px}.admin-order p{font-size:12px;color:#536273;margin:4px 0}.admin-order .admin-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;margin:10px 0}.admin-order .admin-meta span{font-size:12px;overflow-wrap:anywhere}.admin-order .admin-meta b{color:#172536}.admin-order details{border-top:1px solid #edf0f3;padding-top:9px;margin-top:9px}.admin-order summary{font-size:12px;font-weight:800;cursor:pointer}.admin-history{font-size:12px;color:#536273;margin:8px 0}.admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.admin-form label{display:block;font-size:11px;font-weight:700;margin-bottom:4px}.admin-form select,.admin-form input,.admin-form textarea{width:100%;min-height:39px;border:1px solid #d7dde5;border-radius:8px;padding:8px;font:inherit;font-size:12px}.admin-form .wide,.admin-form button{grid-column:1/-1}html[data-rocy-theme=dark] .admin-tools,html[data-rocy-theme=dark] .admin-order{background:#1b2a3b;border-color:#34465a;color:#f3f4f6}html[data-rocy-theme=dark] .admin-order .admin-meta b{color:#f3f4f6}html[data-rocy-theme=dark] .admin-order p,html[data-rocy-theme=dark] .admin-history{color:#cbd5e1}html[data-rocy-theme=dark] .admin-stats>div{background:#26364a}@media(max-width:600px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-form{grid-template-columns:1fr}.admin-order .admin-meta{grid-template-columns:1fr}}
+
 </style></head>
 <body><main>
 <header class="hero"><h1>Mes commandes</h1><p>Retrouvez séparément les commandes de vos achats et celles de vos ventes.</p></header>
@@ -25,9 +27,11 @@ html[data-rocy-theme=dark] body{background:#101c2c;color:#f3f4f6}html[data-rocy-
 <nav class="tabs" role="tablist" aria-label="Type de commandes">
 <button type="button" id="tabAchats" role="tab" aria-controls="panelAchats" aria-selected="true">Mes achats</button>
 <button type="button" id="tabVentes" role="tab" aria-controls="panelVentes" aria-selected="false">Mes ventes</button>
+<button type="button" id="tabAdmin" role="tab" aria-controls="panelAdmin" aria-selected="false" hidden>Gestion des commandes et livraisons</button>
 </nav>
 <section id="panelAchats" class="panel" role="tabpanel" aria-labelledby="tabAchats"><iframe id="frameAchats" title="Commandes pour mes achats" loading="eager"></iframe></section>
 <section id="panelVentes" class="panel" role="tabpanel" aria-labelledby="tabVentes" hidden><iframe id="frameVentes" title="Commandes pour mes ventes" loading="lazy"></iframe></section>
+<section id="panelAdmin" class="panel" role="tabpanel" aria-labelledby="tabAdmin" hidden><div class="admin-tools"><div class="admin-tools-head"><div><h2>Suivi administratif des commandes et livraisons</h2><p>Consultez les commandes et gérez les étapes de livraison après expédition.</p></div><button type="button" id="refreshAdmin">Actualiser</button></div><div class="admin-stats"><div><b id="adminTotal">—</b><span>Commandes affichées</span></div><div><b id="adminExpediees">—</b><span>Expédiées</span></div><div><b id="adminSuivies">—</b><span>Suivi commencé</span></div><div><b id="adminLivrees">—</b><span>Livrées par transporteur</span></div></div><label class="admin-search" for="adminSearch">Rechercher une commande, un produit, un acheteur ou un vendeur</label><input id="adminSearch" type="search" placeholder="Nom, référence ou numéro de suivi"><div id="adminMessage" class="message" role="status">Chargement des commandes…</div><div id="adminOrders" class="admin-orders"></div></div></section>
 </div></main>
 <div id="howItWorksOverlay" class="how-overlay" hidden role="presentation">
   <section class="how-dialog" role="dialog" aria-modal="true" aria-labelledby="howTitle">
@@ -85,12 +89,55 @@ window.addEventListener('message',function(e){
  if(e.origin!==location.origin||!e.data||e.data.type!=='rocy-open-how-it-works')return;
  ouvrirHow();
 });
+
+var adminOrdersCache=[];
+function escAdmin(v){return String(v==null?'':v).replace(/[&<>"']/g,function(x){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]})}
+function adminDate(v){if(!v)return '—';var d=new Date(v);return isNaN(d)?'—':d.toLocaleString('fr-FR')}
+function adminMoney(v){return Number(v||0).toLocaleString('fr-FR')+' XOF'}
+function showAdminOrders(){
+ var q=$('adminSearch').value.trim().toLowerCase();
+ var rows=adminOrdersCache.filter(function(o){return [o.id,o.nom_produit,o.nom,o.nom_acheteur,o.email_acheteur,o.nom_vendeur,o.numero_colis,o.transporteur,o.transporteur_autre].join(' ').toLowerCase().includes(q)});
+ $('adminOrders').innerHTML=rows.length?rows.map(function(o){
+  var id=String(o.id),status=String(o.statut||'');
+  var infos=[['Acheteur',o.nom_acheteur||o.email_acheteur||'—'],['Vendeur',o.nom_vendeur||'—'],['Quantité',o.qty||1],['Montant',adminMoney(o.total||o.montant_total||o.prix)],['Transporteur',o.transporteur_autre||o.transporteur||'—'],['Suivi colis',o.numero_colis||'—'],['Expédition',adminDate(o.date_envoi)],['Statut',status||'—']];
+  var canTrack=status==='envoye';
+  return '<article class="admin-order" data-order="'+escAdmin(id)+'"><h3>'+escAdmin(o.nom_produit||o.nom||'Produit')+'</h3><p>Commande '+escAdmin(id)+' · créée le '+escAdmin(adminDate(o.created_at||o.date_commande))+'</p><div class="admin-meta">'+infos.map(function(x){return '<span>'+escAdmin(x[0])+' : <b>'+escAdmin(x[1])+'</b></span>'}).join('')+'</div><details><summary>Historique et gestion de la livraison</summary><div class="admin-history" id="history-'+escAdmin(id)+'">Ouvrez cette rubrique pour charger le suivi.</div>'+ (canTrack?'<form class="admin-form" data-track="'+escAdmin(id)+'"><div><label>Étape de livraison</label><select name="statut"><option value="pris_en_charge">Pris en charge</option><option value="en_transit">En transit</option><option value="tentative_livraison">Tentative de livraison</option><option value="livre_transporteur">Livré par le transporteur</option><option value="incident">Incident</option></select></div><div><label>Preuve HTTPS (obligatoire pour livraison)</label><input name="preuve" type="url" placeholder="https://..."></div><div class="wide"><label>Note de suivi</label><textarea name="note" rows="2" maxlength="1000" placeholder="Informations utiles sur la livraison"></textarea></div><button type="submit">Enregistrer l’étape</button></form>':'<p>Le suivi administratif est disponible après déclaration d’expédition par le vendeur.</p>')+'</details></article>';
+ }).join(''):'<div class="message">Aucune commande correspondante.</div>';
+ $('adminOrders').querySelectorAll('details').forEach(function(d){d.addEventListener('toggle',function(){if(d.open){var id=d.closest('.admin-order').dataset.order;chargerHistoriqueAdmin(id)}})});
+ $('adminOrders').querySelectorAll('form[data-track]').forEach(function(form){form.addEventListener('submit',function(e){e.preventDefault();ajouterEtapeAdmin(form)})});
+}
+async function chargerAdminOrders(){
+ $('adminMessage').textContent='Chargement des commandes…';
+ try{
+  var r=await window.RocySupabase.rpc('rocy_admin_lister_commandes_autorisees');
+  if(r.error)throw r.error;
+  adminOrdersCache=r.data||[];
+  $('adminTotal').textContent=adminOrdersCache.length;
+  $('adminExpediees').textContent=adminOrdersCache.filter(function(o){return o.statut==='envoye'}).length;
+  $('adminSuivies').textContent='—';$('adminLivrees').textContent='—';
+  $('adminMessage').textContent=adminOrdersCache.length+' commande(s) chargée(s).';
+  showAdminOrders();
+ }catch(e){console.error(e);$('adminMessage').textContent='Impossible de charger les commandes avec les autorisations actuelles.'}
+}
+async function chargerHistoriqueAdmin(id){
+ var zone=$('history-'+id);if(!zone||zone.dataset.loaded==='1')return;
+ zone.textContent='Chargement du suivi…';
+ try{var r=await window.RocySupabase.rpc('rocy_livraison_consulter_suivi',{p_commande_id:id});if(r.error)throw r.error;var rows=r.data||[];zone.innerHTML=rows.length?rows.map(function(x){return '<p><b>'+escAdmin(x.statut_suivi)+'</b> · '+escAdmin(adminDate(x.created_at))+(x.note?' — '+escAdmin(x.note):'')+(x.preuve_livraison?' · <a href="'+escAdmin(x.preuve_livraison)+'" target="_blank" rel="noopener noreferrer">Preuve</a>':'')+'</p>'}).join(''):'Aucune étape enregistrée.';zone.dataset.loaded='1';}catch(e){console.error(e);zone.textContent='Historique indisponible.'}
+}
+async function ajouterEtapeAdmin(form){
+ var id=form.dataset.track,fd=new FormData(form),status=fd.get('statut'),proof=String(fd.get('preuve')||'').trim(),note=String(fd.get('note')||'').trim(),btn=form.querySelector('button');
+ if(status==='livre_transporteur'&&!/^https:\/\//i.test(proof)){alert('Une preuve accessible en HTTPS est obligatoire pour confirmer la livraison.');return}
+ btn.disabled=true;try{var r=await window.RocySupabase.rpc('rocy_livraison_ajouter_suivi',{p_commande_id:id,p_statut_suivi:status,p_preuve_livraison:proof||null,p_note:note||null});if(r.error)throw r.error;var hist=$('history-'+id);if(hist){hist.dataset.loaded='';await chargerHistoriqueAdmin(id)}alert('Étape de livraison enregistrée.');}catch(e){console.error(e);alert(e.message||'Impossible d’enregistrer cette étape. Vérifiez l’ordre du suivi.')}finally{btn.disabled=false}
+}
 async function init(){
  var sb=window.RocySupabase||window.supabaseClient;
  if(!sb){$('message').textContent='Le service sécurisé est indisponible. Rechargez la page.';return}
  try{var u=await sb.auth.getUser();if(u.error)throw u.error;if(!u.data||!u.data.user){localStorage.setItem('retour_apres_connexion','commande.html');location.href='connexion.html';return}
  $('message').hidden=true;$('workspace').hidden=false;
+ var perms=await Promise.all([sb.rpc('rocy_a_permission',{p_permission:'commandes.lire'}),sb.rpc('rocy_a_permission',{p_permission:'livraisons.modifier'})]);
+ if(!perms[0].error&&perms[0].data===true&&perms[1].data===true){$('tabAdmin').hidden=false;$('tabAdmin').addEventListener('click',function(){activer('admin');chargerAdminOrders()});$('refreshAdmin').addEventListener('click',chargerAdminOrders);$('adminSearch').addEventListener('input',showAdminOrders);}
  var vue=new URLSearchParams(location.search).get('vue')||'achats';activer(vue);
+ if(vue==='admin'&&!$('tabAdmin').hidden)chargerAdminOrders();
  }catch(e){$('message').textContent=e.message||'Impossible de vérifier votre compte.'}
 }
 document.addEventListener('DOMContentLoaded',init);
