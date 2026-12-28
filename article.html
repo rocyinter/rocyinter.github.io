@@ -388,9 +388,12 @@ html[data-rocy-theme="dark"] .miniature-produit.active {
 .btn-info-commande{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #D6A928;border-radius:10px;background:#FFF9E8;color:#123B5D;font:700 12px Inter,Arial,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(16,28,44,.06)}
 .btn-info-commande:hover{background:#F5E8BD;border-color:#B88C1F}
 .vendeur#carteVendeur{width:min(100%,440px);max-width:440px;display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:10px 12px;margin:12px 0 18px;padding:13px 14px;background:linear-gradient(135deg,#F0F6FA 0%,#F9F6EA 100%);border:1px solid #D5E1E8;border-radius:16px;box-shadow:0 7px 20px rgba(18,59,93,.08)}
-#carteVendeur .avatar{width:46px;height:46px;grid-row:1;border:2px solid #fff;box-shadow:0 2px 8px rgba(16,28,44,.12)}
-#carteVendeur .vendeur-identite{min-width:0;display:flex;flex-direction:column;gap:4px}
-#carteVendeur .vendeur-titre{font-size:14px;line-height:1.25;color:#102F49;overflow-wrap:anywhere}
+/* Fiche vendeur : avatar circulaire a gauche, comme dans l'affichage historique. */
+#carteVendeur{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+#carteVendeur .avatar{display:flex!important;flex:0 0 50px;width:50px;height:50px;min-width:50px;grid-row:auto;border-radius:50%;overflow:hidden;align-items:center;justify-content:center}
+#carteVendeur .avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+#carteVendeur .vendeur-identite{flex:1 1 calc(100% - 74px);min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#carteVendeur .vendeur-titre{display:block;max-width:100%;font-size:14px;line-height:1.3;color:#102F49;overflow-wrap:break-word;word-break:normal}
 #carteVendeur .badge-verification{width:max-content;max-width:100%;margin:0;padding:3px 7px;font-size:10px}
 .vendeur-avis{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .etoiles-avis{display:inline-flex;gap:1px;letter-spacing:0;line-height:1;font-size:15px}
@@ -411,7 +414,7 @@ html[data-rocy-theme="dark"] .etoiles-avis span{color:#263448;-webkit-text-strok
 html[data-rocy-theme="dark"] .etoiles-avis span.active{color:#F2BD28;-webkit-text-stroke:1px #D39B12}
 html[data-rocy-theme="dark"] #carteVendeur .lien-boutique-action{background:#263B50;border-color:#476078;color:#F1F5F9}
 html[data-rocy-theme="dark"] #carteVendeur .lien-boutique-action:hover{background:#304B63}
-@media(max-width:560px){.vendeur#carteVendeur{width:100%;max-width:100%;padding:11px;gap:9px 10px}.btn-info-commande{font-size:11px}#carteVendeur .avatar{width:43px;height:43px}}
+@media(max-width:560px){.vendeur#carteVendeur{width:100%;max-width:100%;padding:11px;gap:9px 10px}.btn-info-commande{font-size:11px}#carteVendeur .avatar{display:flex!important;flex:0 0 46px;width:46px;height:46px;min-width:46px}#carteVendeur .vendeur-identite{flex-basis:calc(100% - 66px)}#carteVendeur .vendeur-titre{overflow-wrap:break-word;word-break:normal}}
 </style>
   <link rel="stylesheet" href="rocy_design_system.css?v=4">
 
