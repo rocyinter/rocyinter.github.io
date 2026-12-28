@@ -114,6 +114,14 @@ html[data-rocy-theme="dark"] .choice button{background:#101C2C;color:#F3F6FA;bor
 html[data-rocy-theme="dark"] .choice button.active{background:#243C4D;border-color:#347C83;color:#EAF5F4}
 html[data-rocy-theme="dark"] .info-vendeur,html[data-rocy-theme="dark"] .info-acheteur,html[data-rocy-theme="dark"] #recoveryPanel{background:#202D3E!important;border-color:#66572A!important;color:#F3E8B0}
 
+
+/* Choix du type de compte : présentation sobre, sans icônes ni répétition des usages. */
+.choice{gap:14px;margin:22px 0 26px}
+.choice button{min-height:68px;padding:18px 14px;border:1px solid #DCE3E9;border-radius:13px;background:#fff;color:#123B5D;font-size:15px;font-weight:700;letter-spacing:.01em;box-shadow:0 2px 8px rgba(16,28,44,.035)}
+.choice button.active{border:1.5px solid #347C83;background:#F2F7F8;color:#123B5D;box-shadow:0 4px 14px rgba(18,59,93,.08)}
+html[data-rocy-theme="dark"] .choice button{background:#101C2C;color:#F3F6FA;border-color:#52657A}
+html[data-rocy-theme="dark"] .choice button.active{background:#243C4D;border-color:#347C83;color:#F3F6FA}
+
 </style>
   <link rel="stylesheet" href="rocy_design_system.css?v=4">
 </head>
@@ -127,8 +135,8 @@ html[data-rocy-theme="dark"] .info-vendeur,html[data-rocy-theme="dark"] .info-ac
 <span data-original="GRATUIT : 5 produits max. PRO : 2 000 F / mois, illimité, badge doré. Tu pourras passer PRO plus tard.">GRATUIT : 5 produits max. PRO : 2 000 F / mois, illimité, badge doré. Tu pourras passer PRO plus tard.</span>
 </div>
 <div class="choice" role="group" aria-label="Type de compte">
-<button type="button" id="btnParticulier" class="active" aria-pressed="true" onclick="choisirTypeVendeur('particulier')">👤 <span data-original="PARTICULIER">PARTICULIER</span><br><span data-original="Acheter et vendre avec un compte personnel">Acheter et vendre avec un compte personnel</span></button>
-<button type="button" id="btnEntreprise" aria-pressed="false" onclick="choisirTypeVendeur('entreprise')">🏢 <span data-original="ENTREPRISE">ENTREPRISE</span><br><span data-original="Compte professionnel vendeur et acheteur">Compte professionnel vendeur et acheteur</span></button>
+<button type="button" id="btnParticulier" class="active" aria-pressed="true" onclick="choisirTypeVendeur('particulier')">Particulier</button>
+<button type="button" id="btnEntreprise" aria-pressed="false" onclick="choisirTypeVendeur('entreprise')">Entreprise</button>
 </div>
 <p id="msgErreur" class="auth-message" role="alert" aria-live="assertive"></p>
 <form onsubmit="inscrire(event)">
