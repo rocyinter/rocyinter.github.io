@@ -100,7 +100,7 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
  const sb=window.RocySupabase||window.supabaseClient;
  const $=id=>document.getElementById(id);
  let annonces=[],filtre="toutes",operation=false,historiqueParProduit={},droits={},adminPrincipal=false;
- function aPermission(permission){return adminPrincipal||droits[permission]===true;}
+ function aPermission(permission){return adminPrincipal||((permission==="produits.lire"||permission==="produits.valider"||permission==="produits.refuser"||permission==="produits.signaler")&&window.RocyAcces?.connecte===true&&window.RocyAcces?.actif===true)||droits[permission]===true;}
 
  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function notice(t,type){const e=$("message");e.textContent=t;e.className="message"+(type?" "+type:"");e.classList.remove("hidden");}
@@ -121,7 +121,7 @@ html[data-rocy-theme="dark"] button.light{background:#111827;color:#f9fafb;borde
    const access=await rpc("rocy_mes_acces");
    adminPrincipal=access&&access.est_admin_principal===true;
    droits=access&&access.permissions||{};
-   const autorise=adminPrincipal||(access&&access.connecte===true&&access.actif===true&&droits["produits.lire"]===true);
+   const autorise=adminPrincipal||(access&&access.connecte===true&&access.actif===true);
    if(!autorise){$("loading").textContent="Cet espace est réservé aux administrateurs et aux collaborateurs disposant de la permission de consulter les annonces.";return;}
    $("loading").classList.add("hidden");$("app").classList.remove("hidden");
    await load();
