@@ -111,6 +111,33 @@ body{background:#F7F5EF!important;color:#1C2938!important}.wrap{max-width:900px!
 .infos-ligne span{min-width:0;line-height:1.5}
 .infos-ligne b{display:block;min-width:0;text-align:right;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.5}
 @media(max-width:600px){.infos-ligne{grid-template-columns:minmax(0,1fr);gap:3px;padding:12px 0}.infos-ligne span{font-size:12px;font-weight:650}.infos-ligne b{text-align:left;font-size:14px;line-height:1.55}#photoProfilImg{width:112px!important;height:112px!important;min-width:112px;min-height:112px;max-width:112px;aspect-ratio:1/1;object-fit:cover}}
+
+/* En-tête de profil : avatar à gauche, identité et email à droite. */
+.profile-top{text-align:left!important;padding:24px 28px!important}
+.profile-head{display:flex;align-items:center;justify-content:flex-start;gap:22px;min-width:0;position:relative;z-index:1}
+.profile-avatar-wrap{position:relative;flex:0 0 112px;width:112px;height:112px}
+#photoProfilImg{display:block;width:112px!important;height:112px!important;min-width:112px;min-height:112px;max-width:112px;max-height:112px;aspect-ratio:1/1;object-fit:cover;object-position:center;border:3px solid #D6A928;border-radius:50%;background:#F7F5EF}
+.btn-photo{position:absolute;right:-3px;bottom:-3px;width:36px;height:36px;padding:8px;margin:0;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#D6A928;color:#101C2C;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.22);z-index:3}
+.btn-photo svg{display:block;width:19px;height:19px}
+.btn-photo:hover{filter:brightness(1.06);transform:scale(1.04)}
+.profile-identity{min-width:0;flex:1}
+.profile-identity h1{margin:0 0 5px!important;font-size:clamp(21px,3vw,30px)!important;line-height:1.2;overflow-wrap:anywhere}
+.profile-identity p{margin:0;color:#E5E7EB;overflow-wrap:anywhere;font-size:14px}
+.profile-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:16px 0 0 134px;position:relative;z-index:1}
+.profile-meta #badgeRole,.profile-meta #badgeKYC,.profile-meta #badgeStatut{margin:0}
+.profile-meta #finPro{flex-basis:100%;margin-top:2px}
+@media(max-width:600px){
+ .profile-top{padding:20px 16px!important}
+ .profile-head{gap:15px}
+ .profile-avatar-wrap{flex-basis:92px;width:92px;height:92px}
+ #photoProfilImg{width:92px!important;height:92px!important;min-width:92px;min-height:92px;max-width:92px;max-height:92px}
+ .btn-photo{width:33px;height:33px;right:-4px;bottom:-4px;padding:7px}
+ .btn-photo svg{width:17px;height:17px}
+ .profile-identity h1{font-size:clamp(18px,5vw,24px)!important}
+ .profile-identity p{font-size:12px}
+ .profile-meta{margin:14px 0 0;gap:6px}
+}
+html[data-rocy-theme="dark"] .btn-photo{border-color:#1f2937}
 </style>
   <link rel="stylesheet" href="rocy_design_system.css?v=4">
 </head>
@@ -118,18 +145,26 @@ body{background:#F7F5EF!important;color:#1C2938!important}.wrap{max-width:900px!
 
 <div class="wrap"><a class="profile-back" href="profil.html">‹ Retour à Mon ROCYINTER</a>
 
-<div class="top">
-  <img id="photoProfilImg" src="https://via.placeholder.com/110?text=👤" alt="Photo de profil">
-  <br>
-  <label for="photoProfilInput" class="btn-photo">📷 Changer ma photo</label>
-  <input type="file" id="photoProfilInput" accept="image/jpeg,image/png,image/webp" hidden>
-  <h1 id="identiteProfil" data-page-title="Modifier mon profil">Modifier mon profil</h1>
-  <p id="emailProfil">Gérez vos informations en toute sécurité.</p>
-  <span id="badgeRole">...</span>
-  <span id="badgeKYC">KYC : non_verifie</span>
-  <br>
-  <span id="badgeStatut">⭐ PRO</span>
-  <span id="finPro"></span>
+<div class="top profile-top">
+  <div class="profile-head">
+    <div class="profile-avatar-wrap">
+      <img id="photoProfilImg" src="https://via.placeholder.com/110?text=👤" alt="Photo de profil">
+      <label for="photoProfilInput" class="btn-photo" title="Choisir une photo de profil" aria-label="Choisir une photo de profil">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      </label>
+      <input type="file" id="photoProfilInput" accept="image/jpeg,image/png,image/webp" hidden>
+    </div>
+    <div class="profile-identity">
+      <h1 id="identiteProfil">Mon profil</h1>
+      <p id="emailProfil">—</p>
+    </div>
+  </div>
+  <div class="profile-meta">
+    <span id="badgeRole">...</span>
+    <span id="badgeKYC">KYC : non_verifie</span>
+    <span id="badgeStatut">⭐ PRO</span>
+    <span id="finPro"></span>
+  </div>
 </div>
 
 <div class="card" id="blocInfosEntreprise" style="display:none">
@@ -871,10 +906,10 @@ async function chargerProfil(){
     const identiteCommerciale = data.type_vendeur==='entreprise'
       ? (data.nom_entreprise || data.nom_complet || data.nom || 'Mon profil')
       : (data.nom_complet || data.nom || 'Mon profil');
-    texte('identiteProfil',el('identiteProfil')?.dataset.pageTitle || document.title.split('|')[0].trim() || 'Mon profil');
+    texte('identiteProfil',nomPersonnel || identiteCommerciale || 'Mon profil');
     const nomPersonnel = data.type_vendeur==='entreprise'
       ? [data.gerant_prenom,data.gerant_nom].filter(Boolean).join(' ') || data.nom_complet || data.nom
-      : (data.nom || data.nom_complet);
+      : (data.nom_complet || data.nom);
 
     texte('emailProfil',email);
 
