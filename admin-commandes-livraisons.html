@@ -64,21 +64,26 @@ function render(){
  return '<article class="order" id="order-'+id+'"><button class="order-top" type="button" onclick="ouvrirCommande(\''+id+'\')"><span><strong>'+esc(c.nom_produit||c.nom||'Commande')+'</strong><small>Commande '+id.slice(0,8)+' · '+esc(c.nom_acheteur||'Acheteur')+'</small>'+status(c)+'</span><span class="price">'+money(c.montant_total||c.total)+'</span></button><div class="detail">'+details+tracking+'</div></article>'
  }).join('');
 }
-window.ouvrirCommande=async function(id){
- var card=$('order-'+id);card.classList.toggle('open');if(!card.classList.contains('open'))return;
- var box=$('events-'+id);if(box.dataset.loaded)return;
+async function chargerSuivi(id){
+ var box=$('events-'+id);if(!box)return;
+ box.dataset.loaded='';
  box.innerHTML='<span class="message">Chargement du suivi…</span>';
  var r=await db.rpc('rocy_livraison_consulter_suivi',{p_commande_id:id});
  if(r.error){box.innerHTML='<span class="error">Historique de livraison indisponible avec vos droits actuels.</span>';return}
  box.innerHTML=(r.data||[]).map(e=>'<div class="event"><b>'+esc(String(e.statut_suivi||'').replaceAll('_',' '))+'</b><small>'+date(e.created_at)+'</small>'+esc(e.note||'')+(e.preuve_livraison?'<br><a href="'+esc(e.preuve_livraison)+'" target="_blank" rel="noopener">Consulter la preuve</a>':'')+'</div>').join('')||'<span class="message">Aucune étape de livraison enregistrée.</span>';
  box.dataset.loaded='1';
+}
+window.ouvrirCommande=async function(id){
+ var card=$('order-'+id);card.classList.toggle('open');if(!card.classList.contains('open'))return;
+ var box=$('events-'+id);if(box.dataset.loaded)return;
+ await chargerSuivi(id);
 };
 window.ajouterSuivi=async function(id){
  var step=$('step-'+id).value,proof=$('proof-'+id).value.trim(),note=$('note-'+id).value.trim();
  if(step==='livre_transporteur'&&!/^https:\/\//i.test(proof)){alert('Une preuve HTTPS est obligatoire pour confirmer la livraison.');return}
  var r=await db.rpc('rocy_livraison_ajouter_suivi',{p_commande_id:id,p_statut_suivi:step,p_preuve_livraison:proof||null,p_note:note||null});
  if(r.error){alert(r.error.message||'Impossible d’enregistrer cette étape.');return}
- var card=$('order-'+id);var box=$('events-'+id);if(box)delete box.dataset.loaded;await window.ouvrirCommande(id);alert('Étape de livraison enregistrée.');
+ await chargerSuivi(id);alert('Étape de livraison enregistrée.');
 };
 async function load(){
  var m=$('message');try{
