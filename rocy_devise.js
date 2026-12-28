@@ -258,9 +258,9 @@
   #menuBox .menuHead b{color:var(--rocy-menu-ink);font:800 21px/1.2 var(--rocy-font-display,Manrope,sans-serif);letter-spacing:.035em}
   #menuBox .inter{color:var(--rocy-brand-gold)}
   #menuBox .menuBonjour{margin:8px 2px 10px;padding:12px 13px;border-radius:12px;background:#F8F0D9;color:#594300;font-size:13px;font-weight:600;line-height:1.45}
-  #menuBox .menuSectionLabel{margin:13px 4px 4px;padding:9px 8px 5px;border-top:1px solid var(--rocy-menu-line);color:var(--rocy-menu-muted);font:700 11px/1.3 var(--rocy-font-ui,Inter,sans-serif);letter-spacing:.09em;text-transform:uppercase}
+  #menuBox .menuSectionLabel{margin:13px 4px 4px;padding:9px 8px 5px;border-top:1px solid var(--rocy-menu-line);color:#687789;font:700 11px/1.3 var(--rocy-font-ui,Inter,sans-serif);letter-spacing:.09em;text-transform:uppercase}
   #menuBox .menuLangBtn{justify-content:space-between}
-  #menuBox .menuLangBtn span:first-of-type{margin-left:auto;color:var(--rocy-menu-muted);font-weight:600}
+  #menuBox .menuLangBtn span:first-of-type{margin-left:auto;color:#687789;font-weight:600}
   #menuBox a,#menuBox .menuLink{width:100%;min-height:46px;display:flex;align-items:center;gap:10px;padding:11px 13px;border:0;border-radius:11px;background:transparent;color:var(--rocy-menu-ink);text-align:start;text-decoration:none;font:550 14px/1.35 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer;transition:background .16s ease,color .16s ease}
   #menuBox a:hover,#menuBox .menuLink:hover{background:#f5f6f8}
   #menuBox a[aria-current="page"]{background:#F8F0D9;color:#594300;font-weight:700}
@@ -503,17 +503,17 @@
         '<div class="menuHead"><b class="menuLogoWrap"><img class="rocyLogoMenu" src="Logo%20e-commerce%20Rocyinter%20dynamique.png" alt="ROCYINTER"></b></div>' +
         '<div class="menuBonjour" id="menuBonjour" aria-live="polite">Bienvenue</div>' +
         '<button type="button" class="menuLink" id="rocyThemeToggle" onclick="window.RocyBasculerTheme()" data-original="Activer le mode sombre">🌙 Activer le mode sombre</button>' +
-        '<div class="menuSectionLabel" id="menuDiscoverHeading">Découvrir</div>' +
+        '<div class="menuSectionLabel" id="menuDiscoverHeading" data-original="Découvrir">Découvrir</div>' +
         '<a href="comptes-suivis.html" data-original="Comptes suivis" data-menu="comptes_suivis">Comptes suivis</a>' +
         '<a href="stories.html" data-original="Stories" data-menu="stories">Stories</a>' +
-        '<div class="menuSectionLabel">Préférences et assistance</div>' +
+        '<div class="menuSectionLabel" data-original="Préférences et assistance">Préférences et assistance</div>' +
         '<button type="button" class="menuLink menuLangBtn" aria-controls="langBox" aria-expanded="false" onclick="toggleLang(event)" data-original="Langue">Langue <span id="langLabel">Français</span><span aria-hidden="true">⌄</span></button>' +
         '<a href="notifications.html" data-original="Notifications" data-menu="notifications">Notifications</a>' +
         '<a href="contact.html" data-original="Aide et contact" data-menu="contact">Aide et contact</a>' +
-        '<div class="menuSectionLabel">Informations</div>' +
+        '<div class="menuSectionLabel" data-original="Informations">Informations</div>' +
         '<a href="conditions.html" data-original="Conditions générales" data-menu="conditions">Conditions générales</a>' +
         '<a href="apropos.html" data-original="À propos de ROCYINTER" data-menu="apropos">À propos de ROCYINTER</a>' +
-        '<div class="menuSectionLabel" id="menuAdminHeading" hidden>Administration</div>' +
+        '<div class="menuSectionLabel" id="menuAdminHeading" data-original="Administration" hidden>Administration</div>' +
         '<a href="admin.html" data-original="Tableau de bord administrateur" data-menu="admin">Tableau de bord administrateur</a>' +
         '<a href="gestion-annonces.html" data-original="Gestion des annonces" data-menu="gestion_annonces">Gestion des annonces</a>' +
         '<a href="gestion-publicites.html" data-original="Gestion des campagnes publicitaires" data-menu="gestion_publicites">Gestion des campagnes publicitaires</a>' +
