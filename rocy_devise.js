@@ -498,6 +498,7 @@
       menu.innerHTML =
         '<div class="menuHead"><b class="menuLogoWrap"><img class="rocyLogoMenu" src="Logo%20e-commerce%20Rocyinter%20dynamique.png" alt="ROCYINTER"></b><button type="button" class="menuCloseBtn" onclick="fermerMenu()" aria-label="Fermer le menu" title="Fermer">×</button></div>' +
         '<div class="menuBonjour" id="menuBonjour" aria-live="polite">Bienvenue</div>' +
+        '<a href="index.html" data-original="Accueil" data-menu="accueil">Accueil</a>' +
         '<button type="button" class="menuLink" id="rocyThemeToggle" onclick="window.RocyBasculerTheme()" data-original="Activer le mode sombre">🌙 Activer le mode sombre</button>' +
         '<a href="comptes-suivis.html" data-original="Comptes suivis" data-menu="comptes_suivis">Comptes suivis</a>' +
         '<a href="stories.html" data-original="Stories" data-menu="stories">Stories</a>' +
@@ -507,6 +508,7 @@
         '<a href="apropos.html" data-original="À propos de ROCYINTER" data-menu="apropos">À propos de ROCYINTER</a>' +
         '<a href="admin.html" data-original="Tableau de bord administrateur" data-menu="admin">Tableau de bord administrateur</a>' +
         '<a href="gestion-annonces.html" data-original="Gestion des annonces" data-menu="gestion_annonces">Gestion des annonces</a>' +
+        '<a href="commande.html?vue=admin" data-original="Gestion des commandes et livraisons" data-menu="admin_commandes">Gestion des commandes et livraisons</a>' +
         '<a href="gestion-publicites.html" data-original="Gestion des campagnes publicitaires" data-menu="gestion_publicites">Gestion des campagnes publicitaires</a>' +
         '<a href="admin-dokun-recompenses.html" data-original="Gestion des récompenses Dɔ̀kùn" data-menu="admin_dokun">Gestion des récompenses Dɔ̀kùn</a>' +
         '<a href="gestion-avis.html" data-original="Avis et évaluations des vendeurs" data-menu="gestion_avis">Avis et évaluations des vendeurs</a>' +
@@ -1487,6 +1489,9 @@
         afficherLienMenu("comptes",true);
         afficherLienMenu("centre_admin",true);
         afficherLienMenu("collaborateur",true);
+        afficherLienMenu("gestion_collaborateurs",true);
+        afficherLienMenu("finances",true);
+        afficherLienMenu("admin_commandes",true);
         afficherLienMenu("litiges",true);
         afficherLienMenu("profil",true);
       }
@@ -1522,7 +1527,7 @@
     }
     var adminHeading=document.getElementById("menuAdminHeading");
     if(adminHeading){
-      var adminLinks=menu?menu.querySelectorAll('[data-menu="admin"],[data-menu="gestion_annonces"],[data-menu="gestion_publicites"],[data-menu="gestion_avis"],[data-menu="comptes"],[data-menu="centre_admin"],[data-menu="collaborateur"],[data-menu="gestion_collaborateurs"],[data-menu="finances"],[data-menu="litiges"], [data-menu="admin_dokun"]'):[];
+      var adminLinks=menu?menu.querySelectorAll('[data-menu="admin"],[data-menu="gestion_annonces"],[data-menu="admin_commandes"],[data-menu="gestion_publicites"],[data-menu="gestion_avis"],[data-menu="comptes"],[data-menu="centre_admin"],[data-menu="collaborateur"],[data-menu="gestion_collaborateurs"],[data-menu="finances"],[data-menu="litiges"],[data-menu="admin_dokun"]'):[];
       adminHeading.hidden=!Array.prototype.some.call(adminLinks,function(link){return !link.hidden;});
     }
 
