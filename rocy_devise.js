@@ -1491,7 +1491,6 @@
         afficherLienMenu("collaborateur",true);
         afficherLienMenu("gestion_collaborateurs",true);
         afficherLienMenu("finances",true);
-        afficherLienMenu("admin_commandes",true);
         afficherLienMenu("litiges",true);
         afficherLienMenu("profil",true);
       }
