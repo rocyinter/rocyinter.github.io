@@ -1522,7 +1522,8 @@ async function enregistrerCommande(){
         p_taille: taille,
         p_qty: quantite,
         p_frais_livraison: el("modeLivraisonCommande")?.value === "avec" ? Number(el("montantLivraisonCommande")?.value) : 0,
-        p_devise_livraison: el("modeLivraisonCommande")?.value === "avec" ? el("deviseLivraisonCommande")?.value : "XOF"
+        p_devise_livraison: el("modeLivraisonCommande")?.value === "avec" ? el("deviseLivraisonCommande")?.value : "XOF",
+        p_mode_livraison: el("modeLivraisonCommande")?.value === "sans" ? "sans" : "avec"
       }
     );
 
