@@ -61,7 +61,7 @@ AS $function$
 DECLARE v_acheteur_id uuid; v_nom_produit text; v_statut text; v_mode text; v_remise text; v_titre text; v_message text;
 BEGIN
  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Connexion obligatoire.'; END IF;
- IF p_type_remise NOT IN ('remise_directe_declaree','disponible_recuperation') THEN RAISE EXCEPTION 'Type de remise invalide.'; END IF;
+ IF p_type_remise IS NULL OR p_type_remise NOT IN ('remise_directe_declaree','disponible_recuperation') THEN RAISE EXCEPTION 'Type de remise invalide.'; END IF;
  SELECT c.acheteur_id,c.nom_produit,c.statut,c.mode_livraison,c.remise_vendeur_statut
  INTO v_acheteur_id,v_nom_produit,v_statut,v_mode,v_remise
  FROM public.commandes c WHERE c.id=p_commande_id AND c.vendeur_id=auth.uid() FOR UPDATE;
@@ -105,7 +105,7 @@ BEGIN
   RAISE EXCEPTION 'Le paiement doit être confirmé et les fonds doivent être bloqués.';
  END IF;
  IF v_mode_livraison='sans' THEN
-  IF v_remise_vendeur NOT IN ('remise_directe_declaree','disponible_recuperation') THEN
+  IF v_remise_vendeur IS NULL OR v_remise_vendeur NOT IN ('remise_directe_declaree','disponible_recuperation') THEN
    RAISE EXCEPTION 'Le vendeur doit d’abord déclarer la remise directe ou la disponibilité pour récupération.';
   END IF;
  ELSIF v_mode_livraison='avec' THEN
