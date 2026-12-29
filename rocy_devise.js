@@ -258,7 +258,7 @@
   #menuBox .menuHead b{color:var(--rocy-menu-ink);font:800 21px/1.2 var(--rocy-font-display,Manrope,sans-serif);letter-spacing:.035em}
   #menuBox .inter{color:var(--rocy-brand-gold)}
   #menuBox .menuBonjour{margin:8px 2px 10px;padding:12px 13px;border-radius:12px;background:#F8F0D9;color:#594300;font-size:13px;font-weight:600;line-height:1.45}
-  #menuBox .menuLangBtn{justify-content:space-between}
+  #menuBox .menuSection{display:flex;flex-direction:column;gap:4px;margin-top:7px;padding-top:9px;border-top:1px solid var(--rocy-menu-line)}#menuBox .menuSection[hidden]{display:none!important}#menuBox .menuSectionTitle{padding:3px 12px 5px;color:#8a6b13;font:750 11px/1.3 var(--rocy-font-ui,Inter,sans-serif);letter-spacing:.09em;text-transform:uppercase}#menuBox .menuLangBtn{justify-content:space-between}
   #menuBox .menuLangBtn #langLabel{margin-left:auto;color:#687789;font-weight:600}
   #menuBox a,#menuBox .menuLink{width:100%;min-height:46px;display:flex;align-items:center;gap:10px;padding:11px 13px;border:0;border-radius:11px;background:transparent;color:var(--rocy-menu-ink);text-align:start;text-decoration:none;font:550 14px/1.35 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer;transition:background .16s ease,color .16s ease}
   #menuBox a:hover,#menuBox .menuLink:hover{background:#f5f6f8}
@@ -505,8 +505,8 @@
         '<a href="messages.html" data-original="Messages" data-menu="messages">Messages</a>' +
         '<a href="notifications.html" data-original="Notifications" data-menu="notifications">Notifications</a>' +
         '<a href="commande.html" data-original="Mes commandes" data-menu="vendeur">Mes commandes</a>' +
-        '<a href="mes-produits.html" data-original="Mes produits" data-menu="mes_produits_vendeur">Mes produits</a>' +
-        '<a href="mes-releves.html" data-original="Mes relevés" data-menu="releves_vendeur">Mes relevés</a>' +
+        '<a href="mes-produits-vendeur.html" data-original="Mes produits" data-menu="mes_produits_vendeur">Mes produits</a>' +
+        '<a href="releves-vendeur.html" data-original="Mes relevés" data-menu="releves_vendeur">Mes relevés</a>' +
         '<a href="comptes-suivis.html" data-original="Comptes suivis" data-menu="comptes_suivis">Comptes suivis</a>' +
         '<a href="stories.html" data-original="Stories" data-menu="stories">Stories</a></div>' +
         '<div class="menuSection" id="menuAdminSection"><div class="menuSectionTitle" id="menuAdminHeading">Administration</div>' +
