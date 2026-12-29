@@ -31,11 +31,11 @@ function render(rows,kind){
   if(kind==='vente'&&carrier)details.push('Transporteur : '+carrier);if(c.numero_colis)details.push('Suivi : '+c.numero_colis);
   var dispute='';
   if(kind==='achat'&&entry.peut_signaler_litige){
-    dispute='<button class="dispute-btn" type="button" onclick="signalerLitigeDepuisHistorique(\\''+esc(c.id)+'\\')">⚠️ Signaler un problème</button><small class="dispute-help">Le délai de 24 heures après votre confirmation de réception est toujours actif.</small>';
+    dispute='<button class="dispute-btn" type="button" onclick="signalerLitigeDepuisHistorique(\''+esc(c.id)+'\')">⚠️ Signaler un problème</button><small class="dispute-help">Le délai de 24 heures après votre confirmation de réception est toujours actif.</small>';
   }else if(kind==='achat'&&entry.litige_actif){
     dispute='<small class="dispute-help">Un litige est déjà ouvert ou en cours de traitement.</small>';
   }
-  return '<article class="item">'+(img&&/^https?:\\/\\//i.test(img)?'<img src="'+esc(img)+'" alt="">':'')+'<div class="body"><div class="name">'+esc(name)+'</div><div class="meta">'+details.map(esc).join('<br>')+'</div><div class="price">'+esc(money(c.total||c.montant_total||c.prix))+'</div><span class="kind">'+(kind==='achat'?'Achat évalué':'Vente reçue')+'</span>'+dispute+'</div></article>';
+  return '<article class="item">'+(img&&/^https?:\/\//i.test(img)?'<img src="'+esc(img)+'" alt="">':'')+'<div class="body"><div class="name">'+esc(name)+'</div><div class="meta">'+details.map(esc).join('<br>')+'</div><div class="price">'+esc(money(c.total||c.montant_total||c.prix))+'</div><span class="kind">'+(kind==='achat'?'Achat évalué':'Vente reçue')+'</span>'+dispute+'</div></article>';
  }).join('');
 }
 function activer(v){var achats=v!=='ventes';$('tabAchats').setAttribute('aria-selected',achats?'true':'false');$('tabVentes').setAttribute('aria-selected',achats?'false':'true');$('listeAchats').hidden=!achats;$('listeVentes').hidden=achats;$('listeAchats').setAttribute('aria-hidden',achats?'false':'true');$('listeVentes').setAttribute('aria-hidden',achats?'true':'false');var u=new URL(location.href);u.searchParams.set('vue',achats?'achats':'ventes');history.replaceState({},'',u.pathname+u.search)}
@@ -50,15 +50,15 @@ async function init(){
  }catch(e){console.error(e);$('message').textContent=e.message||'Impossible de charger votre historique.'}
 }
 window.signalerLitigeDepuisHistorique=async function(commandeId){
- var motif=prompt("Quel est le motif du litige ?\\n\\nExemples : article endommagé, non conforme, problème de livraison...");
+ var motif=prompt("Quel est le motif du litige ?\n\nExemples : article endommagé, non conforme, problème de livraison...");
  if(motif===null)return;if(!motif.trim()){alert("Le motif du litige est obligatoire.");return;}
  var description=prompt("Décrivez précisément le problème (10 à 5 000 caractères).");
  if(description===null)return;if(description.trim().length<10||description.trim().length>5000){alert("La description doit contenir entre 10 et 5 000 caractères.");return;}
- if(!confirm("Confirmer l’ouverture du litige pour la commande #"+String(commandeId).slice(0,8)+" ?\\n\\nLes fonds resteront bloqués pendant le traitement."))return;
+ if(!confirm("Confirmer l’ouverture du litige pour la commande #"+String(commandeId).slice(0,8)+" ?\n\nLes fonds resteront bloqués pendant le traitement."))return;
  try{
   var result=await sb.rpc("rocy_ouvrir_litige",{p_commande_id:commandeId,p_motif:motif.trim(),p_description:description.trim()});
   if(result.error)throw result.error;if(!result.data)throw new Error("Le serveur n’a retourné aucun identifiant de litige.");
-  alert("Votre litige a été enregistré.\\nRéférence : "+String(result.data)+"\\nLes fonds restent bloqués.");
+  alert("Votre litige a été enregistré.\nRéférence : "+String(result.data)+"\nLes fonds restent bloqués.");
   await init();
  }catch(e){console.error("Ouverture du litige depuis l’historique :",e);alert(e.message||"Impossible d’ouvrir le litige. Vérifiez le délai et réessayez.");}
 };
