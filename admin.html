@@ -295,8 +295,10 @@ html[data-rocy-collab-manager="true"] #sectionCollaborateurs{display:block!impor
             </div>
           </details>
           <details class="box admin-section">
-            <summary>🧾 Commandes</summary>
+            <summary>🧾 Contrôle financier des commandes</summary>
             <div class="admin-section-content">
+          <p class="note">Les opérations de suivi et de gestion des livraisons sont centralisées dans leur espace dédié.</p>
+          <p><a class="btnNoir" href="gestion-commandes.html" style="display:inline-block;text-decoration:none">Ouvrir la gestion des commandes et livraisons</a></p>
           <div class="box">
             <b>🔍 Filtrer les commandes</b>
             <input id="rechercheAdmin" placeholder="Chercher email, nom, commande..." oninput="filtrerAdmin()">
@@ -1014,7 +1016,7 @@ function afficherCommandes(liste){
     const acheteur=c.nom_acheteur||c.email_acheteur||c.acheteur_id||"—";
     const vendeur=c.nom_vendeur||c.vendeur_id||"—";
     const id=esc(c.id);
-    let actions='<button class="btnVert" onclick="voirSuiviCommande(\''+id+'\')">Voir suivi</button>';
+    let actions='';
     if(c.statut==="envoye"){
       actions+='<button class="btnVert" style="margin-top:5px;background:#b7791f" onclick="debloquerCommande(\''+id+'\')">Valider réception (sans transfert)</button>';
     }else if(c.statut==="colis_recu"){
