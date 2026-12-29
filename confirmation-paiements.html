@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Confirmation des paiements FedaPay — ROCYINTER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="rocy_devise.js?v=41"></script>
+<script src="commun.js?v=8"></script>
+<style>
+:root{--ri-yellow:#D6A928;--ri-ink:#101C2C;--ri-bg:#F7F5EF;--ri-card:#fff;--ri-text:#1C2938;--ri-muted:#536273;--ri-line:#E3E7EC}
+*{box-sizing:border-box}body{margin:0;background:var(--ri-bg);color:var(--ri-text);font:15px/1.55 var(--rocy-font-ui,Inter,Arial,sans-serif)}
+main{width:min(900px,calc(100% - 24px));margin:22px auto}
+header,.panel,.payment{background:var(--ri-card);border:1px solid var(--ri-line);border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 10px 28px rgba(16,28,44,.06)}
+header{border-top:4px solid var(--ri-yellow)}h1{font-size:clamp(21px,4vw,29px);margin:0 0 8px;color:var(--ri-ink)}
+.note{font-size:13px;color:var(--ri-muted)}.payment{border-left:4px solid var(--ri-yellow)}
+label{display:block;font-weight:650;font-size:13px;margin-top:12px}
+input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--ri-line);border-radius:10px;background:white;color:#17202b;font:inherit}
+.check{display:flex;align-items:flex-start;gap:10px;font-weight:500}.check input{width:18px;min-height:18px;margin-top:3px}
+button,.link{display:inline-block;border:0;border-radius:10px;background:var(--ri-ink);color:white;padding:12px 16px;font-weight:700;text-decoration:none;cursor:pointer;margin-top:12px}
+.confirm{background:#167647;width:100%}button:disabled{opacity:.55;cursor:not-allowed}
+.back{background:#eef1f4;color:var(--ri-ink)}.status{padding:12px;border-radius:10px;background:#eef3f8;margin-top:12px}
+@media(prefers-color-scheme:dark){html[data-rocy-theme="dark"] body{background:#111827;color:#f3f4f6}html[data-rocy-theme="dark"] header,html[data-rocy-theme="dark"] .panel,html[data-rocy-theme="dark"] .payment{background:#1f2937;color:#f3f4f6;border-color:#374151}html[data-rocy-theme="dark"] h1{color:#f3f4f6}html[data-rocy-theme="dark"] input{background:#111827;color:#fff;border-color:#4b5563}}
+</style>
+</head>
+<body>
+<main id="app" hidden>
+<header>
+<h1>Confirmation manuelle des paiements FedaPay</h1>
+<p class="note">Espace réservé à l’administrateur principal de ROCYINTER. Cette fonction complète le webhook existant et ne le remplace pas.</p>
+<a class="link back" href="admin.html">← Retour à l’administration</a>
+</header>
+<section class="panel">
+<strong>Contrôle obligatoire avant toute confirmation</strong>
+<p class="note">Ouvre le tableau de bord FedaPay et vérifie que la transaction est réellement « approved », que son identifiant correspond à celui de ROCYINTER et que le montant a bien été reçu. Une saisie dans cette page ne constitue pas une vérification automatique auprès de FedaPay.</p>
+<button type="button" id="refresh">Actualiser les paiements en attente</button>
+<div id="liste" class="status" aria-live="polite">Chargement des transactions…</div>
+</section>
+</main>
+<script>
+"use strict";
+const db=window.RocySupabase||window.supabaseClient;
+const app=document.getElementById("app");
+const liste=document.getElementById("liste");
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function parse(v){if(typeof v==="string"){try{return JSON.parse(v)}catch(e){return v}}return v;}
+function fmt(v){const n=Number(v);return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Number.isFinite(n)?n:0)+" FCFA";}
+async function rpc(name,args){const r=await db.rpc(name,args||{});if(r.error)throw r.error;return parse(r.data);}
+async function verifierAcces(){
+  if(!db)throw new Error("Service de connexion indisponible.");
+  const s=await db.auth.getUser();
+  if(s.error||!s.data||!s.data.user){location.replace("connexion.html");return false;}
+  const a=parse(await rpc("rocy_mes_acces"));
+  if(!a||a.connecte!==true||a.actif!==true||a.est_admin_principal!==true){
+    alert("Accès strictement réservé à l’administrateur principal.");
+    location.replace("index.html");return false;
+  }
+  app.hidden=false;
+  return true;
+}
+async function charger(){
+  const button=document.getElementById("refresh");button.disabled=true;
+  liste.textContent="Chargement des transactions en attente…";
+  try{
+    const data=await rpc("rocy_admin_lister_paiements_fedapay_en_attente");
+    const items=Array.isArray(data)?data:[];
+    if(!items.length){liste.textContent="Aucun paiement FedaPay en attente avec une référence exploitable.";return;}
+    liste.className="";
+    liste.innerHTML=items.map(t=>'<article class="payment" data-id="'+esc(t.transaction_id)+'">'+
+      '<strong>'+esc(t.nom_produit||"Commande ROCYINTER")+'</strong>'+
+      '<p class="note">Commande #'+esc(t.numero_commande||"—")+' · Transaction ROCYINTER : '+esc(t.transaction_id||"—")+'</p>'+
+      '<p><b>Acheteur :</b> '+esc(t.nom_acheteur||t.email_acheteur||"—")+'<br><b>Vendeur :</b> '+esc(t.nom_vendeur||"—")+
+      '<br><b>Montant attendu :</b> '+esc(fmt(t.montant_total))+'<br><b>Référence FedaPay :</b> '+esc(t.fedapay_transaction_id||"—")+
+      '<br><b>Créée le :</b> '+esc(t.created_at?new Date(t.created_at).toLocaleString("fr-FR"):"—")+'</p>'+
+      '<label>Identifiant exact affiché dans FedaPay</label><input data-fedapay-id maxlength="160" autocomplete="off" value="'+esc(t.fedapay_transaction_id||"")+'">'+
+      '<label>Montant réellement indiqué comme payé dans FedaPay (FCFA)</label><input data-montant type="number" min="1" step="1" inputmode="numeric" value="'+esc(t.montant_total||"")+'">'+
+      '<label>Référence ou note de vérification (10 à 500 caractères)</label><input data-reference maxlength="500" placeholder="Référence de contrôle dans FedaPay">'+
+      '<label class="check"><input data-attestation type="checkbox"><span>J’atteste avoir personnellement vérifié dans FedaPay le statut « approved », l’identifiant exact et la réception du montant.</span></label>'+
+      '<button class="confirm" type="button" data-confirm>Confirmer le paiement reçu</button></article>').join("");
+    liste.querySelectorAll("[data-confirm]").forEach(b=>b.addEventListener("click",()=>confirmer(b)));
+  }catch(e){console.error(e);liste.className="status";liste.textContent="Impossible de charger les paiements. Aucun statut n’a été modifié.";}
+  finally{button.disabled=false;}
+}
+async function confirmer(button){
+  const card=button.closest("[data-id]");if(!card)return;
+  const id=card.dataset.id,fedapayId=card.querySelector("[data-fedapay-id]").value.trim();
+  const amountText=card.querySelector("[data-montant]").value.trim(),amount=Number(amountText);
+  const reference=card.querySelector("[data-reference]").value.trim(),attested=card.querySelector("[data-attestation]").checked;
+  if(!fedapayId||!Number.isSafeInteger(amount)||amount<=0||reference.length<10||reference.length>500||!attested){
+    alert("Vérifie l’identifiant, le montant, la note et l’attestation FedaPay.");return;
+  }
+  if(!confirm("As-tu personnellement vérifié dans FedaPay le statut « approved », l’identifiant et le montant exacts ? Les fonds seront bloqués dans ROCYINTER. Continuer ?"))return;
+  button.disabled=true;
+  try{
+    const result=await rpc("rocy_admin_confirmer_paiement_fedapay_manuellement",{
+      p_transaction_id:id,p_fedapay_id:fedapayId,p_montant:amount,
+      p_reference_verification:reference,p_attestation_approved:attested
+    });
+    if(!result||result.success!==true)throw new Error(result&&result.message||"Confirmation non enregistrée.");
+    alert(result.message||"Paiement confirmé.");
+    await charger();
+  }catch(e){console.error(e);alert(e&&e.message?e.message:"Confirmation refusée. Aucun changement confirmé.");button.disabled=false;}
+}
+document.getElementById("refresh").addEventListener("click",charger);
+(async()=>{try{if(await verifierAcces())await charger();}catch(e){console.error(e);alert("Vérification de sécurité impossible. Accès refusé.");location.replace("connexion.html");}})();
+</script>
+</body>
+</html>
