@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Mes commandes — ROCYINTER</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=41"></script><script src="commun.js?v=8"></script>
+<script src="rocy_devise.js?v=42"></script><script src="commun.js?v=8"></script>
 <link rel="stylesheet" href="rocy_design_system.css?v=4">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f7f5ef;color:#101c2c;font:14px/1.5 var(--rocy-font-ui,Inter,Arial,sans-serif)}
@@ -62,7 +62,9 @@ html[data-rocy-theme=dark] body{background:#101c2c;color:#f3f4f6}html[data-rocy-
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
-function activer(vue){var ventes=vue==='ventes',achats=!ventes;$('tabAchats').setAttribute('aria-selected',achats?'true':'false');$('tabVentes').setAttribute('aria-selected',ventes?'true':'false');$('panelAchats').hidden=!achats;$('panelVentes').hidden=!ventes;if(ventes&&!$('frameVentes').src)$('frameVentes').src='commandes-vendeur.html?embed=1&v=2';if(achats&&!$('frameAchats').src)$('frameAchats').src='acheteur.html?embed=1'+retourParams();var u=new URL(location.href);u.searchParams.set('vue',ventes?'ventes':'achats');history.replaceState({},'',u.pathname+u.search)}
+function transmettreContexte(frame){if(!frame||!frame.contentWindow||!window.ROCY_AUTH_CONTEXT)return;frame.contentWindow.postMessage({type:'rocy-auth-context',user:window.ROCY_AUTH_CONTEXT},location.origin)}
+function chargerVue(frame,url){if(frame.src)return;frame.addEventListener('load',function(){transmettreContexte(frame)});frame.src=url}
+function activer(vue){var ventes=vue==='ventes',achats=!ventes;$('tabAchats').setAttribute('aria-selected',achats?'true':'false');$('tabVentes').setAttribute('aria-selected',ventes?'true':'false');$('panelAchats').hidden=!achats;$('panelVentes').hidden=!ventes;if(ventes)chargerVue($('frameVentes'),'commandes-vendeur.html?embed=1&v=3');if(achats)chargerVue($('frameAchats'),'acheteur.html?embed=1'+retourParams());var u=new URL(location.href);u.searchParams.set('vue',ventes?'ventes':'achats');history.replaceState({},'',u.pathname+u.search)}
 function retourParams(){var p=new URLSearchParams(location.search),s=new URLSearchParams();['retour_fedapay','commande_id','id','status'].forEach(function(k){if(p.has(k))s.set(k,p.get(k))});var q=s.toString();return q?'&'+q:''}
 $('tabAchats').addEventListener('click',function(){activer('achats')});
 $('tabVentes').addEventListener('click',function(){activer('ventes')});
@@ -78,7 +80,7 @@ window.addEventListener('message',function(e){
  ouvrirHow();
 });
 
-function init(){var sb=window.RocySupabase||window.supabaseClient;var vue=new URLSearchParams(location.search).get('vue')||'achats';if(vue==='admin'){location.replace('gestion-commandes.html');return}if(!sb){$('message').textContent='Le service sécurisé est indisponible. Rechargez la page.';return}$('message').hidden=true;$('workspace').hidden=false;activer(vue)}
+async function init(){var sb=window.RocySupabase||window.supabaseClient;var vue=new URLSearchParams(location.search).get('vue')||'achats';if(vue==='admin'){location.replace('gestion-commandes.html');return}if(!sb||!sb.auth){$('message').textContent='Le service sécurisé est indisponible. Rechargez la page.';return}try{var result=await sb.auth.getUser();if(result.error)throw result.error;var user=result.data&&result.data.user;if(!user){localStorage.setItem('retour_apres_connexion','commande.html?vue='+encodeURIComponent(vue));location.href='connexion.html';return}window.ROCY_AUTH_CONTEXT={id:user.id,email:user.email||''};$('message').hidden=true;$('workspace').hidden=false;activer(vue)}catch(e){console.error('Vérification du compte ROCYINTER :',e);$('message').textContent='Impossible de vérifier ton compte. Actualise la page ou reconnecte-toi.'}}
 document.addEventListener('DOMContentLoaded',init);
 })();
 </script></body></html>
