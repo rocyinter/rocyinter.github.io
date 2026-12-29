@@ -508,7 +508,7 @@
         '<a href="apropos.html" data-original="À propos de ROCYINTER" data-menu="apropos">À propos de ROCYINTER</a>' +
         '<a href="admin.html" data-original="Tableau de bord administrateur" data-menu="admin">Tableau de bord administrateur</a>' +
         '<a href="gestion-annonces.html" data-original="Gestion des annonces" data-menu="gestion_annonces">Gestion des annonces</a>' +
-        '<a href="commande.html?vue=admin" data-original="Gestion des commandes et livraisons" data-menu="admin_commandes">Gestion des commandes et livraisons</a>' +
+        '<a href="gestion-commandes.html" data-original="Gestion des commandes et livraisons" data-menu="admin_commandes">Gestion des commandes et livraisons</a>' +
         '<a href="gestion-publicites.html" data-original="Gestion des campagnes publicitaires" data-menu="gestion_publicites">Gestion des campagnes publicitaires</a>' +
         '<a href="admin-dokun-recompenses.html" data-original="Gestion des récompenses Dɔ̀kùn" data-menu="admin_dokun">Gestion des récompenses Dɔ̀kùn</a>' +
         '<a href="gestion-avis.html" data-original="Avis et évaluations des vendeurs" data-menu="gestion_avis">Avis et évaluations des vendeurs</a>' +
