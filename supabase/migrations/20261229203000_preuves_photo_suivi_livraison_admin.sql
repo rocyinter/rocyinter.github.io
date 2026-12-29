@@ -15,7 +15,7 @@ BEGIN
       bucket_id = 'preuves_expedition'
       AND (storage.foldername(name))[1] = auth.uid()::text
       AND (storage.foldername(name))[2] ~* '^[0-9a-f-]{36}$'
-      AND (storage.foldername(name))[3] LIKE 'admin-%'
+      AND split_part(name, '/', 3) LIKE 'admin-%'
       AND public.rocy_a_permission('livraisons.modifier')
       AND EXISTS (
         SELECT 1 FROM public.commandes c
@@ -30,7 +30,7 @@ BEGIN
     USING (
       bucket_id = 'preuves_expedition'
       AND public.rocy_a_permission('livraisons.lire')
-      AND (storage.foldername(name))[3] LIKE 'admin-%'
+      AND split_part(name, '/', 3) LIKE 'admin-%'
     );
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname='acheteur_lit_preuve_suivi_livraison') THEN
@@ -38,7 +38,7 @@ BEGIN
     ON storage.objects FOR SELECT TO authenticated
     USING (
       bucket_id = 'preuves_expedition'
-      AND (storage.foldername(name))[3] LIKE 'admin-%'
+      AND split_part(name, '/', 3) LIKE 'admin-%'
       AND EXISTS (
         SELECT 1 FROM public.commandes c
         WHERE c.id = ((storage.foldername(name))[2])::uuid
@@ -53,7 +53,7 @@ BEGIN
       bucket_id = 'preuves_expedition'
       AND public.rocy_a_permission('livraisons.modifier')
       AND (storage.foldername(name))[1] = auth.uid()::text
-      AND (storage.foldername(name))[3] LIKE 'admin-%'
+      AND split_part(name, '/', 3) LIKE 'admin-%'
     );
   END IF;
 END $$;
@@ -137,7 +137,7 @@ BEGIN
     IF v_preuve IS NOT NULL AND lower(left(v_preuve,8)) <> 'https://' THEN
         IF (storage.foldername(v_preuve))[1] IS DISTINCT FROM auth.uid()::text
            OR (storage.foldername(v_preuve))[2] IS DISTINCT FROM p_commande_id::text
-           OR (storage.foldername(v_preuve))[3] NOT LIKE 'admin-%'
+           OR split_part(v_preuve, '/', 3) NOT LIKE 'admin-%'
            OR NOT EXISTS (
              SELECT 1 FROM storage.objects o
              WHERE o.bucket_id='preuves_expedition' AND o.name=v_preuve
