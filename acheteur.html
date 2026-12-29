@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,follow">
     <title>Commandes pour mes achats — ROCYINTER</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="rocy_devise.js?v=42"></script>
+<script src="rocy_devise.js?v=43"></script>
 <script src="commun.js?v=8"></script>
     <style>
 
@@ -269,41 +269,35 @@ function chargerSupabaseAcheteur(){
       "Client Supabase central ROCYINTER indisponible. Actualise la page.";
     return;
   }
+  const embarque=window.parent!==window&&new URLSearchParams(location.search).get("embed")==="1";
+  if(embarque&&!window.ROCY_AUTH_CONTEXT)return;
   chargerAcheteur();
 }
+window.addEventListener("message",function(e){
+  if(e.origin!==location.origin||!e.data||e.data.type!=="rocy-auth-context"||!e.data.user||!e.data.user.id)return;
+  window.ROCY_AUTH_CONTEXT=e.data.user;
+  chargerSupabaseAcheteur();
+});
 
 async function verifierAcheteur(){
   if(!supabaseClient){
-    alert("Connexion au serveur impossible.");
+    console.error("Client Supabase central indisponible.");
     return false;
   }
-
-  const {data,error}=await supabaseClient.auth.getUser();
-
-  if(error){
-    console.error("Vérification de session :",error);
-    alert("Impossible de vérifier ta connexion. Reconnecte-toi.");
+  const embarque=window.parent!==window&&new URLSearchParams(location.search).get("embed")==="1";
+  const utilisateur=embarque?(window.ROCY_AUTH_CONTEXT||null):null;
+  if(!utilisateur&&!embarque){
+    const {data,error}=await supabaseClient.auth.getUser();
+    if(error)throw error;
+    acheteurIdActuel=data?.user?.id||"";
+    emailAcheteurActuel=data?.user?.email||"";
+  }else if(utilisateur){
+    acheteurIdActuel=utilisateur.id||"";
+    emailAcheteurActuel=utilisateur.email||"";
+  }else{
     return false;
   }
-
-  const utilisateur=data?.user;
-
-  if(!utilisateur){
-    localStorage.setItem("retour_apres_connexion","commande.html?vue=achats");
-    alert("Connecte-toi à ton compte pour voir tes commandes.");
-    window.location.href="connexion.html";
-    return false;
-  }
-
-  sessionAcheteurActuelle=(await supabaseClient.auth.getSession()).data?.session||null;
-  acheteurIdActuel=utilisateur.id;
-  emailAcheteurActuel=utilisateur.email||"";
-
-  if(!acheteurIdActuel){
-    alert("Ta session est incomplète. Reconnecte-toi.");
-    return false;
-  }
-
+  if(!acheteurIdActuel)return false;
   return true;
 }
 
