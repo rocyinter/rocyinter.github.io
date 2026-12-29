@@ -596,8 +596,8 @@ function afficherCommandes(){
       html+='<a class="btn-small" style="text-decoration:none" href="mes-avis.html">⭐ DONNER MON AVIS ET MES ÉTOILES</a>';
 
     }else if(receptionPeutEtreConfirmee){
-      html+='<button class="btn-small green-bg" onclick="colisRecu(\\''+
-        echapperHTML(id)+'\\')">✅ CONFIRMER QUE J’AI REÇU MON COLIS</button>';
+      html+='<button class="btn-small green-bg" onclick="colisRecu(\''+
+        echapperHTML(id)+'\')">✅ CONFIRMER QUE J’AI REÇU MON COLIS</button>';
       html+='<small style="display:block;color:#666;margin-top:6px">Confirme uniquement si tu as réellement reçu le colis ou récupéré l’article.</small>';
 
     }else if(modeSansLivraison&&statut==="paiement_confirme"){
