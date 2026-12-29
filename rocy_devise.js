@@ -258,7 +258,7 @@
   #menuBox .menuHead b{color:var(--rocy-menu-ink);font:800 21px/1.2 var(--rocy-font-display,Manrope,sans-serif);letter-spacing:.035em}
   #menuBox .inter{color:var(--rocy-brand-gold)}
   #menuBox .menuBonjour{margin:8px 2px 10px;padding:12px 13px;border-radius:12px;background:#F8F0D9;color:#594300;font-size:13px;font-weight:600;line-height:1.45}
-  #menuBox .menuLangBtn{justify-content:space-between}
+  #menuBox .menuSection{display:flex;flex-direction:column;gap:4px;margin-top:7px;padding-top:9px;border-top:1px solid var(--rocy-menu-line)}#menuBox .menuSection[hidden]{display:none!important}#menuBox .menuSectionTitle{padding:3px 12px 5px;color:#8a6b13;font:750 11px/1.3 var(--rocy-font-ui,Inter,sans-serif);letter-spacing:.09em;text-transform:uppercase}#menuBox .menuLangBtn{justify-content:space-between}
   #menuBox .menuLangBtn #langLabel{margin-left:auto;color:#687789;font-weight:600}
   #menuBox a,#menuBox .menuLink{width:100%;min-height:46px;display:flex;align-items:center;gap:10px;padding:11px 13px;border:0;border-radius:11px;background:transparent;color:var(--rocy-menu-ink);text-align:start;text-decoration:none;font:550 14px/1.35 var(--rocy-font-ui,Inter,sans-serif);cursor:pointer;transition:background .16s ease,color .16s ease}
   #menuBox a:hover,#menuBox .menuLink:hover{background:#f5f6f8}
@@ -500,12 +500,16 @@
         '<div class="menuBonjour" id="menuBonjour" aria-live="polite">Bienvenue</div>' +
         '<a href="index.html" data-original="Accueil" data-menu="accueil">Accueil</a>' +
         '<button type="button" class="menuLink" id="rocyThemeToggle" onclick="window.RocyBasculerTheme()" data-original="Activer le mode sombre">🌙 Activer le mode sombre</button>' +
-        '<a href="comptes-suivis.html" data-original="Comptes suivis" data-menu="comptes_suivis">Comptes suivis</a>' +
-        '<a href="stories.html" data-original="Stories" data-menu="stories">Stories</a>' +
+        '<div class="menuSection" id="menuCompteSection"><div class="menuSectionTitle">Mon espace</div>' +
+        '<a href="profil.html" data-original="Mon ROCYINTER" data-menu="profil">Mon ROCYINTER</a>' +
+        '<a href="messages.html" data-original="Messages" data-menu="messages">Messages</a>' +
         '<a href="notifications.html" data-original="Notifications" data-menu="notifications">Notifications</a>' +
-        '<a href="contact.html" data-original="Aide et contact" data-menu="contact">Aide et contact</a>' +
-        '<a href="conditions.html" data-original="Conditions générales" data-menu="conditions">Conditions générales</a>' +
-        '<a href="apropos.html" data-original="À propos de ROCYINTER" data-menu="apropos">À propos de ROCYINTER</a>' +
+        '<a href="commande.html" data-original="Mes commandes" data-menu="vendeur">Mes commandes</a>' +
+        '<a href="mes-produits-vendeur.html" data-original="Mes produits" data-menu="mes_produits_vendeur">Mes produits</a>' +
+        '<a href="releves-vendeur.html" data-original="Mes relevés" data-menu="releves_vendeur">Mes relevés</a>' +
+        '<a href="comptes-suivis.html" data-original="Comptes suivis" data-menu="comptes_suivis">Comptes suivis</a>' +
+        '<a href="stories.html" data-original="Stories" data-menu="stories">Stories</a></div>' +
+        '<div class="menuSection" id="menuAdminSection"><div class="menuSectionTitle" id="menuAdminHeading">Administration</div>' +
         '<a href="admin.html" data-original="Tableau de bord administrateur" data-menu="admin">Tableau de bord administrateur</a>' +
         '<a href="gestion-annonces.html" data-original="Gestion des annonces" data-menu="gestion_annonces">Gestion des annonces</a>' +
         '<a href="gestion-commandes.html" data-original="Gestion des commandes et livraisons" data-menu="admin_commandes">Gestion des commandes et livraisons</a>' +
@@ -517,8 +521,12 @@
         '<a href="collaborateurs.html" data-original="Espace des collaborateurs" data-menu="collaborateur">Espace des collaborateurs</a>' +
         '<a href="admin.html?module=collaborateurs" data-original="Gestion des collaborateurs" data-menu="gestion_collaborateurs">Gestion des collaborateurs</a>' +
         '<a href="finances.html" data-original="Gestion financière" data-menu="finances">Gestion financière</a>' +
-        '<a href="litiges.html" data-original="Gestion des litiges" data-menu="litiges">Gestion des litiges</a>' +
-        '<a href="inscription.html" data-original="Créer un compte" data-menu="inscription">Créer un compte</a>' +
+        '<a href="litiges.html" data-original="Gestion des litiges" data-menu="litiges">Gestion des litiges</a></div>' +
+        '<div class="menuSection" id="menuPublicSection"><div class="menuSectionTitle">Informations</div>' +
+        '<a href="contact.html" data-original="Aide et contact" data-menu="contact">Aide et contact</a>' +
+        '<a href="conditions.html" data-original="Conditions générales" data-menu="conditions">Conditions générales</a>' +
+        '<a href="apropos.html" data-original="À propos de ROCYINTER" data-menu="apropos">À propos de ROCYINTER</a>' +
+        '<a href="inscription.html" data-original="Créer un compte" data-menu="inscription">Créer un compte</a></div>' +
         '<button class="menuLink rouge" id="btnAuth" onclick="gererAuth()" data-original="Se connecter">Se connecter</button>' +
         '';
 
@@ -1495,8 +1503,11 @@
         afficherLienMenu("profil",true);
       }
       if(actif && !principal){
-        // Tous les collaborateurs actifs et l’administrateur principal accèdent à la modération des annonces.
-        afficherLienMenu("gestion_annonces",true);
+        // La gestion des annonces n'est visible qu'aux collaborateurs disposant
+        // d'au moins un droit de lecture ou de traitement des annonces.
+        afficherLienMenu("gestion_annonces",[
+          "produits.lire","produits.valider","produits.refuser","produits.signaler"
+        ].some(possedePermission));
         if(possedePermission("avis.lire")) afficherLienMenu("gestion_avis",true);
         if(possedePermission("kyc.gerer")) afficherLienMenu("comptes",true);
         if(possedePermission("gestion_publicites")) afficherLienMenu("gestion_publicites",true);
@@ -1519,10 +1530,20 @@
       }
     }
     var menu=document.getElementById("menuBox");
-    var discoverHeading=document.getElementById("menuDiscoverHeading");
-    if(discoverHeading){
-      var discoverLinks=menu?menu.querySelectorAll('[data-menu="comptes_suivis"],[data-menu="stories"]'):[];
-      discoverHeading.hidden=!Array.prototype.some.call(discoverLinks,function(link){return !link.hidden;});
+    var accountSection=document.getElementById("menuCompteSection");
+    if(accountSection){
+      var accountLinks=accountSection.querySelectorAll('a[data-menu]');
+      accountSection.hidden=!Array.prototype.some.call(accountLinks,function(link){return !link.hidden;});
+    }
+    var publicSection=document.getElementById("menuPublicSection");
+    if(publicSection){
+      var publicLinks=publicSection.querySelectorAll('a[data-menu]');
+      publicSection.hidden=!Array.prototype.some.call(publicLinks,function(link){return !link.hidden;});
+    }
+    var adminSection=document.getElementById("menuAdminSection");
+    if(adminSection){
+      var adminLinks=adminSection.querySelectorAll('a[data-menu]');
+      adminSection.hidden=!Array.prototype.some.call(adminLinks,function(link){return !link.hidden;});
     }
     var adminHeading=document.getElementById("menuAdminHeading");
     if(adminHeading){
