@@ -144,6 +144,7 @@
       actif:false,
       compte_bloque:false,
       est_admin_principal:false,
+      est_collaborateur:false,
       permissions:{}
     };
   }
@@ -159,6 +160,7 @@
     actif:false,
     compte_bloque:false,
     est_admin_principal:false,
+    est_collaborateur:false,
     permissions:{}
   };
 
@@ -1502,12 +1504,10 @@
         afficherLienMenu("litiges",true);
         afficherLienMenu("profil",true);
       }
-      if(actif && !principal){
-        // La gestion des annonces n'est visible qu'aux collaborateurs disposant
-        // d'au moins un droit de lecture ou de traitement des annonces.
-        afficherLienMenu("gestion_annonces",[
-          "produits.lire","produits.valider","produits.refuser","produits.signaler"
-        ].some(possedePermission));
+      if(actif && !principal && acces.est_collaborateur === true){
+        // Tous les collaborateurs administratifs actifs ont accès à la page
+        // Gestion des annonces. Les actions restent contrôlées par les RPC.
+        afficherLienMenu("gestion_annonces",true);
         if(possedePermission("avis.lire")) afficherLienMenu("gestion_avis",true);
         if(possedePermission("kyc.gerer")) afficherLienMenu("comptes",true);
         if(possedePermission("gestion_publicites")) afficherLienMenu("gestion_publicites",true);
@@ -1842,6 +1842,7 @@
           actif:compteActif,
           compte_bloque:compteBloque,
           est_admin_principal:estPrincipal,
+          est_collaborateur:estPrincipal || donnees.est_collaborateur === true,
           permissions:compteActif
             ? permissionsServeur
             : {}
