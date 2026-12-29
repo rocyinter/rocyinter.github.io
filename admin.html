@@ -167,14 +167,6 @@ html[data-rocy-collab-manager="true"] #sectionCollaborateurs{display:block!impor
         <b>Administration ROCYINTER</b>
         <p class="note" id="adminConnecte">Vérification de la session...</p>
       </div>
-      <details class="box admin-section" id="sectionConfirmationPaiementsFedaPay" style="display:none">
-        <summary>🔐 Confirmation manuelle des paiements FedaPay</summary>
-        <div class="admin-section-content">
-          <p class="note">Rubrique réservée à l’administrateur principal. Vérifie d’abord dans le tableau de bord FedaPay que la transaction est réellement « approved » et que son identifiant ainsi que le montant payé correspondent exactement. Cette action ne remplace pas le webhook.</p>
-          <button class="btnNoir" type="button" onclick="chargerPaiementsFedaPayAdmin()">Actualiser les paiements en attente</button>
-          <div id="listePaiementsFedaPayAdmin"><p class="note">Chargement des paiements en attente…</p></div>
-        </div>
-      </details>
       <details class="box admin-section" id="sectionConnexionsUtilisateurs">
         <summary>🔐 Connexions des utilisateurs</summary>
         <div class="admin-section-content">
@@ -360,6 +352,7 @@ html[data-rocy-collab-manager="true"] #sectionCollaborateurs{display:block!impor
               <a class="btnNoir" href="centre_admin.html" style="display:block;text-align:center;text-decoration:none">Ouvrir le centre administratif</a>
               <a class="btnNoir" href="comptes.html" style="display:block;text-align:center;text-decoration:none">Ouvrir la gestion des comptes</a>
               <a class="btnNoir" href="gestion-annonces.html" style="display:block;text-align:center;text-decoration:none">Ouvrir la gestion des annonces</a>
+              <a class="btnNoir" id="lienConfirmationPaiementsFedaPay" href="confirmation-paiements.html" hidden style="text-align:center;text-decoration:none">Confirmation des paiements FedaPay</a>
             </div>
           </div>
         </div>
@@ -552,8 +545,8 @@ async function protegerPage(){
 
     const estPrincipal=acces.est_admin_principal===true;
     window.ROCY_ADMIN_PRINCIPAL=estPrincipal;
-    const sectionPaiementsFedaPay=document.getElementById("sectionConfirmationPaiementsFedaPay");
-    if(sectionPaiementsFedaPay) sectionPaiementsFedaPay.style.display=estPrincipal?"":"none";
+    const lienConfirmationPaiements=document.getElementById("lienConfirmationPaiementsFedaPay");
+    if(lienConfirmationPaiements) lienConfirmationPaiements.hidden=!estPrincipal;
     const permissionCollaborateurs=await supabaseAdmin.rpc("rocy_a_permission",{p_permission:"collaborateurs.gerer"});
     const gestionnaireCollaborateurs=!estPrincipal && !permissionCollaborateurs.error && permissionCollaborateurs.data===true;
 
@@ -994,91 +987,6 @@ async function chargerConnexionsUtilisateurs(){
 window.chargerConnexionsUtilisateurs=chargerConnexionsUtilisateurs;
 
 
-/* =========================================================
-   CONFIRMATION MANUELLE FEDAPAY — ADMINISTRATEUR PRINCIPAL
-========================================================= */
-async function chargerPaiementsFedaPayAdmin(){
-  const box=document.getElementById("listePaiementsFedaPayAdmin");
-  if(!box)return;
-  if(window.ROCY_ADMIN_PRINCIPAL!==true){
-    box.textContent="Accès réservé à l’administrateur principal.";
-    return;
-  }
-  box.innerHTML='<p class="note">Chargement des transactions en attente…</p>';
-  try{
-    const data=parseJsonSiBesoin(await appelerRPC("rocy_admin_lister_paiements_fedapay_en_attente"));
-    const liste=Array.isArray(data)?data:[];
-    if(!liste.length){
-      box.innerHTML='<p class="note">Aucun paiement FedaPay en attente avec une référence exploitable.</p>';
-      return;
-    }
-    box.innerHTML=liste.map(function(t){
-      const id=esc(t.transaction_id||"");
-      return '<article class="alerte" data-paiement-manuel="'+id+'" style="margin-top:10px;padding:14px">'+
-        '<b>'+esc(t.nom_produit||"Commande ROCYINTER")+'</b>'+
-        '<p class="note">Commande #'+esc(t.numero_commande||"—")+' · Transaction ROCYINTER : '+id+'</p>'+
-        '<p><b>Acheteur :</b> '+esc(t.nom_acheteur||t.email_acheteur||"—")+'<br>'+
-        '<b>Vendeur :</b> '+esc(t.nom_vendeur||"—")+'<br>'+
-        '<b>Montant attendu :</b> '+esc(fmtSafe(t.montant_total))+'<br>'+
-        '<b>Référence FedaPay enregistrée :</b> '+esc(t.fedapay_transaction_id||"—")+'<br>'+
-        '<b>Créée le :</b> '+esc(t.created_at?new Date(t.created_at).toLocaleString("fr-FR"):"—")+'</p>'+
-        '<label>Identifiant exact affiché dans FedaPay</label>'+
-        '<input type="text" maxlength="160" data-fedapay-id value="'+esc(t.fedapay_transaction_id||"")+'" autocomplete="off">'+
-        '<label>Montant réellement indiqué comme payé dans FedaPay (FCFA)</label>'+
-        '<input type="number" min="1" step="1" inputmode="numeric" data-fedapay-montant value="'+esc(t.montant_total||"")+'">'+
-        '<label>Référence ou note de vérification (10 à 500 caractères)</label>'+
-        '<input type="text" maxlength="500" data-fedapay-preuve placeholder="Ex. transaction approved vérifiée dans le tableau de bord FedaPay">'+
-        '<label style="display:flex;align-items:flex-start;gap:8px;margin:10px 0;font-size:13px">'+
-        '<input type="checkbox" data-fedapay-attestation style="width:auto;min-height:0;margin-top:4px">'+
-        '<span>J’atteste avoir personnellement vérifié dans FedaPay que cette transaction est « approved », que l’identifiant est exact et que le montant a bien été reçu.</span></label>'+
-        '<button class="btnVert" type="button" data-fedapay-confirmer>Confirmer le paiement reçu</button>'+
-        '</article>';
-    }).join("");
-    box.querySelectorAll("[data-fedapay-confirmer]").forEach(function(button){
-      button.addEventListener("click",function(){confirmerPaiementFedaPayAdmin(button);});
-    });
-  }catch(e){
-    console.error("Chargement des paiements FedaPay impossible.",e);
-    box.innerHTML='<p class="note">Impossible de charger les paiements. Les autorisations serveur restent appliquées.</p>';
-  }
-}
-
-async function confirmerPaiementFedaPayAdmin(button){
-  if(window.ROCY_ADMIN_PRINCIPAL!==true)return erreur("Action réservée à l’administrateur principal.");
-  const card=button&&button.closest("[data-paiement-manuel]");
-  if(!card)return erreur("Transaction introuvable.");
-  const transactionId=card.getAttribute("data-paiement-manuel");
-  const fedapayId=card.querySelector("[data-fedapay-id]").value.trim();
-  const montantTexte=card.querySelector("[data-fedapay-montant]").value.trim();
-  const reference=card.querySelector("[data-fedapay-preuve]").value.trim();
-  const attestation=card.querySelector("[data-fedapay-attestation]").checked;
-  const montant=Number(montantTexte);
-  if(!transactionId||!fedapayId||!Number.isSafeInteger(montant)||montant<=0||reference.length<10||reference.length>500||!attestation){
-    return erreur("Vérifie l’identifiant, le montant, la note de contrôle et l’attestation FedaPay.");
-  }
-  if(!confirm("Dernière vérification : as-tu ouvert FedaPay et constaté le statut « approved », avec cet identifiant et ce montant exacts ?\n\nLa commande sera confirmée et les fonds resteront bloqués dans ROCYINTER. Continuer ?"))return;
-  button.disabled=true;
-  try{
-    const resultat=parseJsonSiBesoin(await appelerRPC("rocy_admin_confirmer_paiement_fedapay_manuellement",{
-      p_transaction_id:transactionId,
-      p_fedapay_id:fedapayId,
-      p_montant:montant,
-      p_reference_verification:reference,
-      p_attestation_approved:attestation
-    }));
-    if(!resultat||resultat.success!==true)throw new Error(resultat&&resultat.message||"Confirmation non enregistrée.");
-    alert(resultat.message||"Paiement confirmé.");
-    await chargerPaiementsFedaPayAdmin();
-    await chargerAdmin();
-  }catch(e){
-    console.error("Confirmation manuelle FedaPay refusée.",e);
-    erreur(e&&e.message?e.message:"Confirmation impossible. La transaction n’a pas été modifiée.");
-    button.disabled=false;
-  }
-}
-window.chargerPaiementsFedaPayAdmin=chargerPaiementsFedaPayAdmin;
-window.confirmerPaiementFedaPayAdmin=confirmerPaiementFedaPayAdmin;
-
 async function chargerAdmin(){
   try{
     const [resUsers,resCmd]=await Promise.all([
@@ -1094,8 +1002,7 @@ async function chargerAdmin(){
       chargerCollaborateurs(),
       chargerLitiges(),
       chargerHistoriqueAvantages(),
-      chargerConnexionsUtilisateurs(),
-      window.ROCY_ADMIN_PRINCIPAL===true?chargerPaiementsFedaPayAdmin():Promise.resolve()
+      chargerConnexionsUtilisateurs()
     ]);
   }catch(e){
     console.error(e);
