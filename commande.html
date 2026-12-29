@@ -78,7 +78,7 @@ window.addEventListener('message',function(e){
  ouvrirHow();
 });
 
-async function init(){var sb=window.RocySupabase||window.supabaseClient;if(!sb){$('message').textContent='Le service sécurisé est indisponible. Rechargez la page.';return}try{var u=await sb.auth.getUser();if(u.error)throw u.error;if(!u.data||!u.data.user){localStorage.setItem('retour_apres_connexion','commande.html');location.href='connexion.html';return}var vue=new URLSearchParams(location.search).get('vue')||'achats';if(vue==='admin'){location.replace('gestion-commandes.html');return}$('message').hidden=true;$('workspace').hidden=false;activer(vue)}catch(e){$('message').textContent=e.message||'Impossible de vérifier votre compte.'}}
+async function init(){var sb=window.RocySupabase||window.supabaseClient;if(!sb){$('message').textContent='Le service sécurisé est indisponible. Rechargez la page.';return}try{var u=await sb.auth.getUser();if(u.error)throw u.error;var vue=new URLSearchParams(location.search).get('vue')||'achats';if(!u.data||!u.data.user){localStorage.setItem('retour_apres_connexion',vue==='admin'?'gestion-commandes.html':'commande.html');location.href='connexion.html';return}if(vue==='admin'){location.replace('gestion-commandes.html');return}$('message').hidden=true;$('workspace').hidden=false;activer(vue)}catch(e){$('message').textContent=e.message||'Impossible de vérifier votre compte.'}}
 document.addEventListener('DOMContentLoaded',init);
 })();
 </script></body></html>
