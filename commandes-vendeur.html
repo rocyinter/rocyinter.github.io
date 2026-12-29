@@ -47,7 +47,20 @@ function afficherCommandes() {
 
     var actionHtml = "";
 
-    if (statut.toLowerCase() === "paiement_confirme") {
+    if (statut.toLowerCase() === "paiement_confirme" && c.mode_livraison === "sans") {
+      if (c.remise_vendeur_statut) {
+        actionHtml = '<div style="font-size:10px;color:#256044;margin-top:8px;font-weight:700">' +
+          (c.remise_vendeur_statut === "remise_directe_declaree"
+            ? "Remise directe déclarée. En attente de la confirmation personnelle de l’acheteur."
+            : "Article déclaré disponible pour récupération. En attente de la confirmation personnelle de l’acheteur.") +
+          '</div>';
+      } else {
+        actionHtml =
+          '<button class="btn-small" onclick="event.stopPropagation();declarerModeRemise(\'' + echapper(id) + '\',\'remise_directe_declaree\')">🤝 Confirmer la remise de l’article</button>' +
+          '<button class="btn-small secondary" style="margin-top:7px" onclick="event.stopPropagation();declarerModeRemise(\'' + echapper(id) + '\',\'disponible_recuperation\')">📍 Article disponible pour récupération</button>' +
+          '<div style="font-size:10px;color:#1565C0;margin-top:6px">L’acheteur devra confirmer personnellement la réception.</div>';
+      }
+    } else if (statut.toLowerCase() === "paiement_confirme") {
       actionHtml =
         '<button class="btn-small" onclick="event.stopPropagation();ouvrirPreuveEnvoi(\'' +
         echapper(id) + '\',\'' + echapper(nom).replace(/'/g, "\\'") +
@@ -125,6 +138,25 @@ function afficherCommandes() {
 
 function ligneDetail(label, valeur) {
   return '<div class="detail-row"><span>' + echapper(label) + '</span><b>' + echapper(valeur) + '</b></div>';
+}
+
+async function declarerModeRemise(idCommande,typeRemise){
+  var commande=_commandesVendeur.find(function(c){return String(c.id)===String(idCommande)});
+  if(!commande||String(commande.statut||'').toLowerCase()!=='paiement_confirme'||commande.mode_livraison!=='sans'||commande.remise_vendeur_statut){
+    alert("Cette action n’est pas autorisée pour cette commande.");return;
+  }
+  var direct=typeRemise==='remise_directe_declaree';
+  if(!direct&&typeRemise!=='disponible_recuperation')return;
+  var question=direct
+    ? "Confirmer que tu as remis directement l’article à l’acheteur ? Il devra encore confirmer lui-même la réception."
+    : "Confirmer que l’article est disponible pour récupération ? L’acheteur devra confirmer lui-même après l’avoir récupéré.";
+  if(!confirm(question))return;
+  try{
+    var r=await supabaseClient.rpc('rocy_vendeur_declarer_mode_remise',{p_commande_id:idCommande,p_type_remise:typeRemise});
+    if(r.error)throw r.error;
+    alert(direct?"La remise directe est enregistrée. L’acheteur doit maintenant confirmer la réception.":"La disponibilité pour récupération est enregistrée. L’acheteur doit confirmer après récupération.");
+    await chargerCommandes();
+  }catch(e){console.error("Déclaration du mode de remise :",e);alert("La déclaration n’a pas pu être enregistrée. Vérifie la commande puis réessaie.");}
 }
 
 function gererTransporteurAutre(){var autre=document.getElementById('transporteurEnvoi').value==='Autre';var zone=document.getElementById('transporteurAutreWrap');var champ=document.getElementById('transporteurAutre');zone.hidden=!autre;champ.required=autre;if(!autre)champ.value=''}

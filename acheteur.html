@@ -528,6 +528,9 @@ function afficherCommandes(){
     const img=c.photo_produit||c.photo||"";
     const confirmation=confirmationsCommandes[id];
     const livreTransporteur=aEteDeclareLivre(id);
+    const modeSansLivraison=c.mode_livraison==="sans";
+    const remiseVendeurDeclaree=["remise_directe_declaree","disponible_recuperation"].includes(c.remise_vendeur_statut);
+    const receptionPeutEtreConfirmee=modeSansLivraison?remiseVendeurDeclaree:livreTransporteur;
 
     let html='<div class="commande">';
 
@@ -592,10 +595,19 @@ function afficherCommandes(){
         'Le traitement financier reste une opération distincte.</div>';
       html+='<a class="btn-small" style="text-decoration:none" href="mes-avis.html">⭐ DONNER MON AVIS ET MES ÉTOILES</a>';
 
-    }else if(livreTransporteur){
+    }else if(receptionPeutEtreConfirmee){
       html+='<button class="btn-small green-bg" onclick="colisRecu(\''+
         echapperHTML(id)+'\')">✅ CONFIRMER QUE J’AI REÇU MON COLIS</button>';
-      html+='<small style="display:block;color:#666;margin-top:6px">Confirme uniquement si tu as réellement reçu le colis.</small>';
+      html+='<small style="display:block;color:#666;margin-top:6px">Confirme uniquement si tu as réellement reçu le colis ou récupéré l’article.</small>';
+
+    }else if(modeSansLivraison&&statut==="paiement_confirme"){
+      html+='<p class="orange">'+
+        (c.remise_vendeur_statut==="remise_directe_declaree"
+          ? "Le vendeur a déclaré la remise directe. Ta confirmation personnelle est attendue."
+          : c.remise_vendeur_statut==="disponible_recuperation"
+            ? "L’article est disponible pour récupération. Confirme uniquement après l’avoir récupéré."
+            : "En attente de la déclaration du vendeur : remise directe ou article disponible pour récupération.")+
+        '</p>';
 
     }else if(statut==="envoye"){
       html+='<p class="orange">🚚 Colis expédié. En attente de la déclaration de livraison du transporteur.</p>';
@@ -705,8 +717,12 @@ async function colisRecu(commandeId){
     return;
   }
 
-  if(!aEteDeclareLivre(commandeId)){
-    alert("La livraison n'a pas encore été déclarée par le transporteur comme dernier événement de suivi. Tu ne peux pas confirmer la réception pour le moment.");
+  const modeSansLivraison=commande.mode_livraison==="sans";
+  const remiseVendeurDeclaree=["remise_directe_declaree","disponible_recuperation"].includes(commande.remise_vendeur_statut);
+  if(modeSansLivraison?!remiseVendeurDeclaree:!aEteDeclareLivre(commandeId)){
+    alert(modeSansLivraison
+      ? "Le vendeur doit d’abord déclarer la remise directe ou la disponibilité de l’article. Tu pourras ensuite confirmer personnellement la réception."
+      : "La livraison n'a pas encore été déclarée par le transporteur comme dernier événement de suivi. Tu ne peux pas confirmer la réception pour le moment.");
     return;
   }
 
