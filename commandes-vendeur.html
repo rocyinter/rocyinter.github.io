@@ -28,9 +28,14 @@ function afficherCommandes() {
     var ville = c.ville_acheteur || "";
     var statut = String(c.statut || "");
     var st = statutCommande(statut);
+    if (c.mode_livraison === "sans" && statut.toLowerCase() === "paiement_confirme") {
+      st.texte = c.remise_vendeur_statut
+        ? "Remise déclarée - confirmation acheteur attendue"
+        : "Paiement confirmé - remise à déclarer";
+    }
     var total = Number(c.total || c.montant_total || c.prix || 0);
 
-    var infosEnvoi = "";
+    var infosEnvoi = ligneDetail("Mode de remise", c.mode_livraison === "sans" ? "Sans livraison" : "Avec livraison");
     if (c.transporteur) {
       var transporteurEstAutre = String(c.transporteur).toLowerCase() === "autre";
       var transporteurAffiche = transporteurEstAutre ? (c.transporteur_autre || "Autre") : c.transporteur;
