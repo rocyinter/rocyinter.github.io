@@ -371,7 +371,15 @@ async function chargerSuiviCommande(commandeId){
     return [];
   }
 
-  return Array.isArray(data)?data:[];
+  const rows=Array.isArray(data)?data:[];
+  return await Promise.all(rows.map(async function(row){
+    const proof=String(row.preuve_livraison||'');
+    if(proof&&!/^https:\/\//i.test(proof)){
+      const signed=await supabaseClient.storage.from('preuves_expedition').createSignedUrl(proof,3600);
+      return Object.assign({},row,{preuve_livraison:signed.data&&signed.data.signedUrl||null});
+    }
+    return row;
+  }));
 }
 
 async function chargerConfirmation(commandeId){
